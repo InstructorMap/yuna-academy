@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "updated": "2026-12-11",
   "resources": [
     {
@@ -659,6 +659,366 @@
       "reviewed": "2026-12-11",
       "clinicalReview": "pending",
       "hosting": "external"
+    },
+    {
+      "id": "acsa-anatomia",
+      "title": "Anatomía humana aplicada a emergencias",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 3 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        2
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "./assets/biblioteca/anatomia.pdf",
+      "description": "Orientación anatómica, sistemas y relaciones clínicas.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-histologia",
+      "title": "Histología y organización tisular",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 3 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        2
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "./assets/biblioteca/histologia.pdf",
+      "description": "Células, tejidos básicos, reparación y barreras.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-fisiologia",
+      "title": "Fisiología humana y homeostasis",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 3 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        2
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "./assets/biblioteca/fisiologia.pdf",
+      "description": "Regulación, ventilación, perfusión, función nerviosa y renal.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-fisiopatologia",
+      "title": "Fisiopatología: mecanismos de enfermedad",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 3 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        2
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "./assets/biblioteca/fisiopatologia.pdf",
+      "description": "Lesión celular, hipoxia, shock, inflamación y compensación.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-bioseguridad",
+      "title": "Bioseguridad y prevención de infecciones",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 3 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        1
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU",
+        "ROE",
+        "TECC"
+      ],
+      "url": "./assets/biblioteca/bioseguridad.pdf",
+      "description": "Precauciones estándar, higiene, exposición y gestión de riesgos.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-terminologia",
+      "title": "Terminología médica y comunicación clínica",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 3 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        1
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU",
+        "ROE",
+        "TECC"
+      ],
+      "url": "./assets/biblioteca/terminologia.pdf",
+      "description": "Raíces, prefijos, términos clínicos, documentación y comunicación.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "mlp-cv",
+      "title": "Sistema cardiovascular",
+      "author": "MedlinePlus / NLM",
+      "format": "Video explicativo",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; no copiar ni alojar sin permiso.",
+      "modules": [
+        2,
+        5
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "https://medlineplus.gov/spanish/ency/anatomyvideos/000023.htm",
+      "description": "Circulación, sangre y vasos.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "mlp-gas",
+      "title": "Intercambio de gases",
+      "author": "MedlinePlus / NLM",
+      "format": "Video explicativo",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; no copiar ni alojar sin permiso.",
+      "modules": [
+        2,
+        4
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "https://medlineplus.gov/spanish/ency/anatomyvideos/000059.htm",
+      "description": "Intercambio alveolar y transporte.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "mlp-cell",
+      "title": "División celular",
+      "author": "MedlinePlus / NLM",
+      "format": "Video explicativo",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; no copiar ni alojar sin permiso.",
+      "modules": [
+        2
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "https://medlineplus.gov/spanish/ency/anatomyvideos/000025.htm",
+      "description": "Ejemplo de división celular en desarrollo embrionario.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "mlp-neuro",
+      "title": "Conducción nerviosa",
+      "author": "MedlinePlus / NLM",
+      "format": "Video explicativo",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; no copiar ni alojar sin permiso.",
+      "modules": [
+        2
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "https://medlineplus.gov/spanish/ency/anatomyvideos/000089.htm",
+      "description": "Neuronas y señales nerviosas.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "mlp-ecg",
+      "title": "Sistema de conducción cardíaco",
+      "author": "MedlinePlus / NLM",
+      "format": "Video explicativo",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; no copiar ni alojar sin permiso.",
+      "modules": [
+        2,
+        5
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "https://medlineplus.gov/spanish/ency/anatomyvideos/000021.htm",
+      "description": "Sistema eléctrico del corazón.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "mlp-biblioteca",
+      "title": "Videos de anatomía y enfermedades",
+      "author": "MedlinePlus / NLM",
+      "format": "Videos y tutoriales",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; no copiar ni alojar sin permiso.",
+      "modules": [
+        2,
+        6
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "https://medlineplus.gov/spanish/anatomyvideos.html",
+      "description": "Colección de animaciones en español.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "uba-histo",
+      "title": "Material académico de Histología",
+      "author": "Facultad de Medicina UBA",
+      "format": "Videos y biblioteca",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; no copiar ni alojar sin permiso.",
+      "modules": [
+        2
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "https://fmed.uba.ar/index.php/departamentos_y_catedras/unidad-academica-de-histologia/material-academico",
+      "description": "Material de la Facultad de Medicina UBA; página localizada, acceso directo pendiente.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "who-ipc",
+      "title": "Capacitación en prevención de infecciones",
+      "author": "OMS",
+      "format": "PDF y videos",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; no copiar ni alojar sin permiso.",
+      "modules": [
+        1
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "https://www.who.int/teams/integrated-health-services/infection-prevention-control/ipc-training-resources",
+      "description": "Currículo IPC y tutoriales de higiene de manos.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "who-manos",
+      "title": "Higiene de manos: película de capacitación",
+      "author": "OMS",
+      "format": "Video tutorial",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; no copiar ni alojar sin permiso.",
+      "modules": [
+        1
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "https://www.youtube.com/watch?v=XZKXMw29kFU",
+      "description": "Enlace citado por OMS; reproducción pendiente de comprobar.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "nlm-words",
+      "title": "Understanding Medical Words",
+      "author": "MedlinePlus / NLM",
+      "format": "PDF y tutorial",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; no copiar ni alojar sin permiso.",
+      "modules": [
+        1
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU"
+      ],
+      "url": "https://medlineplus.gov/medwords/",
+      "description": "Raíces, prefijos, sufijos y ejercicios en inglés.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
     }
   ]
 }
