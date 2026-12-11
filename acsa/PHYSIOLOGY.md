@@ -1,0 +1,6 @@
+# ACSA XR 2.0 E4
+Motor local acsa-trauma-surrogate/1: pérdida acumulada adimensional, compensación, deuda de perfusión, efecto virtual de oxígeno. Control de sangrado impide nueva pérdida, no repone volumen. Coeficientes sintéticos sin calibración clínica. PAM estimada (PAS+2 PAD)/3, índice de shock FC/PAS.
+PME v1.0.0-rc.5: modo manual, setTarget de hr,sbp,dbp,spo2,rr,etco2,tempCore. Estado ACSA autoritativo; no se aceptan comandos de PME. Medidas con latencia propia. Binario aún no incluido; importar release oficial o publicar con LICENSE, NOTICES y LICENSES en assets/vendor/. SHA-256: 43ca7b18f183ede6c2434ab1ea1e4b0b247ef23c9b2c7e879e754d651e6c960b.
+https://github.com/samhv-dev/patient-monitor-engine/releases/tag/v1.0.0-rc.5
+https://github.com/samhv-dev/patient-monitor-engine/blob/v1.0.0-rc.5/docs/guides/embedding.md
+Pulse 4.4: https://pulse.kitware.com/physeng.html . C++ y bindings nativos; GitHub Pages no ejecuta motor servidor. Falta desplegar servicio y validar escenario. No se afirma integración Pulse ni validación clínica. No usar datos reales.

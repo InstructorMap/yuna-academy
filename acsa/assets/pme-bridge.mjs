@@ -1,0 +1,12 @@
+// Pinned PME rc.5, one-way synthetic telemetry.
+export const PME_SHA="43ca7b18f183ede6c2434ab1ea1e4b0b247ef23c9b2c7e879e754d651e6c960b";
+export function targets(v){const out={hr:v.hr,sbp:v.sbp,dbp:v.dbp,spo2:v.spo2,rr:v.rr,etco2:v.etco2,tempCore:v.temp};if(Object.values(out).some(x=>!Number.isFinite(x)))throw Error("Invalid vitals");return out}
+export function monitorFrame(s,v,speed){return {type:"acsa:telemetry",phase:s.phase,t:s.t,speed:Number(speed)||1,values:targets(v)}}
+export function frameDocument(script,baseline){
+ const boot=`const initial=${JSON.stringify(baseline)};let pm,busy=false,latest=null,last={},seq=0,lastT=-1;
+ function report(type,message){parent.postMessage({type,message},"*")}
+ async function drain(){if(busy||!pm)return;busy=true;try{while(latest){const m=latest;latest=null;if(m.t<lastT)last={};lastT=m.t;pm.setTimeScale(Math.max(.25,Math.min(8,m.speed)));for(const [variable,value] of Object.entries(m.values)){if(last[variable]===value)continue;const r=await pm.dispatch({id:"acsa-"+(++seq),issuedBy:"ACSA",type:"setTarget",variable,value,ramp:{durationS:0}});if(!r.accepted)throw Error(variable+": "+r.reason);last[variable]=value}if(m.phase==="running")pm.resume();else pm.pause();report("acsa:pme-status","Telemetría objetivo recibida; mediciones con latencia propia.")}}catch(e){report("acsa:pme-error",String(e.message||e))}finally{busy=false}}
+ try{pm=PatientMonitor.mountMonitor(document.getElementById("pm"),{skin:"saadat-like",engine:{seed:7,mode:"manual",patient:{baseline:initial}},lanes:["ecgII"],waves:["pleth","co2"],nibp:true,temp:true,worker:"off",portrait:true});pm.setHeaderNote("SIMULATION · ACSA");addEventListener("message",e=>{if(e.source!==parent||e.data?.type!=="acsa:telemetry")return;latest=e.data;drain()});report("acsa:pme-ready","Monitor conectado a ACSA.")}catch(e){report("acsa:pme-error",String(e.message||e))}`;
+ const safe=x=>x.replace(/<\/script/gi,"<\\/script");
+ return '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src \'none\'"><style>body{margin:0;background:#10181d;color:white;font:12px Arial}#pm{height:440px}</style><p>SIMULACIÓN · Telemetría objetivo ACSA · mediciones con retardo</p><div id="pm"></div><script>'+safe(script)+'</script><script>'+safe(boot)+'</script>';
+}
