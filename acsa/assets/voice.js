@@ -1,4 +1,32 @@
 (()=>{"use strict";
+function naturalSim(raw,n){
+ const question=/[¿?]/.test(raw)||/^(?:que|cual|como|cuando|donde|por que|cuanto|debo|deberia|podria|puedo|es necesario|es correcto|conviene)\b/.test(n);
+ const blocked=/\b(?:no|nunca|jamas|sin|si|supongamos|hipotesis|ejemplo)\b/.test(n);
+ const direct=n.match(/^(?:hola\s+)?(daniel|paciente|apollo|sophia|sofia|mentores|ambos mentores)\s+(.+)$/);
+ if(direct)return {kind:"conversation",target:({daniel:"patient",paciente:"patient",sofia:"sophia",mentores:"both","ambos mentores":"both"}[direct[1]]||direct[1]),text:raw.replace(/^(?:hola\s+)?(?:daniel|paciente|apollo|sophia|sof[ií]a|ambos mentores|mentores)[\s,:]+/i,"")};
+ if(question||blocked)return null;
+ let k=n.replace(/^(?:por favor\s+|quiero\s+|vamos a\s+|necesito\s+|ahora\s+|me gustaria\s+|acsa\s+)+/,"").replace(/\s+por favor$/,"");
+ const intents=[
+ [/^(?:empezar|empeza|empecemos|inicia|iniciar|comenzar|comenza|comencemos|arrancar|arranca|reanuda|reanudar) (?:el |la |un )?(?:caso|simulacion|escenario|ejercicio)$/,"start"],
+ [/^(?:pausa|pausar|detene|detener) (?:el |la )?(?:caso|simulacion|ejercicio)$/,"pause"],
+ [/^(?:termina|terminar|finaliza|finalizar) (?:el |la )?(?:caso|simulacion|ejercicio)$/,"finish"],
+ [/^(?:reinicia|reiniciar|restablece|restablecer) (?:el |la )?(?:caso|simulacion)$/,"reset"],
+ [/^(?:conecta|conectar|coloca|colocar|pone|poner) (?:el |los |un )?(?:monitor|sensores|electrodos)$/,"monitor_on"],
+ [/^(?:desconecta|desconectar|retira|retirar|quita|quitar|saca|sacar) (?:el |los )?(?:monitor|sensores|electrodos)$/,"monitor_off"],
+ [/^(?:conecta|conectar|coloca|colocar|pone|poner|administra|administrar|da|dar) (?:el |la |un )?(?:oxigeno|mascarilla de oxigeno)(?: al paciente)?$/,"oxygen_on"],
+ [/^(?:desconecta|desconectar|retira|retirar|quita|quitar|saca|sacar) (?:el |la )?(?:oxigeno|mascarilla de oxigeno)$/,"oxygen_off"],
+ [/^(?:revisa|revisar|comproba|comprobar|verifica|verificar|autocomproba|autocomprobar) (?:el )?desfibrilador$/,"defib_on"],
+ [/^(?:abre|abri|abrir) (?:el |la )?(?:bolso|botiquin|maletin)(?: medico)?$/,"bag_open"],
+ [/^(?:cerra|cierra|cerrar) (?:el |la )?(?:bolso|botiquin|maletin)(?: medico)?$/,"bag_close"],
+ [/^(?:evalua|evaluar|revisa|revisar|explora|explorar|examina|examinar) (?:al |el )?paciente$/,"evaluar"],
+ [/^(?:lee|leer|mostra|mostrar|dame|decime|revisa|revisar|toma|tomar|controla|controlar) (?:los |el )?(?:signos vitales|constantes vitales|monitor)$/,"monitor"],
+ [/^(?:reevalua|reevaluar|volvamos a evaluar|vuelve a evaluar|volve a evaluar)(?: (?:al |el )?paciente)?$/,"reevaluar"],
+ [/^(?:controla|controlar|detene|detener) (?:el |la )?(?:sangrado|hemorragia)(?: simulad[oa])?$/,"control"],
+ [/^(?:pedi|pedir|solicita|solicitar|llama|llamar) (?:un |una )?(?:refuerzos|ayuda|apoyo|recursos)(?: virtuales)?$/,"recursos"],
+ [/^(?:acerca|acercar|enfoca|enfocar) (?:al |el )?paciente$/,"patient"],
+ [/^(?:salir|sali|sal|cerrar|cerra) (?:de |del |la )?(?:vr|ar|realidad virtual|realidad aumentada|modo inmersivo)$/,"exit_xr"]
+ ];const found=intents.find(([re])=>re.test(k));return found?{kind:"command",id:found[1]}:null;
+}
 function parseVoice(raw,mode){
  const normalize=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[.,¡!¿?;:]+/g," ").replace(/\s+/g," ").trim();
  const n=normalize(raw);
@@ -14,7 +42,7 @@ function parseVoice(raw,mode){
  const mentorCommands={"iniciar debate":"debate","detener debate":"stop","hablar con apollo":"apollo","hablar con sophia":"sophia","enviar respuesta":"send","enviar reflexion":"send","debate conjunto":"both"};
  const cmd=(mode==="sim"&&/[¿?]/.test(raw))?null:(mode==="sim"?simCommands:mentorCommands)[k];
  if(cmd)return {kind:"command",id:cmd};
- if(mode==="sim"){const direct=raw.match(/^\s*(paciente|daniel|apollo|sophia|mentores)\s*[,?:]\s*(.+)/i);if(direct)return {kind:"conversation",target:direct[1].toLowerCase()==="daniel"?"patient":({paciente:"patient",mentores:"both"}[direct[1].toLowerCase()]||direct[1].toLowerCase()),text:direct[2].trim()};if(!/^(?:comando|acsa)\b/.test(n))return {kind:"conversation",text:raw.trim()}}
+ if(mode==="sim"){const direct=raw.match(/^\s*(paciente|daniel|apollo|sophia|mentores)\s*[,?:]\s*(.+)/i);if(direct)return {kind:"conversation",target:direct[1].toLowerCase()==="daniel"?"patient":({paciente:"patient",mentores:"both"}[direct[1].toLowerCase()]||direct[1].toLowerCase()),text:direct[2].trim()};const natural=naturalSim(raw,n);if(natural)return natural;if(!/^(?:comando|acsa)\b/.test(n))return {kind:"conversation",text:raw.trim()}}
  if(mode==="mentor"&&!/^(?:comando|acsa)\b/.test(n)&&raw.trim().length>0)return {kind:"dictate",text:raw.trim()};
  return {kind:"unknown"};
 }
@@ -33,14 +61,14 @@ function speakMentor(message,who="apollo"){return new Promise(resolve=>{const sy
 function finish(result){if(done)return;done=true;clearTimeout(timer);if(currentSpeech===job)currentSpeech=null;voiceEvent(who,"end",{result});resolve(result)}
 u.onstart=()=>{if(!done)voiceEvent(who,"start",{text:String(message),rate:u.rate})};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{synth.speak(u)}catch{finish("error")}})}
 
-function create({mode,dispatch,dictate,converse,confirmIds=[],onStop}){
+function create({mode,dispatch,dictate,converse,confirmIds=[],onStop,isImmersive=()=>false,onStatus=()=>{}}){
  const root=document.querySelector("[data-voice-panel]");if(!root)return null;
- const $=id=>root.querySelector('[data-v="'+id+'"]'),status=t=>$("status").textContent=t;
- let rec=null,active=false,auto=false,busy=false,pending=null,epoch=0,rearm=0,timeout=0,localMode=false;
+ const $=id=>root.querySelector('[data-v="'+id+'"]'),status=t=>{$("status").textContent=t;onStatus(t)};const visible=()=>!document.hidden||isImmersive();
+ let rec=null,active=false,auto=false,busy=false,pending=null,epoch=0,rearm=0,timeout=0,localMode=false,retries=0;
  const speakBox=$("spoken"),button=$("listen"),stopButton=$("stop"),consent=$("consent");
  function paint(){button.disabled=!Recognition||!consent.checked||active||busy;button.textContent=active?"Escuchando…":"🎙 Hablar";stopButton.disabled=!active&&!busy&&!auto&&!pending;root.dataset.listening=String(active)}
- function stop(){epoch++;auto=false;pending=null;clearTimeout(rearm);clearTimeout(timeout);$("auto").checked=false;const r=rec;rec=null;active=false;busy=false;try{r?.abort()}catch{}cancelSpeech();onStop?.();paint();status("Voz detenida.")}
- function schedule(token){if(auto&&token===epoch&&!document.hidden&&consent.checked){clearTimeout(rearm);rearm=setTimeout(()=>{if(token===epoch)listen()},350)}}
+ function stop(){epoch++;auto=false;retries=0;pending=null;clearTimeout(rearm);clearTimeout(timeout);$("auto").checked=false;const r=rec;rec=null;active=false;busy=false;try{r?.abort()}catch{}cancelSpeech();onStop?.();paint();status("Voz detenida.")}
+ function schedule(token){if(auto&&token===epoch&&visible()&&consent.checked){clearTimeout(rearm);rearm=setTimeout(()=>{if(token===epoch)listen()},350)}}
  async function process(raw,source="text"){if(busy||active)return;const value=String(raw).trim().slice(0,1000);if(!value)return;const token=epoch;busy=true;speakBox.textContent=value;paint();
  try{const p=parseVoice(value,mode);let result;const context={source,isCurrent:()=>token===epoch};
  if(p.kind==="cancel"){stop();return}
@@ -53,11 +81,11 @@ function create({mode,dispatch,dictate,converse,confirmIds=[],onStop}){
  if(token===epoch&&result)status(result);
  }catch{if(token===epoch)status("No se pudo ejecutar la orden. Usá los controles manuales.")}finally{if(token===epoch){busy=false;paint();schedule(token)}}
  }
- function listen(){if(!Recognition||!consent.checked||active||busy||document.hidden)return;const token=epoch;let final="",failed=false;let r;
+ function listen(){if(!Recognition||!consent.checked||active||busy||!visible())return;const token=epoch;let final="",failed=false;let r;
  try{r=new Recognition();r.lang="es-AR";r.continuous=false;r.interimResults=true;r.maxAlternatives=1;if("processLocally"in r&&$("local").checked){r.processLocally=true;localMode=true}else localMode=false;rec=r;active=true;paint();status("Escuchando. Hablá cuando aparezca el indicador.");
  r.onresult=e=>{if(token!==epoch||rec!==r)return;let partial="";for(let i=e.resultIndex;i<e.results.length;i++){const v=e.results[i][0].transcript;if(e.results[i].isFinal)final+=v+" ";else partial+=v} speakBox.textContent=(final+partial).trim()};
- r.onerror=e=>{if(token!==epoch||rec!==r)return;failed=true;auto=false;$("auto").checked=false;status("Micrófono: "+({ "not-allowed":"permiso denegado","audio-capture":"no disponible","network":"error de conexión","no-speech":"no se detectó voz","language-not-supported":"idioma local no disponible"}[e.error]||"reconocimiento interrumpido")+". Podés usar el texto.")};
- r.onend=()=>{if(token!==epoch||rec!==r)return;clearTimeout(timeout);rec=null;active=false;paint();if(!failed&&final.trim())process(final,"voice");else{auto=false;$("auto").checked=false;paint();if(!failed)status("No se recibió una frase completa.")}};
+ r.onerror=e=>{if(token!==epoch||rec!==r)return;failed=true;const transient=["no-speech","aborted"].includes(e.error);if(!transient||!auto||++retries>3){auto=false;$("auto").checked=false;}status("Micrófono: "+({ "not-allowed":"permiso denegado","audio-capture":"no disponible","network":"error de conexión","no-speech":"no se detectó voz","language-not-supported":"idioma local no disponible"}[e.error]||"reconocimiento interrumpido")+". Podés usar el texto.")};
+ r.onend=()=>{if(token!==epoch||rec!==r)return;clearTimeout(timeout);rec=null;active=false;paint();if(!failed&&final.trim()){retries=0;process(final,"voice")}else{if(!failed&&++retries>3){auto=false;$("auto").checked=false}paint();if(auto){status("Volviendo a escuchar…");schedule(token)}else if(!failed)status("No se recibió una frase completa.")}};
  r.start();timeout=setTimeout(()=>{if(rec===r){try{r.stop()}catch{} }},20000);
  }catch{rec=null;active=false;auto=false;$("auto").checked=false;paint();status("No se pudo iniciar el reconocimiento. Usá texto o controles manuales.")}
  }
@@ -67,7 +95,7 @@ function create({mode,dispatch,dictate,converse,confirmIds=[],onStop}){
  $("typed").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submit").click()}});
  if(!Recognition){status("Reconocimiento no disponible en este navegador. Probá por texto.");$("auto").disabled=true}
  let supportsLocal=false;try{supportsLocal=!!Recognition&&"processLocally"in Recognition.prototype}catch{}$("local").disabled=!supportsLocal;
- document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});window.addEventListener("pagehide",stop);paint();return {stop,say,process,get busy(){return busy||active}};
+ document.addEventListener("visibilitychange",()=>{if(!visible())stop()});window.addEventListener("pagehide",stop);paint();return {stop,say,process,prepareImmersive(){if(!Recognition||!consent.checked){status("Habilitá el micrófono y concedé permiso antes de entrar en VR.");return false}auto=true;retries=0;$("auto").checked=true;if(!active&&!busy)listen();return true},get busy(){return busy||active},get listening(){return active}};
 }
 window.ACSAVoice=Object.freeze({create,parseVoice,localVoices,chooseVoice,setPreference,preference,speakMentor,cancelSpeech});
 })();
