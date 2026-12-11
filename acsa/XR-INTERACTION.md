@@ -1,0 +1,5 @@
+# ACSA XR 2.0 E3 — Interacción
+Panel de acciones dentro de la escena WebXR VR. Inicio, pausa y salida del caso, acciones por región/equipo, estado del motor compartido. Mirada 1,5 s para objeto, 2 s para acción, o select de controlador/mano. Control simulado de sangrado exige confirmación separada.
+Bolso, radio y desfibrilador pueden desplazarse mediante selección mantenida durante 400 ms en controladores o pinza nativa WebXR. Desplazamiento limitado a 0,85 m por agarre, se restaura al salir de XR. No hay físicas de colisión, ni calificación del movimiento, ni detección de manos en teléfonos sin soporte XR. No se ejecuta tratamiento al mover equipo. AR conserva su panel táctil.
+Referencias técnicas: https://immersive-web.github.io/webxr-samples/ ; https://threejs.org/docs/#api/en/renderers/webxr/WebXRManager
+Pendiente: probar en navegador y hardware; integrar física de colisiones y gestos clínicos específicos tras validación.

@@ -1,0 +1,21 @@
+// Shared interaction rules. Moving equipment never invokes a clinical action.
+export const GRABBABLE=Object.freeze(["bag","radio","defib"]);
+export function actionAvailable(s,id,equipmentActions){
+ if(id==="case_start")return ["ready","paused"].includes(s.phase);
+ if(id==="case_pause")return s.phase==="running";
+ if(id==="case_exit"||id==="case_menu")return true;
+ if(s.phase!=="running"||(id==="control"&&!s.bleeding))return false;
+ const target=equipmentActions[id];return !target||!!s.equipment?.[target[0]]!==target[1];
+}
+export function menuRow(uvY,count){
+ if(!Number.isFinite(uvY)||count<1)return -1;
+ const y=(1-uvY)*512;
+ const i=Math.floor((y-112)/62);
+ return y>=112&&i>=0&&i<count&&y<112+i*62+54?i:-1;
+}
+export function dwellStep(state,id,time,threshold){
+ if(!id)return {id:null,since:time,fired:false,activate:false};
+ if(id!==state.id)return {id,since:time,fired:false,activate:false};
+ const activate=!state.fired&&time-state.since>=threshold;
+ return {id,since:state.since,fired:state.fired||activate,activate};
+}
