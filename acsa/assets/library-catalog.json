@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "updated": "2026-12-11",
   "resources": [
     {
@@ -1016,6 +1016,391 @@
       ],
       "url": "https://medlineplus.gov/medwords/",
       "description": "Raíces, prefijos, sufijos y ejercicios en inglés.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-evaluacion-clinica",
+      "title": "Evaluación clínica y semiología",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        3
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades",
+        "PRU"
+      ],
+      "url": "./assets/biblioteca/evaluacion-clinica.pdf",
+      "description": "Reconocer amenazas vitales, obtener antecedentes y comunicar hallazgos.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-urgencias-respiratorias",
+      "title": "Emergencias respiratorias",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        6
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/urgencias-respiratorias.pdf",
+      "description": "Diferenciar alteración de ventilación, oxigenación y perfusión; reconocer deterioro.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-urgencias-cardiovasculares",
+      "title": "Emergencias cardiovasculares y dolor torácico",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        5
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/urgencias-cardiovasculares.pdf",
+      "description": "Reconocer patrones de alarma e interpretar la información inicial sin cierre diagnóstico prematuro.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-urgencias-neurologicas",
+      "title": "Emergencias neurológicas",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        6
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/urgencias-neurologicas.pdf",
+      "description": "Reconocer cambios de conciencia, sospecha de ACV y convulsiones.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-urgencias-metabolicas",
+      "title": "Emergencias metabólicas y endocrinas",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        6
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/urgencias-metabolicas.pdf",
+      "description": "Relacionar glucosa, equilibrio hídrico, temperatura y alteraciones de conciencia.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-urgencias-toxicologicas",
+      "title": "Emergencias toxicológicas",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        6
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/urgencias-toxicologicas.pdf",
+      "description": "Reconocer exposición, proteger al respondiente y comunicar información relevante.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-farmacologia-clinica",
+      "title": "Farmacología aplicada a urgencias",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        8
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/farmacologia-clinica.pdf",
+      "description": "Comprender indicación, seguridad, efectos y límites de competencia.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-razonamiento-clinico",
+      "title": "Razonamiento clínico y casos integradores",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; pendiente de revisión docente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        12
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/razonamiento-clinico.pdf",
+      "description": "Construir hipótesis, priorizar riesgos y reconocer sesgos cognitivos.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "bec-presentaciones",
+      "title": "Presentaciones BEC: ABCDE, SAMPLE y síndromes agudos",
+      "author": "OMS / CICR / IFEM",
+      "format": "PDF y presentaciones",
+      "language": "ES",
+      "edition": "2023; consultar actualizaciones",
+      "rights": "referencia",
+      "license": "Fuente externa; revisar derechos y vigencia por elemento. No redistribuir.",
+      "modules": [
+        3,
+        6,
+        12
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "https://www.who.int/es/publications/i/item/9789241513081",
+      "description": "Material oficial de evaluación, dificultad respiratoria, shock y estado mental alterado.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "bec-occ",
+      "title": "Presentaciones y materiales de atención básica de emergencia",
+      "author": "Open Critical Care / OMS",
+      "format": "Biblioteca",
+      "language": "ES/EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; revisar derechos y vigencia por elemento. No redistribuir.",
+      "modules": [
+        3,
+        6,
+        12
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "https://opencriticalcare.org/resources/atencion-basica-de-emergencia-abordaje-de-lesionados-y-enfermos-agudos/",
+      "description": "Biblioteca complementaria BEC.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "occ-equipos",
+      "title": "Equipos respiratorios: capacitación técnica",
+      "author": "OMS / Open Critical Care",
+      "format": "Videos y tutoriales",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; revisar derechos y vigencia por elemento. No redistribuir.",
+      "modules": [
+        4,
+        6,
+        8
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "https://opencriticalcare.org/resources/?author=who",
+      "description": "Tutoriales de oxímetros, monitores y equipos de oxigenoterapia.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "mlp-coronaria",
+      "title": "Enfermedad de la arteria coronaria",
+      "author": "MedlinePlus / NLM",
+      "format": "Video explicativo",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; revisar derechos y vigencia por elemento. No redistribuir.",
+      "modules": [
+        5,
+        6
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "https://medlineplus.gov/spanish/ency/anatomyvideos/000037.htm",
+      "description": "Animación sobre enfermedad coronaria.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "mlp-acv",
+      "title": "Accidente cerebrovascular",
+      "author": "MedlinePlus / NLM",
+      "format": "Video explicativo",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; revisar derechos y vigencia por elemento. No redistribuir.",
+      "modules": [
+        6
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "https://medlineplus.gov/spanish/ency/anatomyvideos/000123.htm",
+      "description": "Animación sobre mecanismos del ACV.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "mlp-ateroesclerosis",
+      "title": "Ateroesclerosis",
+      "author": "MedlinePlus / NLM",
+      "format": "Video explicativo",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; revisar derechos y vigencia por elemento. No redistribuir.",
+      "modules": [
+        5
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "https://medlineplus.gov/spanish/ency/anatomyvideos/000006.htm",
+      "description": "Animación sobre placas y flujo arterial.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "mlp-infarto",
+      "title": "Ataque al corazón: recursos y video de ECG",
+      "author": "MedlinePlus / NLM",
+      "format": "Videos y biblioteca",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; revisar derechos y vigencia por elemento. No redistribuir.",
+      "modules": [
+        5,
+        6
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "https://medlineplus.gov/spanish/heartattack.html",
+      "description": "Información, recursos y enlace a demostración de ECG.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "posadas-antidotos",
+      "title": "Guía de antídotos y tratamiento en intoxicaciones",
+      "author": "Hospital Nacional Posadas",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; revisar derechos y vigencia por elemento. No redistribuir.",
+      "modules": [
+        6,
+        8
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "https://www.argentina.gob.ar/node/301298",
+      "description": "Bibliografía toxicológica argentina para profesionales.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "posadas-cni",
+      "title": "Centro Nacional de Intoxicaciones",
+      "author": "Hospital Nacional Posadas",
+      "format": "Biblioteca",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; revisar derechos y vigencia por elemento. No redistribuir.",
+      "modules": [
+        6,
+        8
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "Especialidades"
+      ],
+      "url": "https://www.argentina.gob.ar/salud/hospital-nacional-posadas/intoxicaciones",
+      "description": "Recursos institucionales y contacto especializado.",
       "clinicalReview": "pending",
       "hosting": "external",
       "reviewed": "2026-12-11"
