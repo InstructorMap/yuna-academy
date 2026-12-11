@@ -1,0 +1,5 @@
+# Visual 2 — clinical asset adapter
+Paciente Daniel — https://www.innerscene.com/tools/library/3d-parts/daniel-3d-person-lying-flat-820f78f4 (CC0)
+Cilindro de oxígeno — https://mint.gg/free-3d-models/medical-oxygen-cylinder (CC0)
+Desfibrilador portátil — https://mint.gg/free-3d-models/portable-medical-defibrillator (CC0)
+Daniel is a static dressed supine mesh (~39k triangles, 8.2 MB), no rig. Approximate vertex breathing from synthetic RR; orientation and hotspots need device verification. Imported GLBs not available in this tool environment; browser CORS and render not tested. Loader attempts sequential downloads, with size, timeout, embedded-resource checks, local-file alternative and native fallback. Equipment inspection only, not treatment. Original engine unchanged; stretcher, bag and radio native details improved. No new licenses.
