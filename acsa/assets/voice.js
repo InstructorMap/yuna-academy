@@ -31,7 +31,7 @@ let currentSpeech=null;
 function cancelSpeech(){const job=currentSpeech;if(job)job.finish("cancelled");window.speechSynthesis?.cancel()}
 function speakMentor(message,who="apollo"){return new Promise(resolve=>{const synth=window.speechSynthesis,voice=chooseVoice(who),p=profiles[who];if(!synth||!window.SpeechSynthesisUtterance||!voice||!p){resolve("unavailable");return}cancelSpeech();const u=new SpeechSynthesisUtterance(String(message));u.voice=voice;u.lang=voice.lang;u.rate=p.rate;u.pitch=p.pitch;let done=false,timer=0;const job={finish};currentSpeech=job;
 function finish(result){if(done)return;done=true;clearTimeout(timer);if(currentSpeech===job)currentSpeech=null;voiceEvent(who,"end",{result});resolve(result)}
-u.onstart=()=>{if(!done)voiceEvent(who,"start")};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{synth.speak(u)}catch{finish("error")}})}
+u.onstart=()=>{if(!done)voiceEvent(who,"start",{text:String(message),rate:u.rate})};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{synth.speak(u)}catch{finish("error")}})}
 
 function create({mode,dispatch,dictate,converse,confirmIds=[],onStop}){
  const root=document.querySelector("[data-voice-panel]");if(!root)return null;

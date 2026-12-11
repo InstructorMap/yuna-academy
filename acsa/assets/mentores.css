@@ -18,3 +18,6 @@
 
 /* E9: prevent cropped faces and preserve the original art on narrow displays. */
 .mentor-person{align-self:center}.mentor-portrait{width:100%;margin-left:0;height:clamp(230px,31vw,465px)}.mentor-person.is-active .mentor-portrait{transform:scale(1.015)}.mentor-technical>details{margin-top:10px}.mentor-technical>summary{color:#d9c396}@media(max-width:850px){.mentor-person{align-self:start}.mentor-portrait{width:100%;margin-left:0;height:clamp(150px,42vw,310px)}.mentor-pair{margin:0;gap:6px}.person-id{margin-top:-16px}.person-id small{font-size:10px}}
+
+/* 9.1 original portrait articulation, only while speech is active */
+.mentor-portrait .mentor-face-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;mask-image:linear-gradient(90deg,transparent 0%,#000 11%,#000 89%,transparent 100%)}.mentor-face-canvas[hidden]{display:none!important}.has-face-animation .mentor-portrait img{visibility:hidden}.mentor-person.has-face-animation .mentor-portrait{animation:mentor-breathe 3.4s ease-in-out infinite;transform-origin:50% 86%}@keyframes mentor-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.009)}}@media(prefers-reduced-motion:reduce){.mentor-person.has-face-animation .mentor-portrait{animation:none}}
