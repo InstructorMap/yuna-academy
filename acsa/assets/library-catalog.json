@@ -1,0 +1,664 @@
+{
+  "version": 1,
+  "updated": "2026-12-11",
+  "resources": [
+    {
+      "id": "bec-es",
+      "title": "Atención básica de emergencia",
+      "author": "OMS / CICR / IFEM",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "2018 + actualización",
+      "rights": "referencia",
+      "license": "Licencia y actualizaciones en fuente; no alojar sin permiso.",
+      "modules": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        11
+      ],
+      "courses": [
+        "PRU",
+        "TECC"
+      ],
+      "url": "https://www.who.int/es/publications/i/item/9789241513081",
+      "description": "Evaluación inicial, cuadros agudos y trauma.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "bec-course",
+      "title": "Curso BEC",
+      "author": "OMS",
+      "format": "Curso y videos",
+      "language": "ES/EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Enlace externo; condiciones de la plataforma.",
+      "modules": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        11
+      ],
+      "courses": [
+        "PRU"
+      ],
+      "url": "https://www.who.int/es/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care/bec",
+      "description": "Materiales de estudio y formación clínica.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "who-ems",
+      "title": "Guía operativa de sistemas de ambulancias",
+      "author": "OMS",
+      "format": "PDF",
+      "language": "EN",
+      "edition": "2025",
+      "rights": "referencia",
+      "license": "CC BY-NC-SA 3.0 IGO; permiso comercial requerido.",
+      "modules": [
+        1,
+        10,
+        11
+      ],
+      "courses": [
+        "ROE",
+        "PRU"
+      ],
+      "url": "https://www.who.int/publications/9789240114067",
+      "description": "Despacho, regulación médica y atención prehospitalaria.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "who-pocket",
+      "title": "Referencia de bolsillo prehospitalaria",
+      "author": "OMS",
+      "format": "PDF",
+      "language": "EN",
+      "edition": "2026",
+      "rights": "referencia",
+      "license": "Consultar licencia de publicación.",
+      "modules": [
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        11
+      ],
+      "courses": [
+        "PRU",
+        "TECC"
+      ],
+      "url": "https://www.who.int/publications/b/82620",
+      "description": "Referencia clínica para proveedores.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "who-toolkit",
+      "title": "Prehospital Toolkit",
+      "author": "OMS",
+      "format": "Biblioteca",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Enlace externo; verificar cada recurso.",
+      "modules": [
+        1,
+        3,
+        4,
+        7,
+        10,
+        11
+      ],
+      "courses": [
+        "PRU",
+        "ROE"
+      ],
+      "url": "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care/prehospital-toolkit",
+      "description": "Primer respondiente comunitario y sistemas prehospitalarios.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "openrn-pharm",
+      "title": "Nursing Pharmacology, 2.ª ed.",
+      "author": "Open RN / WisTech Open",
+      "format": "PDF",
+      "language": "EN",
+      "edition": "2023",
+      "rights": "adaptable",
+      "license": "CC BY 4.0; atribución y excepciones por elemento.",
+      "modules": [
+        2,
+        6,
+        8
+      ],
+      "courses": [
+        "Especialidades"
+      ],
+      "url": "https://wtcs.pressbooks.pub/pharmacology2e/front-matter/introduction/",
+      "description": "Farmacología y seguridad de medicamentos.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "openrn-skills",
+      "title": "Nursing Skills, 2.ª ed.",
+      "author": "Open RN",
+      "format": "PDF y tutoriales",
+      "language": "EN",
+      "edition": "2023",
+      "rights": "adaptable",
+      "license": "CC BY 4.0 del libro; revisar licencias de videos y terceros.",
+      "modules": [
+        1,
+        3,
+        4,
+        8
+      ],
+      "courses": [
+        "PRU",
+        "Especialidades"
+      ],
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK596735/",
+      "description": "Valoración física y habilidades clínicas.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "openstax",
+      "title": "Anatomy and Physiology 2e",
+      "author": "OpenStax",
+      "format": "PDF",
+      "language": "EN",
+      "edition": "2.ª ed.",
+      "rights": "referencia",
+      "license": "CC BY-NC-SA 4.0; permiso para adaptación comercial.",
+      "modules": [
+        2,
+        5
+      ],
+      "courses": [
+        "Ciencias básicas"
+      ],
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/preface",
+      "description": "Anatomía, tejidos, fisiología y sistemas.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "servier",
+      "title": "Servier Medical Art",
+      "author": "Servier",
+      "format": "Ilustraciones",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "adaptable",
+      "license": "CC BY 4.0 de ilustraciones; atribución obligatoria.",
+      "modules": [
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "Especialidades"
+      ],
+      "url": "https://smart.servier.com/",
+      "description": "Ilustraciones para manuales originales.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "aha-alg",
+      "title": "Algoritmos de reanimación 2025",
+      "author": "AHA",
+      "format": "PDF",
+      "language": "EN",
+      "edition": "2025",
+      "rights": "referencia",
+      "license": "Copyright AHA; enlace oficial únicamente.",
+      "modules": [
+        4,
+        5,
+        8,
+        9
+      ],
+      "courses": [
+        "PRU",
+        "TECC"
+      ],
+      "url": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/algorithms",
+      "description": "Algoritmos de SVB, SVA y pediatría.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "aha-es",
+      "title": "Aspectos destacados de guías RCP y ACE",
+      "author": "AHA",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "2025",
+      "rights": "referencia",
+      "license": "Copyright AHA; enlace oficial únicamente.",
+      "modules": [
+        4,
+        5,
+        8,
+        9
+      ],
+      "courses": [
+        "PRU"
+      ],
+      "url": "https://www.heart.org/-/media/CPR-Files/2025-documents-for-cpr-heart-edits-posting/Resuscitation-Science/JN1582_ESXM_Hghlghts_2025ECCGuidelines_Final_251022.pdf",
+      "description": "Resumen oficial en español.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "phtls",
+      "title": "PHTLS, 10.ª ed.",
+      "author": "NAEMT",
+      "format": "Bibliografía",
+      "language": "ES/EN",
+      "edition": "10.ª ed.",
+      "rights": "editorial",
+      "license": "Manual comercial; consultar editorial.",
+      "modules": [
+        3,
+        4,
+        7
+      ],
+      "courses": [
+        "PRU",
+        "TECC"
+      ],
+      "url": "https://www.naemt.org/education/trauma-education/phtls",
+      "description": "Trauma prehospitalario.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "amls",
+      "title": "AMLS, 4.ª ed.",
+      "author": "NAEMT",
+      "format": "Bibliografía",
+      "language": "ES/EN",
+      "edition": "4.ª ed.",
+      "rights": "editorial",
+      "license": "Manual comercial; consultar editorial.",
+      "modules": [
+        3,
+        6,
+        8
+      ],
+      "courses": [
+        "Especialidades"
+      ],
+      "url": "https://www.naemt.org/education/medical-education/amls",
+      "description": "Emergencias médicas y razonamiento.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "atls",
+      "title": "ATLS, 11.ª ed.",
+      "author": "ACS",
+      "format": "Bibliografía",
+      "language": "ES/EN",
+      "edition": "11.ª ed.",
+      "rights": "editorial",
+      "license": "Manual comercial; consultar editorial.",
+      "modules": [
+        3,
+        7,
+        9
+      ],
+      "courses": [
+        "TECC",
+        "Especialidades"
+      ],
+      "url": "https://www.facs.org/quality-programs/trauma/education/advanced-trauma-life-support/atls-11/",
+      "description": "Atención inicial hospitalaria del trauma.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "tecc",
+      "title": "Guías TECC para respondientes",
+      "author": "C-TECC",
+      "format": "PDF",
+      "language": "EN",
+      "edition": "2024",
+      "rights": "referencia",
+      "license": "Copyright C-TECC; solo enlace hasta verificar permiso.",
+      "modules": [
+        1,
+        3,
+        7,
+        10
+      ],
+      "courses": [
+        "TECC",
+        "PRU"
+      ],
+      "url": "https://www.c-tecc.org/news/guidelines-2024",
+      "description": "Referencia sanitaria para contextos de riesgo.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "tecc-naemt",
+      "title": "TECC, 3.ª ed.",
+      "author": "NAEMT",
+      "format": "Bibliografía",
+      "language": "ES/EN",
+      "edition": "3.ª ed.",
+      "rights": "editorial",
+      "license": "Programa comercial; no implica acreditación NAEMT.",
+      "modules": [
+        7,
+        10
+      ],
+      "courses": [
+        "TECC"
+      ],
+      "url": "https://www.naemt.org/education/trauma-education/tecc",
+      "description": "Programa de referencia para medicina táctica civil.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "stb",
+      "title": "STOP THE BLEED: curso en línea",
+      "author": "ACS",
+      "format": "Curso y videos",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Uso según condiciones ACS; no descargar ni reetiquetar.",
+      "modules": [
+        4,
+        7
+      ],
+      "courses": [
+        "PRU",
+        "TECC"
+      ],
+      "url": "https://www.stopthebleed.org/get-trained/online-course/",
+      "description": "Educación sobre control de hemorragias.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "ifrc",
+      "title": "Guías internacionales de primeros auxilios",
+      "author": "IFRC",
+      "format": "PDF",
+      "language": "EN",
+      "edition": "2025 / publicado 2026",
+      "rights": "referencia",
+      "license": "Enlace oficial; verificar permiso comercial.",
+      "modules": [
+        1,
+        4,
+        6,
+        7,
+        9,
+        10
+      ],
+      "courses": [
+        "PRU"
+      ],
+      "url": "https://www.ifrc.org/document/ifrc-international-first-aid-resuscitation-and-education-guidelines-2025",
+      "description": "Primeros auxilios, reanimación y educación.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "msf",
+      "title": "Guía clínica y terapéutica",
+      "author": "Médicos Sin Fronteras",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Actualización 2026",
+      "rights": "referencia",
+      "license": "Enlace oficial; consultar derechos de reutilización.",
+      "modules": [
+        6,
+        8,
+        9
+      ],
+      "courses": [
+        "Especialidades"
+      ],
+      "url": "https://medicalguidelines.msf.org/es/viewport/CG/spanish/guia-clinica-y-terapeutica-23430860.html",
+      "description": "Medicina clínica y urgencias.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "ghm-shock",
+      "title": "Recognize Shock — Emergency Care Series",
+      "author": "Global Health Media Project",
+      "format": "Video explicativo",
+      "language": "EN",
+      "edition": "2026",
+      "rights": "referencia",
+      "license": "Reproducir en fuente oficial; no descargar.",
+      "modules": [
+        3,
+        6,
+        7
+      ],
+      "courses": [
+        "PRU",
+        "TECC"
+      ],
+      "url": "https://www.youtube.com/watch?v=_PrnFvvHDjY",
+      "description": "Reconocimiento de signos de shock.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "ghm",
+      "title": "Biblioteca de videos clínicos",
+      "author": "Global Health Media Project",
+      "format": "Videos y tutoriales",
+      "language": "Multilingüe",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Verificar idioma y condiciones por video.",
+      "modules": [
+        3,
+        4,
+        6,
+        7,
+        9
+      ],
+      "courses": [
+        "PRU",
+        "Especialidades"
+      ],
+      "url": "https://globalhealthmedia.org/video/",
+      "description": "Colecciones de educación sanitaria.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "iaru",
+      "title": "Guía de telecomunicaciones de emergencia",
+      "author": "IARU Región 2",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Enlace al PDF oficial; verificar derechos.",
+      "modules": [
+        10,
+        11
+      ],
+      "courses": [
+        "ROE"
+      ],
+      "url": "https://www.iaru-r2.org/en-el-aire/comunicaciones-de-emergencia/guia-de-telecomunicaciones-de-emergencia/",
+      "description": "Comunicaciones y coordinación.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "enacom",
+      "title": "Reglamento general de radioaficionados",
+      "author": "ENACOM",
+      "format": "Normativa",
+      "language": "ES",
+      "edition": "2017",
+      "rights": "referencia",
+      "license": "Normativa oficial; leer junto a modificaciones.",
+      "modules": [
+        1,
+        11
+      ],
+      "courses": [
+        "ROE"
+      ],
+      "url": "https://www.argentina.gob.ar/normativa/nacional/norma-286986",
+      "description": "Marco argentino de radioaficionados.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "enacom-2024",
+      "title": "Modificación al reglamento de radioaficionados",
+      "author": "ENACOM",
+      "format": "Normativa",
+      "language": "ES",
+      "edition": "2024",
+      "rights": "referencia",
+      "license": "Normativa oficial; revisar vigencia y alcance.",
+      "modules": [
+        1,
+        11
+      ],
+      "courses": [
+        "ROE"
+      ],
+      "url": "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-1186-2024-406719/texto",
+      "description": "Actualización normativa argentina.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "fema-ics",
+      "title": "ICS Resource Center",
+      "author": "FEMA",
+      "format": "Biblioteca",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Revisar condiciones de cada material.",
+      "modules": [
+        10,
+        11
+      ],
+      "courses": [
+        "ROE",
+        "PRU",
+        "Rescate"
+      ],
+      "url": "https://training.fema.gov/emiweb/is/icsresource/trainingmaterials/",
+      "description": "Comando de incidentes y coordinación.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "fema-cert",
+      "title": "CERT y sistema de comando de incidentes",
+      "author": "FEMA",
+      "format": "Curso",
+      "language": "ES/EN",
+      "edition": "IS-315.A",
+      "rights": "referencia",
+      "license": "Enlace oficial; no equivale a certificación ACSA.",
+      "modules": [
+        10,
+        11
+      ],
+      "courses": [
+        "PRU",
+        "ROE",
+        "Rescate"
+      ],
+      "url": "https://training.fema.gov/programs/independent-study/courseoverview.aspx?code=IS-315.a&lang=es",
+      "description": "Respuesta comunitaria y organización.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    },
+    {
+      "id": "triage",
+      "title": "Herramientas de triage",
+      "author": "OMS",
+      "format": "Biblioteca",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Verificar licencia y versión por recurso.",
+      "modules": [
+        3,
+        9,
+        10
+      ],
+      "courses": [
+        "PRU",
+        "ROE",
+        "Rescate"
+      ],
+      "url": "https://www.who.int/tools/triage",
+      "description": "Clasificación clínica y gestión de recursos.",
+      "reviewed": "2026-12-11",
+      "clinicalReview": "pending",
+      "hosting": "external"
+    }
+  ]
+}
