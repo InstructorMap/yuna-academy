@@ -31,7 +31,7 @@ let currentSpeech=null;
 function cancelSpeech(){const job=currentSpeech;if(job)job.finish("cancelled");window.speechSynthesis?.cancel()}
 function speakMentor(message,who="apollo"){return new Promise(resolve=>{const synth=window.speechSynthesis,voice=chooseVoice(who),p=profiles[who];if(!synth||!window.SpeechSynthesisUtterance||!voice||!p){resolve("unavailable");return}cancelSpeech();const u=new SpeechSynthesisUtterance(String(message));u.voice=voice;u.lang=voice.lang;u.rate=p.rate;u.pitch=p.pitch;let done=false,timer=0;const job={finish};currentSpeech=job;
 function finish(result){if(done)return;done=true;clearTimeout(timer);if(currentSpeech===job)currentSpeech=null;voiceEvent(who,"end",{result});resolve(result)}
-u.onstart=()=>voiceEvent(who,"start");u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{synth.speak(u)}catch{finish("error")}})}
+u.onstart=()=>{if(!done)voiceEvent(who,"start")};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{synth.speak(u)}catch{finish("error")}})}
 
 function create({mode,dispatch,dictate,converse,confirmIds=[],onStop}){
  const root=document.querySelector("[data-voice-panel]");if(!root)return null;
@@ -46,7 +46,7 @@ function create({mode,dispatch,dictate,converse,confirmIds=[],onStop}){
  if(p.kind==="cancel"){stop();return}
  if(p.kind==="confirm"){if(!pending){status("No hay una orden pendiente.");return}const id=pending;pending=null;result=await dispatch(id,context)}
  else if(pending){pending=null;status("Orden anterior cancelada. Repetí la nueva orden.");return}
- else if(p.kind==="command"){if(confirmIds.includes(p.id)){pending=p.id;status("Confirmá la orden diciendo «confirmar» o «cancelar».");await say("Confirmá la orden o decí cancelar.");return}result=await dispatch(p.id,context)}
+ else if(p.kind==="command"){if(confirmIds.includes(p.id)){pending=p.id;status("Confirmá la orden diciendo o escribiendo «confirmar» o «cancelar».");if(source==="voice")await say("Confirmá la orden o decí cancelar.");return}result=await dispatch(p.id,context)}
  else if(p.kind==="dictate"){result=await dictate(p.text,context)}
  else if(p.kind==="conversation"&&converse){result=await converse(p.text,p.target,context)}
  else{status("Orden no reconocida. No se modificó el caso. Consultá la lista de comandos.");return}

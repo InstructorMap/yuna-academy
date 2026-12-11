@@ -13,3 +13,6 @@ body{background:radial-gradient(ellipse at 80% 0%,#12364c 0%,transparent 43%),#0
 
 /* E8 spatial controls */
 .xr-session-tools{margin:12px 0;padding:10px 12px;border:1px solid #42647b;border-radius:10px;background:#071b2b}.xr-session-tools strong{color:#efd197}.xr-session-tools label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.xr-session-tools .room-tools{justify-content:flex-start;align-items:center}.xr-session-tools select{min-height:40px}.xr-session-tools [role=status]{margin:4px 0;overflow-wrap:anywhere}
+
+/* E9: student navigation and debrief */
+.case-nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.case-nav a{color:#f2d6a1;text-decoration:none;border:1px solid #5e788b;background:#071b2b;padding:8px 12px;border-radius:7px;font-size:12px}.case-nav a:focus-visible{outline:2px solid #e4c58c}#case-scene,#case-monitor,#case-conversation,#case-record,#case-review{scroll-margin-top:116px}#case-review[hidden]{display:none}#case-review h3{color:#efd197}#case-review li{margin:6px 0}.technical-panel summary{cursor:pointer;font-weight:700;color:#b9cde0}.technical-panel p{margin-top:12px}.voice-dock:not([open]){padding:12px}@media(max-width:480px){.case-nav a{flex:1;text-align:center;padding:8px 4px;min-width:68px}.toolbar{position:static}#case-scene,#case-monitor,#case-conversation,#case-record,#case-review{scroll-margin-top:12px}}

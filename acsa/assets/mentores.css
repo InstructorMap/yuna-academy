@@ -15,3 +15,6 @@
 @keyframes mentor-speech-line{0%,100%{width:16%;opacity:.7}50%{width:57%;opacity:1}}
 @media(max-width:850px){.mentor-pair{align-items:start}.mentor-person.is-active .person-caption{display:none}}
 @media(prefers-reduced-motion:reduce){.mentor-person.is-speaking .person-line i{animation:none}.mentor-portrait img{transition:none}}
+
+/* E9: prevent cropped faces and preserve the original art on narrow displays. */
+.mentor-person{align-self:center}.mentor-portrait{width:100%;margin-left:0;height:clamp(230px,31vw,465px)}.mentor-person.is-active .mentor-portrait{transform:scale(1.015)}.mentor-technical>details{margin-top:10px}.mentor-technical>summary{color:#d9c396}@media(max-width:850px){.mentor-person{align-self:start}.mentor-portrait{width:100%;margin-left:0;height:clamp(150px,42vw,310px)}.mentor-pair{margin:0;gap:6px}.person-id{margin-top:-16px}.person-id small{font-size:10px}}
