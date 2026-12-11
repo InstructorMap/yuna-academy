@@ -1,0 +1,29 @@
+// ACSA E7: deterministic, fictional scenario dialogue. Not a medical decision system.
+const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+export function patientReply(question,s,v){
+ const q=norm(question),stress=Number(s.stress)||0;
+ if(s.phase!=="running")return {topic:"inactive",text:"El paciente del caso solo responde mientras la simulación está en curso."};
+ if(/nombre|como te llamas|identidad/.test(q))return {topic:"identity",text:"Me llamo Daniel. Soy el paciente ficticio de este escenario."};
+ if(/alerg|medic|antecedent|enfermed|comi|beb|ultima comida/.test(q))return {topic:"unknown-history",text:"No tengo ese dato registrado en este escenario. Anotalo como información pendiente."};
+ if(/respir|aire|ahog|falta de aire/.test(q))return {topic:"breathing",text:stress>.55?"Me cuesta más respirar y estoy muy cansado.":stress>.2?"Estoy respirando rápido y me siento agitado.":"Estoy agitado, pero puedo hablar."};
+ if(/mare|desmay|debil|siento|sentis|sentir|como estas|como te va/.test(q))return {topic:"general",text:stress>.55?"Estoy muy débil y mareado; me cuesta concentrarme.":stress>.2?"Estoy mareado y preocupado.":"Estoy consciente, nervioso y me duele la pierna."};
+ if(/dolor|duele|lastim|pierna|herida|sangr/.test(q))return {topic:"injury",text:s.bleeding?"Me duele la pierna y veo que sigue sangrando.":"Me sigue doliendo la pierna; parece que el sangrado externo ya no continúa."};
+ if(/paso|accidente|ocurr|mecanismo|cuando/.test(q))return {topic:"mechanism",text:"Me lastimé la pierna. El mecanismo exacto y el momento previo al caso no están definidos."};
+ if(/conciencia|escucha|responde|orienta/.test(q))return {topic:"awareness",text:stress>.55?"Te escucho, pero me cuesta concentrarme.":"Sí, te escucho."};
+ return {topic:"unspecified",text:"No tengo una respuesta definida para esa pregunta. Podés preguntar por dolor, respiración, mareos, antecedentes o lo que ocurrió."};
+}
+export function mentorReply(question,s,v,who,history=[]){
+ const q=norm(question),eq=s.equipment||{},last=[...(s.events||[])].reverse().find(e=>!["inicio","fin","dialogo"].includes(e.action));
+ const topics=[
+ [/oxigen|satur|respir|ventil|torax/,"resp","El sistema de oxígeno virtual está "+(eq.oxygen?"conectado":"desconectado")+". La saturación sintética actual es "+v.spo2+"%.","¿Qué observaciones respiratorias respaldan tu interpretación?","¿Qué limitaciones tiene este valor aislado y cómo comprobarías la tendencia?"],
+ [/sangr|hemorrag|herida|shock|perfus/,"bleed","El evento de sangrado externo está "+(s.bleeding?"activo":"controlado")+".","¿Qué hallazgo justifica tu prioridad frente a otros problemas?","¿Qué cambio esperarías observar y qué hallazgo te haría reconsiderar?"],
+ [/desfibr|descarga|ritmo/,"defib","El desfibrilador virtual está "+(eq.defib?"autocomprobado":"en reposo")+". Este caso no simula descargas.","¿Qué información del escenario necesitarías para justificar cualquier decisión sobre ese equipo?","¿Qué diferencias hay entre inspeccionar un equipo y registrar una intervención?"],
+ [/monitor|presion|frecuencia|signos|vital|taquic/,"monitor","La telemetría sintética muestra FC "+v.hr+", PA "+v.sbp+"/"+v.dbp+" y FR "+v.rr+".","¿Qué relación encontrás entre esos datos y el estado del paciente?","¿Qué tendencia o dato faltante podría modificar tu hipótesis?"],
+ [/reevalu|verific|respuesta|evoluc/,"review",last?"La última acción registrada fue: "+last.detail:"Todavía no hay una intervención registrada.","¿Qué resultado esperabas y cómo lo compararías con el registro anterior?","¿Qué harías si los datos nuevos contradicen tu expectativa?"],
+ [/diagnost|hipotes|alternativ|evidenc/,"hypothesis","El caso es ficticio y no tiene diagnóstico automático.","¿Qué hipótesis explicaría los hallazgos que ya registraste?","¿Qué hallazgo sería incompatible con esa hipótesis?"]
+ ];
+ const t=topics.find(x=>x[0].test(q))||[null,"general",last?"Última acción del caso: "+last.detail:"El caso todavía no registra intervenciones.","¿Qué prioridad elegiste y en qué observación se apoya?","¿Qué información falta para distinguir entre las alternativas?"];
+ const repeated=history.filter(h=>h.who===who&&h.topic===t[1]).length;
+ const ask=repeated%2?who==="apollo"?"Concretá un criterio observable que podría cambiar tu decisión.":"Compará tu argumento anterior con lo que observás ahora: ¿qué cambió?":t[who==="apollo"?3:4];
+ return {topic:t[1],text:t[2]+" "+ask};
+}
