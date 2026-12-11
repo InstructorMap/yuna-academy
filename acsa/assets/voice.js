@@ -18,13 +18,13 @@ function parseVoice(raw,mode){
  return {kind:"unknown"};
 }
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-function create({mode,dispatch,dictate,confirmIds=[]}){
+function create({mode,dispatch,dictate,confirmIds=[],onStop}){
  const root=document.querySelector("[data-voice-panel]");if(!root)return null;
  const $=id=>root.querySelector('[data-v="'+id+'"]'),status=t=>$("status").textContent=t;
  let rec=null,active=false,auto=false,busy=false,pending=null,epoch=0,rearm=0,timeout=0,localMode=false;
  const speakBox=$("spoken"),button=$("listen"),stopButton=$("stop"),consent=$("consent");
  function paint(){button.disabled=!Recognition||!consent.checked||active||busy;button.textContent=active?"Escuchando…":"🎙 Hablar";stopButton.disabled=!active&&!busy&&!auto&&!pending;root.dataset.listening=String(active)}
- function stop(){epoch++;auto=false;pending=null;clearTimeout(rearm);clearTimeout(timeout);$("auto").checked=false;const r=rec;rec=null;active=false;busy=false;try{r?.abort()}catch{}window.speechSynthesis?.cancel();paint();status("Voz detenida.")}
+ function stop(){epoch++;auto=false;pending=null;clearTimeout(rearm);clearTimeout(timeout);$("auto").checked=false;const r=rec;rec=null;active=false;busy=false;try{r?.abort()}catch{}window.speechSynthesis?.cancel();onStop?.();paint();status("Voz detenida.")}
  function schedule(token){if(auto&&token===epoch&&!document.hidden&&consent.checked){clearTimeout(rearm);rearm=setTimeout(()=>{if(token===epoch)listen()},350)}}
  async function process(raw){if(busy||active)return;const value=String(raw).trim().slice(0,1000);if(!value)return;const token=epoch;busy=true;speakBox.textContent=value;paint();
  try{const p=parseVoice(value,mode);let result;
