@@ -31,3 +31,18 @@
 @media(max-width:870px){.acsa-christmas-premium .hero:after{background:radial-gradient(ellipse at 80% 0%,#ffd38d2c,transparent 42%),linear-gradient(90deg,#031c34f5,#06233b9c 75%,#04203975)}}
 @media(max-width:600px){.acsa-festive-garland{height:40px;background-size:190px 43px}.acsa-festive-corner{height:53px;background-size:205px 46px;width:34%}.acsa-christmas-premium .hero-grid{padding-top:43px}.acsa-christmas-premium .season-strip{gap:6px 10px;padding:12px 4%;font-size:13px}.acsa-christmas-premium .season-strip strong{font-size:14px;width:100%}.acsa-christmas-premium .season-strip a{padding:7px 10px}.acsa-snow-bank{height:70px}.acsa-festive-sprig{width:62px;height:25px;background-size:120px 27px}.acsa-festive-footer{height:38px;background-size:190px 43px}}
 @media(prefers-reduced-motion:reduce){.acsa-snow-screen{display:none!important}.acsa-festive-garland:after{animation:none!important}}
+
+/* Final Christmas accents: preserve the original logo and hide motion on request. */
+.acsa-christmas-premium .brand{position:relative}
+.acsa-santa-hat{position:absolute;left:3.9%;top:-12%;width:11.5%;aspect-ratio:100/80;background:url("./santa-hat.svg") center/contain no-repeat;pointer-events:none;z-index:2;transform-origin:46% 75%;filter:drop-shadow(0 1px 1px #09274833);animation:acsa-hat-settle 1.4s .65s cubic-bezier(.2,.85,.3,1) both}
+@keyframes acsa-hat-settle{0%{opacity:0;transform:translateY(-8px) rotate(-12deg)}60%{opacity:1;transform:translateY(1px) rotate(3deg)}100%{opacity:1;transform:none}}
+.acsa-santa-flight{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:7;contain:layout paint}
+.acsa-santa-sled{position:absolute;width:clamp(225px,44vw,550px);aspect-ratio:690/180;right:0;top:clamp(86px,18vh,190px);background:url("./santa-sleigh.svg") center/contain no-repeat;filter:drop-shadow(0 3px 5px #061a3566);animation:acsa-sleigh-cross 35s linear infinite;will-change:transform;transform:translateX(125%)}
+.acsa-santa-trail{position:absolute;left:94%;top:28%;width:27%;height:62%;background:radial-gradient(ellipse at 0% 50%,#ffe0a060,transparent 70%);pointer-events:none}
+.acsa-santa-spark{position:absolute;left:var(--spark-x);top:var(--spark-y);width:var(--spark-size);height:var(--spark-size);background:#ffe7aa;box-shadow:0 0 6px 1px #fbd177;border-radius:50%;animation:acsa-sparkle 1.6s var(--spark-delay) ease-in-out infinite alternate}
+@keyframes acsa-sleigh-cross{0%,7%{transform:translate(140%,0) rotate(-2deg);opacity:0}8%{opacity:1}13%{transform:translate(calc(55vw - 30%),-13px) rotate(-1deg)}19%{transform:translate(calc(28vw - 62%),7px) rotate(1deg)}25%{transform:translate(calc(-42vw - 36%),-11px) rotate(-1deg)}31%{transform:translate(calc(-100vw - 120%),0) rotate(-2deg);opacity:1}32%,100%{transform:translate(calc(-100vw - 140%),0);opacity:0}}
+@keyframes acsa-sparkle{from{opacity:.25;transform:scale(.55)}to{opacity:.95;transform:scale(1.2)}}
+.acsa-season-paused .acsa-santa-flight{display:none}
+.acsa-season-paused .acsa-santa-hat{animation:none;opacity:1}
+@media(max-width:600px){.acsa-santa-sled{width:clamp(190px,59vw,300px);top:clamp(76px,15vh,155px)}.acsa-santa-hat{top:-12%}}
+@media(prefers-reduced-motion:reduce){.acsa-santa-flight{display:none!important}.acsa-santa-hat{animation:none!important;opacity:1}}
