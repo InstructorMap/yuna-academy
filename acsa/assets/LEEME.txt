@@ -1,0 +1,12 @@
+ACSA — Recursos animados v1
+
+Destino: InstructorMap/yuna-academy, main, acsa/assets/
+Subir únicamente los cinco GIF si se desea integrar al campus.
+
+apollo-escucha-analisis.gif — 16 fotogramas, 312x309, 2.24 s. Escucha, parpadeo, mirada reflexiva y gesto explicativo.
+apollo-explicacion-desafio.gif — 16 fotogramas, 315x308, 2.24 s. Habla simulada, mano abierta, énfasis con dedo y sonrisa; uniforme con ACSA/APOLLO.
+apollo-dialogo-reconocimiento.gif — 16 fotogramas, 315x308, 2.40 s. Giro de cabeza, gesto de invitación, sonrisa y parpadeo.
+apollo-invitacion.gif — 16 fotogramas, 315x308, 2.40 s. Gesto de invitación con mano abierta, sonrisa y retorno a neutral.
+apollo-sophia-equipo.gif — 16 fotogramas, 315x310, 2.40 s. Ambos mentores: mirada atenta, reflexión, cambios de mirada y sonrisa; no es animación independiente de Sophia.
+
+Los GIF originales tenían extensión .png pese a contener datos GIF; se corrigieron los nombres sin recodificar. Son bucles de concepto, no sincronización labial real. Hay variaciones del uniforme y rótulos entre secuencias; estandarizar antes de producción. SOPHIA individual pendiente. No se ha integrado en el campus.
