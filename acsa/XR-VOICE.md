@@ -1,0 +1,5 @@
+# ACSA voice pilot
+- Shared opt-in Web Speech API in Spanish Argentina; one utterance, optional automatic turn continuation after dispatcher completes. Explicit stop and pagehide/hidden stop. Recognition may be processed remotely by browser; local-only toggle where supported, no automatic fallback when local selected. No audio storage or ACSA server upload. Local TTS only when available.
+- Exact allowlisted commands, typed fallback. Confirm control/finish/reset; no mutation from unknown commands; simulated events only. Voice dictation to editable text then explicit send/save. Two mentors reply using existing rule-based prompts, no Gemini request. Not full conversational AI or wake-word listener. Real microphone/browser verification pending.
+- Visual concept remains a mockup; 3D scene not changed here. No extra licenses.
+- 12 parser assertions and syntax checks run in authoring.
