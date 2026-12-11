@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "updated": "2026-12-11",
   "resources": [
     {
@@ -1401,6 +1401,420 @@
       ],
       "url": "https://www.argentina.gob.ar/salud/hospital-nacional-posadas/intoxicaciones",
       "description": "Recursos institucionales y contacto especializado.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-svb-rcp-dea",
+      "title": "Soporte vital básico: RCP y DEA",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        4
+      ],
+      "courses": [
+        "PRU",
+        "Reanimación"
+      ],
+      "url": "./assets/biblioteca/svb-rcp-dea.pdf",
+      "description": "Reconocer el paro cardíaco adulto y organizar una respuesta temprana.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-via-aerea-ventilacion",
+      "title": "Vía aérea y ventilación básica",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        4
+      ],
+      "courses": [
+        "PRU",
+        "Reanimación"
+      ],
+      "url": "./assets/biblioteca/via-aerea-ventilacion.pdf",
+      "description": "Diferenciar ventilación, oxigenación y obstrucción; reconocer los límites del rol.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-sva-acls",
+      "title": "Soporte vital avanzado cardiovascular",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        5,
+        8
+      ],
+      "courses": [
+        "Reanimación",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/sva-acls.pdf",
+      "description": "Comprender la organización de la reanimación avanzada y los objetivos del equipo.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-ecg-clinico",
+      "title": "Electrocardiografía clínica inicial",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        5
+      ],
+      "courses": [
+        "Reanimación",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/ecg-clinico.pdf",
+      "description": "Analizar un trazado de manera sistemática y relacionarlo con el paciente.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-trauma-valoracion",
+      "title": "Evaluación del paciente traumatizado",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        3,
+        7
+      ],
+      "courses": [
+        "PRU",
+        "Trauma",
+        "TECC"
+      ],
+      "url": "./assets/biblioteca/trauma-valoracion.pdf",
+      "description": "Priorizar amenazas vitales y reevaluar al paciente sin retrasar atención definitiva.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-hemorragias",
+      "title": "Control de hemorragias externas",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        4,
+        7
+      ],
+      "courses": [
+        "PRU",
+        "Trauma",
+        "TECC"
+      ],
+      "url": "./assets/biblioteca/hemorragias.pdf",
+      "description": "Reconocer una hemorragia que amenaza la vida y utilizar medidas básicas apropiadas.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-shock-traumatico",
+      "title": "Shock y deterioro en trauma",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        6,
+        7
+      ],
+      "courses": [
+        "PRU",
+        "Trauma",
+        "TECC"
+      ],
+      "url": "./assets/biblioteca/shock-traumatico.pdf",
+      "description": "Interpretar cambios de perfusión y reconocer deterioro compensado.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-tecc-urbano",
+      "title": "Medicina táctica urbana: fundamentos sanitarios TECC",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        1,
+        7,
+        10
+      ],
+      "courses": [
+        "TECC",
+        "PRU",
+        "Trauma"
+      ],
+      "url": "./assets/biblioteca/tecc-urbano.pdf",
+      "description": "Distinguir atención sanitaria civil en entornos de riesgo y sus límites de competencia.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-primer-respondiente-urbano",
+      "title": "Primer Respondiente Urbano: atención inicial",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        1,
+        3,
+        4,
+        7,
+        11
+      ],
+      "courses": [
+        "PRU"
+      ],
+      "url": "./assets/biblioteca/primer-respondiente-urbano.pdf",
+      "description": "Organizar una respuesta segura y proporcionada hasta la llegada de personal especializado.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-reanimacion-equipo",
+      "title": "Trabajo en equipo y simulación de reanimación",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        4,
+        8,
+        12
+      ],
+      "courses": [
+        "Reanimación",
+        "PRU",
+        "Trauma"
+      ],
+      "url": "./assets/biblioteca/reanimacion-equipo.pdf",
+      "description": "Practicar roles, comunicación y evaluación con criterios observables.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "aha-bls-2025",
+      "title": "Guía de soporte vital básico adulto 2025",
+      "author": "AHA",
+      "format": "Guía web",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente oficial externa; no redistribuir sin permiso. Revisar condiciones de cada recurso.",
+      "modules": [
+        4
+      ],
+      "courses": [
+        "Reanimación",
+        "PRU"
+      ],
+      "url": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support",
+      "description": "Guía científica oficial.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "aha-als-2025",
+      "title": "Guía de soporte vital avanzado adulto 2025",
+      "author": "AHA",
+      "format": "Guía web",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente oficial externa; no redistribuir sin permiso. Revisar condiciones de cada recurso.",
+      "modules": [
+        5,
+        8
+      ],
+      "courses": [
+        "Reanimación"
+      ],
+      "url": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support",
+      "description": "Reanimación avanzada y emergencias cardiovasculares.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "aha-hands-only",
+      "title": "RCP solo con manos: videos oficiales",
+      "author": "AHA",
+      "format": "Videos y tutoriales",
+      "language": "ES/EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente oficial externa; no redistribuir sin permiso. Revisar condiciones de cada recurso.",
+      "modules": [
+        4
+      ],
+      "courses": [
+        "PRU",
+        "Reanimación"
+      ],
+      "url": "https://cpr.heart.org/en/cpr-courses-and-kits/hands-only-cpr",
+      "description": "Videos breves disponibles en español.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "aha-hispanos",
+      "title": "Recursos de RCP y DEA en español",
+      "author": "AHA",
+      "format": "Videos y biblioteca",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente oficial externa; no redistribuir sin permiso. Revisar condiciones de cada recurso.",
+      "modules": [
+        4
+      ],
+      "courses": [
+        "PRU",
+        "Reanimación"
+      ],
+      "url": "https://cpr.heart.org/en/training-programs/community-programs/community-resources/recursos-para-hispanohablantes-en-eeuu",
+      "description": "Recursos de educación comunitaria.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "aha-awareness",
+      "title": "Concientización RCP y DEA",
+      "author": "AHA",
+      "format": "Videos y biblioteca",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente oficial externa; no redistribuir sin permiso. Revisar condiciones de cada recurso.",
+      "modules": [
+        4
+      ],
+      "courses": [
+        "PRU",
+        "Reanimación"
+      ],
+      "url": "https://cpr.heart.org/en/training-programs/cpr-and-aed-awareness",
+      "description": "Material de aprendizaje comunitario.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "stb-videos",
+      "title": "Biblioteca oficial de videos ACS STOP THE BLEED",
+      "author": "ACS",
+      "format": "Videos y tutoriales",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente oficial externa; no redistribuir sin permiso. Revisar condiciones de cada recurso.",
+      "modules": [
+        4,
+        7
+      ],
+      "courses": [
+        "PRU",
+        "Trauma",
+        "TECC"
+      ],
+      "url": "https://www.stopthebleed.org/get-trained/videos/",
+      "description": "Recursos audiovisuales del programa oficial.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "occ-respiratory",
+      "title": "Capacitación en cuidados respiratorios",
+      "author": "Open Critical Care",
+      "format": "Videos y tutoriales",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente oficial externa; no redistribuir sin permiso. Revisar condiciones de cada recurso.",
+      "modules": [
+        4,
+        8
+      ],
+      "courses": [
+        "Reanimación"
+      ],
+      "url": "https://opencriticalcare.org/respiratory-care-training/",
+      "description": "Capacitación técnica y materiales de equipos respiratorios.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "utah-ecg",
+      "title": "ECG Learning Center",
+      "author": "University of Utah",
+      "format": "Biblioteca interactiva",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente oficial externa; no redistribuir sin permiso. Revisar condiciones de cada recurso.",
+      "modules": [
+        5
+      ],
+      "courses": [
+        "Reanimación",
+        "Especialidades"
+      ],
+      "url": "https://ecg.utah.edu/",
+      "description": "Lecciones y ejercicios de electrocardiografía.",
       "clinicalReview": "pending",
       "hosting": "external",
       "reviewed": "2026-12-11"
