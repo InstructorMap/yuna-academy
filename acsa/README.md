@@ -1,2 +1,2 @@
 # ACSA
-Portal independiente dentro de YUNA. No modifica rutas existentes, ni activa matrículas o cobros. Catálogo preliminar. Cargar hero.webp, paramedico.webp, rcp.webp, trauma.webp, soporte.webp e incidentes.webp en assets/ para sustituir fotografías ilustrativas externas. Antes de admitir alumnos, separar marca, catálogos, accesos, registros académicos y pagos en el backend compartido.
+Academia de Ciencias de la Salud. Portal institucional independiente, con catálogo preliminar. Sin matrículas ni cobros activos. Los canales de atención y el campus propio quedan pendientes de configuración. Los recursos gráficos locales se mantienen en assets/.
