@@ -19,3 +19,6 @@ body{background:radial-gradient(ellipse at 80% 0%,#12364c 0%,transparent 43%),#0
 
 /* 9.1 original portrait articulation inside clinical simulator */
 .mentors article[data-sim-mentor] .mentor-face-canvas{grid-column:1;grid-row:1;display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;mask-image:linear-gradient(90deg,#000 86%,transparent);border-radius:9px}.mentors article[data-sim-mentor] .mentor-face-canvas[hidden]{display:none!important}.mentors article[data-sim-mentor].has-face-animation img{visibility:hidden;grid-column:1;grid-row:1}.mentors article[data-sim-mentor]>div{grid-column:2;grid-row:1}
+
+/* Dedicated AR DOM overlay: the camera must never be covered by the ordinary simulator. */
+#ar-overlay[hidden]{display:none!important}#ar-overlay{position:fixed;inset:0;background:transparent!important;pointer-events:none;z-index:2000;color:#fff}#ar-overlay:xr-overlay{background:transparent!important}#ar-hint{position:absolute;top:env(safe-area-inset-top,12px);left:12px;right:12px;padding:10px;border-radius:8px;background:#071b2bdb;text-align:center;font-size:14px}.ar-buttons{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:center;gap:10px}.ar-buttons button{pointer-events:auto;min-height:48px;background:#143a56ef;color:#fff}
