@@ -1,0 +1,5 @@
+ACSA — Mentores V2
+Complementa V1; no reemplaza sus GIF.
+Subir los 2 GIF, los 22 PNG y el JSON a acsa/assets/ en main.
+Los PNG son poses estáticas seleccionables, no animaciones individuales. Las dos secuencias SOPHIA tienen 16 fotogramas cada una y no están sincronizadas con voz.
+Pendientes: alerta y celebración específicas de SOPHIA, uniformar identidad entre secuencias, animaciones por estado, integración con IA y voz. Los retratos y las secuencias pueden presentar diferencias visuales.
