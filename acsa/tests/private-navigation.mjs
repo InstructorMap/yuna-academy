@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {privateTarget,loginReturn,gateMessage} from "../assets/private-navigation.mjs";
+assert.equal(privateTarget("simulador.html","?course=paramedico"),"./simulador.html?course=paramedico");
+assert.equal(loginReturn("./mentores.html?course=roe&unit=2"),"./mentores.html?course=roe&unit=2");
+assert.equal(loginReturn("./simulador.html?scenario=12345678-1234-1234-1234-123456789abc"),"./simulador.html?scenario=12345678-1234-1234-1234-123456789abc");
+for(const value of ["https://evil.invalid","//evil.invalid","./../simulador.html","./administracion.html","./simulador.html#x","javascript:alert(1)"])assert.equal(loginReturn(value),null);
+assert.equal(loginReturn("./simulador.html?return=https://evil.invalid"),"./simulador.html");
+assert.equal(privateTarget("simulador.html","?scenario=bad&course=bad%2Fpath"),"./simulador.html");
+const msgs=[gateMessage("access","signin"),gateMessage("access","access"),gateMessage("membership"),gateMessage("bundle"),gateMessage("scenario"),gateMessage("runtime")];assert.equal(new Set(msgs).size,6);
+console.log("Private access: safe return and six diagnostic states passed");
