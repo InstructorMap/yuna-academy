@@ -6,7 +6,7 @@ import {patientReply,mentorReply} from "./clinical-dialogue.mjs?v=1";
 import {contextReply,suggestIntent,INTENTS,enableLocalAI,disableLocalAI} from "./context-dialogue.mjs?v=2";
 import {mountCaseMemory} from "./case-memory.mjs?v=2";
 import {createXRClock} from "./sim-clock.mjs?v=1";
-import {mountExperience} from "./experience.mjs?v=6";
+import {mountExperience} from "./experience.mjs?v=7";
 import {MODES,canChangeMode,mentorAllowed} from "./learning-mode.mjs?v=1";
 const $=id=>document.getElementById(id),eng=createEngine(),fmt=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
 import {actionAvailable} from "./xr-interaction.mjs?v=2";
