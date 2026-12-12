@@ -4,6 +4,7 @@ function naturalSim(raw,n){
  const blocked=/\b(?:no|nunca|jamas|sin|si|supongamos|hipotesis|ejemplo)\b/.test(n);
  const direct=n.match(/^(?:hola\s+)?(daniel|paciente|apollo|sophia|sofia|mentores|ambos mentores)\s+(.+)$/);
  if(direct)return {kind:"conversation",target:({daniel:"patient",paciente:"patient",sofia:"sophia",mentores:"both","ambos mentores":"both"}[direct[1]]||direct[1]),text:raw.replace(/^(?:hola\s+)?(?:daniel|paciente|apollo|sophia|sof[ií]a|ambos mentores|mentores)[\s,:]+/i,"")};
+ if(/\b(?:ustedes dos|los dos|ambos|apollo y sophia|apollo y sofia)\b/.test(n)&&(question||/\b(?:opinan|ayudar|piensan|parece|coinciden|explican)\b/.test(n)))return {kind:"conversation",target:"both",text:raw.trim()};
  if(question||blocked)return null;
  let k=n.replace(/^(?:por favor\s+|quiero\s+|vamos a\s+|necesito\s+|ahora\s+|me gustaria\s+|acsa\s+)+/,"").replace(/\s+por favor$/,"");
  const intents=[
@@ -64,12 +65,16 @@ u.onstart=()=>{if(!done)voiceEvent(who,"start",{text:String(message),rate:u.rate
 function create({mode,dispatch,dictate,converse,propose=async()=>null,getContextKey=()=>"",confirmIds=[],onStop,isImmersive=()=>false,onStatus=()=>{},onState=()=>{}}){
  const root=document.querySelector("[data-voice-panel]");if(!root)return null;
  const $=id=>root.querySelector('[data-v="'+id+'"]'),status=t=>{$("status").textContent=t;onStatus(t)};const visible=()=>!document.hidden||isImmersive();
- let rec=null,active=false,auto=false,busy=false,pending=null,epoch=0,rearm=0,timeout=0,localMode=false,retries=0;
+ let rec=null,active=false,auto=false,busy=false,pending=null,epoch=0,rearm=0,timeout=0,localMode=false,retries=0,speaker=null,heard="";
  const speakBox=$("spoken"),button=$("listen"),stopButton=$("stop"),consent=$("consent");
- function paint(){button.disabled=!Recognition||!consent.checked||active||busy;button.textContent=active?"Escuchando…":"🎙 Hablar";stopButton.disabled=!active&&!busy&&!auto&&!pending;root.dataset.listening=String(active);onState({supported:!!Recognition,consent:consent.checked,active,busy,auto,pending:pending?{id:pending.id,label:pending.label||pending.id,expires:pending.expires}:null})}
- function stop(){epoch++;auto=false;retries=0;pending=null;clearTimeout(rearm);clearTimeout(timeout);$("auto").checked=false;const r=rec;rec=null;active=false;busy=false;try{r?.abort()}catch{}cancelSpeech();onStop?.();paint();status("Voz detenida.")}
- function schedule(token){if(auto&&token===epoch&&visible()&&consent.checked){clearTimeout(rearm);rearm=setTimeout(()=>{if(token===epoch)listen()},350)}}
- async function process(raw,source="text"){if(busy||active)return;const value=String(raw).trim().slice(0,1000);if(!value)return;const token=epoch,key=getContextKey();busy=true;speakBox.textContent=value;paint();
+ const state=()=>({supported:!!Recognition,consent:consent.checked,active,busy,auto,speaker,heard,pending:pending?{id:pending.id,label:pending.label||pending.id,expires:pending.expires}:null,phase:speaker?"speaking":busy?"thinking":active?"listening":auto?"waiting":"idle"});
+ function paint(){button.disabled=!Recognition||!consent.checked||active||busy;button.textContent=active?"Escuchando…":"🎙 Hablar";stopButton.disabled=!active&&!busy&&!auto&&!pending;root.dataset.listening=String(active);onState(state())}
+ function invalidate(keepAuto=false){epoch++;auto=keepAuto&&auto&&consent.checked;retries=0;pending=null;heard="";speaker=null;clearTimeout(rearm);clearTimeout(timeout);$("auto").checked=auto;const r=rec;rec=null;active=false;busy=false;try{r?.abort()}catch{}cancelSpeech();onStop?.();paint()}
+ function stop(){invalidate(false);status("Voz detenida.")}
+ function interrupt(){if(!busy&&!speaker)return false;const resume=auto;invalidate(true);status("Respuesta interrumpida. Tu turno.");if(resume)listen();return true}
+ function submitText(raw){const value=String(raw||"").trim();if(!value)return Promise.resolve();if(busy||speaker)invalidate(true);else if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);clearTimeout(rearm);try{r?.abort()}catch{}paint()}return process(value,"text")}
+ function schedule(token){if(auto&&token===epoch&&visible()&&consent.checked&&!speaker){clearTimeout(rearm);rearm=setTimeout(()=>{if(token===epoch)listen()},350)}}
+ async function process(raw,source="text"){if(busy||active||speaker)return;const value=String(raw).trim().slice(0,1000);if(!value)return;const token=epoch,key=getContextKey();busy=true;heard=value;speakBox.textContent=value;paint();
  try{const p=parseVoice(value,mode);let result;const context={source,isCurrent:()=>token===epoch};
  if(p.kind==="cancel"){if(pending&&!/detener voz/i.test(value)){pending=null;status("Solicitud cancelada. No se modificó el caso.");return}stop();return}
  if(p.kind==="confirm"){const job=pending;pending=null;if(!job){status("No hay una orden pendiente.");return}if(Date.now()>job.expires||job.key!==getContextKey()){status("La confirmación venció o cambió el caso. Repetí la solicitud.");return}result=await dispatch(job.id,context)}
@@ -81,21 +86,22 @@ function create({mode,dispatch,dictate,converse,propose=async()=>null,getContext
  if(token===epoch&&result)status(result);
  }catch{if(token===epoch)status("No se pudo ejecutar la orden. Usá los controles manuales.")}finally{if(token===epoch){busy=false;paint();schedule(token)}}
  }
- function listen(){if(!Recognition||!consent.checked||active||busy||!visible())return;const token=epoch;let final="",failed=false;let r;
- try{r=new Recognition();r.lang="es-AR";r.continuous=false;r.interimResults=true;r.maxAlternatives=1;if("processLocally"in r&&$("local").checked){r.processLocally=true;localMode=true}else localMode=false;rec=r;active=true;paint();status("Escuchando. Hablá cuando aparezca el indicador.");
- r.onresult=e=>{if(token!==epoch||rec!==r)return;let partial="";for(let i=e.resultIndex;i<e.results.length;i++){const v=e.results[i][0].transcript;if(e.results[i].isFinal)final+=v+" ";else partial+=v} speakBox.textContent=(final+partial).trim()};
+ function listen(){if(!Recognition||!consent.checked||active||busy||speaker||!visible())return;clearTimeout(rearm);const token=epoch;let final="",failed=false;let r;
+ try{r=new Recognition();r.lang="es-AR";r.continuous=false;r.interimResults=true;r.maxAlternatives=1;if("processLocally"in r&&$("local").checked){r.processLocally=true;localMode=true}else localMode=false;rec=r;active=true;heard="";paint();status("Tu turno · escuchando.");
+ r.onresult=e=>{if(token!==epoch||rec!==r)return;let partial="";for(let i=e.resultIndex;i<e.results.length;i++){const v=e.results[i][0].transcript;if(e.results[i].isFinal)final+=v+" ";else partial+=v} heard=(final+partial).trim();speakBox.textContent=heard;paint()};
  r.onerror=e=>{if(token!==epoch||rec!==r)return;failed=true;const transient=["no-speech","aborted"].includes(e.error);if(!transient||!auto||++retries>3){auto=false;$("auto").checked=false;}status("Micrófono: "+({ "not-allowed":"permiso denegado","audio-capture":"no disponible","network":"error de conexión","no-speech":"no se detectó voz","language-not-supported":"idioma local no disponible"}[e.error]||"reconocimiento interrumpido")+". Podés usar el texto.")};
  r.onend=()=>{if(token!==epoch||rec!==r)return;clearTimeout(timeout);rec=null;active=false;paint();if(!failed&&final.trim()){retries=0;process(final,"voice")}else{if(!failed&&++retries>3){auto=false;$("auto").checked=false}paint();if(auto){status("Volviendo a escuchar…");schedule(token)}else if(!failed)status("No se recibió una frase completa.")}};
  r.start();timeout=setTimeout(()=>{if(rec===r){try{r.stop()}catch{} }},20000);
  }catch{rec=null;active=false;auto=false;$("auto").checked=false;paint();status("No se pudo iniciar el reconocimiento. Usá texto o controles manuales.")}
  }
  function say(message,who="apollo"){return speakMentor(message,who)}
+ window.addEventListener("acsa:mentor-voice",e=>{const d=e.detail||{};if(d.phase==="start"){speaker=d.who||"apollo";if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}clearTimeout(rearm);paint()}else if(d.phase==="end"){speaker=null;paint();if(!busy)schedule(epoch)}});
  consent.onchange=()=>{if(!consent.checked)stop();paint()};$("auto").onchange=()=>{auto=$("auto").checked&&consent.checked;if(!auto)$("auto").checked=false;paint()};button.onclick=()=>{auto=$("auto").checked;listen()};stopButton.onclick=stop;
- $("submit").onclick=()=>{const v=$("typed").value.trim();if(v&&!busy&&!active){$("typed").value="";process(v)}};
+ $("submit").onclick=()=>{const v=$("typed").value.trim();if(v){$("typed").value="";submitText(v)}};
  $("typed").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submit").click()}});
  if(!Recognition){status("Reconocimiento no disponible en este navegador. Probá por texto.");$("auto").disabled=true}
  let supportsLocal=false;try{supportsLocal=!!Recognition&&"processLocally"in Recognition.prototype}catch{}$("local").disabled=!supportsLocal;
- document.addEventListener("visibilitychange",()=>{if(!visible())stop()});window.addEventListener("pagehide",stop);paint();return {stop,say,process,confirm(yes){if(!pending)return;if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}if(busy)return;return process(yes?"confirmar":"cancelar")},get state(){return {supported:!!Recognition,consent:consent.checked,active,busy,auto,pending:pending?{id:pending.id,label:pending.label,expires:pending.expires}:null}},prepareImmersive(){if(!Recognition||!consent.checked){status("Habilitá el micrófono y concedé permiso antes de entrar en VR.");return false}auto=true;retries=0;$("auto").checked=true;if(!active&&!busy)listen();return true},get busy(){return busy||active},get listening(){return active}};
+ document.addEventListener("visibilitychange",()=>{if(!visible())stop()});window.addEventListener("pagehide",stop);paint();return {stop,interrupt,submitText,say,process,confirm(yes){if(!pending)return;if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}if(busy)return;return process(yes?"confirmar":"cancelar")},get state(){return state()},prepareImmersive(){if(!Recognition||!consent.checked){status("Habilitá el micrófono y concedé permiso antes de entrar en VR.");return false}auto=true;retries=0;$("auto").checked=true;if(!active&&!busy&&!speaker)listen();return true},get busy(){return busy||active||!!speaker},get listening(){return active}};
 }
 window.ACSAVoice=Object.freeze({create,parseVoice,localVoices,chooseVoice,setPreference,preference,speakMentor,cancelSpeech});
 })();
