@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updated": "2026-12-11",
   "resources": [
     {
@@ -1815,6 +1815,639 @@
       ],
       "url": "https://ecg.utah.edu/",
       "description": "Lecciones y ejercicios de electrocardiografía.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-radio-fundamentos",
+      "title": "Radiocomunicaciones: fundamentos y operación",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        11
+      ],
+      "courses": [
+        "ROE"
+      ],
+      "url": "./assets/biblioteca/radio-fundamentos.pdf",
+      "description": "Distinguir los componentes de una red de comunicaciones y operar dentro del marco autorizado.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-radio-procedimientos",
+      "title": "Disciplina radiofónica y mensajes operativos",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        11
+      ],
+      "courses": [
+        "ROE",
+        "PRU"
+      ],
+      "url": "./assets/biblioteca/radio-procedimientos.pdf",
+      "description": "Transmitir mensajes breves, verificables y sin ambigüedades.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-recepcion-llamadas",
+      "title": "Recepción y clasificación de emergencias",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        3,
+        11
+      ],
+      "courses": [
+        "ROE",
+        "PRU"
+      ],
+      "url": "./assets/biblioteca/recepcion-llamadas.pdf",
+      "description": "Recoger información esencial y activar recursos siguiendo un protocolo.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-despacho-regulacion",
+      "title": "Despacho, regulación médica y seguimiento",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        11,
+        12
+      ],
+      "courses": [
+        "ROE"
+      ],
+      "url": "./assets/biblioteca/despacho-regulacion.pdf",
+      "description": "Coordinar recursos, registrar hitos y garantizar continuidad operativa.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-emergencias-deportivas",
+      "title": "Emergencias deportivas y atención a pie de campo",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        3,
+        4,
+        7
+      ],
+      "courses": [
+        "Paramédico deportivo",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/emergencias-deportivas.pdf",
+      "description": "Reconocer signos de alarma y organizar un plan sanitario deportivo.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-emergencias-pediatricas",
+      "title": "Emergencias pediátricas",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        9
+      ],
+      "courses": [
+        "Pediatría",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/emergencias-pediatricas.pdf",
+      "description": "Reconocer deterioro pediátrico y diferenciar necesidades según edad.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-emergencias-neonatales",
+      "title": "Atención neonatal inicial y reanimación al nacimiento",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        9
+      ],
+      "courses": [
+        "Neonatología",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/emergencias-neonatales.pdf",
+      "description": "Comprender la transición neonatal, prevención de pérdida térmica y necesidad de equipos entrenados.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-emergencias-obstetricas",
+      "title": "Emergencias obstétricas y parto no previsto",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        9
+      ],
+      "courses": [
+        "Obstetricia",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/emergencias-obstetricas.pdf",
+      "description": "Reconocer signos de alarma maternos y coordinar atención obstétrica urgente.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-emergencias-geriatricas",
+      "title": "Emergencias geriátricas y polifarmacia",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        3,
+        6
+      ],
+      "courses": [
+        "Geriatría",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/emergencias-geriatricas.pdf",
+      "description": "Integrar cambios asociados a edad, medicación y contexto social.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-rescate-urbano-vehicular",
+      "title": "Rescate urbano y vehicular: coordinación sanitaria",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        7,
+        10
+      ],
+      "courses": [
+        "Rescate",
+        "PRU"
+      ],
+      "url": "./assets/biblioteca/rescate-urbano-vehicular.pdf",
+      "description": "Diferenciar las funciones de rescate técnico y atención sanitaria.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-incidentes-multiples",
+      "title": "Incidentes con múltiples víctimas y triage",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        10,
+        12
+      ],
+      "courses": [
+        "Rescate",
+        "ROE",
+        "PRU"
+      ],
+      "url": "./assets/biblioteca/incidentes-multiples.pdf",
+      "description": "Comprender la clasificación dinámica y la coordinación de recursos insuficientes.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-comando-incidentes",
+      "title": "Sistema de comando de incidentes",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        10,
+        11
+      ],
+      "courses": [
+        "Rescate",
+        "ROE"
+      ],
+      "url": "./assets/biblioteca/comando-incidentes.pdf",
+      "description": "Reconocer mando, funciones, objetivos y comunicaciones interoperables.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-primeros-auxilios-psicologicos",
+      "title": "Primeros auxilios psicológicos",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        1,
+        6,
+        10
+      ],
+      "courses": [
+        "PRU",
+        "Especialidades",
+        "Rescate"
+      ],
+      "url": "./assets/biblioteca/primeros-auxilios-psicologicos.pdf",
+      "description": "Ofrecer apoyo humano, práctico y respetuoso durante una crisis.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-transporte-critico",
+      "title": "Transporte sanitario y paciente crítico",
+      "author": "ACSA · Material propio",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Guía preliminar 2026 · 2 páginas",
+      "rights": "propio",
+      "license": "Redacción original ACSA; revisión docente pendiente. Uso educativo, no protocolo clínico.",
+      "modules": [
+        8,
+        11
+      ],
+      "courses": [
+        "Especialidades",
+        "ROE"
+      ],
+      "url": "./assets/biblioteca/transporte-critico.pdf",
+      "description": "Planificar continuidad clínica, equipo y comunicación durante el traslado.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "iaru-emcomm",
+      "title": "Comunicaciones de emergencia IARU Región 2",
+      "author": "IARU",
+      "format": "Biblioteca",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        11
+      ],
+      "courses": [
+        "ROE"
+      ],
+      "url": "https://www.iaru-r2.org/en-el-aire/comunicaciones-de-emergencia/",
+      "description": "Recursos y guía de telecomunicaciones.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "fema-forms",
+      "title": "Formularios de comando de incidentes",
+      "author": "FEMA",
+      "format": "PDF y formularios",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        10,
+        11
+      ],
+      "courses": [
+        "ROE",
+        "Rescate"
+      ],
+      "url": "https://training.fema.gov/emiweb/is/icsresource/icsforms/",
+      "description": "Formularios de coordinación y registro.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "fema-jobaids",
+      "title": "Ayudas operativas de ICS",
+      "author": "FEMA",
+      "format": "PDF",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        10,
+        11
+      ],
+      "courses": [
+        "ROE",
+        "Rescate"
+      ],
+      "url": "https://training.fema.gov/emiweb/is/icsresource/jobaids/",
+      "description": "Material de consulta para ejercicios.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "fifa-urgencias",
+      "title": "Medicina de urgencia a pie de campo",
+      "author": "FIFA",
+      "format": "PDF y biblioteca",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        4,
+        7
+      ],
+      "courses": [
+        "Paramédico deportivo",
+        "Especialidades"
+      ],
+      "url": "https://inside.fifa.com/es/health-and-medical/education-awareness/pitchside-emergency-care",
+      "description": "Manual y planificación de emergencias deportivas.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "fifa-cursos",
+      "title": "Cursos de medicina del fútbol",
+      "author": "FIFA",
+      "format": "Curso y recursos",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        4,
+        7
+      ],
+      "courses": [
+        "Paramédico deportivo"
+      ],
+      "url": "https://inside.fifa.com/es/health-and-medical/education-awareness/football-medicine-courses",
+      "description": "Programas y referencias de capacitación.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "aha-pals-2025",
+      "title": "Soporte vital avanzado pediátrico 2025",
+      "author": "AHA / AAP",
+      "format": "Guía web",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        9
+      ],
+      "courses": [
+        "Pediatría",
+        "Especialidades"
+      ],
+      "url": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-advanced-life-support/",
+      "description": "Reanimación pediátrica avanzada.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "aha-neonatal-2025",
+      "title": "Reanimación neonatal 2025",
+      "author": "AHA / AAP",
+      "format": "Guía web",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        9
+      ],
+      "courses": [
+        "Neonatología",
+        "Especialidades"
+      ],
+      "url": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/neonatal-resuscitation/",
+      "description": "Recomendaciones para el nacimiento.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "who-obstetric",
+      "title": "Managing complications in pregnancy and childbirth",
+      "author": "OMS",
+      "format": "PDF",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        9
+      ],
+      "courses": [
+        "Obstetricia",
+        "Especialidades"
+      ],
+      "url": "https://www.who.int/publications/i/item/9789241565493",
+      "description": "Manual de referencia para profesionales obstétricos.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "ghm-posparto",
+      "title": "Cuidado de la madre y bebé después del parto",
+      "author": "Global Health Media Project",
+      "format": "Video explicativo",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        9
+      ],
+      "courses": [
+        "Obstetricia",
+        "Neonatología"
+      ],
+      "url": "https://www.youtube.com/watch?v=SlXn-waUF6M",
+      "description": "Educación para familias; signos de alarma y cuidados.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "naemt-gems",
+      "title": "Geriatric Education for EMS (GEMS)",
+      "author": "NAEMT",
+      "format": "Bibliografía",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        3,
+        6
+      ],
+      "courses": [
+        "Geriatría",
+        "Especialidades"
+      ],
+      "url": "https://www.naemt.org/education/medical-education/gems",
+      "description": "Programa de referencia, 3.ª edición.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "insarag-pr",
+      "title": "Paquete de capacitación en primera respuesta USAR",
+      "author": "INSARAG",
+      "format": "Biblioteca y manuales",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        10
+      ],
+      "courses": [
+        "Rescate",
+        "PRU"
+      ],
+      "url": "https://insarag.org/es/fortalecimiento-de-capacidades/capacitacion-de-primera-respuesta/capacitacion-de-primera-respuesta-de-insarag/",
+      "description": "Material de respuesta local ante colapsos.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "who-mcm",
+      "title": "Mass Casualty Management",
+      "author": "OMS",
+      "format": "Curso y videos",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        10,
+        12
+      ],
+      "courses": [
+        "Rescate",
+        "ROE"
+      ],
+      "url": "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care/mass-casualty-management",
+      "description": "Formación y clases grabadas de gestión hospitalaria de múltiples víctimas.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "who-pap",
+      "title": "Primera ayuda psicológica",
+      "author": "OMS",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        1,
+        6,
+        10
+      ],
+      "courses": [
+        "PRU",
+        "Especialidades"
+      ],
+      "url": "https://www.who.int/es/publications/i/item/9789241548205",
+      "description": "Guía para trabajadores de campo.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "who-maternal",
+      "title": "Recomendaciones de atención materna",
+      "author": "OMS",
+      "format": "Biblioteca",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa; verificar vigencia y permisos. No redistribuir sin autorización.",
+      "modules": [
+        9
+      ],
+      "courses": [
+        "Obstetricia",
+        "Neonatología"
+      ],
+      "url": "https://www.who.int/teams/maternal-newborn-child-adolescent-health-and-ageing/handbooks/programme-manager-s-handbook-mncah/recommendations-on-interventions-along-life-course/maternal/",
+      "description": "Referencias sobre atención materna.",
       "clinicalReview": "pending",
       "hosting": "external",
       "reviewed": "2026-12-11"
