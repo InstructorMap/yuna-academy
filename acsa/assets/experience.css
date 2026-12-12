@@ -52,3 +52,6 @@
  .ux-toolbar.toolbar{min-height:40px;padding:2px 0}.ux-toolbar button{min-height:36px}
 }
 @media(max-height:520px) and (orientation:landscape){.ux-stage .ux-side{flex-basis:40%}.ux-workspace>.ux-nav .ux-tab{min-height:30px;flex-direction:row}.ux-workspace>.ux-nav .ux-tab-number{font-size:12px}.ux-scene-quick .ux-camera{min-height:30px}.ux-scene .ux-feedback{bottom:40px;font-size:11px}.ux-top-actions button{min-height:30px}.ux-workspace{gap:3px}}
+
+/* Keep the load/fallback message readable without restoring technical clutter. */
+.ux-scene:has(#room-body[hidden]) #room-status{display:block!important;font-size:12px;white-space:normal;overflow-wrap:anywhere;flex:none}.ux-scene:has(#room-body[hidden]) .ux-feedback{bottom:36px}
