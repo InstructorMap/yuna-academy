@@ -1,5 +1,5 @@
 import {db,verifiedUser} from "./student-client.mjs?v=1";
-import {mountCommerce,resetCommerce} from "./commerce-shell.mjs?v=1";
+import {mountCommerce,resetCommerce} from "./commerce-shell.mjs?v=2";
 const $=id=>document.getElementById(id),status=t=>$("status").textContent=t;
 const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t)n.textContent=t;if(cls)n.className=cls;return n};
 const check=r=>{if(r.error)throw r.error;return r.data};
