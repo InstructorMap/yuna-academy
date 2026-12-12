@@ -4,11 +4,12 @@ import {PME_SHA,monitorFrame,targets,frameDocument} from "./pme-bridge.mjs?v=2";
 import {summarizeCase} from "./debrief.mjs?v=1";
 import {patientReply,mentorReply} from "./clinical-dialogue.mjs?v=2";
 import {contextReply,suggestIntent,INTENTS,enableLocalAI,disableLocalAI} from "./context-dialogue.mjs?v=3";
-import {mountCaseMemory} from "./case-memory.mjs?v=2";
+import {mountCaseMemory} from "./case-memory.mjs?v=3";
 import {createXRClock} from "./sim-clock.mjs?v=1";
 import {chooseSpeaker,mentorQuestion,providerLabel} from "./intelligence.mjs?v=4";
+import {tutorRoute,studyReply} from "./pedagogic-dialogue.mjs?v=1";
 import {clinicalContext,contextChanged,groundedMentor} from "./clinical-context.mjs?v=1";
-import {mountKnowledge} from "./knowledge.mjs?v=1";
+import {mountKnowledge} from "./knowledge.mjs?v=2";
 import {mountExperience} from "./experience.mjs?v=8";
 import {MODES,canChangeMode,mentorAllowed} from "./learning-mode.mjs?v=1";
 const $=id=>document.getElementById(id),eng=createEngine(),fmt=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
@@ -59,30 +60,39 @@ function renderDialogue(s){const root=$("case-dialogue-log");if(!root)return;con
 const mentorKnowledge=mountKnowledge($("mentor-knowledge"));let dialogEpoch=0;
 let sharedHistory=[],aiAbort=null;
 async function converse(t,target,context={source:"text",isCurrent:()=>true}){
- const ticket=++dialogEpoch,valid=()=>ticket===dialogEpoch&&context.isCurrent();const s=eng.snapshot();if(!["running","finished"].includes(s.phase))return "Iniciá o reanudá el caso antes de conversar.";
+ const ticket=++dialogEpoch,valid=()=>ticket===dialogEpoch&&context.isCurrent();const s=eng.snapshot();
  const question=String(t).trim().slice(0,1000);if(!question)return "Escribí o dictá una pregunta.";
- const selected=target||$("case-dialogue-target").value,route=chooseSpeaker(question,selected,[...s.dialogue,...sharedHistory],mentorsAvailable());if(route.blocked){$("case-dialogue-target").value="patient";return lockedMentorMessage}
- const who=route.who;$("case-dialogue-target").value=route.target;if(s.phase==="finished"&&who==="patient")return "El caso terminó. Consultá a Apollo o Sophia.";
+ const selected=$("case-dialogue-target").value,route=tutorRoute(question,target,selected,[...s.dialogue,...sharedHistory],mentorsAvailable(),s.phase,chooseSpeaker);if(route.blocked){$("case-dialogue-target").value="patient";return lockedMentorMessage}
+ const who=route.who;$("case-dialogue-target").value=route.target;const sayIt=async answer=>{if(!valid())return "Conversación interrumpida.";const labeled=({patient:"Daniel",apollo:"Apollo",sophia:"Sophia"}[who])+": "+answer;experience?.notify(labeled);$("case-dialogue-status").textContent=labeled;update();if(context.source==="voice"||$("case-spoken-replies").checked)await window.ACSAVoice?.speakMentor(answer,who);return valid()?labeled:"Conversación interrumpida."};
+ if(route.intent==="greeting")return sayIt(who==="patient"?"Sí, te escucho.":s.phase==="paused"?"Sí, te escucho. El caso está en pausa.":"Sí, te escucho. Contame qué necesitás.");
+ if(!["running","finished"].includes(s.phase)){if(who!=="patient"&&mentorsAvailable()&&route.intent==="help")return sayIt(studyReply("help","general",clinicalContext(s,eng.vitals()),who,caseMemory?.profile()));return sayIt("Iniciá o reanudá el caso para continuar.");}
+ if(s.phase==="finished"&&who==="patient")return "El caso terminó. Consultá a Apollo o Sophia.";
  const v=eng.vitals(),r=contextReply(question,s,v,who,patientReply,mentorReply),before=clinicalContext(s,v);let answer=r.text;
  if(who!=="patient"){
+  const educational=studyReply(route.intent,r.topic,before,who,caseMemory?.profile());
+  if(route.intent==="sources"||route.intent==="explain"){mentorKnowledge?.searchConcept(/x\s*abcde/i.test(question)?"XABCDE":r.topic);experience?.show("talk");}
+  if(route.intent==="sources")answer="Te muestro las fuentes de estudio disponibles en la biblioteca. Las páginas pendientes de revisión no son protocolos aprobados.";
+  else if(educational)answer=educational;
+  else {
   mentorKnowledge?.suggest(r.topic);aiAbort?.abort();aiAbort=new AbortController();const controller=aiAbort;const timer=setTimeout(()=>controller.abort(),18000);let reply;
   try{reply=await mentorQuestion({who,question,topic:r.topic,history:[...s.dialogue,...sharedHistory],mode:s.phase==="finished"?"reflection":learningMode,consent:$("acsa-ai-consent").checked,signal:controller.signal,clinical:before})}finally{clearTimeout(timer)}
   if(!valid()||eng.snapshot().phase!==s.phase)return "Conversación interrumpida.";
   const now=eng.snapshot(),after=clinicalContext(now,eng.vitals()),local=groundedMentor(r.topic,after,who,r.text),changed=contextChanged(before,after);
   const useAI=reply.state==="ok"&&!changed; $("acsa-ai-state").textContent=changed?"El escenario cambió: respuesta actualizada con el motor local.":providerLabel(reply.state);
   answer=local.fact+" "+(useAI?reply.question:local.question);
+  }
  }
  if(!valid()||eng.snapshot().phase!==s.phase)return "Conversación interrumpida.";if(s.phase==="running"&&!eng.recordDialogue(who,r.topic,question,answer))return "Límite de registros del caso alcanzado.";if(s.phase==="finished"){sharedHistory.push({who,question,answer});sharedHistory=sharedHistory.slice(-12)}
  if(who!=="patient"){$(who).textContent=answer;mentorPose(who,"explicando")}update();const labeled=({patient:"Daniel",apollo:"Apollo",sophia:"Sophia"}[who])+": "+answer;experience?.notify(labeled);$("case-dialogue-status").textContent=labeled;
  if(context.source==="voice"||$("case-spoken-replies").checked)await window.ACSAVoice.speakMentor(answer,who);return valid()?labeled:"Conversación interrumpida.";
 }
 $("case-dialogue-send").onclick=async()=>{const input=$("case-dialogue-input"),t=input.value.trim();if(!t)return;if(!simVoice&&dialogBusy)return;input.value="";if(simVoice){await simVoice.submitText(t);return}dialogBusy=true;try{$("case-dialogue-status").textContent=await converse(t,undefined)}finally{dialogBusy=false}};
-$("case-local-ai").onclick=async()=>{const b=$("case-local-ai");b.disabled=true;try{const a=await enableLocalAI();$("case-ai-status").textContent=a==="ready"?"Clasificación semántica local habilitada; las sugerencias requieren confirmación.":"IA local no disponible en este dispositivo. Continúa el motor contextual de reglas."}catch{$("case-ai-status").textContent="No se pudo iniciar IA local."}finally{b.disabled=false}};$("case-local-ai-off").onclick=()=>{disableLocalAI();$("case-ai-status").textContent="IA local desactivada."};mountCaseMemory(()=>eng.snapshot(),summarizeCase,()=>caseGeneration);
+$("case-local-ai").onclick=async()=>{const b=$("case-local-ai");b.disabled=true;try{const a=await enableLocalAI();$("case-ai-status").textContent=a==="ready"?"Clasificación semántica local habilitada; las sugerencias requieren confirmación.":"IA local no disponible en este dispositivo. Continúa el motor contextual de reglas."}catch{$("case-ai-status").textContent="No se pudo iniciar IA local."}finally{b.disabled=false}};$("case-local-ai-off").onclick=()=>{disableLocalAI();$("case-ai-status").textContent="IA local desactivada."};const caseMemory=mountCaseMemory(()=>eng.snapshot(),summarizeCase,()=>caseGeneration);
 $("case-dialogue-target").addEventListener("change",()=>update());
 $("case-dialogue-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("case-dialogue-send").click()}});
 const simVoice=window.ACSAVoice?.create({mode:"sim",converse,getContextKey:()=>{const s=eng.snapshot();return caseGeneration+":"+s.phase+":"+s.events.length},propose:async text=>{const id=await suggestIntent(text);return id?{id,label:INTENTS[id]}:null},isImmersive:()=>!!room?.isImmersive(),onStatus:t=>{$("xr-voice-status").textContent=t;experience?.notifyVoice(t)},onState:s=>experience?.voiceState(s),onStop:()=>{dialogEpoch++;aiAbort?.abort()},confirmIds:["control","finish","reset"],dictate(t){$("reason").value=t;return "Fundamento dictado. Podés corregirlo o realizar la próxima acción."},async dispatch(id,context){if(id==="exit_xr"){await room?.stopXR();return "Sesión inmersiva cerrada."}if(id.endsWith("_dialogue")){const target=id.replace("_dialogue","");if(target!=="patient"&&!mentorsAvailable())return lockedMentorMessage;$("case-dialogue-target").value=target;return "Ahora hablás con "+({patient:"Daniel",apollo:"Apollo",sophia:"Sophia",both:"ambos mentores"}[target])+"."}if(Object.hasOwn(equipmentActions,id)){selectZone(equipmentActions[id][0]);const r=execute(id);if(r.ok&&context.source==="voice")await simVoice.say(r.detail);return r.detail}if(id==="oxygen"||id==="defib"){selectZone(id);const r=execute("equipo");if(r.ok&&context.source==="voice")await simVoice.say(r.detail);return r.detail}const actionZones={cabeza:"head",torax:"chest",extremidad:"leg",monitor:"monitor",equipo:"bag",recursos:"radio",control:"leg"};if(["evaluar","cabeza","torax","extremidad","monitor","equipo","recursos","control","reevaluar"].includes(id)){if(actionZones[id])selectZone(actionZones[id]);const r=execute(id);if(r.ok){let spoken=r.detail;if(id==="monitor"){const v=eng.vitals();spoken+=" Frecuencia cardíaca "+v.hr+", presión "+v.sbp+" sobre "+v.dbp+", saturación "+v.spo2+" por ciento, frecuencia respiratoria "+v.rr+", dióxido de carbono "+v.etco2+"."}if(context.source==="voice")await simVoice.say(spoken);return spoken}return r.detail}
  if(id==="save"){const s=eng.snapshot(),i=s.events.findLastIndex(e=>!["inicio","fin","dialogo"].includes(e.action));if(i>=0&&eng.annotate(i,$("reason").value)){ $("reason").value="";update();return "Fundamento asociado a la última acción."}return "No hay intervención o fundamento para guardar."}
- if(["start","pause","finish","reset"].includes(id)){const b=$(id);if(b.disabled)return "Orden no disponible en el estado actual.";if(id==="reset"){dialogEpoch++;caseGeneration++;xrClock.reset();eng.reset();mentorKnowledge?.clear();$("reason").value="";$("action-status").textContent="Caso reiniciado por orden confirmada.";visual=0;update()}else b.click();return "Estado: "+$("phase").textContent}
+ if(["start","pause","finish","reset"].includes(id)){const b=$(id);if(b.disabled)return "Orden no disponible en el estado actual.";if(id==="reset"){dialogEpoch++;caseGeneration++;xrClock.reset();eng.reset();mentorKnowledge?.clear();sharedHistory=[];aiAbort?.abort();$("reason").value="";$("action-status").textContent="Caso reiniciado por orden confirmada.";visual=0;update()}else b.click();return "Estado: "+$("phase").textContent}
  if(id==="room"){await $("room-load").onclick();return $("room-status").textContent}if(id==="close"){closeRoom();return "Escena cerrada."}if(["interior","exterior","patient","viewmonitor","cutaway"].includes(id)){if(!room){await $("room-load").onclick();if(!room)return "Escena 3D no disponible."}setView(id==="viewmonitor"?"monitor":id);return "Vista actualizada."}
  if(id.startsWith("speed")){$("speed").value=id.slice(5);return "Velocidad "+$("speed").value+"."}if(id==="apollo"||id==="sophia"||id==="mentors"){if(!mentorsAvailable())return lockedMentorMessage;if(context.source==="voice"){if(id!=="sophia")await simVoice.say($("apollo").textContent,"apollo");if(id!=="apollo"&&context.isCurrent())await simVoice.say($("sophia").textContent,"sophia")}return "Preguntas de mentoría leídas."}
  if(id==="log"){experience?.show("record");$("events").scrollIntoView({behavior:"auto"});return "Bitácora."}if(id==="export"){$("export").click();return "Descarga solicitada."}return "Orden no disponible."}});
