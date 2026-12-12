@@ -1,0 +1,2209 @@
+{
+  "version": 1,
+  "updated": "2026-12-11",
+  "status": "draft_pending_academic_approval",
+  "hourDefinition": "Horas reloj propuestas; simulación y práctica no equivalen a práctica profesional habilitada.",
+  "schools": [
+    {
+      "id": "em",
+      "title": "Emergencias y Medicina Prehospitalaria"
+    },
+    {
+      "id": "tac",
+      "title": "Medicina Táctica y Primera Respuesta"
+    },
+    {
+      "id": "com",
+      "title": "Comunicaciones y Gestión Operativa"
+    },
+    {
+      "id": "res",
+      "title": "Rescate y Gestión del Riesgo"
+    },
+    {
+      "id": "esp",
+      "title": "Especialidades Sanitarias"
+    },
+    {
+      "id": "cien",
+      "title": "Ciencias de la Salud y Docencia"
+    }
+  ],
+  "programs": [
+    {
+      "id": "paramedico",
+      "school": "em",
+      "title": "Paramédico Profesional",
+      "duration": "12 meses",
+      "audience": "Personas que cumplan requisitos de admisión por definir; no equivale a habilitación profesional.",
+      "units": [
+        {
+          "title": "Introducción, legislación, ética y bioseguridad",
+          "hours": {
+            "theory": 35,
+            "simulation": 10,
+            "supervised": 15
+          },
+          "competency": "Distinguir el alcance del rol, aplicar precauciones y documentar con respeto.",
+          "requiredDraft": [
+            "acsa-bioseguridad",
+            "acsa-terminologia"
+          ],
+          "supplemental": [
+            "who-ipc",
+            "ifrc"
+          ],
+          "gap": "Marco provincial, consentimiento, documentación y residuos: revisión jurídica y docente local.",
+          "id": 1
+        },
+        {
+          "title": "Anatomía, fisiología y fisiopatología",
+          "hours": {
+            "theory": 80,
+            "simulation": 25,
+            "supervised": 15
+          },
+          "competency": "Localizar estructuras y explicar mecanismos de homeostasis y lesión.",
+          "requiredDraft": [
+            "acsa-anatomia",
+            "acsa-histologia",
+            "acsa-fisiologia",
+            "acsa-fisiopatologia"
+          ],
+          "supplemental": [
+            "openstax",
+            "uba-histo",
+            "mlp-cv",
+            "mlp-gas",
+            "servier"
+          ],
+          "gap": "Atlas ilustrado, anatomía regional, histología por sistemas, laboratorio de fisiología.",
+          "id": 2
+        },
+        {
+          "title": "Evaluación clínica y razonamiento prehospitalario",
+          "hours": {
+            "theory": 45,
+            "simulation": 25,
+            "supervised": 30
+          },
+          "competency": "Jerarquizar amenazas, recoger antecedentes y reevaluar.",
+          "requiredDraft": [
+            "acsa-evaluacion-clinica",
+            "acsa-razonamiento-clinico"
+          ],
+          "supplemental": [
+            "bec-es",
+            "amls",
+            "bec-presentaciones"
+          ],
+          "gap": "Semiología por sistemas, exploración práctica, rúbricas de valoración.",
+          "id": 3
+        },
+        {
+          "title": "Soporte vital básico, vía aérea y oxigenación",
+          "hours": {
+            "theory": 35,
+            "simulation": 25,
+            "supervised": 40
+          },
+          "competency": "Demostrar SVB, uso seguro de DEA y habilidades básicas en maniquí.",
+          "requiredDraft": [
+            "acsa-svb-rcp-dea",
+            "acsa-via-aerea-ventilacion"
+          ],
+          "supplemental": [
+            "aha-bls-2025",
+            "aha-alg",
+            "aha-hands-only",
+            "occ-respiratory"
+          ],
+          "gap": "Prácticas de maniquí, evaluación de calidad, pediatría y obstrucción por edad.",
+          "id": 4
+        },
+        {
+          "title": "Emergencias cardiovasculares y electrocardiografía",
+          "hours": {
+            "theory": 55,
+            "simulation": 25,
+            "supervised": 20
+          },
+          "competency": "Relacionar ECG y signos de deterioro sin asumir diagnósticos por un hallazgo.",
+          "requiredDraft": [
+            "acsa-urgencias-cardiovasculares",
+            "acsa-ecg-clinico"
+          ],
+          "supplemental": [
+            "utah-ecg",
+            "aha-als-2025",
+            "mlp-coronaria"
+          ],
+          "gap": "Banco ECG anotado, colocación de electrodos, casos y práctica de monitorización.",
+          "id": 5
+        },
+        {
+          "title": "Emergencias médicas",
+          "hours": {
+            "theory": 75,
+            "simulation": 30,
+            "supervised": 35
+          },
+          "competency": "Integrar datos en cuadros respiratorios, neurológicos, metabólicos y toxicológicos.",
+          "requiredDraft": [
+            "acsa-urgencias-respiratorias",
+            "acsa-urgencias-neurologicas",
+            "acsa-urgencias-metabolicas",
+            "acsa-urgencias-toxicologicas",
+            "acsa-emergencias-geriatricas"
+          ],
+          "supplemental": [
+            "amls",
+            "msf",
+            "posadas-antidotos",
+            "bec-es"
+          ],
+          "gap": "Sepsis, abdomen agudo, alergias, ambiente, emergencias renales y endocrinas.",
+          "id": 6
+        },
+        {
+          "title": "Trauma y atención del politraumatizado",
+          "hours": {
+            "theory": 60,
+            "simulation": 35,
+            "supervised": 45
+          },
+          "competency": "Priorizar amenazas, controlar sangrado en práctica y coordinar traslado.",
+          "requiredDraft": [
+            "acsa-trauma-valoracion",
+            "acsa-hemorragias",
+            "acsa-shock-traumatico"
+          ],
+          "supplemental": [
+            "phtls",
+            "atls",
+            "stb",
+            "stb-videos"
+          ],
+          "gap": "Trauma por región, prácticas de control hemorrágico, traslado y reevaluación.",
+          "id": 7
+        },
+        {
+          "title": "Farmacología y soporte vital avanzado",
+          "hours": {
+            "theory": 65,
+            "simulation": 25,
+            "supervised": 30
+          },
+          "competency": "Explicar seguridad farmacológica y roles de SVA dentro del alcance autorizado.",
+          "requiredDraft": [
+            "acsa-farmacologia-clinica",
+            "acsa-sva-acls",
+            "acsa-reanimacion-equipo"
+          ],
+          "supplemental": [
+            "openrn-pharm",
+            "aha-als-2025",
+            "aha-alg"
+          ],
+          "gap": "Farmacología por grupos, cálculos supervisados, algoritmos y evaluación de equipo.",
+          "id": 8
+        },
+        {
+          "title": "Emergencias pediátricas, neonatales y obstétricas",
+          "hours": {
+            "theory": 50,
+            "simulation": 20,
+            "supervised": 30
+          },
+          "competency": "Reconocer diferencias por edad y signos de alarma materna y neonatal.",
+          "requiredDraft": [
+            "acsa-emergencias-pediatricas",
+            "acsa-emergencias-neonatales",
+            "acsa-emergencias-obstetricas"
+          ],
+          "supplemental": [
+            "aha-pals-2025",
+            "aha-neonatal-2025",
+            "who-obstetric"
+          ],
+          "gap": "Manuales por edad, prácticas con maniquíes, escenarios maternos.",
+          "id": 9
+        },
+        {
+          "title": "Rescate, incidentes múltiples y desastres",
+          "hours": {
+            "theory": 35,
+            "simulation": 20,
+            "supervised": 25
+          },
+          "competency": "Coordinar acceso seguro, clasificación y recursos en ejercicios.",
+          "requiredDraft": [
+            "acsa-rescate-urbano-vehicular",
+            "acsa-incidentes-multiples",
+            "acsa-comando-incidentes"
+          ],
+          "supplemental": [
+            "insarag-pr",
+            "who-mcm",
+            "fema-ics"
+          ],
+          "gap": "Rescate ambiental, simulacro multiagencia, práctica de triage local.",
+          "id": 10
+        },
+        {
+          "title": "Comunicaciones, despacho y transporte sanitario",
+          "hours": {
+            "theory": 30,
+            "simulation": 15,
+            "supervised": 15
+          },
+          "competency": "Confirmar comunicaciones, despachar recursos ficticios y realizar entrega estructurada.",
+          "requiredDraft": [
+            "acsa-radio-procedimientos",
+            "acsa-recepcion-llamadas",
+            "acsa-despacho-regulacion",
+            "acsa-transporte-critico"
+          ],
+          "supplemental": [
+            "iaru",
+            "who-ems",
+            "fema-forms"
+          ],
+          "gap": "Audio radiofónico, práctica de despacho, equipos y transporte supervisado.",
+          "id": 11
+        },
+        {
+          "title": "Integración clínica y evaluación final",
+          "hours": {
+            "theory": 20,
+            "simulation": 25,
+            "supervised": 35
+          },
+          "competency": "Resolver escenarios integradores, fundamentar acciones y demostrar competencias observables.",
+          "requiredDraft": [
+            "acsa-razonamiento-clinico",
+            "acsa-reanimacion-equipo"
+          ],
+          "supplemental": [
+            "bec-es",
+            "amls"
+          ],
+          "gap": "Examen integrador, rúbrica OSCE, docentes y convenios de práctica.",
+          "id": 12
+        }
+      ],
+      "evaluation": "Parciales teóricos, estaciones prácticas supervisadas y examen integrador. Rúbricas pendientes de aprobación.",
+      "route": "./paramedico.html",
+      "scope": "1200 horas reloj objetivo; convenios, docentes y prácticas aún no confirmados.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 585,
+        "simulation": 280,
+        "supervised": 335
+      },
+      "totalHours": 1200
+    },
+    {
+      "id": "pru",
+      "school": "tac",
+      "title": "Primer Respondiente Urbano",
+      "duration": "Propuesta: 24 h",
+      "audience": "Comunidad, seguridad, docentes y primeros respondientes.",
+      "units": [
+        {
+          "title": "Seguridad y activación",
+          "hours": {
+            "theory": 3,
+            "simulation": 1,
+            "supervised": 0
+          },
+          "competency": "Identificar riesgos y comunicar ubicación.",
+          "requiredDraft": [
+            "acsa-primer-respondiente-urbano"
+          ],
+          "supplemental": [
+            "ifrc"
+          ],
+          "gap": "Casos urbanos y activación local.",
+          "id": 1
+        },
+        {
+          "title": "Evaluación inicial y primeros auxilios",
+          "hours": {
+            "theory": 4,
+            "simulation": 2,
+            "supervised": 2
+          },
+          "competency": "Reconocer signos de alarma y pedir asistencia.",
+          "requiredDraft": [
+            "acsa-evaluacion-clinica"
+          ],
+          "supplemental": [
+            "bec-es"
+          ],
+          "gap": "Material para público no sanitario.",
+          "id": 2
+        },
+        {
+          "title": "RCP, DEA y hemorragias",
+          "hours": {
+            "theory": 3,
+            "simulation": 2,
+            "supervised": 5
+          },
+          "competency": "Demostrar RCP y control de sangrado en maniquí.",
+          "requiredDraft": [
+            "acsa-svb-rcp-dea",
+            "acsa-hemorragias"
+          ],
+          "supplemental": [
+            "aha-hands-only",
+            "stb"
+          ],
+          "gap": "Taller supervisado.",
+          "id": 3
+        },
+        {
+          "title": "Integración y entrega",
+          "hours": {
+            "theory": 1,
+            "simulation": 1,
+            "supervised": 0
+          },
+          "competency": "Comunicar hallazgos y límites del rol.",
+          "requiredDraft": [
+            "acsa-radio-procedimientos"
+          ],
+          "supplemental": [
+            "ifrc"
+          ],
+          "gap": "Rúbrica de escenario.",
+          "id": 4
+        }
+      ],
+      "evaluation": "Autoevaluación y demostración práctica supervisada.",
+      "route": "./biblioteca.html?course=PRU",
+      "scope": "Primeros auxilios no invasivos.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 11,
+        "simulation": 6,
+        "supervised": 7
+      },
+      "totalHours": 24
+    },
+    {
+      "id": "tecc",
+      "school": "tac",
+      "title": "Medicina Táctica Urbana (TECC)",
+      "duration": "6 meses · propuesta de distribución",
+      "audience": "Primeros respondientes y sanitarios; contenidos diferenciados por competencia.",
+      "units": [
+        {
+          "title": "Marco civil y seguridad sanitaria",
+          "hours": {
+            "theory": 6,
+            "simulation": 2,
+            "supervised": 0
+          },
+          "competency": "Distinguir TECC de TCCC y límites de acceso.",
+          "requiredDraft": [
+            "acsa-tecc-urbano"
+          ],
+          "supplemental": [
+            "tecc",
+            "tecc-naemt"
+          ],
+          "gap": "Marco local y perfiles de competencia.",
+          "id": 1
+        },
+        {
+          "title": "Valoración y trauma",
+          "hours": {
+            "theory": 8,
+            "simulation": 4,
+            "supervised": 4
+          },
+          "competency": "Priorizar amenazas vitales y reevaluar.",
+          "requiredDraft": [
+            "acsa-trauma-valoracion",
+            "acsa-shock-traumatico"
+          ],
+          "supplemental": [
+            "phtls",
+            "bec-es"
+          ],
+          "gap": "Casos y ejercicios supervisados.",
+          "id": 2
+        },
+        {
+          "title": "Hemorragia y soporte básico",
+          "hours": {
+            "theory": 6,
+            "simulation": 4,
+            "supervised": 6
+          },
+          "competency": "Practicar atención básica según competencia.",
+          "requiredDraft": [
+            "acsa-hemorragias",
+            "acsa-via-aerea-ventilacion"
+          ],
+          "supplemental": [
+            "stb",
+            "stb-videos"
+          ],
+          "gap": "Estaciones por nivel de formación.",
+          "id": 3
+        },
+        {
+          "title": "Coordinación e integración",
+          "hours": {
+            "theory": 4,
+            "simulation": 3,
+            "supervised": 3
+          },
+          "competency": "Comunicar y coordinar continuidad asistencial.",
+          "requiredDraft": [
+            "acsa-comando-incidentes",
+            "acsa-reanimacion-equipo"
+          ],
+          "supplemental": [
+            "tecc",
+            "fema-ics"
+          ],
+          "gap": "Evaluación de seguridad y rol.",
+          "id": 4
+        }
+      ],
+      "evaluation": "Evaluación por rol, seguridad y habilidades supervisadas.",
+      "route": "./biblioteca.html?course=TECC",
+      "scope": "Orientación exclusivamente sanitaria civil; no acredita NAEMT ni entrenamiento militar.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 24,
+        "simulation": 13,
+        "supervised": 13
+      },
+      "totalHours": 50
+    },
+    {
+      "id": "roe",
+      "school": "com",
+      "title": "Radiooperador de Emergencias",
+      "duration": "6 meses · 50 h objetivo",
+      "audience": "Operadores y aspirantes; sin autorización implícita de transmisión.",
+      "units": [
+        {
+          "title": "Fundamentos de telecomunicaciones",
+          "hours": {
+            "theory": 3,
+            "simulation": 1,
+            "supervised": 0
+          },
+          "competency": "Describir señales, redes y propagación.",
+          "requiredDraft": [
+            "acsa-radio-fundamentos"
+          ],
+          "supplemental": [
+            "iaru"
+          ],
+          "gap": "Ejemplos técnicos.",
+          "id": 1
+        },
+        {
+          "title": "Equipos y antenas",
+          "hours": {
+            "theory": 2,
+            "simulation": 1,
+            "supervised": 1
+          },
+          "competency": "Comprobar equipo en laboratorio sin transmisión real.",
+          "requiredDraft": [
+            "acsa-radio-fundamentos"
+          ],
+          "supplemental": [
+            "enacom"
+          ],
+          "gap": "Equipos de práctica y seguridad.",
+          "id": 2
+        },
+        {
+          "title": "Alfabeto fonético y lenguaje claro",
+          "hours": {
+            "theory": 2,
+            "simulation": 1,
+            "supervised": 0
+          },
+          "competency": "Deletrear y confirmar información.",
+          "requiredDraft": [
+            "acsa-radio-procedimientos"
+          ],
+          "supplemental": [
+            "iaru"
+          ],
+          "gap": "Ejercicios de audio.",
+          "id": 3
+        },
+        {
+          "title": "Disciplina radiofónica",
+          "hours": {
+            "theory": 2,
+            "simulation": 1,
+            "supervised": 1
+          },
+          "competency": "Aplicar lectura de retorno y registro.",
+          "requiredDraft": [
+            "acsa-radio-procedimientos"
+          ],
+          "supplemental": [
+            "iaru"
+          ],
+          "gap": "PTT simulado.",
+          "id": 4
+        },
+        {
+          "title": "Recepción de llamadas",
+          "hours": {
+            "theory": 3,
+            "simulation": 1,
+            "supervised": 1
+          },
+          "competency": "Obtener ubicación y contacto.",
+          "requiredDraft": [
+            "acsa-recepcion-llamadas"
+          ],
+          "supplemental": [
+            "who-ems"
+          ],
+          "gap": "Guiones ficticios.",
+          "id": 5
+        },
+        {
+          "title": "Interrogatorio y clasificación",
+          "hours": {
+            "theory": 3,
+            "simulation": 2,
+            "supervised": 1
+          },
+          "competency": "Clasificar según protocolo de ejercicio.",
+          "requiredDraft": [
+            "acsa-recepcion-llamadas"
+          ],
+          "supplemental": [
+            "who-ems"
+          ],
+          "gap": "Protocolo validado por regulador.",
+          "id": 6
+        },
+        {
+          "title": "Despacho y geolocalización",
+          "hours": {
+            "theory": 3,
+            "simulation": 2,
+            "supervised": 1
+          },
+          "competency": "Asignar recurso ficticio y confirmar.",
+          "requiredDraft": [
+            "acsa-despacho-regulacion"
+          ],
+          "supplemental": [
+            "who-ems"
+          ],
+          "gap": "Mapa y unidades simuladas.",
+          "id": 7
+        },
+        {
+          "title": "Coordinación interinstitucional",
+          "hours": {
+            "theory": 2,
+            "simulation": 1,
+            "supervised": 0
+          },
+          "competency": "Identificar roles y escalamiento.",
+          "requiredDraft": [
+            "acsa-comando-incidentes"
+          ],
+          "supplemental": [
+            "fema-ics"
+          ],
+          "gap": "Ejercicio multiagencia.",
+          "id": 8
+        },
+        {
+          "title": "Regulación e instrucciones prearribo",
+          "hours": {
+            "theory": 2,
+            "simulation": 1,
+            "supervised": 1
+          },
+          "competency": "Distinguir alcance de operador y regulador.",
+          "requiredDraft": [
+            "acsa-despacho-regulacion"
+          ],
+          "supplemental": [
+            "who-ems"
+          ],
+          "gap": "Guiones aprobados localmente.",
+          "id": 9
+        },
+        {
+          "title": "Comunicaciones en catástrofes",
+          "hours": {
+            "theory": 2,
+            "simulation": 1,
+            "supervised": 1
+          },
+          "competency": "Actualizar necesidades y disponibilidad.",
+          "requiredDraft": [
+            "acsa-incidentes-multiples"
+          ],
+          "supplemental": [
+            "fema-forms"
+          ],
+          "gap": "Simulacro de contingencia.",
+          "id": 10
+        },
+        {
+          "title": "Sistemas digitales, GPS y PTT",
+          "hours": {
+            "theory": 2,
+            "simulation": 1,
+            "supervised": 0
+          },
+          "competency": "Reconocer fallas y alternativas.",
+          "requiredDraft": [
+            "acsa-radio-fundamentos"
+          ],
+          "supplemental": [
+            "iaru-emcomm"
+          ],
+          "gap": "Laboratorio digital.",
+          "id": 11
+        },
+        {
+          "title": "Integración operativa",
+          "hours": {
+            "theory": 1,
+            "simulation": 2,
+            "supervised": 1
+          },
+          "competency": "Resolver recepción, despacho y seguimiento ficticios.",
+          "requiredDraft": [
+            "acsa-despacho-regulacion"
+          ],
+          "supplemental": [
+            "who-ems"
+          ],
+          "gap": "Escenario de voz y rúbrica.",
+          "id": 12
+        }
+      ],
+      "evaluation": "Registro, precisión de mensajes, decisiones según protocolo y simulación final.",
+      "route": "./radiooperador.html",
+      "scope": "No conectado con EMP; prácticas en entorno ficticio.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 27,
+        "simulation": 15,
+        "supervised": 8
+      },
+      "totalHours": 50
+    },
+    {
+      "id": "deportivo",
+      "school": "esp",
+      "title": "Paramédico Deportivo",
+      "duration": "6 meses · 50 h objetivo",
+      "audience": "Respondientes y sanitarios; práctica diferenciada por rol.",
+      "units": [
+        {
+          "title": "Plan sanitario deportivo",
+          "hours": {
+            "theory": 6,
+            "simulation": 2,
+            "supervised": 2
+          },
+          "competency": "Planificar cobertura, acceso y recursos.",
+          "requiredDraft": [
+            "acsa-emergencias-deportivas"
+          ],
+          "supplemental": [
+            "fifa-urgencias"
+          ],
+          "gap": "Plan de evento y roles.",
+          "id": 1
+        },
+        {
+          "title": "Emergencias cardiovasculares y respiratorias",
+          "hours": {
+            "theory": 6,
+            "simulation": 3,
+            "supervised": 5
+          },
+          "competency": "Reconocer colapso y aplicar SVB supervisado.",
+          "requiredDraft": [
+            "acsa-svb-rcp-dea",
+            "acsa-urgencias-respiratorias"
+          ],
+          "supplemental": [
+            "aha-bls-2025"
+          ],
+          "gap": "Prácticas de DEA.",
+          "id": 2
+        },
+        {
+          "title": "Trauma y conmoción",
+          "hours": {
+            "theory": 6,
+            "simulation": 3,
+            "supervised": 5
+          },
+          "competency": "Reconocer alarma y coordinar retiro seguro.",
+          "requiredDraft": [
+            "acsa-trauma-valoracion",
+            "acsa-emergencias-deportivas"
+          ],
+          "supplemental": [
+            "fifa-cursos"
+          ],
+          "gap": "Casos por deporte y retorno médico.",
+          "id": 3
+        },
+        {
+          "title": "Calor, ambiente y simulación",
+          "hours": {
+            "theory": 4,
+            "simulation": 4,
+            "supervised": 4
+          },
+          "competency": "Reconocer deterioro y coordinar atención.",
+          "requiredDraft": [
+            "acsa-emergencias-deportivas"
+          ],
+          "supplemental": [
+            "fifa-urgencias"
+          ],
+          "gap": "Manual ambiental y práctica.",
+          "id": 4
+        }
+      ],
+      "evaluation": "Casos, plan sanitario y estación práctica.",
+      "route": "./biblioteca.html?course=Param%C3%A9dico%20deportivo",
+      "scope": "No habilita ejercicio profesional.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 22,
+        "simulation": 12,
+        "supervised": 16
+      },
+      "totalHours": 50
+    },
+    {
+      "id": "rcp",
+      "school": "em",
+      "title": "RCP, DEA y Primeros Auxilios",
+      "duration": "Propuesta: 12 h",
+      "audience": "Público general",
+      "units": [
+        {
+          "title": "Reconocimiento y activación",
+          "hours": {
+            "theory": 2,
+            "simulation": 1,
+            "supervised": 0
+          },
+          "competency": "Reconocer paro y pedir ayuda.",
+          "requiredDraft": [
+            "acsa-svb-rcp-dea"
+          ],
+          "supplemental": [
+            "aha-hands-only"
+          ],
+          "gap": "Variantes por edad.",
+          "id": 1
+        },
+        {
+          "title": "RCP y DEA",
+          "hours": {
+            "theory": 2,
+            "simulation": 1,
+            "supervised": 4
+          },
+          "competency": "Demostrar técnica en maniquí.",
+          "requiredDraft": [
+            "acsa-svb-rcp-dea"
+          ],
+          "supplemental": [
+            "aha-bls-2025"
+          ],
+          "gap": "Práctica y medición.",
+          "id": 2
+        },
+        {
+          "title": "Primeros auxilios",
+          "hours": {
+            "theory": 1,
+            "simulation": 1,
+            "supervised": 0
+          },
+          "competency": "Reconocer signos de alarma.",
+          "requiredDraft": [
+            "acsa-primer-respondiente-urbano"
+          ],
+          "supplemental": [
+            "ifrc"
+          ],
+          "gap": "Heridas y situaciones frecuentes.",
+          "id": 3
+        }
+      ],
+      "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
+      "route": "./biblioteca.html?course=PRU",
+      "scope": "Formación privada propuesta; no sustituye acreditaciones externas ni habilitación.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 5,
+        "simulation": 3,
+        "supervised": 4
+      },
+      "totalHours": 12
+    },
+    {
+      "id": "trauma",
+      "school": "em",
+      "title": "Atención del Trauma Prehospitalario",
+      "duration": "Propuesta: 40 h",
+      "audience": "Personal sanitario y respondientes según rol",
+      "units": [
+        {
+          "title": "Valoración del trauma",
+          "hours": {
+            "theory": 8,
+            "simulation": 4,
+            "supervised": 4
+          },
+          "competency": "Priorizar amenazas.",
+          "requiredDraft": [
+            "acsa-trauma-valoracion"
+          ],
+          "supplemental": [
+            "phtls",
+            "atls"
+          ],
+          "gap": "Trauma regional.",
+          "id": 1
+        },
+        {
+          "title": "Hemorragia y shock",
+          "hours": {
+            "theory": 6,
+            "simulation": 4,
+            "supervised": 4
+          },
+          "competency": "Reconocer deterioro y aplicar habilidades autorizadas.",
+          "requiredDraft": [
+            "acsa-hemorragias",
+            "acsa-shock-traumatico"
+          ],
+          "supplemental": [
+            "stb",
+            "bec-es"
+          ],
+          "gap": "Estaciones de control.",
+          "id": 2
+        },
+        {
+          "title": "Integración y transporte",
+          "hours": {
+            "theory": 4,
+            "simulation": 3,
+            "supervised": 3
+          },
+          "competency": "Coordinar continuidad y reevaluación.",
+          "requiredDraft": [
+            "acsa-transporte-critico"
+          ],
+          "supplemental": [
+            "phtls"
+          ],
+          "gap": "Escenarios y rúbricas.",
+          "id": 3
+        }
+      ],
+      "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
+      "route": "./biblioteca.html?course=Trauma",
+      "scope": "Formación privada propuesta; no sustituye acreditaciones externas ni habilitación.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 18,
+        "simulation": 11,
+        "supervised": 11
+      },
+      "totalHours": 40
+    },
+    {
+      "id": "sva",
+      "school": "em",
+      "title": "Soporte Vital Avanzado",
+      "duration": "Propuesta: 40 h",
+      "audience": "Profesionales habilitados con SVB vigente o equivalente a validar",
+      "units": [
+        {
+          "title": "ECG y deterioro",
+          "hours": {
+            "theory": 8,
+            "simulation": 4,
+            "supervised": 2
+          },
+          "competency": "Interpretar ritmos en contexto.",
+          "requiredDraft": [
+            "acsa-ecg-clinico"
+          ],
+          "supplemental": [
+            "utah-ecg"
+          ],
+          "gap": "Banco ECG.",
+          "id": 1
+        },
+        {
+          "title": "Reanimación avanzada",
+          "hours": {
+            "theory": 8,
+            "simulation": 4,
+            "supervised": 6
+          },
+          "competency": "Coordinar roles y algoritmos en simulación.",
+          "requiredDraft": [
+            "acsa-sva-acls",
+            "acsa-reanimacion-equipo"
+          ],
+          "supplemental": [
+            "aha-als-2025",
+            "aha-alg"
+          ],
+          "gap": "Práctica de equipo.",
+          "id": 2
+        },
+        {
+          "title": "Seguridad farmacológica",
+          "hours": {
+            "theory": 4,
+            "simulation": 2,
+            "supervised": 2
+          },
+          "competency": "Verificar dosis y concentración con protocolo.",
+          "requiredDraft": [
+            "acsa-farmacologia-clinica"
+          ],
+          "supplemental": [
+            "openrn-pharm"
+          ],
+          "gap": "Cálculos y examen.",
+          "id": 3
+        }
+      ],
+      "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
+      "route": "./biblioteca.html?course=Reanimaci%C3%B3n",
+      "scope": "Formación privada propuesta; no sustituye acreditaciones externas ni habilitación.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 20,
+        "simulation": 10,
+        "supervised": 10
+      },
+      "totalHours": 40
+    },
+    {
+      "id": "imv",
+      "school": "res",
+      "title": "Gestión de Incidentes con Múltiples Víctimas",
+      "duration": "Propuesta: 24 h",
+      "audience": "Respondientes y coordinadores",
+      "units": [
+        {
+          "title": "Organización y seguridad",
+          "hours": {
+            "theory": 4,
+            "simulation": 2,
+            "supervised": 0
+          },
+          "competency": "Reconocer funciones y riesgos.",
+          "requiredDraft": [
+            "acsa-comando-incidentes"
+          ],
+          "supplemental": [
+            "fema-ics"
+          ],
+          "gap": "Plan multiagencia.",
+          "id": 1
+        },
+        {
+          "title": "Clasificación y reevaluación",
+          "hours": {
+            "theory": 4,
+            "simulation": 3,
+            "supervised": 3
+          },
+          "competency": "Aplicar instrumento local en simulación.",
+          "requiredDraft": [
+            "acsa-incidentes-multiples"
+          ],
+          "supplemental": [
+            "who-mcm"
+          ],
+          "gap": "Rúbrica de clasificación.",
+          "id": 2
+        },
+        {
+          "title": "Recursos y simulacro",
+          "hours": {
+            "theory": 3,
+            "simulation": 3,
+            "supervised": 2
+          },
+          "competency": "Coordinar recursos ficticios.",
+          "requiredDraft": [
+            "acsa-despacho-regulacion"
+          ],
+          "supplemental": [
+            "fema-forms"
+          ],
+          "gap": "Simulacro integrado.",
+          "id": 3
+        }
+      ],
+      "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
+      "route": "./biblioteca.html?course=Rescate",
+      "scope": "Formación privada propuesta; no sustituye acreditaciones externas ni habilitación.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 11,
+        "simulation": 8,
+        "supervised": 5
+      },
+      "totalHours": 24
+    },
+    {
+      "id": "rescate",
+      "school": "res",
+      "title": "Rescate urbano y vehicular: coordinación sanitaria",
+      "duration": "Propuesta: 24 h",
+      "audience": "Respondientes y sanitarios",
+      "units": [
+        {
+          "title": "Seguridad y roles",
+          "hours": {
+            "theory": 5,
+            "simulation": 2,
+            "supervised": 1
+          },
+          "competency": "Distinguir rescate técnico y atención sanitaria.",
+          "requiredDraft": [
+            "acsa-rescate-urbano-vehicular"
+          ],
+          "supplemental": [
+            "insarag-pr"
+          ],
+          "gap": "Prácticas autorizadas.",
+          "id": 1
+        },
+        {
+          "title": "Atención coordinada",
+          "hours": {
+            "theory": 5,
+            "simulation": 3,
+            "supervised": 2
+          },
+          "competency": "Priorizar amenazas con acceso autorizado.",
+          "requiredDraft": [
+            "acsa-trauma-valoracion"
+          ],
+          "supplemental": [
+            "phtls"
+          ],
+          "gap": "Casos de coordinación.",
+          "id": 2
+        },
+        {
+          "title": "Integración",
+          "hours": {
+            "theory": 2,
+            "simulation": 2,
+            "supervised": 2
+          },
+          "competency": "Comunicar y entregar paciente simulado.",
+          "requiredDraft": [
+            "acsa-comando-incidentes"
+          ],
+          "supplemental": [
+            "fema-ics"
+          ],
+          "gap": "Simulacro con especialistas.",
+          "id": 3
+        }
+      ],
+      "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
+      "route": "./biblioteca.html?course=Rescate",
+      "scope": "Formación privada propuesta; no sustituye acreditaciones externas ni habilitación.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 12,
+        "simulation": 7,
+        "supervised": 5
+      },
+      "totalHours": 24
+    },
+    {
+      "id": "pediatria",
+      "school": "esp",
+      "title": "Emergencias pediátricas y neonatales",
+      "duration": "Propuesta: 40 h",
+      "audience": "Personal sanitario según competencias",
+      "units": [
+        {
+          "title": "Valoración pediátrica",
+          "hours": {
+            "theory": 8,
+            "simulation": 3,
+            "supervised": 3
+          },
+          "competency": "Reconocer deterioro según edad.",
+          "requiredDraft": [
+            "acsa-emergencias-pediatricas"
+          ],
+          "supplemental": [
+            "aha-pals-2025"
+          ],
+          "gap": "Valores y semiología por edad.",
+          "id": 1
+        },
+        {
+          "title": "Reanimación y soporte",
+          "hours": {
+            "theory": 8,
+            "simulation": 4,
+            "supervised": 4
+          },
+          "competency": "Diferenciar algoritmos y practicar en maniquí.",
+          "requiredDraft": [
+            "acsa-emergencias-pediatricas",
+            "acsa-emergencias-neonatales"
+          ],
+          "supplemental": [
+            "aha-neonatal-2025"
+          ],
+          "gap": "Estaciones pediátricas y neonatales.",
+          "id": 2
+        },
+        {
+          "title": "Casos integrados",
+          "hours": {
+            "theory": 4,
+            "simulation": 3,
+            "supervised": 3
+          },
+          "competency": "Reevaluar y comunicar hallazgos.",
+          "requiredDraft": [
+            "acsa-emergencias-neonatales"
+          ],
+          "supplemental": [
+            "bec-es"
+          ],
+          "gap": "Escenarios diferenciados.",
+          "id": 3
+        }
+      ],
+      "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
+      "route": "./biblioteca.html?course=Pediatr%C3%ADa",
+      "scope": "Formación privada propuesta; no sustituye acreditaciones externas ni habilitación.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 20,
+        "simulation": 10,
+        "supervised": 10
+      },
+      "totalHours": 40
+    },
+    {
+      "id": "obstetricia",
+      "school": "esp",
+      "title": "Emergencias obstétricas",
+      "duration": "Propuesta: 24 h",
+      "audience": "Personal sanitario según competencia",
+      "units": [
+        {
+          "title": "Alarmas maternas",
+          "hours": {
+            "theory": 6,
+            "simulation": 2,
+            "supervised": 2
+          },
+          "competency": "Reconocer signos de deterioro.",
+          "requiredDraft": [
+            "acsa-emergencias-obstetricas"
+          ],
+          "supplemental": [
+            "who-obstetric"
+          ],
+          "gap": "Manual de cuadros frecuentes.",
+          "id": 1
+        },
+        {
+          "title": "Parto no previsto y continuidad",
+          "hours": {
+            "theory": 5,
+            "simulation": 3,
+            "supervised": 3
+          },
+          "competency": "Coordinar asistencia materna y neonatal.",
+          "requiredDraft": [
+            "acsa-emergencias-obstetricas",
+            "acsa-emergencias-neonatales"
+          ],
+          "supplemental": [
+            "who-maternal"
+          ],
+          "gap": "Prácticas con equipo habilitado.",
+          "id": 2
+        },
+        {
+          "title": "Evaluación",
+          "hours": {
+            "theory": 1,
+            "simulation": 1,
+            "supervised": 1
+          },
+          "competency": "Integrar comunicación y reevaluación.",
+          "requiredDraft": [
+            "acsa-emergencias-obstetricas"
+          ],
+          "supplemental": [
+            "who-obstetric"
+          ],
+          "gap": "Rúbrica y escenarios.",
+          "id": 3
+        }
+      ],
+      "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
+      "route": "./biblioteca.html?course=Obstetricia",
+      "scope": "Formación privada propuesta; no sustituye acreditaciones externas ni habilitación.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 12,
+        "simulation": 6,
+        "supervised": 6
+      },
+      "totalHours": 24
+    },
+    {
+      "id": "geriatria",
+      "school": "esp",
+      "title": "Emergencias geriátricas",
+      "duration": "Propuesta: 20 h",
+      "audience": "Respondientes y sanitarios según rol",
+      "units": [
+        {
+          "title": "Valoración y fragilidad",
+          "hours": {
+            "theory": 5,
+            "simulation": 2,
+            "supervised": 1
+          },
+          "competency": "Comparar estado basal y cambios.",
+          "requiredDraft": [
+            "acsa-emergencias-geriatricas"
+          ],
+          "supplemental": [
+            "naemt-gems"
+          ],
+          "gap": "Casos de fragilidad.",
+          "id": 1
+        },
+        {
+          "title": "Caídas y medicación",
+          "hours": {
+            "theory": 5,
+            "simulation": 2,
+            "supervised": 2
+          },
+          "competency": "Reconocer riesgos y comunicar antecedentes.",
+          "requiredDraft": [
+            "acsa-emergencias-geriatricas",
+            "acsa-farmacologia-clinica"
+          ],
+          "supplemental": [
+            "bec-es"
+          ],
+          "gap": "Polifarmacia y protección.",
+          "id": 2
+        },
+        {
+          "title": "Integración",
+          "hours": {
+            "theory": 1,
+            "simulation": 1,
+            "supervised": 1
+          },
+          "competency": "Resolver caso con reevaluación.",
+          "requiredDraft": [
+            "acsa-razonamiento-clinico"
+          ],
+          "supplemental": [
+            "naemt-gems"
+          ],
+          "gap": "Evaluación práctica.",
+          "id": 3
+        }
+      ],
+      "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
+      "route": "./biblioteca.html?course=Geriatr%C3%ADa",
+      "scope": "Formación privada propuesta; no sustituye acreditaciones externas ni habilitación.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 11,
+        "simulation": 5,
+        "supervised": 4
+      },
+      "totalHours": 20
+    },
+    {
+      "id": "pap",
+      "school": "esp",
+      "title": "Primeros auxilios psicológicos",
+      "duration": "Propuesta: 12 h",
+      "audience": "Público general y respondientes",
+      "units": [
+        {
+          "title": "Principios y seguridad",
+          "hours": {
+            "theory": 3,
+            "simulation": 1,
+            "supervised": 0
+          },
+          "competency": "Reconocer necesidades sin forzar relatos.",
+          "requiredDraft": [
+            "acsa-primeros-auxilios-psicologicos"
+          ],
+          "supplemental": [
+            "who-pap"
+          ],
+          "gap": "Guiones y recursos locales.",
+          "id": 1
+        },
+        {
+          "title": "Escucha y conexión",
+          "hours": {
+            "theory": 3,
+            "simulation": 2,
+            "supervised": 1
+          },
+          "competency": "Ofrecer apoyo y derivar cuando corresponda.",
+          "requiredDraft": [
+            "acsa-primeros-auxilios-psicologicos"
+          ],
+          "supplemental": [
+            "who-pap"
+          ],
+          "gap": "Roleplay supervisado.",
+          "id": 2
+        },
+        {
+          "title": "Evaluación",
+          "hours": {
+            "theory": 1,
+            "simulation": 1,
+            "supervised": 0
+          },
+          "competency": "Identificar límites y riesgos.",
+          "requiredDraft": [
+            "acsa-primeros-auxilios-psicologicos"
+          ],
+          "supplemental": [
+            "who-pap"
+          ],
+          "gap": "Rúbrica de escucha.",
+          "id": 3
+        }
+      ],
+      "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
+      "route": "./biblioteca.html?course=Especialidades",
+      "scope": "Formación privada propuesta; no sustituye acreditaciones externas ni habilitación.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 7,
+        "simulation": 4,
+        "supervised": 1
+      },
+      "totalHours": 12
+    },
+    {
+      "id": "ciencias",
+      "school": "cien",
+      "title": "Fundamentos de ciencias de la salud",
+      "duration": "Propuesta: 80 h",
+      "audience": "Estudiantes iniciales",
+      "units": [
+        {
+          "title": "Anatomía e histología",
+          "hours": {
+            "theory": 22,
+            "simulation": 6,
+            "supervised": 2
+          },
+          "competency": "Distinguir órganos, tejidos y relaciones.",
+          "requiredDraft": [
+            "acsa-anatomia",
+            "acsa-histologia"
+          ],
+          "supplemental": [
+            "openstax",
+            "uba-histo"
+          ],
+          "gap": "Atlas y laboratorio.",
+          "id": 1
+        },
+        {
+          "title": "Fisiología y fisiopatología",
+          "hours": {
+            "theory": 22,
+            "simulation": 6,
+            "supervised": 2
+          },
+          "competency": "Explicar homeostasis y mecanismos.",
+          "requiredDraft": [
+            "acsa-fisiologia",
+            "acsa-fisiopatologia"
+          ],
+          "supplemental": [
+            "openstax",
+            "mlp-cv"
+          ],
+          "gap": "Ilustraciones y casos.",
+          "id": 2
+        },
+        {
+          "title": "Terminología y farmacología",
+          "hours": {
+            "theory": 12,
+            "simulation": 4,
+            "supervised": 4
+          },
+          "competency": "Interpretar términos y conceptos de seguridad.",
+          "requiredDraft": [
+            "acsa-terminologia",
+            "acsa-farmacologia-clinica"
+          ],
+          "supplemental": [
+            "openrn-pharm"
+          ],
+          "gap": "Glosario y ejercicios.",
+          "id": 3
+        }
+      ],
+      "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
+      "route": "./biblioteca.html?course=Ciencias%20b%C3%A1sicas",
+      "scope": "Formación privada propuesta; no sustituye acreditaciones externas ni habilitación.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 56,
+        "simulation": 16,
+        "supervised": 8
+      },
+      "totalHours": 80
+    },
+    {
+      "id": "instructor",
+      "school": "cien",
+      "title": "Instructor de emergencias: didáctica y simulación",
+      "duration": "Propuesta: 40 h",
+      "audience": "Instructores con formación previa pertinente",
+      "units": [
+        {
+          "title": "Diseño y objetivos",
+          "hours": {
+            "theory": 8,
+            "simulation": 3,
+            "supervised": 1
+          },
+          "competency": "Formular competencias observables.",
+          "requiredDraft": [
+            "acsa-reanimacion-equipo"
+          ],
+          "supplemental": [
+            "ifrc"
+          ],
+          "gap": "Bibliografía pedagógica específica.",
+          "id": 1
+        },
+        {
+          "title": "Simulación y debriefing",
+          "hours": {
+            "theory": 8,
+            "simulation": 4,
+            "supervised": 4
+          },
+          "competency": "Facilitar práctica y devolución.",
+          "requiredDraft": [
+            "acsa-reanimacion-equipo",
+            "acsa-razonamiento-clinico"
+          ],
+          "supplemental": [
+            "ifrc"
+          ],
+          "gap": "Estándares INACSL y rúbricas con revisión.",
+          "id": 2
+        },
+        {
+          "title": "Microenseñanza",
+          "hours": {
+            "theory": 4,
+            "simulation": 4,
+            "supervised": 4
+          },
+          "competency": "Demostrar planificación y retroalimentación.",
+          "requiredDraft": [
+            "acsa-reanimacion-equipo"
+          ],
+          "supplemental": [
+            "ifrc"
+          ],
+          "gap": "Observación por instructor.",
+          "id": 3
+        }
+      ],
+      "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
+      "route": "./biblioteca.html?course=Ciencias%20b%C3%A1sicas",
+      "scope": "Formación privada propuesta; no sustituye acreditaciones externas ni habilitación.",
+      "status": "propuesta_pendiente_revision",
+      "hours": {
+        "theory": 20,
+        "simulation": 11,
+        "supervised": 9
+      },
+      "totalHours": 40
+    }
+  ],
+  "coverage": [
+    {
+      "program": "paramedico",
+      "unit": 1,
+      "title": "Introducción, legislación, ética y bioseguridad",
+      "own": 2,
+      "external": 2,
+      "gap": "Marco provincial, consentimiento, documentación y residuos: revisión jurídica y docente local.",
+      "review": "pending"
+    },
+    {
+      "program": "paramedico",
+      "unit": 2,
+      "title": "Anatomía, fisiología y fisiopatología",
+      "own": 4,
+      "external": 5,
+      "gap": "Atlas ilustrado, anatomía regional, histología por sistemas, laboratorio de fisiología.",
+      "review": "pending"
+    },
+    {
+      "program": "paramedico",
+      "unit": 3,
+      "title": "Evaluación clínica y razonamiento prehospitalario",
+      "own": 2,
+      "external": 3,
+      "gap": "Semiología por sistemas, exploración práctica, rúbricas de valoración.",
+      "review": "pending"
+    },
+    {
+      "program": "paramedico",
+      "unit": 4,
+      "title": "Soporte vital básico, vía aérea y oxigenación",
+      "own": 2,
+      "external": 4,
+      "gap": "Prácticas de maniquí, evaluación de calidad, pediatría y obstrucción por edad.",
+      "review": "pending"
+    },
+    {
+      "program": "paramedico",
+      "unit": 5,
+      "title": "Emergencias cardiovasculares y electrocardiografía",
+      "own": 2,
+      "external": 3,
+      "gap": "Banco ECG anotado, colocación de electrodos, casos y práctica de monitorización.",
+      "review": "pending"
+    },
+    {
+      "program": "paramedico",
+      "unit": 6,
+      "title": "Emergencias médicas",
+      "own": 5,
+      "external": 4,
+      "gap": "Sepsis, abdomen agudo, alergias, ambiente, emergencias renales y endocrinas.",
+      "review": "pending"
+    },
+    {
+      "program": "paramedico",
+      "unit": 7,
+      "title": "Trauma y atención del politraumatizado",
+      "own": 3,
+      "external": 4,
+      "gap": "Trauma por región, prácticas de control hemorrágico, traslado y reevaluación.",
+      "review": "pending"
+    },
+    {
+      "program": "paramedico",
+      "unit": 8,
+      "title": "Farmacología y soporte vital avanzado",
+      "own": 3,
+      "external": 3,
+      "gap": "Farmacología por grupos, cálculos supervisados, algoritmos y evaluación de equipo.",
+      "review": "pending"
+    },
+    {
+      "program": "paramedico",
+      "unit": 9,
+      "title": "Emergencias pediátricas, neonatales y obstétricas",
+      "own": 3,
+      "external": 3,
+      "gap": "Manuales por edad, prácticas con maniquíes, escenarios maternos.",
+      "review": "pending"
+    },
+    {
+      "program": "paramedico",
+      "unit": 10,
+      "title": "Rescate, incidentes múltiples y desastres",
+      "own": 3,
+      "external": 3,
+      "gap": "Rescate ambiental, simulacro multiagencia, práctica de triage local.",
+      "review": "pending"
+    },
+    {
+      "program": "paramedico",
+      "unit": 11,
+      "title": "Comunicaciones, despacho y transporte sanitario",
+      "own": 4,
+      "external": 3,
+      "gap": "Audio radiofónico, práctica de despacho, equipos y transporte supervisado.",
+      "review": "pending"
+    },
+    {
+      "program": "paramedico",
+      "unit": 12,
+      "title": "Integración clínica y evaluación final",
+      "own": 2,
+      "external": 2,
+      "gap": "Examen integrador, rúbrica OSCE, docentes y convenios de práctica.",
+      "review": "pending"
+    },
+    {
+      "program": "pru",
+      "unit": 1,
+      "title": "Seguridad y activación",
+      "own": 1,
+      "external": 1,
+      "gap": "Casos urbanos y activación local.",
+      "review": "pending"
+    },
+    {
+      "program": "pru",
+      "unit": 2,
+      "title": "Evaluación inicial y primeros auxilios",
+      "own": 1,
+      "external": 1,
+      "gap": "Material para público no sanitario.",
+      "review": "pending"
+    },
+    {
+      "program": "pru",
+      "unit": 3,
+      "title": "RCP, DEA y hemorragias",
+      "own": 2,
+      "external": 2,
+      "gap": "Taller supervisado.",
+      "review": "pending"
+    },
+    {
+      "program": "pru",
+      "unit": 4,
+      "title": "Integración y entrega",
+      "own": 1,
+      "external": 1,
+      "gap": "Rúbrica de escenario.",
+      "review": "pending"
+    },
+    {
+      "program": "tecc",
+      "unit": 1,
+      "title": "Marco civil y seguridad sanitaria",
+      "own": 1,
+      "external": 2,
+      "gap": "Marco local y perfiles de competencia.",
+      "review": "pending"
+    },
+    {
+      "program": "tecc",
+      "unit": 2,
+      "title": "Valoración y trauma",
+      "own": 2,
+      "external": 2,
+      "gap": "Casos y ejercicios supervisados.",
+      "review": "pending"
+    },
+    {
+      "program": "tecc",
+      "unit": 3,
+      "title": "Hemorragia y soporte básico",
+      "own": 2,
+      "external": 2,
+      "gap": "Estaciones por nivel de formación.",
+      "review": "pending"
+    },
+    {
+      "program": "tecc",
+      "unit": 4,
+      "title": "Coordinación e integración",
+      "own": 2,
+      "external": 2,
+      "gap": "Evaluación de seguridad y rol.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 1,
+      "title": "Fundamentos de telecomunicaciones",
+      "own": 1,
+      "external": 1,
+      "gap": "Ejemplos técnicos.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 2,
+      "title": "Equipos y antenas",
+      "own": 1,
+      "external": 1,
+      "gap": "Equipos de práctica y seguridad.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 3,
+      "title": "Alfabeto fonético y lenguaje claro",
+      "own": 1,
+      "external": 1,
+      "gap": "Ejercicios de audio.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 4,
+      "title": "Disciplina radiofónica",
+      "own": 1,
+      "external": 1,
+      "gap": "PTT simulado.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 5,
+      "title": "Recepción de llamadas",
+      "own": 1,
+      "external": 1,
+      "gap": "Guiones ficticios.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 6,
+      "title": "Interrogatorio y clasificación",
+      "own": 1,
+      "external": 1,
+      "gap": "Protocolo validado por regulador.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 7,
+      "title": "Despacho y geolocalización",
+      "own": 1,
+      "external": 1,
+      "gap": "Mapa y unidades simuladas.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 8,
+      "title": "Coordinación interinstitucional",
+      "own": 1,
+      "external": 1,
+      "gap": "Ejercicio multiagencia.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 9,
+      "title": "Regulación e instrucciones prearribo",
+      "own": 1,
+      "external": 1,
+      "gap": "Guiones aprobados localmente.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 10,
+      "title": "Comunicaciones en catástrofes",
+      "own": 1,
+      "external": 1,
+      "gap": "Simulacro de contingencia.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 11,
+      "title": "Sistemas digitales, GPS y PTT",
+      "own": 1,
+      "external": 1,
+      "gap": "Laboratorio digital.",
+      "review": "pending"
+    },
+    {
+      "program": "roe",
+      "unit": 12,
+      "title": "Integración operativa",
+      "own": 1,
+      "external": 1,
+      "gap": "Escenario de voz y rúbrica.",
+      "review": "pending"
+    },
+    {
+      "program": "deportivo",
+      "unit": 1,
+      "title": "Plan sanitario deportivo",
+      "own": 1,
+      "external": 1,
+      "gap": "Plan de evento y roles.",
+      "review": "pending"
+    },
+    {
+      "program": "deportivo",
+      "unit": 2,
+      "title": "Emergencias cardiovasculares y respiratorias",
+      "own": 2,
+      "external": 1,
+      "gap": "Prácticas de DEA.",
+      "review": "pending"
+    },
+    {
+      "program": "deportivo",
+      "unit": 3,
+      "title": "Trauma y conmoción",
+      "own": 2,
+      "external": 1,
+      "gap": "Casos por deporte y retorno médico.",
+      "review": "pending"
+    },
+    {
+      "program": "deportivo",
+      "unit": 4,
+      "title": "Calor, ambiente y simulación",
+      "own": 1,
+      "external": 1,
+      "gap": "Manual ambiental y práctica.",
+      "review": "pending"
+    },
+    {
+      "program": "rcp",
+      "unit": 1,
+      "title": "Reconocimiento y activación",
+      "own": 1,
+      "external": 1,
+      "gap": "Variantes por edad.",
+      "review": "pending"
+    },
+    {
+      "program": "rcp",
+      "unit": 2,
+      "title": "RCP y DEA",
+      "own": 1,
+      "external": 1,
+      "gap": "Práctica y medición.",
+      "review": "pending"
+    },
+    {
+      "program": "rcp",
+      "unit": 3,
+      "title": "Primeros auxilios",
+      "own": 1,
+      "external": 1,
+      "gap": "Heridas y situaciones frecuentes.",
+      "review": "pending"
+    },
+    {
+      "program": "trauma",
+      "unit": 1,
+      "title": "Valoración del trauma",
+      "own": 1,
+      "external": 2,
+      "gap": "Trauma regional.",
+      "review": "pending"
+    },
+    {
+      "program": "trauma",
+      "unit": 2,
+      "title": "Hemorragia y shock",
+      "own": 2,
+      "external": 2,
+      "gap": "Estaciones de control.",
+      "review": "pending"
+    },
+    {
+      "program": "trauma",
+      "unit": 3,
+      "title": "Integración y transporte",
+      "own": 1,
+      "external": 1,
+      "gap": "Escenarios y rúbricas.",
+      "review": "pending"
+    },
+    {
+      "program": "sva",
+      "unit": 1,
+      "title": "ECG y deterioro",
+      "own": 1,
+      "external": 1,
+      "gap": "Banco ECG.",
+      "review": "pending"
+    },
+    {
+      "program": "sva",
+      "unit": 2,
+      "title": "Reanimación avanzada",
+      "own": 2,
+      "external": 2,
+      "gap": "Práctica de equipo.",
+      "review": "pending"
+    },
+    {
+      "program": "sva",
+      "unit": 3,
+      "title": "Seguridad farmacológica",
+      "own": 1,
+      "external": 1,
+      "gap": "Cálculos y examen.",
+      "review": "pending"
+    },
+    {
+      "program": "imv",
+      "unit": 1,
+      "title": "Organización y seguridad",
+      "own": 1,
+      "external": 1,
+      "gap": "Plan multiagencia.",
+      "review": "pending"
+    },
+    {
+      "program": "imv",
+      "unit": 2,
+      "title": "Clasificación y reevaluación",
+      "own": 1,
+      "external": 1,
+      "gap": "Rúbrica de clasificación.",
+      "review": "pending"
+    },
+    {
+      "program": "imv",
+      "unit": 3,
+      "title": "Recursos y simulacro",
+      "own": 1,
+      "external": 1,
+      "gap": "Simulacro integrado.",
+      "review": "pending"
+    },
+    {
+      "program": "rescate",
+      "unit": 1,
+      "title": "Seguridad y roles",
+      "own": 1,
+      "external": 1,
+      "gap": "Prácticas autorizadas.",
+      "review": "pending"
+    },
+    {
+      "program": "rescate",
+      "unit": 2,
+      "title": "Atención coordinada",
+      "own": 1,
+      "external": 1,
+      "gap": "Casos de coordinación.",
+      "review": "pending"
+    },
+    {
+      "program": "rescate",
+      "unit": 3,
+      "title": "Integración",
+      "own": 1,
+      "external": 1,
+      "gap": "Simulacro con especialistas.",
+      "review": "pending"
+    },
+    {
+      "program": "pediatria",
+      "unit": 1,
+      "title": "Valoración pediátrica",
+      "own": 1,
+      "external": 1,
+      "gap": "Valores y semiología por edad.",
+      "review": "pending"
+    },
+    {
+      "program": "pediatria",
+      "unit": 2,
+      "title": "Reanimación y soporte",
+      "own": 2,
+      "external": 1,
+      "gap": "Estaciones pediátricas y neonatales.",
+      "review": "pending"
+    },
+    {
+      "program": "pediatria",
+      "unit": 3,
+      "title": "Casos integrados",
+      "own": 1,
+      "external": 1,
+      "gap": "Escenarios diferenciados.",
+      "review": "pending"
+    },
+    {
+      "program": "obstetricia",
+      "unit": 1,
+      "title": "Alarmas maternas",
+      "own": 1,
+      "external": 1,
+      "gap": "Manual de cuadros frecuentes.",
+      "review": "pending"
+    },
+    {
+      "program": "obstetricia",
+      "unit": 2,
+      "title": "Parto no previsto y continuidad",
+      "own": 2,
+      "external": 1,
+      "gap": "Prácticas con equipo habilitado.",
+      "review": "pending"
+    },
+    {
+      "program": "obstetricia",
+      "unit": 3,
+      "title": "Evaluación",
+      "own": 1,
+      "external": 1,
+      "gap": "Rúbrica y escenarios.",
+      "review": "pending"
+    },
+    {
+      "program": "geriatria",
+      "unit": 1,
+      "title": "Valoración y fragilidad",
+      "own": 1,
+      "external": 1,
+      "gap": "Casos de fragilidad.",
+      "review": "pending"
+    },
+    {
+      "program": "geriatria",
+      "unit": 2,
+      "title": "Caídas y medicación",
+      "own": 2,
+      "external": 1,
+      "gap": "Polifarmacia y protección.",
+      "review": "pending"
+    },
+    {
+      "program": "geriatria",
+      "unit": 3,
+      "title": "Integración",
+      "own": 1,
+      "external": 1,
+      "gap": "Evaluación práctica.",
+      "review": "pending"
+    },
+    {
+      "program": "pap",
+      "unit": 1,
+      "title": "Principios y seguridad",
+      "own": 1,
+      "external": 1,
+      "gap": "Guiones y recursos locales.",
+      "review": "pending"
+    },
+    {
+      "program": "pap",
+      "unit": 2,
+      "title": "Escucha y conexión",
+      "own": 1,
+      "external": 1,
+      "gap": "Roleplay supervisado.",
+      "review": "pending"
+    },
+    {
+      "program": "pap",
+      "unit": 3,
+      "title": "Evaluación",
+      "own": 1,
+      "external": 1,
+      "gap": "Rúbrica de escucha.",
+      "review": "pending"
+    },
+    {
+      "program": "ciencias",
+      "unit": 1,
+      "title": "Anatomía e histología",
+      "own": 2,
+      "external": 2,
+      "gap": "Atlas y laboratorio.",
+      "review": "pending"
+    },
+    {
+      "program": "ciencias",
+      "unit": 2,
+      "title": "Fisiología y fisiopatología",
+      "own": 2,
+      "external": 2,
+      "gap": "Ilustraciones y casos.",
+      "review": "pending"
+    },
+    {
+      "program": "ciencias",
+      "unit": 3,
+      "title": "Terminología y farmacología",
+      "own": 2,
+      "external": 1,
+      "gap": "Glosario y ejercicios.",
+      "review": "pending"
+    },
+    {
+      "program": "instructor",
+      "unit": 1,
+      "title": "Diseño y objetivos",
+      "own": 1,
+      "external": 1,
+      "gap": "Bibliografía pedagógica específica.",
+      "review": "pending"
+    },
+    {
+      "program": "instructor",
+      "unit": 2,
+      "title": "Simulación y debriefing",
+      "own": 2,
+      "external": 1,
+      "gap": "Estándares INACSL y rúbricas con revisión.",
+      "review": "pending"
+    },
+    {
+      "program": "instructor",
+      "unit": 3,
+      "title": "Microenseñanza",
+      "own": 1,
+      "external": 1,
+      "gap": "Observación por instructor.",
+      "review": "pending"
+    }
+  ]
+}
