@@ -13,3 +13,6 @@ Las animaciones del paciente son visuales, no un modelo fisiológico validado. N
 
 ## 6.4: presencia en simulador
 Mentores de pie, eje frontal +Z, escala humana, sin desplazamiento de raíz. Clips obligatorios `ACSA_Idle`, `ACSA_Guide`, `ACSA_Debate`, `ACSA_Listen`; rig skinned y huesos. Importación GLB local de prueba en Opciones → Modelos corporales. 24 MiB máximo; identidad y licencia a verificar por separado. Sin GLB personalizado se conserva retrato/GIF contextual original. AR no coloca cuerpos de mentores. No sincronización labial fonética en cuerpo 3D.
+
+## 7.1: rig visual de Daniel y carga de mentores
+El GLB original de Daniel contiene siete mallas y no contiene skins/animaciones. Se añade un esqueleto procedural local de tres huesos por malla apta, con pesos por región, respiración y giro leve de cabeza (sin modificar el archivo original ni la identidad). La articulación es visual, no anatomía validada; no es rig completo de extremidades. Modelos authored tienen prioridad. Los mentores cargan automáticamente los nombres exactos publicados al primer diálogo permitido (excepto ahorro de datos); máximo 24 MiB, sin dependencias externas. Las imágenes originales quedan como respaldo. Los modelos personalizados no están disponibles todavía.
