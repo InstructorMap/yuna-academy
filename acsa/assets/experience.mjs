@@ -1,0 +1,45 @@
+// Student-first presentation; all existing clinical controls and IDs are reused.
+export function zonePanel(zone){return ["head","chest","leg"].includes(zone)?"patient":"equipment"}
+export function phaseUI(phase){return {start:phase==="ready"||phase==="paused",pause:phase==="running",finish:phase==="running"||phase==="paused",label:phase==="ready"?"Iniciar caso":"Reanudar",hint:({ready:"Observá la escena. Cuando estés preparado, iniciá el caso.",running:"Estás a cargo de Daniel. Explorá, conversá y decidí cómo actuar.",paused:"Caso en pausa. Podés revisar la información antes de reanudar.",finished:"Caso finalizado. Revisá tus decisiones y reflexioná con los mentores."})[phase]||""}}
+export function mountExperience({refresh,selectZone,isXR,pause}){
+ const $=id=>document.getElementById(id),q=s=>document.querySelector(s),main=q("main"),scene=$("case-scene"),body=$("room-body"),toolbar=q(".toolbar"),patient=q(".patient"),monitor=$("case-monitor"),voice=q(".voice-dock"),conversation=$("case-conversation"),mentors=q(".mentors"),mentorHeading=q(".mentor-heading"),record=$("case-record"),review=$("case-review"),pme=$("pme-panel"),intro=q(".cinema-intro"),zoneList=body?.querySelector(".room-zones"),selection=$("room-selected")?.closest(".room-selection"),equipment=body?.querySelector('[aria-label="Estado del equipamiento"]'),technical=q(".clinical-assets"),spatial=q(".xr-session-tools"),tools=body?.querySelector(".room-tools"),photo=patient?.querySelector(".scene-photo"),reason=$("reason"),reasonLabel=q('label[for="reason"]'),view=$("room-viewport");
+ if([main,scene,body,toolbar,patient,monitor,voice,conversation,mentors,mentorHeading,record,review,pme,intro,zoneList,selection,equipment,technical,spatial,tools,photo,reason,reasonLabel,view].some(x=>!x))return null;
+ const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el},button=(label,fn,cls)=>{const b=make("button",cls,label);b.type="button";b.addEventListener("click",fn);return b},details=(label,...items)=>{const d=make("details","ux-disclosure");d.append(make("summary","",label),...items);return d};
+ const landing=make("section","ux-brief");landing.id="ux-brief";
+ const art=make("div","ux-brief-art");art.setAttribute("aria-hidden","true");
+ const copy=make("div","ux-brief-copy");copy.append(make("span","eyebrow","ACSA XR · CASO 01"),make("h1","","Una emergencia. Tus decisiones."),make("p","ux-lead","Daniel · Trauma prehospitalario"),make("p","","Estás a cargo de un paciente adulto con una lesión y sangrado visible. Tu objetivo es explorar su estado, conversar con él, tomar decisiones y reevaluar su evolución."),make("p","ux-note","Ejercicio libre de práctica. Apollo y Sophia están disponibles para ayudarte a reflexionar, sin calificación automática."));
+ const workspace=make("section","ux-workspace");workspace.id="ux-workspace";workspace.hidden=true;
+ const top=make("div","ux-top");const title=make("div","ux-case-title");title.append(make("span","eyebrow","CASO 01 · TRAUMA"),make("strong","","Daniel · Atención prehospitalaria"));const topActions=make("div","ux-top-actions");
+ const grid=make("div","ux-stage"),side=make("aside","ux-side"),nav=make("nav","ux-nav");nav.setAttribute("aria-label","Herramientas del caso");const panes=make("div","ux-panes");
+ const panels={},tabs={};let active="patient",lastPhase=null,entered=false,lastZone={patient:"head",equipment:"bag"};
+ const names={patient:"Paciente",equipment:"Equipo",monitor:"Monitor",talk:"Hablar",mentors:"Mentores",settings:"Opciones",record:"Bitácora"};
+ const symbols={patient:"01",equipment:"02",monitor:"03",talk:"04",mentors:"05"};
+ for(const [id,name] of Object.entries(names)){const pane=make("section","ux-pane");pane.id="ux-pane-"+id;pane.setAttribute("aria-label",name);pane.hidden=id!=="patient";panels[id]=pane;panes.append(pane);if(symbols[id]){const b=button(name,()=>show(id),"ux-tab");b.dataset.panel=id;b.setAttribute("aria-controls",pane.id);b.setAttribute("aria-pressed",String(id==="patient"));b.prepend(make("span","ux-tab-number",symbols[id]));tabs[id]=b;nav.append(b)}}
+ const hint=make("p","ux-scene-hint");hint.id="ux-scene-hint";hint.setAttribute("role","status");const preview=make("div","ux-fallback");preview.append(photo,make("span","","Vista ilustrativa · el modo sin 3D conserva las acciones clínicas"));
+ const quick=make("div","ux-scene-quick");quick.append($("view-patient"),$("view-reset"));
+ const patientZones=make("div","ux-zones"),equipmentZones=make("div","ux-zones");
+ for(const b of [...zoneList.querySelectorAll("[data-zone]")]) (zonePanel(b.dataset.zone)==="patient"?patientZones:equipmentZones).append(b);
+ zoneList.remove();
+ const reasoning=details("Agregar fundamento de una decisión",reasonLabel,reason);
+ const equipmentState=details("Estado de los equipos",equipment);
+ panels.patient.append(make("h2","","Explorá a Daniel"),make("p","ux-note","Tocá una región del cuerpo o seleccionala aquí."),patientZones,selection,patient,reasoning);
+ panels.equipment.append(make("h2","","Instrumental"),make("p","ux-note","Seleccioná un recurso para inspeccionarlo o registrar una acción simulada."),equipmentZones,equipmentState);
+ panels.monitor.append(monitor,pme);
+ panels.talk.append(make("h2","","Conversá con el caso"),voice,conversation);
+ panels.mentors.append(mentorHeading,mentors,$("mentor-voice-status"),button("Conversar con los mentores",()=>{ $("case-dialogue-target").value="both";show("talk")}));
+ panels.record.append(review,record);
+ const roomNotes=[...body.children].filter(x=>x!==view&&x!==technical&&x!==spatial&&x!==tools);
+ const speed=$("speed").closest("label");
+ panels.settings.append(make("h2","","Opciones de la experiencia"),details("Cámara y vistas",tools),details("Realidad aumentada y virtual",spatial),details("Calidad y diagnóstico",technical,...roomNotes),speed,$("reset"),button("Volver a la presentación",()=>{pause();entered=false;workspace.hidden=true;landing.hidden=false;document.body.classList.remove("ux-active");window.scrollTo(0,0)}),make("p","ux-note","Los ajustes técnicos no forman parte de las decisiones clínicas."));
+ const settingsButton=button("Opciones",()=>show("settings"),"ux-small"),recordButton=button("Bitácora",()=>show("record"),"ux-small");topActions.append(settingsButton,recordButton);top.append(title,topActions);
+ const heading=scene.querySelector(".room-heading");heading.querySelector("h2").textContent="Escenario clínico";heading.querySelector("p").textContent="Tocá los objetos o usá los accesos del panel."; $("room-load").textContent="Cargar 3D"; $("view-patient").textContent="Acercar"; $("view-reset").textContent="Restablecer vista";
+ scene.insertBefore(preview,body);scene.append(quick,hint);scene.classList.add("ux-scene");
+ toolbar.classList.add("ux-toolbar");$("start").textContent="Iniciar caso";
+ side.append(nav,panes);grid.append(scene,side);workspace.append(top,toolbar,grid);
+ function show(id,fromZone=false){if(!panels[id])return;active=id;for(const [key,pane] of Object.entries(panels))pane.hidden=key!==id;for(const [key,b] of Object.entries(tabs))b.setAttribute("aria-pressed",String(key===id));settingsButton.setAttribute("aria-pressed",String(id==="settings"));recordButton.setAttribute("aria-pressed",String(id==="record"));if(id==="patient"||id==="equipment"){const pane=panels[id];if(selection.parentElement!==pane){const anchor=id==="patient"?patient:equipmentState;pane.insertBefore(selection,anchor)}pane.append(reasoning);if(!fromZone)selectZone(lastZone[id])}if(id==="talk")voice.open=true;panes.scrollTop=0;requestAnimationFrame(()=>refresh())}
+ async function enter(load){entered=true;landing.hidden=true;workspace.hidden=false;document.body.classList.add("ux-active");show("patient");if(load&&!$("room-load").disabled)await $("room-load").onclick();refresh()}
+ const primary=button("Entrar al caso 3D",()=>enter(true),"ux-primary"),fallback=button("Practicar sin 3D",()=>enter(false),"ux-secondary");
+ copy.append(primary,fallback,make("p","ux-note","El tiempo comienza únicamente cuando presionás Iniciar caso. AR y VR están en Opciones."),make("p","ux-disclaimer","Simulación educativa ficticia. Signos y respuestas sintéticos; no constituye una guía de atención real ni una evaluación certificada."));
+ landing.append(art,copy);const layout=q(".layout");if(layout)layout.remove();intro.remove();main.append(landing,workspace);main.classList.add("ux-ready");
+ return {sync(s){const u=phaseUI(s.phase);$("start").hidden=!u.start;$("pause").hidden=!u.pause;$("finish").hidden=!u.finish;$("start").textContent=u.label;hint.textContent=u.hint;primary.textContent=s.phase==="paused"?"Volver al caso 3D":"Entrar al caso 3D";fallback.textContent=s.phase==="paused"?"Volver sin 3D":"Practicar sin 3D";if(s.phase!==lastPhase){const prev=lastPhase;lastPhase=s.phase;if(entered&&s.phase==="finished")show("record");else if(entered&&s.phase==="ready"&&prev==="finished")show("patient")}},onZone(id){const panel=zonePanel(id);lastZone[panel]=id;if(entered&&!isXR()&&active!==panel)show(panel,true)},show};
+}
