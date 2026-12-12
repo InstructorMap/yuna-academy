@@ -1,0 +1,25 @@
+name: ACSA regression
+on:
+  push:
+    branches: [main]
+    paths: ["acsa/**", ".github/workflows/acsa-regression.yml"]
+  pull_request:
+    paths: ["acsa/**", ".github/workflows/acsa-regression.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check
+        run: |
+          find acsa/assets -maxdepth 1 -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+      - name: Regression tests
+        run: |
+          for f in acsa/tests/*.mjs; do node "$f" || exit 1; done
