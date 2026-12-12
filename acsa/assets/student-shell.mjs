@@ -6,7 +6,7 @@ function icon(k){const svg=document.createElementNS("http://www.w3.org/2000/svg"
 function B(t,k,fn,cls=""){const b=E("button","",cls);b.type="button";b.append(icon(k),E("span",t));b.onclick=fn;return b}
 function A(t,k,url,cls=""){const a=E("a","",cls);a.href=url;a.append(icon(k),E("span",t));return a}
 const routes=[["home","Mi campus","home"],["courses","Mis cursos","courses"],["catalog","Catálogo","courses"],["agenda","Agenda","calendar"],["library","Biblioteca","book"],["learning","Evaluaciones y avisos","bell"],["xr","Prácticas XR","xr"],["progress","Mi progreso","chart"],["profile","Mi perfil","user"]];
-const mobileRoutes=[["home","Inicio","home"],["courses","Cursos","courses"],["agenda","Agenda","calendar"],["library","Biblioteca","book"],["progress","Progreso","chart"]];
+const mobileRoutes=[["home","Inicio","home"],["courses","Cursos","courses"],["agenda","Agenda","calendar"],["xr","XR","xr"],["progress","Progreso","chart"]];
 const pictures={paramedico:"paramedico.webp",trauma:"trauma.webp",rcp:"rcp.webp",sva:"soporte.webp",imv:"incidentes.webp",tecc:"trauma.webp",rescate:"incidentes.webp",roe:"incidentes.webp",deportivo:"paramedico.webp"};
 export function courseImage(id){return "./assets/"+(pictures[id]||"hero.webp")}
 export function orderedUnits(units,id){return units.filter(u=>u.course_id===id&&!u.archived).sort((a,b)=>(a.display_order??a.unit)-(b.display_order??b.unit)||a.unit-b.unit)}
