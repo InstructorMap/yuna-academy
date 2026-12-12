@@ -61,22 +61,22 @@ function speakMentor(message,who="apollo"){return new Promise(resolve=>{const sy
 function finish(result){if(done)return;done=true;clearTimeout(timer);if(currentSpeech===job)currentSpeech=null;voiceEvent(who,"end",{result});resolve(result)}
 u.onstart=()=>{if(!done)voiceEvent(who,"start",{text:String(message),rate:u.rate})};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{synth.speak(u)}catch{finish("error")}})}
 
-function create({mode,dispatch,dictate,converse,propose=async()=>null,getContextKey=()=>"",confirmIds=[],onStop,isImmersive=()=>false,onStatus=()=>{}}){
+function create({mode,dispatch,dictate,converse,propose=async()=>null,getContextKey=()=>"",confirmIds=[],onStop,isImmersive=()=>false,onStatus=()=>{},onState=()=>{}}){
  const root=document.querySelector("[data-voice-panel]");if(!root)return null;
  const $=id=>root.querySelector('[data-v="'+id+'"]'),status=t=>{$("status").textContent=t;onStatus(t)};const visible=()=>!document.hidden||isImmersive();
  let rec=null,active=false,auto=false,busy=false,pending=null,epoch=0,rearm=0,timeout=0,localMode=false,retries=0;
  const speakBox=$("spoken"),button=$("listen"),stopButton=$("stop"),consent=$("consent");
- function paint(){button.disabled=!Recognition||!consent.checked||active||busy;button.textContent=active?"Escuchando…":"🎙 Hablar";stopButton.disabled=!active&&!busy&&!auto&&!pending;root.dataset.listening=String(active)}
+ function paint(){button.disabled=!Recognition||!consent.checked||active||busy;button.textContent=active?"Escuchando…":"🎙 Hablar";stopButton.disabled=!active&&!busy&&!auto&&!pending;root.dataset.listening=String(active);onState({supported:!!Recognition,consent:consent.checked,active,busy,auto,pending:pending?{id:pending.id,label:pending.label||pending.id,expires:pending.expires}:null})}
  function stop(){epoch++;auto=false;retries=0;pending=null;clearTimeout(rearm);clearTimeout(timeout);$("auto").checked=false;const r=rec;rec=null;active=false;busy=false;try{r?.abort()}catch{}cancelSpeech();onStop?.();paint();status("Voz detenida.")}
  function schedule(token){if(auto&&token===epoch&&visible()&&consent.checked){clearTimeout(rearm);rearm=setTimeout(()=>{if(token===epoch)listen()},350)}}
  async function process(raw,source="text"){if(busy||active)return;const value=String(raw).trim().slice(0,1000);if(!value)return;const token=epoch,key=getContextKey();busy=true;speakBox.textContent=value;paint();
  try{const p=parseVoice(value,mode);let result;const context={source,isCurrent:()=>token===epoch};
- if(p.kind==="cancel"){stop();return}
+ if(p.kind==="cancel"){if(pending&&!/detener voz/i.test(value)){pending=null;status("Solicitud cancelada. No se modificó el caso.");return}stop();return}
  if(p.kind==="confirm"){const job=pending;pending=null;if(!job){status("No hay una orden pendiente.");return}if(Date.now()>job.expires||job.key!==getContextKey()){status("La confirmación venció o cambió el caso. Repetí la solicitud.");return}result=await dispatch(job.id,context)}
  else if(pending){pending=null;status("Orden anterior cancelada; no se ejecutó. Repetí la nueva solicitud.");return}
- else if(p.kind==="command"){if(confirmIds.includes(p.id)){pending={id:p.id,key,expires:Date.now()+30000};status("Confirmá la orden diciendo o escribiendo «confirmar» o «cancelar».");if(source==="voice")await say("Confirmá la orden o decí cancelar.");return}result=await dispatch(p.id,context)}
+ else if(p.kind==="command"){if(confirmIds.includes(p.id)){pending={id:p.id,label:({control:"Registrar control simulado del sangrado",finish:"Finalizar el caso",reset:"Reiniciar el caso"}[p.id]||p.id),key,expires:Date.now()+30000};paint();status("¿Confirmás: "+pending.label+"?");if(source==="voice")await say("¿Confirmás: "+pending.label+"?");return}result=await dispatch(p.id,context)}
  else if(p.kind==="dictate"){result=await dictate(p.text,context)}
- else if(p.kind==="conversation"&&converse){const suggestion=mode==="sim"&&!p.target?await propose(p.text):null;if(token!==epoch||key!==getContextKey())return;if(suggestion?.id){pending={id:suggestion.id,key,expires:Date.now()+30000};const msg="Entendí: "+suggestion.label+". ¿Confirmás o cancelás?";status(msg);if(source==="voice")await say(msg);return}result=await converse(p.text,p.target,context)}
+ else if(p.kind==="conversation"&&converse){const suggestion=mode==="sim"&&!p.target?await propose(p.text):null;if(token!==epoch||key!==getContextKey())return;if(suggestion?.id){pending={id:suggestion.id,label:suggestion.label,key,expires:Date.now()+30000};paint();const msg="Entendí: "+suggestion.label+". ¿Confirmás o cancelás?";status(msg);if(source==="voice")await say(msg);return}result=await converse(p.text,p.target,context)}
  else{status("Orden no reconocida. No se modificó el caso. Consultá la lista de comandos.");return}
  if(token===epoch&&result)status(result);
  }catch{if(token===epoch)status("No se pudo ejecutar la orden. Usá los controles manuales.")}finally{if(token===epoch){busy=false;paint();schedule(token)}}
@@ -95,7 +95,7 @@ function create({mode,dispatch,dictate,converse,propose=async()=>null,getContext
  $("typed").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submit").click()}});
  if(!Recognition){status("Reconocimiento no disponible en este navegador. Probá por texto.");$("auto").disabled=true}
  let supportsLocal=false;try{supportsLocal=!!Recognition&&"processLocally"in Recognition.prototype}catch{}$("local").disabled=!supportsLocal;
- document.addEventListener("visibilitychange",()=>{if(!visible())stop()});window.addEventListener("pagehide",stop);paint();return {stop,say,process,prepareImmersive(){if(!Recognition||!consent.checked){status("Habilitá el micrófono y concedé permiso antes de entrar en VR.");return false}auto=true;retries=0;$("auto").checked=true;if(!active&&!busy)listen();return true},get busy(){return busy||active},get listening(){return active}};
+ document.addEventListener("visibilitychange",()=>{if(!visible())stop()});window.addEventListener("pagehide",stop);paint();return {stop,say,process,confirm(yes){if(!pending)return;if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}if(busy)return;return process(yes?"confirmar":"cancelar")},get state(){return {supported:!!Recognition,consent:consent.checked,active,busy,auto,pending:pending?{id:pending.id,label:pending.label,expires:pending.expires}:null}},prepareImmersive(){if(!Recognition||!consent.checked){status("Habilitá el micrófono y concedé permiso antes de entrar en VR.");return false}auto=true;retries=0;$("auto").checked=true;if(!active&&!busy)listen();return true},get busy(){return busy||active},get listening(){return active}};
 }
 window.ACSAVoice=Object.freeze({create,parseVoice,localVoices,chooseVoice,setPreference,preference,speakMentor,cancelSpeech});
 })();

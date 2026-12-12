@@ -2,7 +2,7 @@
 export const GRABBABLE=Object.freeze(["bag","radio","defib"]);
 export function actionAvailable(s,id,equipmentActions){
  if(id==="case_start")return ["ready","paused"].includes(s.phase);
- if(id==="case_pause")return s.phase==="running";
+ if(id==="case_pause")return s.phase==="running";if(id==="case_finish")return ["running","paused"].includes(s.phase);
  if(id==="case_exit"||id==="case_menu")return true;
  if(s.phase!=="running"||(id==="control"&&!s.bleeding))return false;
  const target=equipmentActions[id];return !target||!!s.equipment?.[target[0]]!==target[1];
