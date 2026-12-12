@@ -10,3 +10,6 @@ https://www.makehumancommunity.org/mpfb/docs/exporting/export_copy.html
 https://gltf-transform.dev/
 ## Límites
 Las animaciones del paciente son visuales, no un modelo fisiológico validado. No se incluyen nuevos archivos binarios personalizados en esta entrega. El visor de mentores es una prueba independiente. Validar orientación, rostro, rig, escala, rendimiento y licencias antes de publicación final.
+
+## 6.4: presencia en simulador
+Mentores de pie, eje frontal +Z, escala humana, sin desplazamiento de raíz. Clips obligatorios `ACSA_Idle`, `ACSA_Guide`, `ACSA_Debate`, `ACSA_Listen`; rig skinned y huesos. Importación GLB local de prueba en Opciones → Modelos corporales. 24 MiB máximo; identidad y licencia a verificar por separado. Sin GLB personalizado se conserva retrato/GIF contextual original. AR no coloca cuerpos de mentores. No sincronización labial fonética en cuerpo 3D.

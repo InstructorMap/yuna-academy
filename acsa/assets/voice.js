@@ -49,7 +49,7 @@ function parseVoice(raw,mode){
 }
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 // Shared local-only voice profiles for the original ACSA mentors.
-const profiles={apollo:{rate:.94,pitch:.96},sophia:{rate:1,pitch:1.06},patient:{rate:.86,pitch:1.12}};
+const profiles={apollo:{rate:.92,pitch:.88},sophia:{rate:1.01,pitch:1.13},patient:{rate:.83,pitch:1.02},system:{rate:1,pitch:.98}};
 const voiceEvent=(who,phase,extra={})=>window.dispatchEvent(new CustomEvent("acsa:mentor-voice",{detail:{who,phase,...extra}}));
 function localVoices(){return (window.speechSynthesis?.getVoices()||[]).filter(v=>v.localService===true&&/^es(?:[-_]|$)/i.test(v.lang)).sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name))}
 function score(v){return (/natural|premium|enhanced|mejorada|neural/i.test(v.name)?40:0)+(/^es[-_]AR$/i.test(v.lang)?25:/^es[-_](MX|US|419|CO|CL)$/i.test(v.lang)?12:0)+(v.default?2:0)}
@@ -94,7 +94,7 @@ function create({mode,dispatch,dictate,converse,propose=async()=>null,getContext
  r.start();timeout=setTimeout(()=>{if(rec===r){try{r.stop()}catch{} }},20000);
  }catch{rec=null;active=false;auto=false;$("auto").checked=false;paint();status("No se pudo iniciar el reconocimiento. Usá texto o controles manuales.")}
  }
- function say(message,who="apollo"){return speakMentor(message,who)}
+ function say(message,who="system"){return speakMentor(message,who)}
  window.addEventListener("acsa:mentor-voice",e=>{const d=e.detail||{};if(d.phase==="start"){speaker=d.who||"apollo";if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}clearTimeout(rearm);paint()}else if(d.phase==="end"){speaker=null;paint();if(!busy)schedule(epoch)}});
  consent.onchange=()=>{if(!consent.checked)stop();paint()};$("auto").onchange=()=>{auto=$("auto").checked&&consent.checked;if(!auto)$("auto").checked=false;paint()};button.onclick=()=>{auto=$("auto").checked;listen()};stopButton.onclick=stop;
  $("submit").onclick=()=>{const v=$("typed").value.trim();if(v){$("typed").value="";submitText(v)}};
