@@ -24,7 +24,7 @@ const xr=document.createElement("section");xr.id="xr-editor-panel";xr.className=
 function query(){return new Proxy({then(resolve){resolve({data:[],count:0,error:null})}},{get(t,k){return k==="then"?t.then:()=>query()}})}
 const ctx={db:{from:query},user:{id:"test",email:"prueba@example.invalid"},admin:true,director:false,manager:true,courses:[{id:"paramedico",title:"Paramédico Profesional",hours:1200,units:12,published:true}],studentRows:[]};
 mountManagement(ctx);
-expect($("finance-link").hidden===false,"admin finance");
+expect($("finance-link").hidden===false,"admin finance");if(innerWidth<=1100){const m=document.querySelector(".am-mobile-menu"),s=document.querySelector(".am-sidebar");expect(getComputedStyle(m).display!=="none","mobile menu visible");m.click();expect(s.classList.contains("am-open"),"drawer opens");m.click();expect(!s.classList.contains("am-open"),"drawer closes")}
 expect($("create-course").closest("dialog"),"course dialog");
 document.querySelector('.am-nav [data-route="courses"]').click();
 const trigger=$("create-course").closest(".am-form-entry").querySelector(".am-launch");trigger.click();expect($("create-course").closest("dialog").open,"course modal opens");$("create-course").closest("dialog").close();
@@ -36,5 +36,5 @@ resetManagement();expect(!document.querySelector("dialog[open]"),"dialogs closed
 }catch(e){$("smoke-result").textContent="ACSA_UI_FAIL: "+e.message;console.error(e)}
 `+'</script></body>');
 const file=join(temp,"smoke.html");writeFileSync(file,body);
-for(const width of [390,1280]){const r=spawnSync(chrome,["--headless","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--allow-file-access-from-files","--no-first-run","--window-size="+width+",900","--user-data-dir="+join(temp,"profile-"+width),"--virtual-time-budget=4000","--dump-dom",pathToFileURL(file).href],{encoding:"utf8",timeout:25000,maxBuffer:4*1024*1024});assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/<output id="smoke-result">ACSA_UI_PASS<\/output>/,r.stdout.match(/<output id="smoke-result">[^<]*/)?.[0]||"No result");console.log("Management browser smoke "+width+"px passed")}
+for(const width of [390,980,1280]){const r=spawnSync(chrome,["--headless","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--allow-file-access-from-files","--no-first-run","--window-size="+width+",900","--user-data-dir="+join(temp,"profile-"+width),"--virtual-time-budget=4000","--dump-dom",pathToFileURL(file).href],{encoding:"utf8",timeout:25000,maxBuffer:4*1024*1024});assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/<output id="smoke-result">ACSA_UI_PASS<\/output>/,r.stdout.match(/<output id="smoke-result">[^<]*/)?.[0]||"No result");console.log("Management browser smoke "+width+"px passed")}
 }finally{rmSync(temp,{recursive:true,force:true})}
