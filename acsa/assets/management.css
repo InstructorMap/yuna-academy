@@ -43,3 +43,41 @@ body.acsa-management[data-theme=dark]{--bg:#101d2e;--surface:#182b40;--ink:#eef4
 @media(max-width:800px){.acsa-management.am-ready>main{margin:0;width:100%;padding:0 14px 25px}.am-sidebar{transform:translateX(-105%);transition:transform .2s ease;max-width:85vw}.am-sidebar.am-open{transform:none}.am-overlay.am-open{display:block;position:fixed;inset:0;background:#07172a88;z-index:24;border:0;border-radius:0!important;width:100%;height:100%}.am-mobile-menu{display:block}.am-top{flex-wrap:wrap;gap:7px;padding:10px 0;margin-bottom:14px}.am-search{order:9;flex-basis:100%}.am-profile{margin-left:auto}.am-dashboard{grid-template-columns:minmax(0,1fr);gap:12px}.am-card-wide{grid-column:auto}.acsa-management #metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acsa-management #metrics article{padding:11px;gap:3px 8px}.am-kpi-icon{width:31px;height:31px}.am-kpi-icon svg{width:18px;height:18px}.acsa-management #metrics strong{font-size:23px}.am-heading h1{font-size:1.6rem}.acsa-management #staff>.panel,.acsa-management #admin-only>.panel{padding:14px}.am-scope{grid-template-columns:minmax(0,1fr)}.am-card{padding:14px}.am-top-action .am-quick-label{display:none}}
 @media(max-width:380px){.am-actions{grid-template-columns:minmax(0,1fr)}.acsa-management #xr-editor-panel fieldset{grid-template-columns:minmax(0,1fr)}.am-xr-counts small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.am-sidebar{transition:none}}
+
+/* Delivery 2: operation workspaces, accessible dialogs and guided editor */
+.acsa-management.am-ready .am-heading{padding:18px 20px;border-left:4px solid #c7a464;border-radius:0 12px 12px 0;background:linear-gradient(100deg,var(--surface),transparent);margin-bottom:16px}
+.acsa-management .am-dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 90px #06142655;width:min(720px,calc(100vw - 32px));max-height:88vh;max-height:88dvh;padding:20px;overflow:auto;overscroll-behavior:contain}
+.acsa-management .am-dialog::backdrop{background:#081b30a0;backdrop-filter:blur(3px)}
+.am-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.acsa-management #staff .am-dialog-head h2{margin:0;font-size:21px}
+.acsa-management .am-dialog-close{flex:none;min-height:40px}
+.acsa-management #staff .am-dialog form{border:0;box-shadow:none;padding:0;margin:10px 0 0}
+.am-dialog-context{font-size:13px;color:var(--muted);background:var(--goldbg);padding:9px 12px;border-radius:9px}
+.am-dialog-status:empty{display:none}.am-dialog-status{padding:10px 12px;border-left:3px solid #c7a464;background:var(--bg);font-size:14px}
+.am-form-entry{margin:10px 0;display:inline-block;max-width:100%}.am-form-entry+.am-form-entry{margin-left:8px}
+.acsa-management .am-launch{min-height:44px;padding:10px 16px}
+.am-list-filter{display:block;margin:14px 0 10px}.am-list-filter input{width:100%;padding:11px 13px;min-height:44px}
+.am-filter-off{display:none!important}
+.acsa-management #staff .list{max-height:none;overflow:visible}
+.acsa-management #staff article:not(#metrics article){padding:15px;margin:8px 0;border-radius:11px;box-shadow:none}
+.acsa-management #staff article p{margin:5px 0 10px}
+.acsa-management #enrollments article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px 10px;align-items:center}
+.acsa-management #enrollments article>strong,.acsa-management #enrollments article>p{grid-column:1}.acsa-management #enrollments article>strong{grid-row:1}.acsa-management #enrollments article>p{grid-row:2}
+.acsa-management #enrollments article>select,.acsa-management #enrollments article>button{grid-row:1/3}.acsa-management #enrollments article>button:last-child:not(:nth-child(4)){grid-row:3;grid-column:1/-1;justify-self:end}
+.acsa-management #materials article,.acsa-management #events article,.acsa-management #assignments article{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acsa-management #materials article strong,.acsa-management #events article strong{flex:1 1 200px}.acsa-management #materials article button,.acsa-management #events article button,.acsa-management #assignments article button{margin-left:auto}
+.am-stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 18px}
+.acsa-management .am-stepper button{font-size:12px;min-width:0;padding:8px 4px;font-weight:650}
+.acsa-management .am-stepper button[aria-current=step]{background:var(--goldbg);color:var(--gold);border-color:#c7a464}
+.am-vitals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.am-vitals label{padding:11px;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin:0!important}
+.am-vitals input{font-size:23px!important;font-weight:750;font-variant-numeric:tabular-nums}
+.acsa-management #xr-editor-panel fieldset{margin-top:14px}
+.acsa-management #xr-editor-panel fieldset label{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0;min-height:48px;font-size:13px}
+.am-review{border:1px solid var(--line);background:var(--bg);padding:13px;border-radius:10px}.am-review p{margin:6px 0}
+.am-wizard-nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:16px 0}.am-wizard-nav span{flex:1;text-align:center;font-size:13px}
+.am-wizard-nav button[type=submit]{background:linear-gradient(135deg,#efd9a5,#bd964f);color:#182c44;font-weight:750;border-color:#c6a366}
+.am-notice-count{position:absolute;right:-3px;top:-3px;background:#9b2737;color:#fff;font-size:10px;border-radius:99px;min-width:18px;min-height:18px;display:grid;place-items:center;padding:0 4px;pointer-events:none}
+.am-chart{display:grid;gap:12px}.am-chart-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;font-size:13px}.am-chart-bar{grid-column:1/-1;height:9px;border-radius:12px;background:var(--line);overflow:hidden}.am-chart-bar span{display:block;height:100%;background:#bb9551;border-radius:12px}.am-chart-row[data-state=active] .am-chart-bar span{background:#32806a}.am-chart-row[data-state=suspended] .am-chart-bar span,.am-chart-row[data-state=rejected] .am-chart-bar span{background:#aa6370}
+.am-profile>div:last-child{overflow:hidden}.am-profile strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+@media(max-width:800px){.acsa-management .am-dialog{width:calc(100vw - 20px);padding:15px;border-radius:15px}.acsa-management #enrollments article{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acsa-management #enrollments article>strong,.acsa-management #enrollments article>p{grid-column:1/-1;grid-row:auto}.acsa-management #enrollments article>select,.acsa-management #enrollments article>button{grid-row:auto;width:100%}.am-form-entry{display:block}.am-form-entry+.am-form-entry{margin-left:0}.am-launch{width:100%}.am-stepper{grid-template-columns:repeat(2,minmax(0,1fr))}.am-vitals input{font-size:20px!important}.am-profile{margin-left:auto}.am-heading{padding:14px!important}}
