@@ -1,4 +1,4 @@
-import {db,access,read,bundle} from "./private-client.mjs?v=18";
+import {db,access,read,bundle} from "./private-client.mjs?v=19";
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),page=location.pathname.split("/").pop(),views={"biblioteca.html":"library","editorial.html":"library","audiovisual.html":"video","evaluaciones.html":"quiz"};
 let liveUnits=[],liveMaterials=[];let ctx=null,data=null,course="",view=views[page]||"units",seq=0,pdfURL=null,attempt=null;
 const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t)n.textContent=t;if(cls)n.className=cls;return n};
