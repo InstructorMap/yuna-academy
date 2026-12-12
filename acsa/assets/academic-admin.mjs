@@ -3,7 +3,7 @@ import {db,verifiedUser} from "./student-client.mjs?v=1";
 import {mountStaff} from "./learning-management.mjs?v=2";
 import {mountScenarioEditor} from "./xr-scenario-editor.mjs?v=2";
 import {decorateLearning} from "./management-workspace.mjs?v=1";
-import {mountManagement,resetManagement,updateManagementMetrics} from "./management-shell.mjs?v=7";
+import {mountManagement,resetManagement,updateManagementMetrics} from "./management-shell.mjs?v=8";
 import {mountPersonnel,clearPersonnel} from "./personnel-center.mjs?v=2";
 const $=id=>document.getElementById(id),status=t=>$("status").textContent=t;
 let user,admin=false,director=false,manager=false,courses=[],units=[],assignments=[],studentRows=[],page=0,total=0,busy=false,epoch=0;const limit=30;
