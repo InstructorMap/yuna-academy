@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "updated": "2026-12-11",
   "resources": [
     {
@@ -2572,6 +2572,190 @@
       "description": "Semiología, prioridades y razonamiento; cuatro capítulos, actividades y caso integrador.",
       "clinicalReview": "pending",
       "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "aha-rcp-es-01",
+      "title": "RCP solo con las manos — demostración en español (1:34)",
+      "author": "American Heart Association",
+      "format": "Video tutorial",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa oficial; no descargar ni redistribuir. Reproducción integrada sujeta a permisos de la plataforma y titular.",
+      "modules": [
+        4
+      ],
+      "courses": [
+        "PRU",
+        "Reanimación"
+      ],
+      "url": "https://www.youtube.com/watch?v=7sABky-6Ve0",
+      "description": "Demostración enlazada por la página oficial de AHA; aplicar números y protocolos locales.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "aha-rcp-es-02",
+      "title": "RCP solo con las manos — demostración en español (1:00)",
+      "author": "American Heart Association",
+      "format": "Video tutorial",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa oficial; no descargar ni redistribuir. Reproducción integrada sujeta a permisos de la plataforma y titular.",
+      "modules": [
+        4
+      ],
+      "courses": [
+        "PRU",
+        "Reanimación"
+      ],
+      "url": "https://www.youtube.com/watch?v=3iPaX1-JS5M",
+      "description": "Demostración breve oficial; no reemplaza capacitación práctica.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acs-stb-es",
+      "title": "Aprende a STOP THE BLEED",
+      "author": "American College of Surgeons",
+      "format": "Video explicativo",
+      "language": "ES",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa oficial; no descargar ni redistribuir. Reproducción integrada sujeta a permisos de la plataforma y titular.",
+      "modules": [
+        4,
+        7
+      ],
+      "courses": [
+        "PRU",
+        "Trauma",
+        "TECC"
+      ],
+      "url": "https://www.youtube.com/watch?v=N-YsN8WJJaQ",
+      "description": "Introducción al programa de control de hemorragias.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "ghm-airway",
+      "title": "Inserting an Airway — Emergency Care Series",
+      "author": "Global Health Media Project",
+      "format": "Video tutorial",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa oficial; no descargar ni redistribuir. Reproducción integrada sujeta a permisos de la plataforma y titular.",
+      "modules": [
+        4,
+        8
+      ],
+      "courses": [
+        "Reanimación",
+        "Especialidades"
+      ],
+      "url": "https://www.youtube.com/watch?v=3fLKhhy3AA4",
+      "description": "Demostración para personal capacitado; práctica y protocolos supervisados.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "ghm-avpu",
+      "title": "The AVPU Scale — Emergency Care Series",
+      "author": "Global Health Media Project",
+      "format": "Video tutorial",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa oficial; no descargar ni redistribuir. Reproducción integrada sujeta a permisos de la plataforma y titular.",
+      "modules": [
+        3,
+        6
+      ],
+      "courses": [
+        "PRU",
+        "Especialidades"
+      ],
+      "url": "https://www.youtube.com/watch?v=0TTICPQpgPU",
+      "description": "Valoración del nivel de respuesta; consultar protocolo.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "ghm-scene",
+      "title": "Scene Safety in the Community — Emergency Care Series",
+      "author": "Global Health Media Project",
+      "format": "Video explicativo",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa oficial; no descargar ni redistribuir. Reproducción integrada sujeta a permisos de la plataforma y titular.",
+      "modules": [
+        1,
+        3,
+        10
+      ],
+      "courses": [
+        "PRU",
+        "Rescate",
+        "TECC"
+      ],
+      "url": "https://www.youtube.com/watch?v=yYKC1Nf79e4",
+      "description": "Seguridad de escena y preparación del respondiente.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "iaru-workshops",
+      "title": "Talleres virtuales de comunicaciones de emergencia",
+      "author": "IARU Región 2",
+      "format": "Videos y biblioteca",
+      "language": "ES/EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa oficial; no descargar ni redistribuir. Reproducción integrada sujeta a permisos de la plataforma y titular.",
+      "modules": [
+        11
+      ],
+      "courses": [
+        "ROE",
+        "Rescate"
+      ],
+      "url": "https://www.iaru-r2.org/en-el-aire/comunicaciones-de-emergencia/talleres-emcom/",
+      "description": "Talleres oficiales, incluido Winlink en español. No otorga autorización de transmisión.",
+      "clinicalReview": "pending",
+      "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "ghm-fluids-shock",
+      "title": "Managing Fluids for the Adult in Shock — Emergency Care Series",
+      "author": "Global Health Media Project",
+      "format": "Video tutorial",
+      "language": "EN",
+      "edition": "Consulta 2026",
+      "rights": "referencia",
+      "license": "Fuente externa oficial; no descargar ni redistribuir. Reproducción integrada sujeta a permisos de la plataforma y titular.",
+      "modules": [
+        6,
+        8
+      ],
+      "courses": [
+        "Especialidades",
+        "Reanimación"
+      ],
+      "url": "https://www.youtube.com/watch?v=Tf-sC5ayoxE",
+      "description": "Material de consulta para profesionales; verificar indicación y protocolo local.",
+      "clinicalReview": "pending",
+      "hosting": "external",
       "reviewed": "2026-12-11"
     }
   ]

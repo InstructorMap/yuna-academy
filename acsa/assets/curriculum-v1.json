@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "updated": "2026-12-11",
   "status": "draft_pending_academic_approval",
   "hourDefinition": "Horas reloj propuestas; simulación y práctica no equivalen a práctica profesional habilitada.",
@@ -55,7 +55,14 @@
             "ifrc"
           ],
           "gap": "Marco provincial, consentimiento, documentación y residuos: revisión jurídica y docente local.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "openrn-skills",
+            "who-ipc",
+            "who-manos",
+            "nlm-words",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Anatomía, fisiología y fisiopatología",
@@ -82,7 +89,16 @@
             "servier"
           ],
           "gap": "Atlas ilustrado, anatomía regional, histología por sistemas, laboratorio de fisiología.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "mlp-cv",
+            "mlp-gas",
+            "mlp-cell",
+            "mlp-neuro",
+            "mlp-ecg",
+            "mlp-biblioteca",
+            "uba-histo"
+          ]
         },
         {
           "title": "Evaluación clínica y razonamiento prehospitalario",
@@ -103,7 +119,15 @@
             "bec-presentaciones"
           ],
           "gap": "Semiología por sistemas, exploración práctica, rúbricas de valoración.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "ghm-shock",
+            "ghm",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Soporte vital básico, vía aérea y oxigenación",
@@ -124,7 +148,24 @@
             "occ-respiratory"
           ],
           "gap": "Prácticas de maniquí, evaluación de calidad, pediatría y obstrucción por edad.",
-          "id": 4
+          "id": 4,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm",
+            "mlp-gas",
+            "occ-equipos",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "occ-respiratory",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-airway"
+          ]
         },
         {
           "title": "Emergencias cardiovasculares y electrocardiografía",
@@ -144,7 +185,14 @@
             "mlp-coronaria"
           ],
           "gap": "Banco ECG anotado, colocación de electrodos, casos y práctica de monitorización.",
-          "id": 5
+          "id": 5,
+          "audiovisual": [
+            "mlp-cv",
+            "mlp-ecg",
+            "mlp-coronaria",
+            "mlp-ateroesclerosis",
+            "mlp-infarto"
+          ]
         },
         {
           "title": "Emergencias médicas",
@@ -168,7 +216,19 @@
             "bec-es"
           ],
           "gap": "Sepsis, abdomen agudo, alergias, ambiente, emergencias renales y endocrinas.",
-          "id": 6
+          "id": 6,
+          "audiovisual": [
+            "bec-course",
+            "ghm-shock",
+            "ghm",
+            "mlp-biblioteca",
+            "occ-equipos",
+            "mlp-coronaria",
+            "mlp-acv",
+            "mlp-infarto",
+            "ghm-avpu",
+            "ghm-fluids-shock"
+          ]
         },
         {
           "title": "Trauma y atención del politraumatizado",
@@ -190,7 +250,15 @@
             "stb-videos"
           ],
           "gap": "Trauma por región, prácticas de control hemorrágico, traslado y reevaluación.",
-          "id": 7
+          "id": 7,
+          "audiovisual": [
+            "bec-course",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "stb-videos",
+            "acs-stb-es"
+          ]
         },
         {
           "title": "Farmacología y soporte vital avanzado",
@@ -211,7 +279,14 @@
             "aha-alg"
           ],
           "gap": "Farmacología por grupos, cálculos supervisados, algoritmos y evaluación de equipo.",
-          "id": 8
+          "id": 8,
+          "audiovisual": [
+            "openrn-skills",
+            "occ-equipos",
+            "occ-respiratory",
+            "ghm-airway",
+            "ghm-fluids-shock"
+          ]
         },
         {
           "title": "Emergencias pediátricas, neonatales y obstétricas",
@@ -232,7 +307,12 @@
             "who-obstetric"
           ],
           "gap": "Manuales por edad, prácticas con maniquíes, escenarios maternos.",
-          "id": 9
+          "id": 9,
+          "audiovisual": [
+            "bec-course",
+            "ghm",
+            "ghm-posparto"
+          ]
         },
         {
           "title": "Rescate, incidentes múltiples y desastres",
@@ -253,7 +333,11 @@
             "fema-ics"
           ],
           "gap": "Rescate ambiental, simulacro multiagencia, práctica de triage local.",
-          "id": 10
+          "id": 10,
+          "audiovisual": [
+            "who-mcm",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Comunicaciones, despacho y transporte sanitario",
@@ -275,7 +359,11 @@
             "fema-forms"
           ],
           "gap": "Audio radiofónico, práctica de despacho, equipos y transporte supervisado.",
-          "id": 11
+          "id": 11,
+          "audiovisual": [
+            "bec-course",
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Integración clínica y evaluación final",
@@ -294,7 +382,10 @@
             "amls"
           ],
           "gap": "Examen integrador, rúbrica OSCE, docentes y convenios de práctica.",
-          "id": 12
+          "id": 12,
+          "audiovisual": [
+            "who-mcm"
+          ]
         }
       ],
       "evaluation": "Parciales teóricos, estaciones prácticas supervisadas y examen integrador. Rúbricas pendientes de aprobación.",
@@ -330,7 +421,27 @@
             "ifrc"
           ],
           "gap": "Casos urbanos y activación local.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "mlp-gas",
+            "who-ipc",
+            "who-manos",
+            "nlm-words",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Evaluación inicial y primeros auxilios",
@@ -348,7 +459,20 @@
             "bec-es"
           ],
           "gap": "Material para público no sanitario.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "ghm-shock",
+            "ghm",
+            "mlp-biblioteca",
+            "occ-equipos",
+            "mlp-coronaria",
+            "mlp-acv",
+            "mlp-infarto",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         },
         {
           "title": "RCP, DEA y hemorragias",
@@ -367,7 +491,24 @@
             "stb"
           ],
           "gap": "Taller supervisado.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "mlp-gas",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "occ-respiratory",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-airway"
+          ]
         },
         {
           "title": "Integración y entrega",
@@ -384,7 +525,11 @@
             "ifrc"
           ],
           "gap": "Rúbrica de escenario.",
-          "id": 4
+          "id": 4,
+          "audiovisual": [
+            "bec-course",
+            "iaru-workshops"
+          ]
         }
       ],
       "evaluation": "Autoevaluación y demostración práctica supervisada.",
@@ -421,7 +566,20 @@
             "tecc-naemt"
           ],
           "gap": "Marco local y perfiles de competencia.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "who-ipc",
+            "who-manos",
+            "nlm-words",
+            "stb-videos",
+            "acs-stb-es",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Valoración y trauma",
@@ -440,7 +598,19 @@
             "bec-es"
           ],
           "gap": "Casos y ejercicios supervisados.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "mlp-biblioteca",
+            "stb-videos",
+            "acs-stb-es",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Hemorragia y soporte básico",
@@ -459,7 +629,24 @@
             "stb-videos"
           ],
           "gap": "Estaciones por nivel de formación.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "mlp-gas",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "occ-respiratory",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-airway"
+          ]
         },
         {
           "title": "Coordinación e integración",
@@ -478,7 +665,27 @@
             "fema-ics"
           ],
           "gap": "Evaluación de seguridad y rol.",
-          "id": 4
+          "id": 4,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm",
+            "mlp-gas",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "occ-respiratory",
+            "who-mcm",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-airway",
+            "ghm-scene",
+            "iaru-workshops",
+            "ghm-fluids-shock"
+          ]
         }
       ],
       "evaluation": "Evaluación por rol, seguridad y habilidades supervisadas.",
@@ -514,7 +721,10 @@
             "iaru"
           ],
           "gap": "Ejemplos técnicos.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Equipos y antenas",
@@ -531,7 +741,10 @@
             "enacom"
           ],
           "gap": "Equipos de práctica y seguridad.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Alfabeto fonético y lenguaje claro",
@@ -548,7 +761,11 @@
             "iaru"
           ],
           "gap": "Ejercicios de audio.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "bec-course",
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Disciplina radiofónica",
@@ -565,7 +782,11 @@
             "iaru"
           ],
           "gap": "PTT simulado.",
-          "id": 4
+          "id": 4,
+          "audiovisual": [
+            "bec-course",
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Recepción de llamadas",
@@ -582,7 +803,16 @@
             "who-ems"
           ],
           "gap": "Guiones ficticios.",
-          "id": 5
+          "id": 5,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "ghm-shock",
+            "ghm",
+            "ghm-avpu",
+            "ghm-scene",
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Interrogatorio y clasificación",
@@ -599,7 +829,16 @@
             "who-ems"
           ],
           "gap": "Protocolo validado por regulador.",
-          "id": 6
+          "id": 6,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "ghm-shock",
+            "ghm",
+            "ghm-avpu",
+            "ghm-scene",
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Despacho y geolocalización",
@@ -616,7 +855,11 @@
             "who-ems"
           ],
           "gap": "Mapa y unidades simuladas.",
-          "id": 7
+          "id": 7,
+          "audiovisual": [
+            "who-mcm",
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Coordinación interinstitucional",
@@ -633,7 +876,12 @@
             "fema-ics"
           ],
           "gap": "Ejercicio multiagencia.",
-          "id": 8
+          "id": 8,
+          "audiovisual": [
+            "who-mcm",
+            "ghm-scene",
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Regulación e instrucciones prearribo",
@@ -650,7 +898,11 @@
             "who-ems"
           ],
           "gap": "Guiones aprobados localmente.",
-          "id": 9
+          "id": 9,
+          "audiovisual": [
+            "who-mcm",
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Comunicaciones en catástrofes",
@@ -667,7 +919,11 @@
             "fema-forms"
           ],
           "gap": "Simulacro de contingencia.",
-          "id": 10
+          "id": 10,
+          "audiovisual": [
+            "who-mcm",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Sistemas digitales, GPS y PTT",
@@ -684,7 +940,10 @@
             "iaru-emcomm"
           ],
           "gap": "Laboratorio digital.",
-          "id": 11
+          "id": 11,
+          "audiovisual": [
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Integración operativa",
@@ -701,7 +960,11 @@
             "who-ems"
           ],
           "gap": "Escenario de voz y rúbrica.",
-          "id": 12
+          "id": 12,
+          "audiovisual": [
+            "who-mcm",
+            "iaru-workshops"
+          ]
         }
       ],
       "evaluation": "Registro, precisión de mensajes, decisiones según protocolo y simulación final.",
@@ -737,7 +1000,8 @@
             "fifa-urgencias"
           ],
           "gap": "Plan de evento y roles.",
-          "id": 1
+          "id": 1,
+          "audiovisual": []
         },
         {
           "title": "Emergencias cardiovasculares y respiratorias",
@@ -755,7 +1019,27 @@
             "aha-bls-2025"
           ],
           "gap": "Prácticas de DEA.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm",
+            "mlp-gas",
+            "occ-equipos",
+            "mlp-coronaria",
+            "mlp-acv",
+            "mlp-infarto",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "occ-respiratory",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-airway"
+          ]
         },
         {
           "title": "Trauma y conmoción",
@@ -773,7 +1057,18 @@
             "fifa-cursos"
           ],
           "gap": "Casos por deporte y retorno médico.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "stb-videos",
+            "acs-stb-es",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Calor, ambiente y simulación",
@@ -790,7 +1085,8 @@
             "fifa-urgencias"
           ],
           "gap": "Manual ambiental y práctica.",
-          "id": 4
+          "id": 4,
+          "audiovisual": []
         }
       ],
       "evaluation": "Casos, plan sanitario y estación práctica.",
@@ -826,7 +1122,23 @@
             "aha-hands-only"
           ],
           "gap": "Variantes por edad.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm",
+            "mlp-gas",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "occ-respiratory",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-airway"
+          ]
         },
         {
           "title": "RCP y DEA",
@@ -843,7 +1155,23 @@
             "aha-bls-2025"
           ],
           "gap": "Práctica y medición.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm",
+            "mlp-gas",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "occ-respiratory",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-airway"
+          ]
         },
         {
           "title": "Primeros auxilios",
@@ -860,7 +1188,27 @@
             "ifrc"
           ],
           "gap": "Heridas y situaciones frecuentes.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "mlp-gas",
+            "who-ipc",
+            "who-manos",
+            "nlm-words",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         }
       ],
       "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
@@ -897,7 +1245,18 @@
             "atls"
           ],
           "gap": "Trauma regional.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "stb-videos",
+            "acs-stb-es",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Hemorragia y shock",
@@ -916,7 +1275,24 @@
             "bec-es"
           ],
           "gap": "Estaciones de control.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "mlp-gas",
+            "mlp-biblioteca",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-avpu"
+          ]
         },
         {
           "title": "Integración y transporte",
@@ -933,7 +1309,10 @@
             "phtls"
           ],
           "gap": "Escenarios y rúbricas.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "iaru-workshops"
+          ]
         }
       ],
       "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
@@ -969,7 +1348,8 @@
             "utah-ecg"
           ],
           "gap": "Banco ECG.",
-          "id": 1
+          "id": 1,
+          "audiovisual": []
         },
         {
           "title": "Reanimación avanzada",
@@ -988,7 +1368,24 @@
             "aha-alg"
           ],
           "gap": "Práctica de equipo.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm",
+            "mlp-gas",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "occ-respiratory",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-airway",
+            "ghm-fluids-shock"
+          ]
         },
         {
           "title": "Seguridad farmacológica",
@@ -1005,7 +1402,10 @@
             "openrn-pharm"
           ],
           "gap": "Cálculos y examen.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "occ-equipos"
+          ]
         }
       ],
       "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
@@ -1041,7 +1441,12 @@
             "fema-ics"
           ],
           "gap": "Plan multiagencia.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "who-mcm",
+            "ghm-scene",
+            "iaru-workshops"
+          ]
         },
         {
           "title": "Clasificación y reevaluación",
@@ -1058,7 +1463,11 @@
             "who-mcm"
           ],
           "gap": "Rúbrica de clasificación.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "who-mcm",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Recursos y simulacro",
@@ -1075,7 +1484,11 @@
             "fema-forms"
           ],
           "gap": "Simulacro integrado.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "who-mcm",
+            "iaru-workshops"
+          ]
         }
       ],
       "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
@@ -1111,7 +1524,17 @@
             "insarag-pr"
           ],
           "gap": "Prácticas autorizadas.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "bec-course",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "stb-videos",
+            "who-mcm",
+            "acs-stb-es",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Atención coordinada",
@@ -1128,7 +1551,18 @@
             "phtls"
           ],
           "gap": "Casos de coordinación.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "stb-videos",
+            "acs-stb-es",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Integración",
@@ -1145,7 +1579,12 @@
             "fema-ics"
           ],
           "gap": "Simulacro con especialistas.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "who-mcm",
+            "ghm-scene",
+            "iaru-workshops"
+          ]
         }
       ],
       "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
@@ -1181,7 +1620,8 @@
             "aha-pals-2025"
           ],
           "gap": "Valores y semiología por edad.",
-          "id": 1
+          "id": 1,
+          "audiovisual": []
         },
         {
           "title": "Reanimación y soporte",
@@ -1199,7 +1639,10 @@
             "aha-neonatal-2025"
           ],
           "gap": "Estaciones pediátricas y neonatales.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "ghm-posparto"
+          ]
         },
         {
           "title": "Casos integrados",
@@ -1216,7 +1659,10 @@
             "bec-es"
           ],
           "gap": "Escenarios diferenciados.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "ghm-posparto"
+          ]
         }
       ],
       "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
@@ -1252,7 +1698,10 @@
             "who-obstetric"
           ],
           "gap": "Manual de cuadros frecuentes.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "ghm-posparto"
+          ]
         },
         {
           "title": "Parto no previsto y continuidad",
@@ -1270,7 +1719,10 @@
             "who-maternal"
           ],
           "gap": "Prácticas con equipo habilitado.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "ghm-posparto"
+          ]
         },
         {
           "title": "Evaluación",
@@ -1287,7 +1739,10 @@
             "who-obstetric"
           ],
           "gap": "Rúbrica y escenarios.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "ghm-posparto"
+          ]
         }
       ],
       "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
@@ -1323,7 +1778,8 @@
             "naemt-gems"
           ],
           "gap": "Casos de fragilidad.",
-          "id": 1
+          "id": 1,
+          "audiovisual": []
         },
         {
           "title": "Caídas y medicación",
@@ -1341,7 +1797,10 @@
             "bec-es"
           ],
           "gap": "Polifarmacia y protección.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "occ-equipos"
+          ]
         },
         {
           "title": "Integración",
@@ -1358,7 +1817,8 @@
             "naemt-gems"
           ],
           "gap": "Evaluación práctica.",
-          "id": 3
+          "id": 3,
+          "audiovisual": []
         }
       ],
       "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
@@ -1394,7 +1854,20 @@
             "who-pap"
           ],
           "gap": "Guiones y recursos locales.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "ghm-shock",
+            "ghm",
+            "mlp-biblioteca",
+            "who-ipc",
+            "who-manos",
+            "nlm-words",
+            "who-mcm",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Escucha y conexión",
@@ -1411,7 +1884,20 @@
             "who-pap"
           ],
           "gap": "Roleplay supervisado.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "ghm-shock",
+            "ghm",
+            "mlp-biblioteca",
+            "who-ipc",
+            "who-manos",
+            "nlm-words",
+            "who-mcm",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Evaluación",
@@ -1428,7 +1914,20 @@
             "who-pap"
           ],
           "gap": "Rúbrica de escucha.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "ghm-shock",
+            "ghm",
+            "mlp-biblioteca",
+            "who-ipc",
+            "who-manos",
+            "nlm-words",
+            "who-mcm",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         }
       ],
       "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
@@ -1468,7 +1967,25 @@
             "uba-histo"
           ],
           "gap": "Atlas y laboratorio.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm-shock",
+            "ghm",
+            "mlp-cv",
+            "mlp-gas",
+            "mlp-cell",
+            "mlp-neuro",
+            "mlp-ecg",
+            "mlp-biblioteca",
+            "uba-histo",
+            "stb-videos",
+            "acs-stb-es",
+            "ghm-avpu",
+            "ghm-scene"
+          ]
         },
         {
           "title": "Fisiología y fisiopatología",
@@ -1488,7 +2005,23 @@
             "mlp-cv"
           ],
           "gap": "Ilustraciones y casos.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "mlp-cv",
+            "mlp-gas",
+            "mlp-cell",
+            "mlp-neuro",
+            "mlp-ecg",
+            "mlp-biblioteca",
+            "uba-histo",
+            "occ-equipos",
+            "mlp-coronaria",
+            "mlp-acv",
+            "mlp-ateroesclerosis",
+            "mlp-infarto",
+            "stb-videos",
+            "acs-stb-es"
+          ]
         },
         {
           "title": "Terminología y farmacología",
@@ -1506,7 +2039,15 @@
             "openrn-pharm"
           ],
           "gap": "Glosario y ejercicios.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "openrn-skills",
+            "who-ipc",
+            "who-manos",
+            "nlm-words",
+            "occ-equipos",
+            "ghm-scene"
+          ]
         }
       ],
       "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
@@ -1542,7 +2083,24 @@
             "ifrc"
           ],
           "gap": "Bibliografía pedagógica específica.",
-          "id": 1
+          "id": 1,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm",
+            "mlp-gas",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "occ-respiratory",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-airway",
+            "ghm-fluids-shock"
+          ]
         },
         {
           "title": "Simulación y debriefing",
@@ -1560,7 +2118,24 @@
             "ifrc"
           ],
           "gap": "Estándares INACSL y rúbricas con revisión.",
-          "id": 2
+          "id": 2,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm",
+            "mlp-gas",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "occ-respiratory",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-airway",
+            "ghm-fluids-shock"
+          ]
         },
         {
           "title": "Microenseñanza",
@@ -1577,7 +2152,24 @@
             "ifrc"
           ],
           "gap": "Observación por instructor.",
-          "id": 3
+          "id": 3,
+          "audiovisual": [
+            "bec-course",
+            "openrn-skills",
+            "stb",
+            "ghm",
+            "mlp-gas",
+            "aha-hands-only",
+            "aha-hispanos",
+            "aha-awareness",
+            "stb-videos",
+            "occ-respiratory",
+            "aha-rcp-es-01",
+            "aha-rcp-es-02",
+            "acs-stb-es",
+            "ghm-airway",
+            "ghm-fluids-shock"
+          ]
         }
       ],
       "evaluation": "Autoevaluación, caso integrador y demostración supervisada según competencias.",
