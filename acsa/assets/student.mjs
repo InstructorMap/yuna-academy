@@ -1,4 +1,4 @@
-import {mountStudentShell,resetStudentShell,refreshStudentShell,courseImage,readingStats,orderedUnits} from "./student-shell.mjs?v=2";
+import {mountStudentShell,resetStudentShell,refreshStudentShell,courseImage,readingStats,orderedUnits} from "./student-shell.mjs?v=3";
 import {loginReturn} from "./private-navigation.mjs?v=1";
 import {db,verifiedUser,portalURL} from "./student-client.mjs?v=1";
 import {mountStudent} from "./learning-management.mjs?v=1";
