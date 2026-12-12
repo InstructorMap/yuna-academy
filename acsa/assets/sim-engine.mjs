@@ -1,6 +1,6 @@
-import {PHYSIOLOGY_ID,initialPhysiology,advancePhysiology} from "./physiology.mjs?v=1";
-export function createEngine(){
- let s;const reset=()=>{s={t:0,phase:"ready",stress:0,bleeding:true,physiologyModel:PHYSIOLOGY_ID,physiology:initialPhysiology(),hr:108,sbp:104,dbp:70,spo2:97,rr:24,etco2:35,temp:36.5,equipment:{monitor:false,oxygen:false,defib:false,bag:false},oxygenEffect:0,dialogue:[],events:[],samples:[]};return snap()};
+import {PHYSIOLOGY_ID,initialPhysiology,advancePhysiology} from "./physiology.mjs?v=2";
+export function createEngine(scenario=null){
+ let s;const reset=()=>{s={t:0,phase:"ready",stress:0,bleeding:true,physiologyModel:PHYSIOLOGY_ID,physiology:initialPhysiology(),hr:108,sbp:104,dbp:70,spo2:97,rr:24,etco2:35,temp:36.5,equipment:{monitor:false,oxygen:false,defib:false,bag:false},oxygenEffect:0,dialogue:[],events:[],samples:[]};if(scenario){s.scenario=scenario;for(const k of ['hr','sbp','dbp','spo2','rr','etco2','temp'])s[k]=Number(scenario[k]);s.bleeding=!!scenario.bleeding}return snap()};
  const snap=()=>JSON.parse(JSON.stringify(s));const vitals=()=>Object.fromEntries(["hr","sbp","dbp","spo2","rr","etco2","temp"].map(k=>[k,k==="temp"?Math.round(s[k]*10)/10:Math.round(s[k])]));
  const log=(action,reason="",detail="")=>s.events.push({t:s.t,action,reason,detail,vitals:vitals()});
  const sample=()=>s.samples.push({t:s.t,...vitals()});reset();
