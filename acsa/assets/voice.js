@@ -49,13 +49,13 @@ function parseVoice(raw,mode){
 }
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 // Shared local-only voice profiles for the original ACSA mentors.
-const profiles={apollo:{rate:.94,pitch:.96},sophia:{rate:1,pitch:1.06},patient:{rate:.91,pitch:1}};
+const profiles={apollo:{rate:.94,pitch:.96},sophia:{rate:1,pitch:1.06},patient:{rate:.86,pitch:1.12}};
 const voiceEvent=(who,phase,extra={})=>window.dispatchEvent(new CustomEvent("acsa:mentor-voice",{detail:{who,phase,...extra}}));
 function localVoices(){return (window.speechSynthesis?.getVoices()||[]).filter(v=>v.localService===true&&/^es(?:[-_]|$)/i.test(v.lang)).sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name))}
 function score(v){return (/natural|premium|enhanced|mejorada|neural/i.test(v.name)?40:0)+(/^es[-_]AR$/i.test(v.lang)?25:/^es[-_](MX|US|419|CO|CL)$/i.test(v.lang)?12:0)+(v.default?2:0)}
 function preference(who){try{return localStorage.getItem("acsa.mentor.voice."+who)||""}catch{return ""}}
 function setPreference(who,value){if(!profiles[who])return;try{localStorage.setItem("acsa.mentor.voice."+who,value||"")}catch{}}
-function chooseVoice(who){const vs=localVoices(),picked=vs.find(v=>v.voiceURI===preference(who));if(picked)return picked;const first=vs.find(v=>v.voiceURI===preference("apollo"))||vs[0];return who==="sophia"?vs.find(v=>v.voiceURI!==first?.voiceURI)||first:first}
+function chooseVoice(who){const vs=localVoices(),picked=vs.find(v=>v.voiceURI===preference(who));if(picked)return picked;const first=vs.find(v=>v.voiceURI===preference("apollo"))||vs[0];const second=vs.find(v=>v.voiceURI===preference("sophia"))||vs.find(v=>v.voiceURI!==first?.voiceURI)||first;return who==="sophia"?second:who==="patient"?vs.find(v=>v.voiceURI!==first?.voiceURI&&v.voiceURI!==second?.voiceURI)||first:first}
 let currentSpeech=null;
 function cancelSpeech(){const job=currentSpeech;if(job)job.finish("cancelled");window.speechSynthesis?.cancel()}
 function speakMentor(message,who="apollo"){return new Promise(resolve=>{const synth=window.speechSynthesis,voice=chooseVoice(who),p=profiles[who];if(!synth||!window.SpeechSynthesisUtterance||!voice||!p){resolve("unavailable");return}cancelSpeech();const u=new SpeechSynthesisUtterance(String(message));u.voice=voice;u.lang=voice.lang;u.rate=p.rate;u.pitch=p.pitch;let done=false,timer=0;const job={finish};currentSpeech=job;
