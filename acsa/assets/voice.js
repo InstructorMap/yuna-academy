@@ -64,7 +64,7 @@ u.onstart=()=>{if(!done)voiceEvent(who,"start",{text:String(message),rate:u.rate
 
 function create({mode,dispatch,dictate,converse,propose=async()=>null,getContextKey=()=>"",confirmIds=[],onStop,isImmersive=()=>false,onStatus=()=>{},onState=()=>{}}){
  const root=document.querySelector("[data-voice-panel]");if(!root)return null;
- const $=id=>root.querySelector('[data-v="'+id+'"]'),status=t=>{$("status").textContent=t;onStatus(t)};const visible=()=>!document.hidden||isImmersive();
+ const controls=new Map(["consent","status","spoken","listen","stop","auto","local","typed","submit"].map(id=>[id,root.querySelector('[data-v="'+id+'"]')]));const $=id=>controls.get(id)||root.querySelector('[data-v="'+id+'"]'),status=t=>{$("status").textContent=t;onStatus(t)};const visible=()=>!document.hidden||isImmersive();
  let rec=null,active=false,auto=false,busy=false,pending=null,epoch=0,rearm=0,timeout=0,localMode=false,retries=0,speaker=null,heard="";
  const speakBox=$("spoken"),button=$("listen"),stopButton=$("stop"),consent=$("consent");
  const state=()=>({supported:!!Recognition,consent:consent.checked,active,busy,auto,speaker,heard,pending:pending?{id:pending.id,label:pending.label||pending.id,expires:pending.expires}:null,phase:speaker?"speaking":busy?"thinking":active?"listening":auto?"waiting":"idle"});
