@@ -10,9 +10,9 @@ import {chooseSpeaker,mentorQuestion,providerLabel} from "./intelligence.mjs?v=4
 import {tutorRoute,studyReply} from "./pedagogic-dialogue.mjs?v=1";
 import {clinicalContext,contextChanged,groundedMentor} from "./clinical-context.mjs?v=1";
 import {mountKnowledge} from "./knowledge.mjs?v=2";
-import {mountExperience} from "./experience.mjs?v=9";
+import {mountExperience} from "./experience.mjs?v=10";
 import {createEventEngine} from "./event-engine.mjs?v=1";
-import {createSimAudio} from "./sim-audio.mjs?v=1";
+import {createSimAudio} from "./sim-audio.mjs?v=2";
 import {MODES,canChangeMode,mentorAllowed} from "./learning-mode.mjs?v=1";
 const $=id=>document.getElementById(id),eng=createEngine(),fmt=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
 import {actionAvailable} from "./xr-interaction.mjs?v=2";
