@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {createEngine} from "../assets/sim-engine.mjs";
+import {summarizeCase} from "../assets/debrief.mjs";
+import {createXRClock} from "../assets/sim-clock.mjs";
+import {actionAvailable,menuRow,dwellStep} from "../assets/xr-interaction.mjs";
+import {estimateFloorPlacement} from "../assets/ar-clinical.mjs";
+import {contextReply,actionProposal,proposalAllowed} from "../assets/context-dialogue.mjs";
+import {patientReply,mentorReply} from "../assets/clinical-dialogue.mjs";
+import {targets,monitorFrame} from "../assets/pme-bridge.mjs";
+const e=createEngine();assert.equal(e.snapshot().phase,"ready");assert.equal(e.act("control").ok,false);e.start();e.step(60);assert.equal(e.act("monitor_on").ok,true);assert.equal(e.act("monitor_on").ok,false);let loss=e.snapshot().physiology.bloodLossIndex;assert(e.act("control","observación ficticia").ok);e.step(60);assert.equal(e.snapshot().physiology.bloodLossIndex,loss);assert.equal(e.act("control").ok,false);
+assert(e.recordDialogue("patient","breathing","Respiración","Agitado"));assert.equal(contextReply("¿Y ahora?",e.snapshot(),e.vitals(),"patient",patientReply,mentorReply).topic,"breathing");assert.equal(actionProposal("Necesito que conectes el monitor"),"monitor_on");assert.equal(actionProposal("No conectes el monitor"),null);assert.equal(proposalAllowed("¿Pongo oxígeno?","oxygen_on"),false);
+e.pause();const t=e.snapshot().t;e.step(60);assert.equal(e.snapshot().t,t);e.start();e.finish();assert.equal(summarizeCase(e.snapshot()).reasoned,1);assert.equal(e.snapshot().phase,"finished");assert.equal(targets(e.vitals()).tempCore,e.vitals().temp);assert.equal(monitorFrame(e.snapshot(),e.vitals(),4).phase,"finished");e.reset();assert.equal(e.snapshot().physiology.bloodLossIndex,0);
+const c=createXRClock();assert.equal(c.tick(0,true),0);for(let i=1;i<4;i++)assert.equal(c.tick(i*250,true),0);assert.equal(c.tick(1000,true),1);assert.equal(c.tick(8000,true),0);assert.equal(c.tick(8250,false),0);assert.equal(c.tick(8500,true),0);assert.equal(c.tick(8750,true,4),1);
+assert.equal(menuRow(1-125/512,6),0);assert.equal(menuRow(1-168/512,6),-1);let d=dwellStep({id:null,since:0,fired:false},"zone:head",0,1500);d=dwellStep(d,"zone:head",1500,1500);assert(d.activate);assert(!dwellStep(d,"zone:head",2000,1500).activate);assert(!actionAvailable({phase:"ready"},"monitor",{}));assert.equal(estimateFloorPlacement({x:0,y:0,z:0},{x:0,y:0,z:-1},-1.45).y,-1.45);
+console.log("ACSA XR regression: all assertions passed");

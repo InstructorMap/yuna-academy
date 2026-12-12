@@ -1,0 +1,2 @@
+// Monotonic clock for visible immersive frames. No catch-up after suspension.
+export function createXRClock(){let previous=null,carry=0;return {reset(){previous=null;carry=0},tick(t,running,speed=1){if(!running||!Number.isFinite(t)){previous=null;carry=0;return 0}if(previous===null){previous=t;return 0}const elapsed=t-previous;previous=t;if(elapsed<0||elapsed>1000){carry=0;return 0}carry+=Math.min(elapsed,250)*Math.max(1,Math.min(4,Number(speed)||1));const n=Math.floor(carry/1000);carry-=n*1000;return n}}}
