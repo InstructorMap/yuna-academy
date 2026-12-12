@@ -1,4 +1,4 @@
-import {mountStudentShell,resetStudentShell,refreshStudentShell,updateCampusDetails,courseImage,readingStats,orderedUnits} from "./student-shell.mjs?v=4";
+import {mountStudentShell,resetStudentShell,refreshStudentShell,updateCampusDetails,courseImage,readingStats,orderedUnits} from "./student-shell.mjs?v=5";
 import {loginReturn} from "./private-navigation.mjs?v=1";
 import {db,verifiedUser,portalURL} from "./student-client.mjs?v=1";
 import {mountStudent} from "./learning-management.mjs?v=1";
@@ -19,4 +19,5 @@ $("reset-form").onsubmit=e=>{e.preventDefault();run(async()=>{check(await db.aut
 $("signout").onclick=()=>run(async()=>{epoch++;check(await db.auth.signOut({scope:"local"}));reset();$("auth").hidden=false;status("Sesión cerrada.")});
 $("profile").onsubmit=e=>{e.preventDefault();run(async()=>{const name=$("display-name").value.trim();if(name.length<2){status("Ingresá al menos dos caracteres.");return}if(!user)throw Error("session");check(profile?await db.from("acsa_students").update({display_name:name}).eq("user_id",user.id).select("display_name").single():await db.from("acsa_students").insert({user_id:user.id,display_name:name}));await load();status("Perfil guardado.")})};
 db.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){recovering=true;epoch++;reset();$("auth").hidden=true;$("recovery").hidden=false;status("Definí una nueva contraseña.");return}if(event==="SIGNED_OUT"){epoch++;reset();$("auth").hidden=false;return}if(event==="SIGNED_IN"&&!recovering)setTimeout(()=>{if(!busy)run(load)},0)});
+$("dashboard").addEventListener("sc-learning-changed",()=>{if(user)updateCampusDetails(db)});
 try{const r=await fetch("./assets/curriculum-v1.json");if(r.ok)programs=(await r.json()).programs}catch{}if(!recovering)await run(load);
