@@ -1,0 +1,5 @@
+import assert from "node:assert/strict";
+import {mouthShape,createMentorMouth} from "../assets/mentor-mouth.mjs";
+assert.equal(mouthShape("Á",0).key,"aa");assert.equal(mouthShape("b",0).key,"closed");assert.equal(mouthShape("o",0).key,"oh");assert.equal(mouthShape("e",0).key,"ee");
+const values=[0,0,0,0,0,.4],mesh={morphTargetDictionary:{jawOpen:0,viseme_aa:1,viseme_O:2,viseme_E:3,viseme_PP:4,unrelated:5},morphTargetInfluences:values};
+const root={traverse(fn){fn(mesh)}};const m=createMentorMouth(root);assert.equal(m.channels,5);m.event({phase:"start",text:"aoeb",duration:4});m.tick(.05);assert(values[0]>0&&values[1]>0);m.event({phase:"progress",position:1.2,duration:4});m.tick(.05);assert(values[2]>0);m.event({phase:"boundary",charIndex:3});m.tick(.05);assert(values[4]>0);assert.equal(values[5],.4);m.tick(.05,true);assert.deepEqual(values,[0,0,0,0,0,.4]);m.event({phase:"end"});m.tick(.05);assert.deepEqual(values,[0,0,0,0,0,.4]);assert.equal(createMentorMouth({traverse(fn){fn({})}}).channels,0);console.log("Mentor mouth: original morphs, clock, reduced motion and reset passed");
