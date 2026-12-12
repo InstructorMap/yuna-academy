@@ -59,8 +59,8 @@ function chooseVoice(who){const vs=localVoices(),picked=vs.find(v=>v.voiceURI===
 let currentSpeech=null,speechEpoch=0,cloud=null;const CLOUD_WAIT_MS=10000,CLOUD_COOLDOWN_MS=60000;
 function cancelSpeech(){speechEpoch++;const job=currentSpeech;if(job)job.finish("cancelled");window.speechSynthesis?.cancel()}
 function speakLocal(message,who="apollo"){return new Promise(resolve=>{const synth=window.speechSynthesis,voice=chooseVoice(who),p=profiles[who];if(!synth||!window.SpeechSynthesisUtterance||!voice||!p){resolve("unavailable");return}cancelSpeech();const u=new SpeechSynthesisUtterance(String(message));u.voice=voice;u.lang=voice.lang;u.rate=p.rate;u.pitch=p.pitch;let done=false,timer=0,started=false;const job={finish};currentSpeech=job;
-function finish(result){if(done)return;done=true;clearTimeout(timer);if(currentSpeech===job)currentSpeech=null;if(started)voiceEvent(who,"end",{result});resolve(result)}
-u.onstart=()=>{if(!done){started=true;voiceEvent(who,"start",{text:String(message),rate:u.rate,provider:"local"})}};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{synth.speak(u)}catch{finish("error")}})}
+function finish(result){if(done)return;done=true;clearTimeout(timer);if(currentSpeech===job)currentSpeech=null;if(started)voiceEvent(who,"end",{result});else voiceEvent(who,"prepare-end",{result});resolve(result)}
+u.onstart=()=>{if(!done){started=true;voiceEvent(who,"start",{text:String(message),rate:u.rate,provider:"local"})}};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{voiceEvent(who,"prepare");synth.speak(u)}catch{finish("error")}})}
 
 // Experimental provider: session-only, explicit consent; never sends microphone audio.
 function configureCloud(db,course){
