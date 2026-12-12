@@ -2,11 +2,12 @@ import {createEngine} from "./sim-engine.mjs?v=6";
 import {derivedVitals} from "./physiology.mjs?v=1";
 import {PME_SHA,monitorFrame,targets,frameDocument} from "./pme-bridge.mjs?v=2";
 import {summarizeCase} from "./debrief.mjs?v=1";
-import {patientReply,mentorReply} from "./clinical-dialogue.mjs?v=1";
-import {contextReply,suggestIntent,INTENTS,enableLocalAI,disableLocalAI} from "./context-dialogue.mjs?v=2";
+import {patientReply,mentorReply} from "./clinical-dialogue.mjs?v=2";
+import {contextReply,suggestIntent,INTENTS,enableLocalAI,disableLocalAI} from "./context-dialogue.mjs?v=3";
 import {mountCaseMemory} from "./case-memory.mjs?v=2";
 import {createXRClock} from "./sim-clock.mjs?v=1";
-import {chooseSpeaker,mentorQuestion,providerLabel} from "./intelligence.mjs?v=3";
+import {chooseSpeaker,mentorQuestion,providerLabel} from "./intelligence.mjs?v=4";
+import {clinicalContext,contextChanged,groundedMentor} from "./clinical-context.mjs?v=1";
 import {mountKnowledge} from "./knowledge.mjs?v=1";
 import {mountExperience} from "./experience.mjs?v=8";
 import {MODES,canChangeMode,mentorAllowed} from "./learning-mode.mjs?v=1";
@@ -62,8 +63,15 @@ async function converse(t,target,context={source:"text",isCurrent:()=>true}){
  const question=String(t).trim().slice(0,1000);if(!question)return "Escribí o dictá una pregunta.";
  const selected=target||$("case-dialogue-target").value,route=chooseSpeaker(question,selected,[...s.dialogue,...sharedHistory],mentorsAvailable());if(route.blocked){$("case-dialogue-target").value="patient";return lockedMentorMessage}
  const who=route.who;$("case-dialogue-target").value=route.target;if(s.phase==="finished"&&who==="patient")return "El caso terminó. Consultá a Apollo o Sophia.";
- const v=eng.vitals(),r=contextReply(question,s,v,who,patientReply,mentorReply);let answer=r.text;
- if(who!=="patient"){mentorKnowledge?.suggest(r.topic);aiAbort?.abort();aiAbort=new AbortController();const controller=aiAbort;const timer=setTimeout(()=>controller.abort(),18000);let reply;try{reply=await mentorQuestion({who,question,topic:r.topic,history:[...s.dialogue,...sharedHistory],mode:s.phase==="finished"?"reflection":learningMode,consent:$("acsa-ai-consent").checked,signal:controller.signal})}finally{clearTimeout(timer)}if(!valid()||eng.snapshot().phase!==s.phase)return "Conversación interrumpida."; $("acsa-ai-state").textContent=providerLabel(reply.state);if(reply.state==="ok")answer=reply.question;}
+ const v=eng.vitals(),r=contextReply(question,s,v,who,patientReply,mentorReply),before=clinicalContext(s,v);let answer=r.text;
+ if(who!=="patient"){
+  mentorKnowledge?.suggest(r.topic);aiAbort?.abort();aiAbort=new AbortController();const controller=aiAbort;const timer=setTimeout(()=>controller.abort(),18000);let reply;
+  try{reply=await mentorQuestion({who,question,topic:r.topic,history:[...s.dialogue,...sharedHistory],mode:s.phase==="finished"?"reflection":learningMode,consent:$("acsa-ai-consent").checked,signal:controller.signal,clinical:before})}finally{clearTimeout(timer)}
+  if(!valid()||eng.snapshot().phase!==s.phase)return "Conversación interrumpida.";
+  const now=eng.snapshot(),after=clinicalContext(now,eng.vitals()),local=groundedMentor(r.topic,after,who,r.text),changed=contextChanged(before,after);
+  const useAI=reply.state==="ok"&&!changed; $("acsa-ai-state").textContent=changed?"El escenario cambió: respuesta actualizada con el motor local.":providerLabel(reply.state);
+  answer=local.fact+" "+(useAI?reply.question:local.question);
+ }
  if(!valid()||eng.snapshot().phase!==s.phase)return "Conversación interrumpida.";if(s.phase==="running"&&!eng.recordDialogue(who,r.topic,question,answer))return "Límite de registros del caso alcanzado.";if(s.phase==="finished"){sharedHistory.push({who,question,answer});sharedHistory=sharedHistory.slice(-12)}
  if(who!=="patient"){$(who).textContent=answer;mentorPose(who,"explicando")}update();const labeled=({patient:"Daniel",apollo:"Apollo",sophia:"Sophia"}[who])+": "+answer;experience?.notify(labeled);$("case-dialogue-status").textContent=labeled;
  if(context.source==="voice"||$("case-spoken-replies").checked)await window.ACSAVoice.speakMentor(answer,who);return valid()?labeled:"Conversación interrumpida.";

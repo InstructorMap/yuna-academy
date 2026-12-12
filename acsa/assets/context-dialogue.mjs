@@ -1,7 +1,7 @@
 // Local contextual routing. No generated clinical advice; optional AI proposes whitelisted intents only.
 const norm=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const topics={breathing:"respiración",resp:"respiración y oxígeno",injury:"dolor y sangrado",bleed:"hemorragia y perfusión",monitor:"signos vitales",review:"reevaluación",awareness:"estado de conciencia",general:"estado general",hypothesis:"hipótesis"};
-export function contextualQuestion(text,who,history=[]){const q=norm(text);const prior=[...history].reverse().find(x=>x.who===who&&topics[x.topic]);if(prior&&/^(?:y (?:ahora|despues|entonces)|como sigue|que cambio|sigue igual|por que|como lo sabes|y eso)(?:[?.! ]*)$/.test(q.replace(/^[¿¡]+/,"")))return text+" (en relación con "+topics[prior.topic]+")";return text}
+export function contextualQuestion(text,who,history=[]){const q=norm(text);const prior=[...history].reverse().find(x=>(who==="patient"?x.who==="patient":["apollo","sophia"].includes(x.who))&&topics[x.topic]);if(prior&&/^(?:y (?:ahora|despues|entonces)|como sigue|que cambio|sigue igual|por que|como lo sabes|y eso)(?:[?.! ]*)$/.test(q.replace(/^[¿¡]+/,"")))return text+" (en relación con "+topics[prior.topic]+")";return text}
 export function contextReply(text,s,v,who,patientReply,mentorReply){
  const q=norm(text).replace(/^[¿¡]+/,""),history=s.dialogue||[];
  if(who!=="patient"&&/\b(?:que (?:hice|hicimos)|mis acciones|que decisiones|ultima accion|que registre|que falta registrar)\b/.test(q)){
