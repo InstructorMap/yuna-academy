@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "updated": "2026-12-11",
   "status": "draft_pending_academic_approval",
   "hourDefinition": "Horas reloj propuestas; simulación y práctica no equivalen a práctica profesional habilitada.",
@@ -47,7 +47,8 @@
           "competency": "Distinguir el alcance del rol, aplicar precauciones y documentar con respeto.",
           "requiredDraft": [
             "acsa-bioseguridad",
-            "acsa-terminologia"
+            "acsa-terminologia",
+            "acsa-manual-bioseguridad"
           ],
           "supplemental": [
             "who-ipc",
@@ -68,7 +69,10 @@
             "acsa-anatomia",
             "acsa-histologia",
             "acsa-fisiologia",
-            "acsa-fisiopatologia"
+            "acsa-fisiopatologia",
+            "acsa-manual-anatomia",
+            "acsa-manual-histologia",
+            "acsa-manual-fisiologia"
           ],
           "supplemental": [
             "openstax",
@@ -90,7 +94,8 @@
           "competency": "Jerarquizar amenazas, recoger antecedentes y reevaluar.",
           "requiredDraft": [
             "acsa-evaluacion-clinica",
-            "acsa-razonamiento-clinico"
+            "acsa-razonamiento-clinico",
+            "acsa-manual-evaluacion-clinica"
           ],
           "supplemental": [
             "bec-es",
@@ -336,7 +341,8 @@
           },
           "competency": "Reconocer signos de alarma y pedir asistencia.",
           "requiredDraft": [
-            "acsa-evaluacion-clinica"
+            "acsa-evaluacion-clinica",
+            "acsa-manual-evaluacion-clinica"
           ],
           "supplemental": [
             "bec-es"
@@ -1453,7 +1459,9 @@
           "competency": "Distinguir órganos, tejidos y relaciones.",
           "requiredDraft": [
             "acsa-anatomia",
-            "acsa-histologia"
+            "acsa-histologia",
+            "acsa-manual-anatomia",
+            "acsa-manual-histologia"
           ],
           "supplemental": [
             "openstax",
@@ -1472,7 +1480,8 @@
           "competency": "Explicar homeostasis y mecanismos.",
           "requiredDraft": [
             "acsa-fisiologia",
-            "acsa-fisiopatologia"
+            "acsa-fisiopatologia",
+            "acsa-manual-fisiologia"
           ],
           "supplemental": [
             "openstax",
@@ -1588,7 +1597,7 @@
       "program": "paramedico",
       "unit": 1,
       "title": "Introducción, legislación, ética y bioseguridad",
-      "own": 2,
+      "own": 3,
       "external": 2,
       "gap": "Marco provincial, consentimiento, documentación y residuos: revisión jurídica y docente local.",
       "review": "pending"
@@ -1597,7 +1606,7 @@
       "program": "paramedico",
       "unit": 2,
       "title": "Anatomía, fisiología y fisiopatología",
-      "own": 4,
+      "own": 7,
       "external": 5,
       "gap": "Atlas ilustrado, anatomía regional, histología por sistemas, laboratorio de fisiología.",
       "review": "pending"
@@ -1606,7 +1615,7 @@
       "program": "paramedico",
       "unit": 3,
       "title": "Evaluación clínica y razonamiento prehospitalario",
-      "own": 2,
+      "own": 3,
       "external": 3,
       "gap": "Semiología por sistemas, exploración práctica, rúbricas de valoración.",
       "review": "pending"
@@ -1705,7 +1714,7 @@
       "program": "pru",
       "unit": 2,
       "title": "Evaluación inicial y primeros auxilios",
-      "own": 1,
+      "own": 2,
       "external": 1,
       "gap": "Material para público no sanitario.",
       "review": "pending"
@@ -2155,7 +2164,7 @@
       "program": "ciencias",
       "unit": 1,
       "title": "Anatomía e histología",
-      "own": 2,
+      "own": 4,
       "external": 2,
       "gap": "Atlas y laboratorio.",
       "review": "pending"
@@ -2164,7 +2173,7 @@
       "program": "ciencias",
       "unit": 2,
       "title": "Fisiología y fisiopatología",
-      "own": 2,
+      "own": 3,
       "external": 2,
       "gap": "Ilustraciones y casos.",
       "review": "pending"

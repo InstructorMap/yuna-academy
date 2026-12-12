@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "updated": "2026-12-11",
   "resources": [
     {
@@ -2450,6 +2450,128 @@
       "description": "Referencias sobre atención materna.",
       "clinicalReview": "pending",
       "hosting": "external",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-manual-anatomia",
+      "title": "Anatomía humana aplicada — Manual editorial",
+      "author": "ACSA · Editorial académica",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "v1.0 · 2026 · 7 páginas",
+      "rights": "propio",
+      "license": "Redacción y esquemas originales ACSA; revisión clínica y docente pendiente.",
+      "modules": [
+        2,
+        3,
+        7
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU",
+        "Trauma"
+      ],
+      "url": "./assets/biblioteca/manual-anatomia.pdf",
+      "description": "Organización corporal y anatomía regional; cuatro capítulos, actividades y caso integrador.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-manual-histologia",
+      "title": "Histología y biología celular — Manual editorial",
+      "author": "ACSA · Editorial académica",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "v1.0 · 2026 · 7 páginas",
+      "rights": "propio",
+      "license": "Redacción y esquemas originales ACSA; revisión clínica y docente pendiente.",
+      "modules": [
+        2
+      ],
+      "courses": [
+        "Ciencias básicas"
+      ],
+      "url": "./assets/biblioteca/manual-histologia.pdf",
+      "description": "Tejidos, barreras y respuesta a la lesión; cuatro capítulos, actividades y caso integrador.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-manual-fisiologia",
+      "title": "Fisiología y fisiopatología — Manual editorial",
+      "author": "ACSA · Editorial académica",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "v1.0 · 2026 · 7 páginas",
+      "rights": "propio",
+      "license": "Redacción y esquemas originales ACSA; revisión clínica y docente pendiente.",
+      "modules": [
+        2,
+        5,
+        6,
+        7
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "Medicina clínica y urgencias",
+        "Trauma"
+      ],
+      "url": "./assets/biblioteca/manual-fisiologia.pdf",
+      "description": "Homeostasis, perfusión y mecanismos de deterioro; cuatro capítulos, actividades y caso integrador.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-manual-bioseguridad",
+      "title": "Bioseguridad y seguridad asistencial — Manual editorial",
+      "author": "ACSA · Editorial académica",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "v1.0 · 2026 · 7 páginas",
+      "rights": "propio",
+      "license": "Redacción y esquemas originales ACSA; revisión clínica y docente pendiente.",
+      "modules": [
+        1,
+        3
+      ],
+      "courses": [
+        "Ciencias básicas",
+        "PRU",
+        "ROE",
+        "TECC"
+      ],
+      "url": "./assets/biblioteca/manual-bioseguridad.pdf",
+      "description": "Prevención, comunicación y práctica responsable; cuatro capítulos, actividades y caso integrador.",
+      "clinicalReview": "pending",
+      "hosting": "local",
+      "reviewed": "2026-12-11"
+    },
+    {
+      "id": "acsa-manual-evaluacion-clinica",
+      "title": "Evaluación clínica prehospitalaria — Manual editorial",
+      "author": "ACSA · Editorial académica",
+      "format": "PDF",
+      "language": "ES",
+      "edition": "v1.0 · 2026 · 7 páginas",
+      "rights": "propio",
+      "license": "Redacción y esquemas originales ACSA; revisión clínica y docente pendiente.",
+      "modules": [
+        3,
+        6,
+        12
+      ],
+      "courses": [
+        "Medicina clínica y urgencias",
+        "PRU",
+        "Especialidades"
+      ],
+      "url": "./assets/biblioteca/manual-evaluacion-clinica.pdf",
+      "description": "Semiología, prioridades y razonamiento; cuatro capítulos, actividades y caso integrador.",
+      "clinicalReview": "pending",
+      "hosting": "local",
       "reviewed": "2026-12-11"
     }
   ]
