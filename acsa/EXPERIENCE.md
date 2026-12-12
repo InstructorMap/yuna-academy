@@ -8,3 +8,6 @@ Debate posterior al caso: consultas a mentores tras finalizar, con estado final 
 
 ## Entrega 3 — interacción unificada
 Botón persistente de conversación, permiso explícito, diálogo por turnos y alternativa de texto. Propuestas de voz con confirmación táctil y por voz; feedback persistente de acciones. Lectura del monitor directa; finalización VR con confirmación. Mantiene restricciones de mentoría y motores existentes. No implica comprensión universal ni validación física. 
+
+## Entrega 4 — consolidación
+Monitor avanzado seleccionado por defecto con respaldo básico mientras carga o falla; una vez listo, solo el elegido es visible. Última respuesta clínica separada de estado del micrófono. Cierre de carga 3D invalidado por generación, cronómetro preservado al volver a presentación, fin de caso detiene escucha, selector de interlocutor actualizado. Ajustes de legibilidad móvil. No se modifica la fisiología sintética ni se afirma validación clínica o hardware.
