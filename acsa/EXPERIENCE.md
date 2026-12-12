@@ -3,3 +3,5 @@ Interfaz centrada en un único escenario y un panel contextual; presentación pr
 
 ## Entrega 2 — modalidades
 Guiada: preguntas de reflexión basadas en evidencia registrada, no recomendaciones clínicas. Libre: mentoría a demanda. Evaluación formativa: sin mentoría durante el ejercicio; se bloquea también el acceso directo por voz dentro del simulador. Modalidad bloqueada desde inicio hasta reinicio, incluida en exportación JSON; no cambia el esquema Supabase ni constituye evaluación certificada. Devolución de actividad al finalizar. No es examen protegido: puede abrirse una página externa, y las reglas clínicas aún contienen mensajes docentes. Sin pruebas de hardware.
+
+Debate posterior al caso: consultas a mentores tras finalizar, con estado final congelado y sin modificar los registros ni contadores originales.
