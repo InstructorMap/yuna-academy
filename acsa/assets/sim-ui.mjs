@@ -7,7 +7,7 @@ import {patientReply,mentorReply} from "./clinical-dialogue.mjs?v=2";
 import {contextReply,suggestIntent,INTENTS,enableLocalAI,disableLocalAI} from "./context-dialogue.mjs?v=3";
 import {mountCaseMemory} from "./case-memory.mjs?v=3";
 import {createXRClock} from "./sim-clock.mjs?v=1";
-import {chooseSpeaker,mentorQuestion,providerLabel} from "./intelligence.mjs?v=4";
+import {chooseSpeaker,mentorQuestion,providerLabel} from "./intelligence.mjs?v=5";
 import {tutorRoute,studyReply} from "./pedagogic-dialogue.mjs?v=1";
 import {clinicalContext,contextChanged,groundedMentor} from "./clinical-context.mjs?v=1";
 import {mountKnowledge} from "./knowledge.mjs?v=2";
@@ -82,7 +82,7 @@ async function converse(t,target,context={source:"text",isCurrent:()=>true}){
   try{reply=await mentorQuestion({who,question,topic:r.topic,history:[...s.dialogue,...sharedHistory],mode:s.phase==="finished"?"reflection":learningMode,consent:$("acsa-ai-consent").checked,signal:controller.signal,clinical:before})}finally{clearTimeout(timer)}
   if(!valid()||eng.snapshot().phase!==s.phase)return "Conversación interrumpida.";
   const now=eng.snapshot(),after=clinicalContext(now,eng.vitals()),local=groundedMentor(r.topic,after,who,r.text),changed=contextChanged(before,after);
-  const useAI=reply.state==="ok"&&!changed; $("acsa-ai-state").textContent=changed?"El escenario cambió: respuesta actualizada con el motor local.":providerLabel(reply.state);
+  const useAI=reply.state==="ok"&&!changed; $("acsa-ai-state").textContent=changed?"El escenario cambió: respuesta actualizada con el motor local.":providerLabel(reply.state,reply.sourceCount);
   answer=local.fact+" "+(useAI?reply.question:local.question);
   }
  }
