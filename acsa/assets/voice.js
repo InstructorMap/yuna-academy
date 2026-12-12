@@ -56,11 +56,44 @@ function score(v){return (/natural|premium|enhanced|mejorada|neural/i.test(v.nam
 function preference(who){try{return localStorage.getItem("acsa.mentor.voice."+who)||""}catch{return ""}}
 function setPreference(who,value){if(!profiles[who])return;try{localStorage.setItem("acsa.mentor.voice."+who,value||"")}catch{}}
 function chooseVoice(who){const vs=localVoices(),picked=vs.find(v=>v.voiceURI===preference(who));if(picked)return picked;const first=vs.find(v=>v.voiceURI===preference("apollo"))||vs[0];const second=vs.find(v=>v.voiceURI===preference("sophia"))||vs.find(v=>v.voiceURI!==first?.voiceURI)||first;return who==="sophia"?second:who==="patient"?vs.find(v=>v.voiceURI!==first?.voiceURI&&v.voiceURI!==second?.voiceURI)||first:first}
-let currentSpeech=null;
-function cancelSpeech(){const job=currentSpeech;if(job)job.finish("cancelled");window.speechSynthesis?.cancel()}
-function speakMentor(message,who="apollo"){return new Promise(resolve=>{const synth=window.speechSynthesis,voice=chooseVoice(who),p=profiles[who];if(!synth||!window.SpeechSynthesisUtterance||!voice||!p){resolve("unavailable");return}cancelSpeech();const u=new SpeechSynthesisUtterance(String(message));u.voice=voice;u.lang=voice.lang;u.rate=p.rate;u.pitch=p.pitch;let done=false,timer=0;const job={finish};currentSpeech=job;
+let currentSpeech=null,speechEpoch=0,cloud=null;
+function cancelSpeech(){speechEpoch++;const job=currentSpeech;if(job)job.finish("cancelled");window.speechSynthesis?.cancel()}
+function speakLocal(message,who="apollo"){return new Promise(resolve=>{const synth=window.speechSynthesis,voice=chooseVoice(who),p=profiles[who];if(!synth||!window.SpeechSynthesisUtterance||!voice||!p){resolve("unavailable");return}cancelSpeech();const u=new SpeechSynthesisUtterance(String(message));u.voice=voice;u.lang=voice.lang;u.rate=p.rate;u.pitch=p.pitch;let done=false,timer=0;const job={finish};currentSpeech=job;
 function finish(result){if(done)return;done=true;clearTimeout(timer);if(currentSpeech===job)currentSpeech=null;voiceEvent(who,"end",{result});resolve(result)}
 u.onstart=()=>{if(!done)voiceEvent(who,"start",{text:String(message),rate:u.rate})};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{synth.speak(u)}catch{finish("error")}})}
+
+// Experimental provider: session-only, explicit consent; never sends microphone audio.
+function configureCloud(db,course){
+ const root=document.querySelector("[data-voice-panel]");if(!root||cloud)return;
+ const label=document.createElement("label"),box=document.createElement("input"),status=document.createElement("small");
+ box.type="checkbox";box.autocomplete="off";box.checked=false;label.className="voice-consent";label.append(box,document.createTextNode(" Voces neuronales (piloto Gemini). Envía el texto de las respuestas ficticias a Google; no ingreses datos personales ni de pacientes reales."));
+ status.setAttribute("role","status");status.textContent="Voz local activa.";const section=root.querySelector("section")||root;section.append(label,status);
+ cloud={db,course,box,status};box.onchange=()=>{if(!box.checked){cancelSpeech();status.textContent="Voz local activa."}else status.textContent="Voz neuronal solicitada; respaldo local disponible."};
+}
+function cloudSpeak(message,who){return new Promise(resolve=>{
+ const cfg=cloud,controller=new AbortController();let audio=null,url=null,started=false,done=false,timer=0;
+ const job={finish};currentSpeech=job;
+ function finish(result){if(done)return;done=true;clearTimeout(timer);controller.abort();if(audio){audio.onplaying=audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute("src");audio.load()}if(url)URL.revokeObjectURL(url);if(currentSpeech===job)currentSpeech=null;if(started)voiceEvent(who,"end",{result});resolve(result)}
+ function fallback(label){if(done)return;cfg.status.textContent=label+" · respaldo local.";finish(started?"error":"fallback")}
+ timer=setTimeout(()=>fallback("Tiempo de espera agotado"),25000);
+ cfg.status.textContent="Preparando voz neuronal…";
+ (async()=>{try{
+ const {data}=await cfg.db.auth.getSession();if(done)return;if(!data.session?.access_token){fallback("Sesión no disponible");return}
+ const response=await fetch("https://mlqnagmbbtmcounefmvz.supabase.co/functions/v1/acsa-voice",{method:"POST",headers:{apikey:"sb_publishable_1PZCiOgKGRJfOPAxBRrWWA_5gWzRhWq",Authorization:"Bearer "+data.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({who,text:message,course:cfg.course,consent:true}),signal:controller.signal});
+ if(done)return;if(!response.ok){const b=await response.json().catch(()=>({}));if(done)return;fallback(({credential_missing:"Gemini sin clave",pilot_limit:"Cuota del piloto alcanzada",signin:"Acceso no disponible",provider_unavailable:"Proveedor no disponible"}[b.state])||"Voz neuronal no disponible");return}
+ if(!/^audio\/wav/i.test(response.headers.get("content-type")||"")){fallback("Audio inválido");return}
+ const blob=await response.blob();if(done)return;if(blob.size<44||blob.size>3000000){fallback("Audio inválido");return}
+ url=URL.createObjectURL(blob);audio=new Audio(url);audio.onplaying=()=>{if(done||started)return;started=true;cfg.status.textContent="Voz neuronal Gemini · "+({apollo:"Apollo",sophia:"Sophia",patient:"Daniel"}[who]);voiceEvent(who,"start",{text:message,rate:profiles[who].rate,provider:"gemini"});clearTimeout(timer);timer=setTimeout(()=>fallback("Reproducción interrumpida"),45000)};
+ audio.onended=()=>finish("spoken");audio.onerror=()=>fallback("No se pudo reproducir");await audio.play();
+ }catch{if(!done)fallback("Voz neuronal no disponible")}})();
+})}
+async function speakMentor(message,who="apollo"){
+ const text=String(message);cancelSpeech();const token=speechEpoch;
+ if(cloud?.box.checked&&["apollo","sophia","patient"].includes(who)&&text.trim()&&text.length<=450){
+  const result=await cloudSpeak(text,who);if(result!=="fallback"||token!==speechEpoch)return result==="fallback"?"cancelled":result;
+ }
+ return token===speechEpoch?speakLocal(text,who):"cancelled";
+}
 
 function create({mode,dispatch,dictate,converse,propose=async()=>null,getContextKey=()=>"",confirmIds=[],onStop,isImmersive=()=>false,onStatus=()=>{},onState=()=>{}}){
  const root=document.querySelector("[data-voice-panel]");if(!root)return null;
@@ -103,5 +136,5 @@ function create({mode,dispatch,dictate,converse,propose=async()=>null,getContext
  let supportsLocal=false;try{supportsLocal=!!Recognition&&"processLocally"in Recognition.prototype}catch{}$("local").disabled=!supportsLocal;
  document.addEventListener("visibilitychange",()=>{if(!visible())stop()});window.addEventListener("pagehide",stop);paint();return {stop,interrupt,submitText,say,process,confirm(yes){if(!pending)return;if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}if(busy)return;return process(yes?"confirmar":"cancelar")},get state(){return state()},prepareImmersive(){if(!Recognition||!consent.checked){status("Habilitá el micrófono y concedé permiso antes de entrar en VR.");return false}auto=true;retries=0;$("auto").checked=true;if(!active&&!busy&&!speaker)listen();return true},get busy(){return busy||active||!!speaker},get listening(){return active}};
 }
-window.ACSAVoice=Object.freeze({create,parseVoice,localVoices,chooseVoice,setPreference,preference,speakMentor,cancelSpeech});
+window.ACSAVoice=Object.freeze({create,parseVoice,localVoices,chooseVoice,setPreference,preference,speakMentor,cancelSpeech,configureCloud});
 })();
