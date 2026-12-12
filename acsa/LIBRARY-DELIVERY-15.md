@@ -1,0 +1,3 @@
+# Entrega 15 — Centro de simulación
+
+Cuatro casos clínicos y tres de despacho, 21 decisiones por etapas, seis ECG sintéticos, anatomía 3D conceptual por cuatro sistemas con rotación y zoom. Evolución predefinida, no fisiología causal. Se conserva XR original, Daniel, avatares, voz y monitor. Resultados guardables voluntariamente en tabla formativa existente con matrícula activa. Enlace de reflexión por unidad, no transmisión de diálogo ni estado. Sin conexión EMP ni PTT real. 62 comprobaciones del motor y 3600 muestras ECG finitas antes de commit. Pendiente navegador, WebGL, AR/VR, validación docente; anatomía no es atlas realista. No se modifica Supabase.
