@@ -1,0 +1,2 @@
+# ACSA Immersion 6.2
+Scene-first canvas with contextual drawer, persistent navigation, dialogue subtitles and existing event/audio feedback. Portrait layout uses bottom drawer even in wide mobile viewport; desktop uses side drawer. Four fixed clinical camera views (general, patient, injury, monitor), no interior orbit/pinch; open/exterior views keep bounded orbit/zoom. Original bed/patient/mentors, clinical engine and XR session logic preserved. No new avatars, no new voices. Camera poses and layout policy unit tested, not visually validated on WebGL or mobile.

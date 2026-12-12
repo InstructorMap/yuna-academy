@@ -19,3 +19,36 @@
 .ux-events{flex:none;display:flex;flex-direction:column;gap:4px;max-height:35%;overflow:auto}.ux-event-card,.ux-guide-card{position:relative;padding:7px 9px;border:1px solid #bd9860;border-radius:8px;background:#202e3a;color:#fff;font-size:12px;line-height:1.35}.ux-event-card[data-kind=deterioration]{border-color:#f98b8b;background:#38252d}.ux-event-card[data-kind=improvement]{border-color:#66cda6;background:#16362f}.ux-event-card p{margin:3px 40px 0 0;font-size:12px}.ux-event-close{position:absolute;right:5px;top:5px;font-size:10px;padding:4px;min-height:28px}.ux-guide-card{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ux-guide-card button{font-size:11px;min-height:36px}.ux-audio-mix{display:grid;gap:6px;margin:12px 0}.ux-audio-mix label{display:flex;align-items:center;justify-content:space-between;gap:8px}.ux-audio-mix input{width:60%;min-width:100px}.ux-sound{font-size:11px;white-space:nowrap}.ux-events [hidden]{display:none!important}
 
 .ux-equipment-alarm{padding:5px 8px;border:1px solid #ff9f78;border-radius:6px;background:#442922;color:#fff0d9;font-size:12px;font-weight:700}.ux-equipment-alarm[hidden]{display:none!important}
+
+/* E6.2 scene-first layout. The navigation is always reachable; tools open only when requested. */
+.ux-stage{display:flex!important;position:relative;min-height:0;flex:1;overflow:hidden;gap:0!important}
+.ux-scene.xr-room{position:relative;flex:1 1 0!important;min-width:0;min-height:0;padding:5px;gap:4px;border-radius:12px}
+.ux-scene .room-heading{min-height:28px}
+.ux-scene .room-viewport{min-height:0!important}
+.ux-stage .ux-side{position:relative;flex:0 0 clamp(300px,33%,440px);margin-left:7px;z-index:5;min-height:0;max-height:100%;box-shadow:0 10px 36px #0006}
+.ux-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 9px;border-bottom:1px solid #39576b;color:#eed4a1;flex:none}
+.ux-drawer-close{min-height:38px;font-size:12px;padding:5px 9px}
+.ux-workspace>.ux-nav{flex:none;order:initial;border:1px solid #39576b;border-radius:10px;padding:4px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.ux-workspace>.ux-nav.ux-four-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ux-workspace>.ux-nav .ux-tab{min-height:44px;font-size:12px}
+.ux-scene-quick{flex:none;display:flex;gap:4px}.ux-scene-quick .ux-camera{font-size:12px;min-height:40px;padding:5px;flex:1;min-width:0}
+.ux-camera[aria-pressed=true]{border-color:#d7b578;color:#f2d7a1;background:#253b4b}
+.ux-scene .ux-events{position:absolute;top:42px;left:10px;right:10px;z-index:4;max-height:37%;pointer-events:none;overflow:auto}.ux-events>*{pointer-events:auto}
+.ux-scene .ux-feedback{position:absolute;bottom:58px;left:10px;right:10px;z-index:3;background:#071827ee;border:1px solid #456579;border-left:3px solid #d7b578;border-radius:9px;max-height:24%;font-size:14px;line-height:1.4;padding:8px 10px;overflow:auto}
+.ux-scene .ux-scene-hint,.ux-scene #room-status,.ux-scene .room-overlay #room-full{display:none!important}
+.ux-scene .room-overlay{left:7px;right:7px;top:7px;padding:5px;pointer-events:none}
+.ux-scene:has(#room-body[hidden]) .ux-feedback{bottom:12px}
+@media(orientation:portrait), (max-width:760px){
+ .ux-active main.ux-ready{padding:5px;max-width:100%;width:100%;box-sizing:border-box}
+ .ux-stage{display:flex!important;flex-direction:row!important}
+ .ux-stage .ux-side{position:absolute;left:0;right:0;bottom:0;max-height:65%;height:65%;margin:0;flex:none;border-radius:14px 14px 8px 8px;background:#091b2b;box-shadow:0 -14px 40px #0009}
+ .ux-stage[data-panel-open=true] .ux-scene .ux-feedback{bottom:calc(65% + 8px);max-height:16%;font-size:12px}
+ .ux-stage[data-panel-open=true] .ux-scene .ux-events{max-height:25%}
+ .ux-workspace>.ux-nav .ux-tab{min-height:44px;font-size:11px}
+ .ux-scene-quick .ux-camera{font-size:11px;min-height:36px}
+ .ux-scene .ux-feedback{bottom:48px;font-size:13px}
+ .ux-top{flex-wrap:nowrap;gap:4px}.ux-top-actions{gap:3px}.ux-top-actions button{font-size:11px;padding:5px;min-height:34px}
+ .ux-top .eyebrow{display:none}.ux-mode-tag{font-size:10px}.ux-case-title strong{font-size:13px}
+ .ux-toolbar.toolbar{min-height:40px;padding:2px 0}.ux-toolbar button{min-height:36px}
+}
+@media(max-height:520px) and (orientation:landscape){.ux-stage .ux-side{flex-basis:40%}.ux-workspace>.ux-nav .ux-tab{min-height:30px;flex-direction:row}.ux-workspace>.ux-nav .ux-tab-number{font-size:12px}.ux-scene-quick .ux-camera{min-height:30px}.ux-scene .ux-feedback{bottom:40px;font-size:11px}.ux-top-actions button{min-height:30px}.ux-workspace{gap:3px}}
