@@ -1,0 +1,45 @@
+/* ACSA identity: preserve original animated logo. */
+.acsa-identity-header{box-sizing:border-box;max-width:100%}
+.acsa-identity-header .acsa-brandline{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 16px}
+.acsa-identity-header .acsa-brand-plate{display:block;position:relative;width:min(100%,460px);flex:0 1 460px;min-width:0;padding:10px 14px;background:#fff;border:1px solid #e2e9f0;border-radius:10px;box-shadow:0 4px 16px #00152b19;line-height:0;text-decoration:none}
+.acsa-identity-header .acsa-brand-plate img{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:680/132}
+.acsa-identity-header .acsa-campus-access{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 15px;border:1px solid #c7a66b;border-radius:8px;background:#f2e3c4;color:#092748!important;font-size:.9rem;font-weight:750;text-decoration:none}
+.acsa-identity-header .acsa-section-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;position:static;padding:0;background:transparent;box-shadow:none;white-space:normal;font-size:.92rem;line-height:1.5}
+.acsa-identity-header .acsa-section-nav a{display:inline-flex;align-items:center;min-height:36px;color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.acsa-identity-header.acsa-original-header .header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;padding-block:12px}
+.acsa-identity-header.acsa-original-header .header>.brand{width:min(100%,540px);max-width:100%;min-width:0;grid-column:1}
+.acsa-identity-header.acsa-original-header #menu{display:block;grid-column:2;grid-row:1;min-width:44px;min-height:44px;background:#eaf1f9;color:#062544;border:1px solid #cbd9e6;border-radius:8px}
+.acsa-identity-header.acsa-original-header #nav{display:none;grid-column:1/-1;position:static;flex-wrap:wrap;flex-direction:row;gap:8px 16px;padding:10px 0 4px;background:#fff;box-shadow:none;white-space:normal}
+.acsa-identity-header.acsa-original-header #nav.open{display:flex}
+.acsa-identity-header.acsa-original-header #nav a{min-height:36px;display:inline-flex;align-items:center}
+.acsa-identity-header.acsa-xr-header{flex-wrap:wrap;gap:10px}
+.acsa-identity-header.acsa-xr-header .acsa-brand-plate{width:min(100%,340px);flex:0 1 340px;padding:7px 10px}
+.acsa-identity-header.acsa-xr-header .acsa-brand-plate img{width:100%;height:auto;max-height:none}
+.acsa-identity-header .acsa-santa-hat{left:4%;top:-12%}
+body.acsa-identity-page{max-width:100%;overflow-x:clip}
+body.acsa-identity-page main{min-width:0}
+body.acsa-identity-page .lib-card,body.acsa-identity-page .panel,body.acsa-identity-page .video-grid>*{min-width:0;overflow-wrap:anywhere}
+body.acsa-identity-page .lib-filters>*{min-width:0}
+body.acsa-identity-page .lib-results{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+@media(min-width:1100px){.acsa-identity-header.acsa-original-header #menu{display:none}.acsa-identity-header.acsa-original-header #nav{display:flex}}
+@media(max-width:600px){
+.acsa-identity-header .acsa-brandline{gap:10px;margin-bottom:12px}
+.acsa-identity-header .acsa-brand-plate{width:100%;flex-basis:100%;padding:9px 10px}
+.acsa-identity-header .acsa-campus-access{width:100%}
+.acsa-identity-header .acsa-section-nav{gap:4px 12px;font-size:.86rem}
+.acsa-identity-header .acsa-section-nav a{min-height:44px}
+.acsa-identity-header.acsa-original-header .header>.brand{width:100%;min-width:0}
+.acsa-identity-header.acsa-original-header #nav.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.acsa-identity-header.acsa-original-header #nav a{min-height:44px;overflow-wrap:anywhere}
+body.acsa-identity-page .lib-wrap{padding:14px}
+body.acsa-identity-page .lib-panel{padding:14px}
+body.acsa-identity-page .lib-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.acsa-identity-page .lib-filters label:first-child{grid-column:1/-1}
+body.acsa-identity-page .lib-results{grid-template-columns:minmax(0,1fr)}
+body.acsa-identity-page .lib-card{padding:16px}
+body.acsa-identity-page .media-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.acsa-identity-page .media-controls label:first-child{grid-column:1/-1}
+body.acsa-identity-page .media-controls>*{min-width:0}
+body.acsa-identity-page .video-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.acsa-identity-header *{scroll-behavior:auto!important}}
