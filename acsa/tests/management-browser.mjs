@@ -12,7 +12,7 @@ const shell=new URL("../assets/management-shell.mjs",import.meta.url).href+"?v=b
 const css=new URL("../assets/management.css",import.meta.url).href;
 const workspace=new URL("../assets/management-workspace.mjs",import.meta.url).href+"?v=1";
 const original=readFileSync(new URL("../administracion.html",import.meta.url),"utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,"");
-const body=original.replace("</head>",'<link rel="stylesheet" href="'+css+'"></head>').replace("</body>",'<output id="smoke-result">RUNNING</output><script type="module">'+
+const base=new URL("../",import.meta.url).href;const body=original.replace("<head>",'<head><base href="'+base+'">').replace("</head>",'<link rel="stylesheet" href="'+css+'"></head>').replace("</body>",'<output id="smoke-result">RUNNING</output><script type="module">'+
 `import {mountManagement,resetManagement} from ${JSON.stringify(shell)}; import {decorateXR} from ${JSON.stringify(workspace)};
 const $=id=>document.getElementById(id);const expect=(x,m)=>{if(!x)throw Error(m)};
 try{
