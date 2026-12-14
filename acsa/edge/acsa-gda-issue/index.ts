@@ -47,11 +47,13 @@ async function render(data:any,kind:string){
  }while(i<units.length)}
  if(kind==="credencial"||kind==="all"){const p=page(mm(85.6),mm(54));p.line("CREDENCIAL INSTITUCIONAL DE EGRESADO",7,42,7,navy,bold);const y=ribbon(p,title,52,7.3);p.rect(7,y+3,35,39,rgb(.9,.93,.96));p.image(photo,7,y+3,35,39);if(!photo)p.line("Sin foto",10,y+18,6,muted);const nameEnd=p.text(holder,47,y+3,p.w-91,7.4,navy,bold);if(nameEnd+12>p.h-17||y+47>p.h-17)throw Error("credential_overflow");p.line(hrs+" horas registradas",47,nameEnd+3,6,muted);p.qr(p.w-43,y+5,36);p.line("Verificar GDA",p.w-43,y+42,5,muted);p.stamp(p.h-13);
  const b=page(mm(85.6),mm(54),true);b.line("ALCANCE INSTITUCIONAL",7,42,8,gold,bold);if(b.text(legal,7,54,b.w-14,5.8,white)>b.h-28)throw Error("legal_overflow");b.line("ASARI SAS · No habilitante",7,b.h-25,6.5,white,bold);b.stamp(b.h-13)}
- doc.setTitle("ACSA GDA - Documentación institucional");doc.setAuthor("ASARI SAS");return doc.save();
+ doc.setTitle("ACSA GDA - Documentación institucional");doc.setAuthor("ASARI SAS");const stampDate=new Date(data.reservedAt);if(!Number.isFinite(stampDate.getTime()))throw Error("invalid_reservation_date");doc.setCreationDate(stampDate);doc.setModificationDate(stampDate);return doc.save();
 }
 
 async function rpc(name:string,body:unknown){const r=await fetch(base+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error("rpc_"+name);return r.json()}
-async function upload(path:string,bytes:Uint8Array){const r=await fetch(base+"/storage/v1/object/acsa-gda-documents/"+path,{method:"POST",headers:{apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/pdf","x-upsert":"false"},body:bytes,signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error("storage_write_failed")}
+async function digest(bytes:Uint8Array){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))).map(b=>b.toString(16).padStart(2,"0")).join("")}
+async function readStored(path:string){const r=await fetch(base+"/storage/v1/object/authenticated/acsa-gda-documents/"+path,{headers:{apikey:service,Authorization:"Bearer "+service},signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error("stored_file_unavailable");const bytes=new Uint8Array(await r.arrayBuffer());if(bytes.length<100||bytes.length>20*1024*1024)throw Error("stored_file_invalid");return bytes}
+async function uploadOrVerify(path:string,bytes:Uint8Array,expected:string){const r=await fetch(base+"/storage/v1/object/acsa-gda-documents/"+path,{method:"POST",headers:{apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/pdf","x-upsert":"false"},body:bytes,signal:AbortSignal.timeout(25000)});if(!r.ok&&r.status!==409&&r.status!==400)throw Error("storage_write_failed");const stored=await readStored(path);if(await digest(stored)!==expected)throw Error("stored_file_hash_mismatch")}
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response(null,{headers:headers(req)});if(req.method!=="POST")return response(req,{error:"method"},405);
  try{
@@ -70,11 +72,13 @@ Deno.serve(async(req:Request)=>{
  if(!uuid(reserved.package_id)||!uuid(reserved.code)||!reserved.holder_name||!reserved.course_title||!Number.isInteger(reserved.hours)||reserved.hours<=0||!Array.isArray(reserved.academic_evidence))throw Error("invalid_reserved_record");
  const [photo,academic,general]=await Promise.all([asset("acsa-gda-photos",b.user_id+"/photo.jpg"),asset("acsa-gda-signatures","academic.png"),asset("acsa-gda-signatures","general.png")]);
  if(!photo||!academic||!general)throw Error("required_assets_missing");
- const data={holder:reserved.holder_name,course:{title:reserved.course_title,hours:reserved.hours},completed:true,units:reserved.academic_evidence,photo,academic,general,approvedAt:reserved.certificate_issued_at,code:reserved.code,qrUrl:"https://yuna-academy.vercel.app/acsa/gda-verificar.html?code="+reserved.code};
+ const data={holder:reserved.holder_name,course:{title:reserved.course_title,hours:reserved.hours},completed:true,units:reserved.academic_evidence,photo,academic,general,approvedAt:reserved.certificate_issued_at,reservedAt:reserved.reserved_at,code:reserved.code,qrUrl:"https://yuna-academy.vercel.app/acsa/gda-verificar.html?code="+reserved.code};
  // Generate all four documents before writing. A partial upload is not published and requires review.
  const generated=[];
  for(const [kind,name] of [["diploma","diploma.pdf"],["analitico","analitico.pdf"],["credencial","credencial.pdf"],["all","gda.pdf"]]){const bytes=await render(data,kind);if(bytes.length<100||bytes.length>20*1024*1024)throw Error("invalid_pdf_size");generated.push({name,bytes})}
- for(const f of generated)await upload(reserved.package_id+"/"+f.name,f.bytes);
+ const manifest:Record<string,string>={};for(const f of generated)manifest[f.name]=await digest(f.bytes);
+ if(await rpc("acsa_gda_bind_manifest",{p_package:reserved.package_id,p_admin:u.id,p_manifest:manifest})!==true)throw Error("manifest_unconfirmed");
+ for(const f of generated)await uploadOrVerify(reserved.package_id+"/"+f.name,f.bytes,manifest[f.name]);
  const result=await rpc("acsa_gda_finalize_issue",{p_package:reserved.package_id,p_admin:u.id});
  return response(req,result);
  }catch{return response(req,{error:"issuance_or_check_unavailable",message:"No se confirma una emisión. Revisar el registro y los archivos privados antes de reintentar."},422)}
