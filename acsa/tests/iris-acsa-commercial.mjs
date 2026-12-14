@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {commercialReply} from "../assets/iris-acsa-commercial.mjs";
+const base={intent:"fees",text:"base",choices:[],session:{}};
+assert.match(commercialReply(base).text,/20%/);
+assert.match(commercialReply(base).text,/no es acumulable/);
+assert.match(commercialReply(base).text,/todavía no recibe pagos/);
+assert.match(commercialReply({...base,intent:"unrecognized"},"GDA").text,/no reemplaza matrículas/);
+assert.match(commercialReply({...base,intent:"verify"}).choices[0][0],/gda-verify/);
+const privateReply={...base,intent:"private-input"};assert.equal(commercialReply(privateReply,"mi DNI y GDA"),privateReply);
+assert.equal(commercialReply({...base,intent:"home"}).text,"base");console.log("ACSA Iris commercial: 7 routing and guard assertions passed");
