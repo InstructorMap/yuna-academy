@@ -3,7 +3,7 @@ import {createEngine} from "../assets/sim-engine.mjs";
 import {summarizeCase} from "../assets/debrief.mjs";
 import {createXRClock} from "../assets/sim-clock.mjs";
 import {actionAvailable,menuRow,dwellStep} from "../assets/xr-interaction.mjs";
-import {estimateFloorPlacement} from "../assets/ar-clinical.mjs";
+import {estimateFloorPlacement,estimateVisiblePlacement} from "../assets/ar-clinical.mjs";
 import {contextReply,actionProposal,proposalAllowed} from "../assets/context-dialogue.mjs";
 import {patientReply,mentorReply} from "../assets/clinical-dialogue.mjs";
 import {targets,monitorFrame} from "../assets/pme-bridge.mjs";
@@ -13,3 +13,5 @@ e.pause();const t=e.snapshot().t;e.step(60);assert.equal(e.snapshot().t,t);e.sta
 const c=createXRClock();assert.equal(c.tick(0,true),0);for(let i=1;i<4;i++)assert.equal(c.tick(i*250,true),0);assert.equal(c.tick(1000,true),1);assert.equal(c.tick(8000,true),0);assert.equal(c.tick(8250,false),0);assert.equal(c.tick(8500,true),0);assert.equal(c.tick(8750,true,4),1);
 assert.equal(menuRow(1-125/512,6),0);assert.equal(menuRow(1-168/512,6),-1);let d=dwellStep({id:null,since:0,fired:false},"zone:head",0,1500);d=dwellStep(d,"zone:head",1500,1500);assert(d.activate);assert(!dwellStep(d,"zone:head",2000,1500).activate);assert(!actionAvailable({phase:"ready"},"monitor",{}));assert.equal(estimateFloorPlacement({x:0,y:0,z:0},{x:0,y:0,z:-1},-1.45).y,-1.45);
 console.log("ACSA XR regression: all assertions passed");
+
+for(const f of [{x:0,y:0,z:-1},{x:.4,y:-.6,z:-.7},{x:-1,y:0,z:0}]){const p={x:1,y:1.5,z:2},v=estimateVisiblePlacement(p,f),n=Math.hypot(f.x,f.y,f.z);assert(Math.abs(v.x-p.x-f.x/n*2.2)<1e-9);assert(Math.abs(v.y-p.y-f.y/n*2.2+.18)<1e-9);assert(Math.abs(v.z-p.z-f.z/n*2.2)<1e-9);assert(Number.isFinite(v.yaw))}
