@@ -1,0 +1,22 @@
+{
+  "name": "acsa-android",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "stage": "node scripts/stage.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "android:prepare": "npm run stage && node scripts/prepare-android.mjs",
+    "android:debug": "npm run android:prepare && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "7.4.4",
+    "@capacitor/android": "7.4.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.4.4"
+  }
+}
