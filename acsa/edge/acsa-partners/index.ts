@@ -19,6 +19,10 @@ Deno.serve(async req=>{
  let rpc="",args:Record<string,unknown>={p_actor:u.id};
  switch(b?.action){
  case "dashboard":rpc="acsa_partner_dashboard";break;
+ case "wallet":rpc="acsa_partner_wallet";break;
+ case "wallet_quote":if(!["convert","payout","redeem"].includes(b.kind)||!Number.isSafeInteger(b.amount_cents)||b.amount_cents<=0||b.amount_cents>100000000000||(b.kind==="redeem"&&(typeof b.course!=="string"||!/^[a-z0-9-]{1,80}$/.test(b.course))))return out({error:"invalid_quote"},400);rpc="acsa_partner_wallet_quote";args.p_kind=b.kind;args.p_amount=b.amount_cents;args.p_course=b.kind==="redeem"?b.course:null;break;
+ case "finance_overview":rpc="acsa_partner_finance_overview";break;
+ case "payout":case "convert":case "redeem":return out({error:"pilot_disabled"},409);
  case "register":if(b.accept!==true||b.terms!=="pilot-v1")return out({error:"terms"},400);rpc="acsa_partner_register";args.p_terms=b.terms;break;
  case "enroll":if(!code(b.code)||typeof b.course!=="string"||!/^[a-z0-9-]{1,80}$/.test(b.course))return out({error:"invalid_referral"},400);rpc="acsa_partner_enroll";args.p_code=b.code;args.p_course=b.course;break;
  case "admin_list":rpc="acsa_partner_admin_list";break;
