@@ -1,0 +1,7 @@
+# ASARI PayHub — estándar de integración financiera
+Decisión del responsable, 14/12/2026: toda nueva integración de API **de pagos** de ASARI debe utilizar ASARI PayHub, en el proyecto Registros White Label, como punto central del proveedor. No replicar tokens, secretos o configuraciones de Mercado Pago por aplicación. Pago TIC y otros proveedores se incorporan al mismo motor cuando estén validados.
+## ACSA
+- El diagnóstico de acsa-tariff-checkout se enruta a payhub-acsa-gateway en Registros White Label. El gateway comprueba la sesión y el rol del administrador en YUNA, usando la clave pública de YUNA y sus políticas RLS; utiliza MP_ACCESS_TOKEN y MP_WEBHOOK_SECRET centrales. No entrega credenciales, identificadores del comercio ni datos personales.
+- No existe fallback a Mercado Pago directo en el nuevo checkout de ACSA. Contratación y cobro permanecen deshabilitados; el diagnóstico no crea preferencias ni órdenes. No habilitar el entorno anterior como sustituto.
+- La conexión de pagos efectiva requiere una cuenta PayHub ACSA registrada, titularidad de comercio verificada, órdenes centralizadas con referencia de plataforma, autenticación de servicio entre proyectos, idempotencia, conciliación y devolución autenticadas hacia YUNA, pruebas aisladas y piloto. No compartir claves service_role entre proyectos.
+- REMAEP, RELAM y RENMCYCF mantienen sus funciones y webhooks actuales. No cambiar sus rutas ni secretos al incorporar ACSA. No usar endpoints de trámites de registros para cuotas de ACSA.
