@@ -1,5 +1,6 @@
 /* ACSA channel adapter for existing ASARI ARM IRIS. Shared core, voice and original approved visual pack. */
 import {db} from "./student-client.mjs?v=1";
+import {commercialReply} from "./iris-acsa-commercial.mjs?v=1";
 const E=(tag,t="",cls="")=>{const n=document.createElement(tag);if(t)n.textContent=t;if(cls)n.className=cls;return n};
 const source="https://cdn.jsdelivr.net/gh/InstructorMap/Registros-whitelabel@3681df94522bfc0d2ee23215c9b0c4516bc3f35c/assets/iris/white-label/";
 const core=globalThis.IRISCore,voiceCore=globalThis.IRISVoice;if(core?.version!=="1.0.0"||voiceCore?.version!=="2.0.0")throw Error("IRIS shared runtime unavailable");
@@ -13,10 +14,10 @@ const body=E("div","","acsa-iris-body"),reply=E("p","","acsa-iris-reply");reply.
 const talk=E("button","Hablar"),msg=E("p","","acsa-iris-note");talk.type="button";talk.setAttribute("aria-pressed","false");msg.setAttribute("role","status");
 body.append(visual,reply,options,form,talk,msg,E("p","Orientación general. No ingreses datos personales, claves ni información de pacientes. No se envían conversaciones al ARM desde este canal piloto.","acsa-iris-note"));dlg.append(header,body);document.body.append(launch,dlg);
 function state(s){avatar.src=image(s)}
-const targets={"catalog-route":"./programas.html","campus-route":"./alumno.html","payments-route":"./pagos.html","verify-route":"./verificar-certificado.html","contact-route":"#institucional"};
+const targets={"catalog-route":"./programas.html","campus-route":"./alumno.html","payments-route":"./pagos.html","tariffs-route":"./aranceles.html","gda-route":"./gda-legajo.html","gda-verify-route":"./gda-verificar.html","verify-route":"./verificar-certificado.html","contact-route":"#institucional"};
 function render(result,spoken=false){reply.textContent=result.text;options.replaceChildren();for(const [id,label] of result.choices){if(targets[id]){const a=E("a",label);a.href=targets[id];if(id==="contact-route")a.onclick=()=>dlg.close();options.append(a)}else{const b=E("button",label);b.type="button";b.onclick=()=>choose(id);options.append(b)}}state(result.intent==="private-input"?"advertencia":result.intent==="farewell"?"despedida":"respondiendo");if(spoken&&voice?.isActive())voice.speak(result.text)}
-function choose(id){session=engine.advanceSession(session,id);render(engine.answer(id,session,knowledge),true)}
-function query(q){const result=engine.turn(q,session,knowledge);session=result.session;render(result,true)}
+function choose(id){session=engine.advanceSession(session,id);render(commercialReply(engine.answer(id,session,knowledge)),true)}
+function query(q){const result=engine.turn(q,session,knowledge);session=result.session;render(commercialReply(result,q),true)}
 voice=voiceCore.create({enabled:true,isActive:()=>dlg.open,onTranscript:query,onState:({active,state:s,message})=>{talk.setAttribute("aria-pressed",String(active));talk.textContent=active?"Detener voz":"Hablar";msg.textContent=message;state(({listening:"escuchando",thinking:"pensando",speaking:"respondiendo",waiting:"escuchando",idle:"reposo"})[s]||"reposo")}});
 talk.hidden=!voice.available;talk.onclick=()=>{if(voice.isActive())voice.stop();else voice.start()};form.onsubmit=e=>{e.preventDefault();if(voice.isActive())voice.stop();query(input.value.trim());input.value=""};close.onclick=()=>dlg.close();dlg.addEventListener("close",()=>{voice.stop();input.value="";state("reposo")});document.addEventListener("visibilitychange",()=>{if(document.hidden&&voice.isActive())voice.stop()});
 launch.onclick=async()=>{dlg.showModal();state("bienvenida");render(engine.answer("home",session,knowledge));try{const r=await db.rpc("acsa_catalog_public");if(!r.error&&Array.isArray(r.data))knowledge={courses:r.data}}catch{}};
