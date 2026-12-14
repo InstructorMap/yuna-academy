@@ -1,0 +1,22 @@
+name: ACSA GDA real renderer pilot
+on:
+  push:
+    branches: [main]
+    paths: ["acsa/edge/acsa-gda-issue/**", "acsa/tests/render/**", ".github/workflows/acsa-gda-render.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --prefix "$RUNNER_TEMP/gda-render" --ignore-scripts --no-audit --no-fund pdf-lib@1.17.1 qrcode@1.5.4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils zbar-tools python3-pil
+      - run: node acsa/tests/render/gda-real-render.mjs
+        env:
+          GDA_RENDER_DEPS: ${{ runner.temp }}/gda-render
