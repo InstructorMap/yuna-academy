@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const html=readFileSync(new URL("../aranceles.html",import.meta.url),"utf8"),js=readFileSync(new URL("../assets/tariffs.mjs",import.meta.url),"utf8");
+assert.match(html,/<div id="sandbox-pilot" hidden>/);
+assert.match(js,/sandboxReady=d.ready===true&&d.separate===true&&d.sellerVerified===true&&d.enabled===true/);
+assert.match(js,/if\(!admin\|\|!sandboxReady\|\|!confirm/);
+assert.match(js,/confirmation:"CREAR PREFERENCIA DE PRUEBA"/);
+assert.match(js,/action:"inspect",reference,payment_id/);
+assert.match(js,/d.test_only!==true/);
+assert.match(js,/function deny\(s\)\{sandboxReady=false/);
+assert.ok(!js.includes('action:"checkout"'));
+console.log("Pilot controls: admin sandbox gate, explicit confirmation, isolated reference and no live checkout wiring verified");
