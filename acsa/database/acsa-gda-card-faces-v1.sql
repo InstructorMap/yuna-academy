@@ -37,10 +37,7 @@ begin
  select count(*) into n from storage.objects where bucket_id='acsa-gda-documents' and name in(g.id::text||'/diploma.pdf',g.id::text||'/analitico.pdf',g.id::text||'/credencial.pdf',g.id::text||'/gda.pdf') and metadata->>'mimetype'='application/pdf' and case when metadata->>'size' ~ '^[0-9]+$' then (metadata->>'size')::numeric between 100 and 20971520 else false end;
  if n<>4 then raise exception 'pdf_bundle_incomplete';end if;
  if (select count(*) from jsonb_each(s.render_manifest))<>6 or not (s.render_manifest ?& array['diploma.pdf','analitico.pdf','credencial.pdf','gda.pdf','credencial-frente.svg','credencial-dorso.svg']) then raise exception 'card_manifest_incomplete';end if;
- select count(*) into n from storage.objects where bucket_id='acsa-gda-documents' and name in(g.id::text||'/credencial-frente.svg',g.id::text||'/credencial-dorso.svg') and metadata->>'mimetype'='image/svg+xml' and case when metadata->>'size' ~ '^[0-9]+
- update public.acsa_gda_packages set status='issued',issued_at=now() where id=g.id returning * into g;
- return jsonb_build_object('status','issued','package_id',g.id,'code',g.code,'issued_at',g.issued_at);
-end $$; then (metadata->>'size')::numeric between 100 and 4194304 else false end;
+ select count(*) into n from storage.objects where bucket_id='acsa-gda-documents' and name in(g.id::text||'/credencial-frente.svg',g.id::text||'/credencial-dorso.svg') and metadata->>'mimetype'='image/svg+xml' and case when metadata->>'size' ~ '^[0-9]+$' then (metadata->>'size')::numeric between 100 and 4194304 else false end;
  if n<>2 then raise exception 'card_faces_incomplete';end if;
  update public.acsa_gda_packages set status='issued',issued_at=now() where id=g.id returning * into g;
  return jsonb_build_object('status','issued','package_id',g.id,'code',g.code,'issued_at',g.issued_at);
