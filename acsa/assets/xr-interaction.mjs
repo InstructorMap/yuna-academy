@@ -19,3 +19,21 @@ export function dwellStep(state,id,time,threshold){
  const activate=!state.fired&&time-state.since>=threshold;
  return {id,since:state.since,fired:state.fired||activate,activate};
 }
+
+// Native hand pinch with hysteresis, in metric XR coordinates. Missing joints
+// release the hold, and reacquisition requires opening the pinch first.
+export function pinchState(wasClosed,thumb,index){
+ if(!thumb||!index)return false;
+ const d=Math.hypot(thumb.x-index.x,thumb.y-index.y,thumb.z-index.z);
+ return Number.isFinite(d)&&d<(wasClosed?.045:.025);
+}
+export function nearestPortable(point,candidates,max=.24){
+ let best=null,dist=max;
+ for(const [id,p] of candidates){if(!GRABBABLE.includes(id)||!p)continue;const d=Math.hypot(p.x-point.x,p.y-point.y,p.z-point.z);if(d<dist){dist=d;best=id}}
+ return best;
+}
+export function floorRayPoint(origin,direction,y,max=4){
+ if(!Number.isFinite(y)||direction.y>=-.06)return null;
+ const t=(y-origin.y)/direction.y;if(!Number.isFinite(t)||t<.15||t>max)return null;
+ return {x:origin.x+direction.x*t,y,z:origin.z+direction.z*t};
+}
