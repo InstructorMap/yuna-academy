@@ -14,3 +14,7 @@
 7. Revisión humana de resultados y autorización explícita antes de configurar producción.
 ## Pendientes
 No se han configurado credenciales de prueba, cuentas de prueba ni un entorno remoto aislado; no se ha creado una preferencia o realizado una compra. El checkout productivo permanece bloqueado. Las condiciones de release se mantienen intactas.
+
+## Herramienta independiente
+La función acsa-tariff-sandbox utiliza ACSA_MP_TEST_ACCESS_TOKEN, ACSA_MP_TEST_COLLECTOR_ID, ACSA_MP_TEST_WEBHOOK_SECRET y ACSA_MP_SANDBOX_ENABLED. Mantener este último en false hasta comprobar manualmente las credenciales. El prefijo APP_USR no distingue por sí solo prueba de producción. La función exige vendedor MLA identificado por la API como test_user, distinto del comercio productivo, y secretos diferentes. Si Mercado Pago no devuelve esa marca, el ensayo queda bloqueado y debe revisarse, nunca sustituir el criterio por un token productivo.
+Acciones de administrador: diagnostic (solo lectura), create_preference con confirmation "CREAR PREFERENCIA DE PRUEBA" (importe fijo ARS 1000, referencia acsa-test-, una hora, sin registro de matrícula), inspect con reference y payment_id. El webhook de prueba usa ?acsa_test_notify=1, valida firma y consulta la API de prueba; no llama a funciones productivas. No usar dinero, tarjetas o compradores reales. La creación de preferencias requiere una operación explícita en la sesión administrativa; no se ha ejecutado.
