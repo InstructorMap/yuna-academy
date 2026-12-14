@@ -1,0 +1,3 @@
+# ACSA PayHub: conciliación de proveedor, fase de comprobación
+Solo lectura. El servidor central puede consultar la evidencia de una orden ya vinculada a un pago en YUNA, usando la sesión de un administrador confirmado. YUNA valida el rol y consulta por orden exacta con RPC de servicio; no acepta importe, cobrador ni ID de pago del navegador. No devuelve alumno, email ni contrato.
+El gateway central compara contra Mercado Pago usando la credencial existente. Esta fase no acredita, emite, modifica ni revierte saldos. No crea órdenes ni preferencias. Las órdenes sin pago vinculado no son elegibles. No es sustituto de webhook/conciliación transaccional futura.
