@@ -1,6 +1,6 @@
 const base=Deno.env.get("SUPABASE_URL")||"";
 const service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
-const origin="https://instructormap.github.io";
+const origin="https://yuna-academy.vercel.app";
 const cors={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"POST,OPTIONS","Vary":"Origin","Cache-Control":"no-store"};
 function response(data:unknown,status=200){return new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}})}
 async function call(path:string,method="GET",body?:unknown,token=service,prefer?:string){const r=await fetch(base+path,{method,headers:{apikey:service,Authorization:"Bearer "+token,"Content-Type":"application/json",...(prefer?{Prefer:prefer}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error("db_"+r.status);const text=await r.text();return text?JSON.parse(text):null}
@@ -19,11 +19,13 @@ Deno.serve(async req=>{
  if(!id||!/^\d+$/.test(id)||!await signature(req,id))return response({error:"invalid_signature"},401);
  try{const body=await req.json();if(body.type!=="payment")return response({received:true});if(String(body.data?.id)!==id)return response({error:"invalid_id"},400);
  const p=await mp("/v1/payments/"+id);
- if(String(p.id)!==id||p.live_mode!==true||String(p.collector_id)!==Deno.env.get("ACSA_MP_COLLECTOR_ID"))return response({error:"payment_mismatch"},400);
+ if(String(p.id)!==id||p.live_mode!==true||p.currency_id!=="ARS"||String(p.collector_id)!==Deno.env.get("ACSA_MP_COLLECTOR_ID"))return response({error:"payment_mismatch"},400);
  if(!uuid(p.external_reference))return response({received:true});
  const amount=Number(p.transaction_amount),cents=Math.round(amount*100);
  if(!Number.isSafeInteger(cents)||Math.abs(amount*100-cents)>0.001||cents<=0)return response({error:"invalid_amount"},400);
- const result=await rpc("acsa_tariff_apply_payment",{p_order:p.external_reference,p_payment:id,p_status:String(p.status),p_amount:cents,p_currency:String(p.currency_id),p_collector:String(p.collector_id),p_live:true});
+ const refunded=Number(p.transaction_amount_refunded??0);if(!Number.isFinite(refunded)||refunded<0||refunded>amount)return response({error:"invalid_refund"},400);
+ const status=refunded>0?"refunded":String(p.status);
+ const result=await rpc("acsa_tariff_apply_payment",{p_order:p.external_reference,p_payment:id,p_status:status,p_amount:cents,p_currency:String(p.currency_id),p_collector:String(p.collector_id),p_live:true});
  if(result==="mismatch")return response({error:"payment_mismatch"},409);
  return response({received:true,result});
  }catch{return response({error:"retry"},500)}
