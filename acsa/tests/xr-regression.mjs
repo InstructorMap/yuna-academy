@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {createEngine} from "../assets/sim-engine.mjs";
 import {summarizeCase} from "../assets/debrief.mjs";
 import {createXRClock} from "../assets/sim-clock.mjs";
-import {actionAvailable,menuRow,dwellStep} from "../assets/xr-interaction.mjs";
+import {actionAvailable,menuRow,dwellStep,pinchState,nearestPortable,floorRayPoint} from "../assets/xr-interaction.mjs";
 import {estimateFloorPlacement,estimateVisiblePlacement,estimateStablePlacement,patientDistance,anchorPose,PATIENT_LENGTH_METRES} from "../assets/ar-clinical.mjs";
 import {contextReply,actionProposal,proposalAllowed} from "../assets/context-dialogue.mjs";
 import {patientReply,mentorReply} from "../assets/clinical-dialogue.mjs";
@@ -18,3 +18,6 @@ for(const f of [{x:0,y:0,z:-1},{x:.4,y:-.6,z:-.7},{x:-1,y:0,z:0}]){const p={x:1,
 
 // World placement is metric and independent of subsequent viewer movements.
 const initialViewer={x:1,y:1.5,z:2},forward={x:.3,y:-.5,z:-.8};const placed=estimateStablePlacement(initialViewer,forward,0);assert.equal(placed.y,0);assert(patientDistance(initialViewer,placed)>=1.8-1e-9);assert(patientDistance(initialViewer,placed)<=2.8+1e-9);const saved=JSON.stringify(placed);assert.notEqual(patientDistance({x:3,y:1.5,z:5},placed),patientDistance(initialViewer,placed));assert.equal(JSON.stringify(placed),saved);assert.equal(PATIENT_LENGTH_METRES,1.77);const ap=anchorPose(placed,placed.yaw);assert(Math.abs(Math.hypot(ap.orientation.y,ap.orientation.w)-1)<1e-9);assert.equal(ap.position.y,0);assert.equal(estimateStablePlacement(initialViewer,{x:0,y:-1,z:0},0).y,0);
+
+// A pinch requires an open hand first in the renderer; the helper applies hysteresis.
+const thumb={x:0,y:0,z:0};assert(pinchState(false,thumb,{x:.02,y:0,z:0}));assert(!pinchState(false,thumb,{x:.035,y:0,z:0}));assert(pinchState(true,thumb,{x:.035,y:0,z:0}));assert(!pinchState(true,thumb,{x:.05,y:0,z:0}));assert(!pinchState(true,null,thumb));assert.equal(nearestPortable(thumb,[["head",thumb],["radio",{x:.1,y:0,z:0}],["bag",{x:.2,y:0,z:0}]]),"radio");assert.equal(nearestPortable(thumb,[["bag",{x:.4,y:0,z:0}]]),null);assert.deepEqual(floorRayPoint({x:0,y:1,z:0},{x:0,y:-1,z:0},0),{x:0,y:0,z:0});assert.equal(floorRayPoint({x:0,y:1,z:0},{x:0,y:0,z:-1},0),null);assert.equal(floorRayPoint({x:0,y:5,z:0},{x:0,y:-1,z:0},0),null);
