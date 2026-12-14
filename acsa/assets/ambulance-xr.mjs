@@ -10,7 +10,7 @@ import {createPatientAnimation,characterCapabilities} from "./character-rig.mjs?
 import {createRuntimePatientRig} from "./patient-runtime-rig.mjs?v=1";
 import {PATIENT_FLOOR_OFFSET,AR_LAYOUT,AR_HOTSPOTS,estimateFloorPlacement} from "./ar-clinical.mjs?v=1";
 import {GRABBABLE,menuRow,dwellStep} from "./xr-interaction.mjs?v=2";
-import {cameraPreset,cameraLimits,cameraFov} from "./clinical-camera.mjs?v=1";
+import {cameraPreset,cameraLimits,cameraFov} from "./clinical-camera.mjs?v=2";
 import {CONTACTS,orientedContact,contactHeight,leadRoute,trunkRoute,oxygenRoute} from "./accessory-layout.mjs?v=1";
 import {createMentorBodies} from "./mentor-body.mjs?v=3";
 export async function mountAmbulance(host,{onSelect,onAssetStatus=()=>{},onXRStatus=()=>{},onXRMenu=()=>null,onXRAction=()=>({ok:false,detail:"No disponible"}),onXRFrame=()=>{},lowPower=false}){
