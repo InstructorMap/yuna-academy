@@ -7,7 +7,7 @@ const experienceSource=readFileSync(new URL("../assets/experience.mjs",import.me
 assert(rendererSource.includes("shell.visible=false;upperCabinets.visible=false;"));
 assert(rendererSource.includes('shell.visible=upperCabinets.visible=mode==="immersive-vr"'));
 assert(rendererSource.includes("box(upperCabinets,.39,.39,.74"));
-assert(rendererSource.includes("XR 38 · "));
+assert(rendererSource.includes("XR 39 · "));
 assert(experienceSource.includes('["cutaway","Vista libre"]'));
 
 assert(!experienceSource.includes('details("Modelos corporales · laboratorio",models)'));
@@ -16,7 +16,7 @@ const privateGateSource=readFileSync(new URL("../assets/private-gate.mjs",import
 assert(rendererSource.includes("leftWall.visible=camera.position.x> -1.12"));
 const layoutSource=readFileSync(new URL("../assets/experience.css",import.meta.url),"utf8");assert(layoutSource.includes(".ux-stage[data-panel-open=true] .ux-side{position:relative"));
 
-assert(rendererSource.includes('optionalFeatures:["hit-test","dom-overlay","anchors","hand-tracking",'));assert(rendererSource.includes('["camera-access"]'));assert(rendererSource.includes('arRoot.scale.setScalar(1)'));assert(rendererSource.includes('frame.getPose(worldAnchor.anchorSpace,ref)'));
+assert(rendererSource.includes('optionalFeatures:["hit-test","dom-overlay","anchors","hand-tracking",'));assert(rendererSource.includes('["camera-access","depth-sensing"]'));assert(rendererSource.includes('arRoot.scale.setScalar(1)'));assert(rendererSource.includes('frame.getPose(worldAnchor.anchorSpace,ref)'));
 
 assert(rendererSource.includes('updateARHands(frame,ref,hands,t)'));assert(rendererSource.includes('if(arTouch){dropARAtRay(origin,direction);return}'));const arHtml=readFileSync(new URL("../simulador.html",import.meta.url),"utf8");for(const id of ["ar-take","ar-cancel-move","ar-reset-tools","ar-tool","ar-hands-state"])assert(arHtml.includes('id="'+id+'"'));
 
@@ -32,3 +32,8 @@ assert.equal(vObs.hands.length,1);assert.equal(vObs.hands[0].landmarks.length,21
 const pinched=points.map(p=>({...p}));pinched[4]={...pinched[8]};assert(normalizeObservation({landmarks:[pinched]},10,480,320).hands[0].pinch);
 let closed=0,inferred=0;const fakeTask={detectForVideo:()=>{inferred++;return {landmarks:[points]}},close:()=>closed++};const model=createVisionEngine({load:async()=>({FilesetResolver:{forVisionTasks:async()=>({})},HandLandmarker:{createFromOptions:async()=>fakeTask}})});assert(await model.start());assert.equal(model.infer({},1,480,320).hands.length,1);assert.equal(model.infer({},1,480,320),null);model.stop();assert.equal(model.infer({},2,480,320),null);assert.equal(closed,1);assert.equal(inferred,1);
 assert(rendererSource.includes("arVision.frame(t,frame,ref,xrSession,count,visible)"));assert(rendererSource.includes("arVision.stop()"));for(const id of ["vision-open","vision-dialog","vision-preview","ar-vision-permission","ar-vision-toggle","ar-vision-preview"])assert(arHtml.includes('id="'+id+'"'));
+
+import {calibrationResult,makeTrackingGuard,projectDepthPoint,depthHand} from "../assets/spatial-integration.mjs";
+assert(calibrationResult({x:0,y:0,z:0},{x:1,y:0,z:0}).withinTolerance);assert(!calibrationResult({x:0,y:0,z:0},{x:.6,y:0,z:0}).withinTolerance);assert(!calibrationResult({x:0,y:0,z:0},{x:1,y:.2,z:0}).withinTolerance);
+const g=makeTrackingGuard(),v={x:0,y:1,z:0},a0={x:0,y:0,z:1};assert.equal(g.step(0,v,a0),"recovering");assert.equal(g.step(300,v,a0),"tracked");assert.equal(g.step(316,v,{x:1,y:0,z:1}),"recheck");assert.equal(g.step(600,v,a0),"recheck");g.reset();assert.equal(g.step(700,v,a0),"recovering");assert.equal(g.step(1000,v,a0),"tracked");g.lost();assert.equal(g.step(1200,v,a0),"recovering");assert.equal(g.step(1500,v,a0),"tracked");
+const projection=[2,0,0,0,0,2,0,0,0,0,-1,-1,0,0,-.1,0],transform=[1,0,0,0,0,1,0,0,0,0,1,0,3,2,1,1];assert.deepEqual(projectDepthPoint({x:.5,y:.5},1,projection,transform),{x:3,y:2,z:0});assert.equal(projectDepthPoint({x:.5,y:.5},NaN,projection,transform),null);assert.equal(depthHand({landmarks:points},null,projection,transform),null);assert(rendererSource.includes("spatialGuard.step"));assert(rendererSource.includes("depthGloves.expire"));assert(arHtml.includes('id="ar-cal-capture"'));
