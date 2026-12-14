@@ -1,8 +1,5 @@
 const base=Deno.env.get("SUPABASE_URL")||"";
 const service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
-const origin="https://yuna-academy.vercel.app";
-const cors={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"POST,OPTIONS","Vary":"Origin","Cache-Control":"no-store"};
-function response(data:unknown,status=200){return new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}})}
 async function call(path:string,method="GET",body?:unknown,token=service,prefer?:string){const r=await fetch(base+path,{method,headers:{apikey:service,Authorization:"Bearer "+token,"Content-Type":"application/json",...(prefer?{Prefer:prefer}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error("db_"+r.status);const text=await r.text();return text?JSON.parse(text):null}
 async function user(req:Request){const bearer=req.headers.get("authorization");if(!bearer?.startsWith("Bearer "))return null;try{const u=await call("/auth/v1/user","GET",undefined,bearer.slice(7));return u?.id&&u.email_confirmed_at&&!u.is_anonymous?u:null}catch{return null}}
 function uuid(s:unknown):s is string{return typeof s==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)}
@@ -14,7 +11,14 @@ function paymentReady(){return Deno.env.get("ACSA_TARIFF_LIVE_ENABLED")==="true"
 // Independent tariff path. Production is disabled until an explicit deployment review.
 const releaseApproved=false;
 function allowedUrl(value:string){const u=new URL(value);if(u.protocol!=="https:"||!["www.mercadopago.com.ar","www.mercadopago.com","mercadopago.com.ar","mercadopago.com"].includes(u.hostname)||u.username||u.password)throw Error("invalid_checkout");return u.href}
+const allowedOrigins=new Set(["https://instructormap.github.io","https://yuna-academy.vercel.app","https://acsaedu.com.ar","https://www.acsaedu.com.ar"]);
 Deno.serve(async req=>{
+ const requestOrigin=req.headers.get("origin");
+ if(requestOrigin!==null&&!allowedOrigins.has(requestOrigin))return new Response(null,{status:403,headers:{"Vary":"Origin","Cache-Control":"no-store"}});
+ const origin=requestOrigin??"https://yuna-academy.vercel.app";
+ const cors={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"POST,OPTIONS","Vary":"Origin","Cache-Control":"no-store"};
+ function response(data:unknown,status=200){return new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}})}
+ const official=origin==="https://acsaedu.com.ar"||origin==="https://www.acsaedu.com.ar";
  if(req.method==="OPTIONS")return new Response(null,{headers:cors});if(req.method!=="POST")return response({error:"method"},405);
  const u=await user(req);if(!u)return response({error:"auth_required"},401);
  let b:any;try{b=await req.json()}catch{return response({error:"invalid_body"},400)}
@@ -39,7 +43,7 @@ Deno.serve(async req=>{
   const path="/rest/v1/acsa_tariff_orders?id=eq."+o.id+"&status=eq.creating";
   const bound=await call(path,"PATCH",{collector_id:collector},service,"return=representation");if(bound?.length!==1)throw Error("order_state");
   const concept=({registration:"Inscripción",installment:"Cuota académica",gda:"GDA",full:"Pago total"} as Record<string,string>)[o.concept];if(!concept)throw Error("concept");
-  const back=origin+"/acsa/aranceles.html";
+  const back=official?"https://acsaedu.com.ar/aranceles.html":origin==="https://instructormap.github.io"?"https://instructormap.github.io/yuna-academy/acsa/aranceles.html":"https://yuna-academy.vercel.app/acsa/aranceles.html";
   const pref=await mp("/checkout/preferences","POST",{items:[{id:o.id,title:"ACSA - "+o.course_id+" - "+concept+(o.concept==="installment"?" "+o.sequence:""),quantity:1,currency_id:"ARS",unit_price:Number(o.amount_cents)/100}],external_reference:o.id,notification_url:base+"/functions/v1/acsa-tariff-webhook",back_urls:{success:back,pending:back,failure:back},auto_return:"approved",expires:true,expiration_date_from:new Date().toISOString(),expiration_date_to:o.expires_at,payment_methods:{installments:1}});
   if(String(pref.collector_id)!==collector||typeof pref.id!=="string")throw Error("merchant_mismatch");const href=allowedUrl(pref.init_point);
   const rows=await call(path,"PATCH",{status:"checkout",preference_id:pref.id,checkout_url:href},service,"return=representation");if(rows?.length!==1)throw Error("order_state");
