@@ -1,10 +1,10 @@
-import {capturePartnerRef,enrollWithPartner} from "./partners/referral.mjs?v=1";
+import {capturePartnerRef,enrollWithPartner} from "./partners/referral.mjs?v=2";
 import {mountStudentShell,resetStudentShell,refreshStudentShell,updateCampusDetails,courseImage,readingStats,orderedUnits} from "./student-shell.mjs?v=6";
 import {loginReturn} from "./private-navigation.mjs?v=1";
 import {db,verifiedUser,portalURL} from "./student-client.mjs?v=1";
 import {mountStudent} from "./learning-management.mjs?v=3";
 import {mountScenarioCatalog} from "./xr-scenario-editor.mjs?v=1";
-capturePartnerRef();
+capturePartnerRef(db);
 const $=id=>document.getElementById(id);let user=null,profile=null,programs=[],courses=[],enrollments=[],progress=[],attempts=[],liveUnits=[],materials=[],events=[],busy=false,recovering=false,epoch=0;
 const status=t=>{$("status").textContent=t};
 function el(tag,t,cls){const n=document.createElement(tag);if(t)n.textContent=t;if(cls)n.className=cls;return n}
