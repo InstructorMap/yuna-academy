@@ -7,5 +7,8 @@ const experienceSource=readFileSync(new URL("../assets/experience.mjs",import.me
 assert(rendererSource.includes("shell.visible=false;upperCabinets.visible=false;"));
 assert(rendererSource.includes('shell.visible=upperCabinets.visible=mode==="immersive-vr"'));
 assert(rendererSource.includes("box(upperCabinets,.39,.39,.74"));
-assert(rendererSource.includes("XR 31 · "));
+assert(rendererSource.includes("XR 32 · "));
 assert(experienceSource.includes('["cutaway","Vista libre"]'));
+
+assert(!experienceSource.includes('details("Modelos corporales · laboratorio",models)'));
+const privateGateSource=readFileSync(new URL("../assets/private-gate.mjs",import.meta.url),"utf8");assert(privateGateSource.includes('page==="avatar-3d.html"&&!a.admin&&!a.director'));
