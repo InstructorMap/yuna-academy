@@ -67,7 +67,7 @@ begin
  from public.acsa_partner_referrals r join public.acsa_enrollments e on e.user_id=r.student_id and e.course_id=r.course_id where r.partner_id=a.id)
  select jsonb_build_object('requests',count(*),'active',count(*) filter(where enrollment_status in ('active','completed')),'paid',count(*) filter(where paid),'paid_90',count(*) filter(where paid and created_at>=now()-interval '90 days')) into stats from r;
  select coalesce(jsonb_object_agg(bucket,total),'{}'::jsonb) into balances from (select bucket,sum(amount) total from public.acsa_partner_ledger where partner_id=a.id group by bucket) b;
- select coalesce(jsonb_agg(jsonb_build_object('date',day,'requests',n) order by day),'[]'::jsonb) into trend from (select to_char(created_at at time zone 'America/Argentina/Buenos_Aires','YYYY-MM-DD') day,count(*) n from public.acsa_partner_referrals where partner_id=a.id and created_at>=now()-interval '30 days' group by 1) q;
+ select coalesce(jsonb_agg(jsonb_build_object('date',metric_day,'requests',n) order by metric_day),'[]'::jsonb) into trend from (select to_char(created_at at time zone 'America/Argentina/Buenos_Aires','YYYY-MM-DD') as metric_day,count(*) n from public.acsa_partner_referrals where partner_id=a.id and created_at>=now()-interval '30 days' group by 1) q;
  return jsonb_build_object('admin',admin,'partner',jsonb_build_object('code',a.code,'status',a.status,'tier',a.tier_code,'registration_bps',t.registration_bps,'installment_bps',t.installment_bps),'metrics',stats,'balances',balances,'trend',trend,'operations_enabled',false);
 end $$;
 create function public.acsa_partner_admin_list(p_actor uuid) returns jsonb language plpgsql stable security invoker set search_path='' as $$
