@@ -6,6 +6,9 @@ async function referralKey(){return crypto.subtle.importKey("raw",encoder.encode
 const referralMessage=(c:string,t:number)=>encoder.encode("acsa-partners-referral-v2:"+c+":"+t);
 async function issueReferral(c:string){const t=Date.now();const sig=new Uint8Array(await crypto.subtle.sign("HMAC",await referralKey(),referralMessage(c,t)));return {code:c,token:c+"."+t+"."+Array.from(sig,b=>b.toString(16).padStart(2,"0")).join(""),expires_at:t+ttl}}
 async function verifyReferral(token:unknown,c:string){if(typeof token!=="string"||token.length>110)return false;const m=token.match(/^([A-Z0-9]{8,24})\.(\d{13})\.([a-f0-9]{64})$/);if(!m||m[1]!==c)return false;const t=Number(m[2]),now=Date.now();if(!Number.isSafeInteger(t)||t>now||now-t>ttl)return false;const sig=Uint8Array.from(m[3].match(/../g)!,x=>parseInt(x,16));return crypto.subtle.verify("HMAC",await referralKey(),sig,referralMessage(c,t))}
+// PayHub centralizes the approved fixed denomination; the existing YUNA wallet remains authoritative.
+const coinHub="https://udvpgthitdxtkicenits.supabase.co/functions/v1/payhub-acsa-coins";
+async function coinPolicy(auth:string,body:unknown){const r=await fetch(coinHub,{method:"POST",headers:{Authorization:auth,"Content-Type":"application/json"},body:JSON.stringify(body),redirect:"error",signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error("payhub_unavailable");const d=await r.json();if(d.provider!=="asari-payhub"||d.version!=="ac-ars-v1"||d.currency!=="ARS"||d.unit!=="AC_CENT"||d.acCentToArsCent!==1||d.bonusBps!==2000||d.maxRedemptionBps!==2000||d.validMonths!==12||d.minimumPayoutCents!==2000000||d.holdDays!==15||d.executable!==false)throw Error("payhub_policy_mismatch");return d}
 Deno.serve(async req=>{
  const origin=req.headers.get("origin");
  if(origin&&!allowed.has(origin))return new Response(null,{status:403});
@@ -38,6 +41,16 @@ Deno.serve(async req=>{
  }
  const result=await fetch(base+"/rest/v1/rpc/"+rpc,{method:"POST",headers:{apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/json"},body:JSON.stringify(args),signal:AbortSignal.timeout(12000)});
  if(!result.ok){const e=await result.json().catch(()=>({}));return out({error:e.message==="forbidden"?"forbidden":"operation_not_available"},e.message==="forbidden"?403:409)}
- return out(await result.json());
+ const data=await result.json();
+ // Local RPC verifies ownership and produces the authoritative read-only balance/quote.
+ // Compare the central conversion preview; never forward the service key or partner identity.
+ if(b.action==="wallet_quote"&&b.kind==="convert"){
+  try{const central=await coinPolicy(auth,{action:"conversion_preview",amount_cents:b.amount_cents});
+   if(data.executable!==false||data.amount_cents!==b.amount_cents||central.principalCents!==data.amount_cents||central.creditCents!==data.credit_ac_cents||central.bonusCents!==data.credit_ac_cents-data.amount_cents)return out({error:"payhub_policy_mismatch"},409);
+   return out({...data,payhub:{provider:central.provider,version:central.version,unit:central.unit,verified:true}});
+  }catch{return out({error:"payhub_policy_unavailable"},503)}
+ }
+ // Existing wallet and all other actions remain unchanged.
+ return out(data);
  }catch{return out({error:"unavailable"},503)}
 });
