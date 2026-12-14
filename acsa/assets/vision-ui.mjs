@@ -1,4 +1,5 @@
 import {createVisionEngine,paintHands,createRawFrameReader} from "./vision-engine.mjs?v=1";
+import {depthHand} from "./spatial-integration.mjs?v=1";
 const description=o=>o.hands.length+" "+(o.hands.length===1?"mano detectada":"manos detectadas")+" · "+o.hands.filter(h=>h.pinch).length+" pinzas · visión 2D, sin contacto clínico";
 function output(canvas,frame,obs){canvas.width=frame.width||frame.videoWidth;canvas.height=frame.height||frame.videoHeight;const ctx=canvas.getContext("2d");ctx.drawImage(frame,0,0,canvas.width,canvas.height);paintHands(ctx,obs)}
 export function mountCameraDiagnostic(){
@@ -16,22 +17,26 @@ export function mountCameraDiagnostic(){
  document.addEventListener("visibilitychange",hidden);window.addEventListener("pagehide",exit);window.addEventListener("acsa:xr-state",xr);
  return ()=>{exit();document.removeEventListener("visibilitychange",hidden);window.removeEventListener("pagehide",exit);window.removeEventListener("acsa:xr-state",xr)}
 }
-export function createARVision(renderer){
+export function createARVision(renderer,depthGloves){
  const button=document.getElementById("ar-vision-toggle"),status=document.getElementById("ar-vision-status"),canvas=document.getElementById("ar-vision-preview");
  const vision=createVisionEngine();let enabled=false,gen=0,last=0,reader=null,binding=null,session=null,busy=false,timer=0,failures=0;
- function stop(){gen++;enabled=false;busy=false;clearTimeout(timer);vision.stop();reader?.dispose();reader=null;binding=null;session=null;failures=0;last=0;if(button)button.textContent="Activar visión por cámara";if(canvas){canvas.hidden=true;canvas.width=canvas.height=1}if(status)status.textContent="Visión por cámara apagada."}
+ function stop(){depthGloves?.hide();gen++;enabled=false;busy=false;clearTimeout(timer);vision.stop();reader?.dispose();reader=null;binding=null;session=null;failures=0;last=0;if(button)button.textContent="Activar visión por cámara";if(canvas){canvas.hidden=true;canvas.width=canvas.height=1}if(status)status.textContent="Visión por cámara apagada."}
  async function toggle(){if(enabled){stop();return}if(!document.getElementById("ar-vision-permission")?.checked){status.textContent="Salí de RA y habilitá el diagnóstico de cámara en Opciones antes de volver a entrar.";return}enabled=true;const ticket=++gen;button.textContent="Detener visión";status.textContent="Cargando reconocimiento local…";try{if(!await vision.start()||ticket!==gen)return;status.textContent="Comprobando acceso a fotogramas RA…"}catch{if(ticket===gen){stop();status.textContent="No se pudo cargar MediaPipe. Probá el diagnóstico fuera de RA."}}}
  button?.addEventListener("click",toggle);
  function frame(t,frame,ref,xrSession,nativeCount,tracked){
   if(!enabled||!vision.ready||busy||t-last<220)return;
-  last=t;if(nativeCount){canvas.hidden=true;status.textContent="Manos nativas disponibles; se priorizan los guantes 3D.";return}
-  if(!tracked){canvas.hidden=true;status.textContent="Esperando seguimiento espacial.";return}
+  last=t;if(nativeCount){depthGloves?.hide();canvas.hidden=true;status.textContent="Manos nativas disponibles; se priorizan los guantes 3D.";return}
+  if(!tracked){depthGloves?.hide();canvas.hidden=true;status.textContent="Esperando seguimiento espacial.";return}
   try{const view=frame.getViewerPose(ref)?.views.find(v=>v.camera);if(!view||typeof XRWebGLBinding==="undefined"){canvas.hidden=true;status.textContent="Este navegador no entrega fotogramas durante RA. Salí y probá Diagnóstico de manos.";return}
    if(session!==xrSession){binding=new XRWebGLBinding(xrSession,renderer.getContext());session=xrSession;reader??=createRawFrameReader(renderer.getContext())}
    const texture=binding.getCameraImage(view.camera),image=reader.read(texture,view.camera.width,view.camera.height);
    if(!image)throw Error("raw");
-   busy=true;const ticket=gen;timer=setTimeout(()=>{if(ticket!==gen)return;try{const obs=vision.infer(image,t,image.width,image.height);if(obs){output(canvas,image,obs);canvas.hidden=false;status.textContent=description(obs);failures=0}}catch{canvas.hidden=true;status.textContent="Falló el procesamiento de la imagen RA."}finally{busy=false}},0);
-  }catch{canvas.hidden=true;status.textContent="La cámara RA no permite lectura de fotogramas. Usá Diagnóstico de manos fuera de RA.";if(++failures>=3){stop();status.textContent="Lectura RA no disponible. Probá Diagnóstico de manos fuera de RA."}}
+   // Synchronous, throttled inference keeps the landmarks and depth in the same XR frame.
+   const obs=vision.infer(image,t,image.width,image.height);if(!obs)return;output(canvas,image,obs);canvas.hidden=false;failures=0;
+   let depth=null;try{depth=frame.getDepthInformation?.(view)}catch{}
+   const hands=depth?obs.hands.map(h=>depthHand(h,depth,view.projectionMatrix,view.transform.matrix)).filter(Boolean):[];
+   if(hands.length){depthGloves?.update(hands,t);status.textContent=hands.length+" mano(s) 3D por profundidad · experimental, sin contacto clínico"}else{depthGloves?.hide();status.textContent=description(obs)+(depth?" · profundidad no coherente":" · sin profundidad disponible")}
+  }catch{depthGloves?.hide();canvas.hidden=true;status.textContent="La cámara RA no permite lectura de fotogramas. Usá Diagnóstico de manos fuera de RA.";if(++failures>=3){stop();status.textContent="Lectura RA no disponible. Probá Diagnóstico de manos fuera de RA."}}
  }
  function dispose(){stop();button?.removeEventListener("click",toggle)}
  return {frame,stop,dispose};
