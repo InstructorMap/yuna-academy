@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";import {cameraPreset,cameraLimits,cameraFov,cameraForZone} from "../assets/clinical-camera.mjs";import {panelState} from "../assets/experience.mjs";for(const id of ["interior","patient","leg","monitor"]){const p=cameraPreset(id);assert(!p.orbit);assert(p.position[1]>=1.5);assert(Math.hypot(...p.position.map((v,i)=>v-p.target[i]))>.8);assert(!cameraLimits(id).zoom);assert(!cameraLimits(id).rotate);assert(cameraFov(id,.5)>cameraFov(id,1.5))}assert(cameraLimits("exterior").rotate);assert(cameraLimits("cutaway").zoom);assert.equal(cameraPreset("invalid").name,"interior");const p=cameraPreset("patient");p.position[0]=999;assert.notEqual(cameraPreset("patient").position[0],999);assert(!panelState(false,"monitor").monitorVisible);assert(panelState(true,"monitor").monitorVisible);assert(!panelState(true,"talk").monitorVisible);
+import assert from "node:assert/strict";import {cameraPreset,cameraLimits,cameraFov,cameraForZone} from "../assets/clinical-camera.mjs";import {panelState} from "../assets/experience.mjs";for(const id of ["interior","patient","leg","monitor"]){const p=cameraPreset(id);assert(p.orbit);assert(p.position[1]>=1.5);assert(Math.hypot(...p.position.map((v,i)=>v-p.target[i]))>.8);assert(cameraLimits(id).zoom);assert(cameraLimits(id).rotate);assert(cameraLimits(id).pan);assert(cameraFov(id,.5)>cameraFov(id,1.5))}assert(cameraLimits("exterior").rotate);assert(cameraLimits("cutaway").zoom);assert.equal(cameraPreset("invalid").name,"interior");const p=cameraPreset("patient");p.position[0]=999;assert.notEqual(cameraPreset("patient").position[0],999);assert(!panelState(false,"monitor").monitorVisible);assert(panelState(true,"monitor").monitorVisible);assert(!panelState(true,"talk").monitorVisible);
 for(const mode of ["interior","patient","leg","monitor"]){const [x,y,z]=cameraPreset(mode).position;assert(x>-.70&&x<1.10,mode+" camera outside the upper cabinet and side walls");assert(y<1.95&&Math.abs(z)<2.10,mode+" camera inside clear cabin envelope");}assert.equal(cameraForZone("head"),"patient");assert.equal(cameraForZone("chest"),"patient");assert.equal(cameraForZone("leg"),"leg");assert.equal(cameraForZone("monitor"),"monitor");assert.equal(cameraForZone("bag"),"interior");assert.equal(cameraForZone("unknown"),null);
 // Screen-based clinical views must not render overhead structures; immersive VR restores them.
 import {readFileSync} from "node:fs";
@@ -7,8 +7,11 @@ const experienceSource=readFileSync(new URL("../assets/experience.mjs",import.me
 assert(rendererSource.includes("shell.visible=false;upperCabinets.visible=false;"));
 assert(rendererSource.includes('shell.visible=upperCabinets.visible=mode==="immersive-vr"'));
 assert(rendererSource.includes("box(upperCabinets,.39,.39,.74"));
-assert(rendererSource.includes("XR 32 · "));
+assert(rendererSource.includes("XR 33 · "));
 assert(experienceSource.includes('["cutaway","Vista libre"]'));
 
 assert(!experienceSource.includes('details("Modelos corporales · laboratorio",models)'));
 const privateGateSource=readFileSync(new URL("../assets/private-gate.mjs",import.meta.url),"utf8");assert(privateGateSource.includes('page==="avatar-3d.html"&&!a.admin&&!a.director'));
+
+assert(rendererSource.includes("leftWall.visible=camera.position.x> -1.12"));
+const layoutSource=readFileSync(new URL("../assets/experience.css",import.meta.url),"utf8");assert(layoutSource.includes(".ux-stage[data-panel-open=true] .ux-side{position:relative"));
