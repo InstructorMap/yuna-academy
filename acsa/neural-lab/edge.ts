@@ -3,7 +3,7 @@ const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"au
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
 const profiles=["medico","enfermero","tem_paramedico","instructor","estudiante_avanzado"];
 async function rest(path:string,method="GET",body?:unknown){
- const r=await fetch(base+"/rest/v1/"+path,{method,headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=minimal"},body:body===undefined?undefined:JSON.stringify(body)});
+ const r=await fetch(base+"/rest/v1/"+path,{method,headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",...(method==="PATCH"?{Prefer:"return=minimal"}:{})},body:body===undefined?undefined:JSON.stringify(body)});
  if(!r.ok)throw Error("db");const t=await r.text();return t?JSON.parse(t):null;
 }
 Deno.serve(async(req)=>{
