@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {stripTypeScriptTypes} from "node:module";
+import vm from "node:vm";
+const source=readFileSync(new URL("../edge/acsa-gda-issue/index.ts",import.meta.url),"utf8").replace(/^import .*$/gm,"");
+let handler,admin=false;const calls=[];const uid="11111111-1111-4111-8111-111111111111",student="22222222-2222-4222-8222-222222222222";
+const fetch=async(url,opts={})=>{calls.push(String(url));if(url.endsWith("/auth/v1/user"))return Response.json({id:uid,email_confirmed_at:"fixture",is_anonymous:false});if(url.includes("/acsa_admins?"))return Response.json(admin?[{user_id:uid}]:[]);if(url.includes("/acsa_gda_release_control?"))return Response.json([{issuance_enabled:false}]);if(url.endsWith("/rpc/acsa_gda_issue_check"))return Response.json({enrollment_exists:true,academic_ok:true,finance_confirmed:true,photo_available:true,signatures_available:true,evidence_complete:true,unit_count:4,unassigned_tasks:0,modules_missing_evidence:0});throw Error("unexpected network")};
+vm.runInNewContext(stripTypeScriptTypes(source,{mode:"strip"}),{Deno:{env:{get:k=>k==="SUPABASE_URL"?"https://example.invalid":"fixture"},serve:f=>handler=f},fetch,Response,Request,AbortSignal,TextEncoder,Uint8Array,btoa,rgb:(...a)=>a,PDFDocument:{create(){throw Error("must not render")}},StandardFonts:{},QRCode:{}});
+const req=(action,authenticated=true)=>new Request("https://example.invalid",{method:"POST",headers:authenticated?{authorization:"Bearer fixture"}:{},body:JSON.stringify({action,user_id:student,course_id:"tecc",confirmation:"CONFIRMAR EMISION GDA"})});
+assert.equal((await handler(req("check",false))).status,401);assert.equal(calls.length,0);
+assert.equal((await handler(req("check"))).status,403);admin=true;
+const res=await handler(req("check"));assert.equal(res.status,200);const d=await res.json();assert.equal(d.finance_confirmed,true);assert.equal(d.issuance_enabled,false);assert.equal(d.ready,false);
+assert.equal((await handler(req("issue"))).status,403);
+assert.ok(!calls.some(x=>/reserve_issue|finalize_issue|storage\/v1/.test(x)));
+console.log("GDA issuance gate: admin authorization, disabled release and no writes verified with mocked responses");
