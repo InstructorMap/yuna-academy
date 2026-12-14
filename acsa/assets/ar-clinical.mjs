@@ -27,3 +27,17 @@ export function estimateVisiblePlacement(position,forward){
  return {x:position.x+f.x*d,y:position.y+f.y*d-.18,z:position.z+f.z*d,
  yaw:horizontal>.04?Math.atan2(-f.x,-f.z)+Math.PI/2:0};
 }
+
+// Spatial Engine: metres in a world reference space. Manual placement is a
+// floor estimate, not a measured hit. Never rescale or follow the viewer.
+export const PATIENT_LENGTH_METRES=1.77;
+export function estimateStablePlacement(position,forward,floorY){
+ const h=Math.hypot(forward.x,forward.z),fx=h>.04?forward.x/h:0,fz=h>.04?forward.z/h:-1;
+ const ray=forward.y<-.08?(floorY-position.y)/forward.y*h:NaN;
+ const d=Number.isFinite(ray)&&ray>0?Math.max(1.8,Math.min(2.8,ray)):2.2;
+ return {x:position.x+fx*d,y:floorY,z:position.z+fz*d,yaw:Math.atan2(-fx,-fz)+Math.PI/2};
+}
+export function patientDistance(viewer,patient){return Math.hypot(viewer.x-patient.x,viewer.z-patient.z)}
+export function anchorPose(position,yaw){
+ return {position:{x:position.x,y:position.y,z:position.z},orientation:{x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)}};
+}
