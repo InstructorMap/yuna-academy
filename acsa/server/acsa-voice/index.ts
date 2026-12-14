@@ -1,9 +1,13 @@
 // ACSA 7.2: optional synthetic speech; shares the existing bounded AI pilot quota.
-const origin="https://instructormap.github.io";
-const headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
-const json=(status:number,state:string)=>new Response(JSON.stringify({state}),{status,headers:{...headers,"Content-Type":"application/json"}});
 const voices:Record<string,{voice:string,style:string}>={apollo:{voice:"Charon",style:"Natural Rioplatense Spanish. Calm, clear, confident adult instructor."},sophia:{voice:"Kore",style:"Natural Rioplatense Spanish. Warm, precise, thoughtful adult instructor."},patient:{voice:"Puck",style:"Natural Rioplatense Spanish. Adult fictional patient, subdued and slightly worried, clearly intelligible."}};
+const allowedOrigins=new Set(["https://instructormap.github.io","https://yuna-academy.vercel.app","https://acsaedu.com.ar","https://www.acsaedu.com.ar"]);
 Deno.serve(async req=>{
+ const requestOrigin=req.headers.get("origin");
+ if(requestOrigin!==null&&!allowedOrigins.has(requestOrigin))return new Response(null,{status:403,headers:{"Vary":"Origin","Cache-Control":"no-store"}});
+ const origin=requestOrigin??"https://instructormap.github.io";
+ const headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
+ const json=(status:number,state:string)=>new Response(JSON.stringify({state}),{status,headers:{...headers,"Content-Type":"application/json"}});
+ const official=origin==="https://acsaedu.com.ar"||origin==="https://www.acsaedu.com.ar";
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(req.method!=="POST"||(req.headers.get("origin")&&req.headers.get("origin")!==origin))return json(403,"forbidden");
  const base=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),key=Deno.env.get("ACSA_GEMINI_API_KEY");
