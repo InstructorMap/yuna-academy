@@ -16,10 +16,21 @@ Deno.serve(async(req:Request)=>{
  let u:any;try{u=await db("/auth/v1/user",bearer)}catch{return response({error:"auth_required"},401)}
  if(!uuid(u?.id)||!u.email_confirmed_at||u.is_anonymous)return response({error:"auth_required"},401);
  let b:any;try{b=await req.json()}catch{return response({error:"invalid_body"},400)}
- if(b?.action!=="diagnostic")return response({error:"tariff_checkout_disabled",provider:"asari-payhub"},503);
+ if(!["diagnostic","verify_payment"].includes(b?.action))return response({error:"tariff_checkout_disabled",provider:"asari-payhub"},503);
+ if(b.action==="verify_payment"&&!uuid(b.orderId))return response({error:"invalid_order"},400);
  try{
  const admins=await db("/rest/v1/acsa_admins?select=user_id&user_id=eq."+u.id,bearer);
  if(!Array.isArray(admins)||admins.length!==1||admins[0].user_id!==u.id)return response({error:"forbidden"},403);
+ if(b.action==="verify_payment"){
+  const r=await fetch(hub,{method:"POST",headers:{Authorization:bearer,"Content-Type":"application/json"},body:JSON.stringify({action:"verify_payment",orderId:b.orderId}),redirect:"error",signal:AbortSignal.timeout(45000)});
+  if(r.status===404)return response({error:"order_not_bound"},404);if(!r.ok)return response({error:"provider_verification_unavailable"},r.status===409?409:503);
+  const d=await r.json();
+  if(d.provider!=="asari-payhub"||d.project!=="acsa"||d.orderId!==b.orderId||d.matched!==true||d.executable!==false||!["approved","partial_refund","refunded","charged_back","review"].includes(d.classification)||!Number.isSafeInteger(d.amountCents)||d.amountCents<=0||!Number.isSafeInteger(d.refundedCents)||d.refundedCents<0||d.refundedCents>d.amountCents||!["paid","review"].includes(d.localStatus)||typeof d.eligibleForReview!=="boolean"||(d.eligibleForReview&&(d.classification!=="approved"||d.refundedCents!==0||d.localStatus!=="paid")))return response({error:"invalid_verification"},409);
+  const log=await fetch(base+"/rest/v1/rpc/acsa_payhub_record_verification",{method:"POST",headers:{apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/json"},body:JSON.stringify({p_actor:u.id,p_order:b.orderId,p_classification:d.classification,p_amount:d.amountCents,p_refunded:d.refundedCents,p_local_status:d.localStatus,p_eligible:d.eligibleForReview}),redirect:"error",signal:AbortSignal.timeout(8000)});
+  if(!log.ok)return response({error:"verification_not_recorded"},409);
+  const auditId=await log.json();if(!uuid(auditId))return response({error:"verification_not_recorded"},409);
+  return response({provider:"asari-payhub",orderId:b.orderId,classification:d.classification,amountCents:d.amountCents,refundedCents:d.refundedCents,eligibleForReview:d.eligibleForReview,verificationId:auditId,executable:false});
+ }
  const r=await fetch(hub,{method:"POST",headers:{Authorization:bearer,"Content-Type":"application/json"},body:JSON.stringify({action:"diagnostic"}),redirect:"error",signal:AbortSignal.timeout(25000)});
  if(!r.ok)return response({error:"payhub_diagnostic_unavailable"},503);
  const d=await r.json();if(d.provider!=="asari-payhub"||d.project!=="acsa"||d.diagnosticOnly!==true)throw Error("invalid_payhub_response");
