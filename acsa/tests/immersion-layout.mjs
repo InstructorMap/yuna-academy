@@ -7,7 +7,7 @@ const experienceSource=readFileSync(new URL("../assets/experience.mjs",import.me
 assert(rendererSource.includes("shell.visible=false;upperCabinets.visible=false;"));
 assert(rendererSource.includes('shell.visible=upperCabinets.visible=mode==="immersive-vr"'));
 assert(rendererSource.includes("box(upperCabinets,.39,.39,.74"));
-assert(rendererSource.includes("XR 34 · "));
+assert(rendererSource.includes("XR 35 · "));
 assert(experienceSource.includes('["cutaway","Vista libre"]'));
 
 assert(!experienceSource.includes('details("Modelos corporales · laboratorio",models)'));
@@ -16,4 +16,6 @@ const privateGateSource=readFileSync(new URL("../assets/private-gate.mjs",import
 assert(rendererSource.includes("leftWall.visible=camera.position.x> -1.12"));
 const layoutSource=readFileSync(new URL("../assets/experience.css",import.meta.url),"utf8");assert(layoutSource.includes(".ux-stage[data-panel-open=true] .ux-side{position:relative"));
 
-assert(rendererSource.includes('optionalFeatures:["hit-test","dom-overlay","anchors"]'));assert(rendererSource.includes('arRoot.scale.setScalar(1)'));assert(rendererSource.includes('frame.getPose(worldAnchor.anchorSpace,ref)'));
+assert(rendererSource.includes('optionalFeatures:["hit-test","dom-overlay","anchors","hand-tracking"]'));assert(rendererSource.includes('arRoot.scale.setScalar(1)'));assert(rendererSource.includes('frame.getPose(worldAnchor.anchorSpace,ref)'));
+
+assert(rendererSource.includes('updateARHands(frame,ref,hands,t)'));assert(rendererSource.includes('if(arTouch){dropARAtRay(origin,direction);return}'));const arHtml=readFileSync(new URL("../simulador.html",import.meta.url),"utf8");for(const id of ["ar-take","ar-cancel-move","ar-reset-tools","ar-tool","ar-hands-state"])assert(arHtml.includes('id="'+id+'"'));
