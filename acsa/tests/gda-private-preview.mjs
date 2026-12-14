@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {stripTypeScriptTypes} from "node:module";
+import vm from "node:vm";
+const source=readFileSync(new URL("../edge/acsa-gda-preview/index.ts",import.meta.url),"utf8").replace(/^import .*$/gm,"");
+let handler;const calls=[],pages=[],texts=[],qrCodes=[];const uid="11111111-1111-4111-8111-111111111111",student="22222222-2222-4222-8222-222222222222",task="33333333-3333-4333-8333-333333333333";let admin=false;
+const font={widthOfTextAtSize:(s,n)=>s.length*n*.49};
+const pdf={embedFont:async()=>font,embedJpg:async()=>({width:100,height:150}),embedPng:async()=>({width:100,height:30}),addPage:dim=>{pages.push(dim);return {drawRectangle(){},drawText(s){texts.push(s)},drawImage(){},drawSvgPath(){}}},setTitle(){},setAuthor(){},save:async()=>new TextEncoder().encode("%PDF-fixture")};
+const fetch=async(url,options={})=>{calls.push({url,method:options.method||"GET"});if(url.endsWith("/auth/v1/user"))return Response.json({id:uid,email_confirmed_at:"fixture",is_anonymous:false});if(url.includes("/acsa_admins?"))return Response.json(admin?[{user_id:uid}]:[]);if(url.includes("/acsa_students?"))return Response.json([{display_name:"Estudiante de prueba"}]);if(url.includes("/acsa_courses?"))return Response.json([{title:"Medicina Táctica Urbana",hours:50}]);if(url.includes("/acsa_enrollments?"))return Response.json([{status:"active"}]);if(url.includes("/acsa_course_units?"))return Response.json([{unit:1,title:"Valoración y trauma"},{unit:2,title:"Coordinación"}]);if(url.includes("/acsa_learning_tasks?"))return Response.json([{id:task,title:"Evaluación registrada",unit:1}]);if(url.includes("/acsa_learning_reviews?"))return Response.json([{task_id:task,grade:82}]);if(url.includes("/storage/"))return new Response(null,{status:404});throw Error("unexpected fetch")};
+vm.runInNewContext(stripTypeScriptTypes(source,{mode:"strip"}),{Deno:{env:{get:k=>k==="SUPABASE_URL"?"https://example.invalid":"fixture"},serve:f=>handler=f},fetch,Response,Request,AbortSignal,TextEncoder,Uint8Array,btoa,PDFDocument:{create:async()=>pdf},StandardFonts:{Helvetica:"regular",HelveticaBold:"bold"},rgb:(...a)=>a,QRCode:{create:(url)=>{qrCodes.push(url);return {modules:{size:21,get:()=>false}}}}});
+const req=(action="preview",authenticated=true)=>new Request("https://example.invalid",{method:"POST",headers:authenticated?{authorization:"Bearer fixture"}:{},body:JSON.stringify({action,user_id:student,course_id:"tecc",kind:"all"})});
+assert.equal((await handler(req("preview",false))).status,401);
+assert.equal(calls.length,0);
+assert.equal((await handler(req())).status,403);
+admin=true;assert.equal((await handler(req("issue"))).status,400);
+const result=await handler(req());assert.equal(result.status,200);const data=await result.json();assert.equal(data.preview,true);assert.equal(data.photo_available,false);assert.equal(data.signatures_available,false);
+assert.equal(pages.length,4);assert.ok(Math.abs(pages[2][0]-242.646)<.01);assert.ok(texts.filter(t=>t.includes("SIN VALIDEZ")).length===4);assert.ok(texts.some(t=>t.includes("82/100")));assert.ok(texts.some(t=>t.includes("Sin actividad evaluable")));assert.ok(qrCodes[0].endsWith("00000000-0000-4000-8000-000000000000"));assert.ok(calls.every(c=>c.method==="GET"));
+console.log("GDA private preview: admin-only, no issuance, document plan and real grade fields checked with mocked PDF/QR and database");
