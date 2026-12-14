@@ -28,7 +28,7 @@ async function render(data:any,kind:string){
  rect(m,m,w-2*m,hh,navy);rect(m,m+hh-2,w-2*m,2,gold);const side=hh-8,scale=side/384,lx=m+4,ly=h-m-4;rect(lx,m+4,side,side,white);
  p.drawSvgPath(LOGO[0],{x:lx,y:ly,scale,color:navy});
  p.drawSvgPath(LOGO[1],{x:lx,y:ly,scale,color:gold});
- // The original laurel has a mirrored half; preserve the source geometry with a mirrored transform via SVG path coordinates not duplicated here.
+ const mirrored=LOGO[1].replace(/M[^Z]+Z/g,part=>{let index=0;return part.replace(/\d+/g,n=>String(index++%2===0?384-Number(n):Number(n)))});p.drawSvgPath(mirrored,{x:lx,y:ly,scale,color:gold});
  p.drawSvgPath(LOGO[2],{x:lx,y:ly,scale,color:red});
  line("ACSA",m+hh+5,m+2,w<300?12:28,white,bold);line("ASARI SAS",m+hh+5,m+(w<300?17:37),w<300?6:11,white);line("GDA",w-m-(w<300?29:73),m+4,w<300?11:22,gold,bold);
  if(w>=300)line("Gestión Documental Académica",m+hh+5,m+52,10,white);
@@ -38,15 +38,15 @@ async function render(data:any,kind:string){
  const title=data.course.title,holder=data.holder,hrs=data.course.hours;
  function ribbon(p:any,s:string,y:number,size:number){const n=rows(s,bold,size,p.w-p.m*2-14).length,hh=n*size*1.25+8;p.rect(p.m,y,p.w-p.m*2,hh,navy);p.rect(p.m,y,2,hh,gold);p.text(s,p.m+6,y+3,p.w-p.m*2-12,size,white,bold);return y+hh}
  function footer(p:any,y:number){p.image(academic,p.m,y,125,38);p.image(general,p.m+145,y,125,38);p.line(academic?"Firma académica cargada":"Firma académica pendiente",p.m,y+40,9,muted);p.line(general?"Firma general cargada":"Firma general pendiente",p.m+145,y+40,9,muted);p.qr(p.w-p.m-60,y-7,60);p.line("QR de prueba",p.w-p.m-60,y+54,8,muted)}
- if(kind==="diploma"||kind==="all"){const p=page(mm(297),mm(210));p.line("DIPLOMA INSTITUCIONAL DIGITAL",25,120,25,navy,bold);p.line("Previsualización de documentación académica de",25,164,13);let y=p.text(holder,25,194,p.w-50,29,navy,bold);y=ribbon(p,title,Math.max(250,y+8),20);y=p.text("Carga registrada: "+hrs+" horas · Unidad horaria por confirmar",25,y+12,p.w-50,12);p.line("Estado académico: "+(data.completed?"Cursada completada":"Aún no completada"),25,y+10,12,muted);footer(p,422);p.stamp(488);p.text(legal,25,512,p.w-50,8.5,muted)}
+ if(kind==="diploma"||kind==="all"){const p=page(mm(297),mm(210));p.line("DIPLOMA INSTITUCIONAL DIGITAL",25,120,25,navy,bold);p.line("Previsualización de documentación académica de",25,164,13);let y=p.text(holder,25,194,p.w-50,29,navy,bold);y=ribbon(p,title,Math.max(250,y+8),20);y=p.text("Carga registrada: "+hrs+" horas · Unidad horaria por confirmar",25,y+12,p.w-50,12);if(y+26>410)throw Error("diploma_overflow");p.line("Estado académico: "+(data.completed?"Cursada completada":"Aún no completada"),25,y+10,12,muted);footer(p,422);p.stamp(488);p.text(legal,25,512,p.w-50,8.5,muted)}
  if(kind==="analitico"||kind==="all"){let i=0;const units=data.units;do{const p=page(mm(210),mm(297));p.line("INFORME ANALÍTICO ACADÉMICO",25,112,19,navy,bold);let y=ribbon(p,title,144,14);y=p.text(holder,25,y+10,p.w-50,13,navy,bold);y=p.text("Carga registrada: "+hrs+" horas · Notas docentes en escala 0–100",25,y+5,p.w-50,10,muted)+15;
  p.rect(25,y,p.w-50,20,navy);p.line("Módulo y evidencia docente",31,y+4,10,white,bold);y+=23;
  const start=i;while(i<units.length){const u=units[i],detail=u.activities.length?u.activities.map((a:any)=>a.title+" — "+(a.grade===null?"Sin calificación":a.grade+"/100")).join(" · "):"Sin actividad evaluable asociada";const head=String(u.unit)+". "+u.title;const h=rows(head,bold,10,p.w-64).length*12.5+rows(detail,regular,9,p.w-64).length*11.25+12;
  if(y+h>p.h-172){if(i===start)throw Error("module_overflow");break}if(i%2===0)p.rect(25,y,p.w-50,h,rgb(.94,.96,.98));let yy=p.text(head,31,y+4,p.w-64,10,navy,bold);p.text(detail,31,yy+2,p.w-64,9);y+=h;i++}
  p.line("Sin promedio final automático · revisión académica requerida",25,p.h-166,9,muted);footer(p,p.h-142);p.stamp(p.h-77);p.text(legal,25,p.h-58,p.w-50,7.5,muted);
  }while(i<units.length)}
- if(kind==="credencial"||kind==="all"){const p=page(mm(85.6),mm(54));p.line("CREDENCIAL INSTITUCIONAL DE EGRESADO",7,42,7,navy,bold);const y=ribbon(p,title,52,7.3);p.rect(7,y+3,35,39,rgb(.9,.93,.96));p.image(photo,7,y+3,35,39);if(!photo)p.line("Sin foto",10,y+18,6,muted);const nameEnd=p.text(holder,47,y+3,p.w-91,7.4,navy,bold);p.line(hrs+" horas registradas",47,nameEnd+3,6,muted);p.qr(p.w-43,y+5,36);p.line("QR prueba",p.w-43,y+42,5,muted);p.stamp(p.h-13);
- const b=page(mm(85.6),mm(54),true);b.line("ALCANCE INSTITUCIONAL",7,42,8,gold,bold);b.text(legal,7,54,b.w-14,5.8,white);b.line("ASARI SAS · No habilitante",7,b.h-25,6.5,white,bold);b.stamp(b.h-13)}
+ if(kind==="credencial"||kind==="all"){const p=page(mm(85.6),mm(54));p.line("CREDENCIAL INSTITUCIONAL DE EGRESADO",7,42,7,navy,bold);const y=ribbon(p,title,52,7.3);p.rect(7,y+3,35,39,rgb(.9,.93,.96));p.image(photo,7,y+3,35,39);if(!photo)p.line("Sin foto",10,y+18,6,muted);const nameEnd=p.text(holder,47,y+3,p.w-91,7.4,navy,bold);if(nameEnd+12>p.h-17||y+47>p.h-17)throw Error("credential_overflow");p.line(hrs+" horas registradas",47,nameEnd+3,6,muted);p.qr(p.w-43,y+5,36);p.line("QR prueba",p.w-43,y+42,5,muted);p.stamp(p.h-13);
+ const b=page(mm(85.6),mm(54),true);b.line("ALCANCE INSTITUCIONAL",7,42,8,gold,bold);if(b.text(legal,7,54,b.w-14,5.8,white)>b.h-28)throw Error("legal_overflow");b.line("ASARI SAS · No habilitante",7,b.h-25,6.5,white,bold);b.stamp(b.h-13)}
  doc.setTitle("ACSA GDA - Vista previa privada sin validez");doc.setAuthor("ASARI SAS");return doc.save();
 }
 Deno.serve(async(req:Request)=>{
