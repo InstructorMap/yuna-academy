@@ -17,3 +17,13 @@ export function estimateFloorPlacement(position,forward,floorY){
  const distance=Number.isFinite(rayDistance)&&rayDistance>0?Math.max(.95,Math.min(3.8,rayDistance*horizontal)):1.8;
  return {x:position.x+fx*distance,y:floorY,z:position.z+fz*distance,yaw:Math.atan2(-fx,-fz)};
 }
+
+// Manual recovery is a visual placement, not a measured floor. Keep the patient center
+// on the current sightline at a useful distance, with no inherited height correction.
+export function estimateVisiblePlacement(position,forward){
+ const n=Math.hypot(forward.x,forward.y,forward.z)||1;
+ const f={x:forward.x/n,y:forward.y/n,z:forward.z/n},d=2.2;
+ const horizontal=Math.hypot(f.x,f.z);
+ return {x:position.x+f.x*d,y:position.y+f.y*d-.18,z:position.z+f.z*d,
+ yaw:horizontal>.04?Math.atan2(-f.x,-f.z)+Math.PI/2:0};
+}
