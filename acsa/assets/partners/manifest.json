@@ -1,0 +1,326 @@
+[
+  {
+    "id": "coin-front",
+    "group": "Monedas",
+    "label": "Anverso",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "coin-back",
+    "group": "Monedas",
+    "label": "Reverso",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "coin-tilt",
+    "group": "Monedas",
+    "label": "Moneda inclinada",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "coin-silver",
+    "group": "Monedas",
+    "label": "Variante plata",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "coin-bronze",
+    "group": "Monedas",
+    "label": "Variante bronce",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "coin-stack",
+    "group": "Monedas",
+    "label": "Pila de Coins",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "rank-partner",
+    "group": "Categorías",
+    "label": "Partner",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "rank-silver",
+    "group": "Categorías",
+    "label": "Silver",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "rank-gold",
+    "group": "Categorías",
+    "label": "Gold",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "rank-elite",
+    "group": "Categorías",
+    "label": "Elite",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "icon-wallet",
+    "group": "Iconografía",
+    "label": "wallet",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-coins",
+    "group": "Iconografía",
+    "label": "coins",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-sales",
+    "group": "Iconografía",
+    "label": "sales",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-people",
+    "group": "Iconografía",
+    "label": "people",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-chart",
+    "group": "Iconografía",
+    "label": "chart",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-target",
+    "group": "Iconografía",
+    "label": "target",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-trophy",
+    "group": "Iconografía",
+    "label": "trophy",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-gift",
+    "group": "Iconografía",
+    "label": "gift",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-link",
+    "group": "Iconografía",
+    "label": "link",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-qr",
+    "group": "Iconografía",
+    "label": "qr",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-megaphone",
+    "group": "Iconografía",
+    "label": "megaphone",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-book",
+    "group": "Iconografía",
+    "label": "book",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-bank",
+    "group": "Iconografía",
+    "label": "bank",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-shield",
+    "group": "Iconografía",
+    "label": "shield",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-bell",
+    "group": "Iconografía",
+    "label": "bell",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "icon-file",
+    "group": "Iconografía",
+    "label": "file",
+    "viewBox": "0 0 80 80"
+  },
+  {
+    "id": "achievement-first-sale",
+    "group": "Logros",
+    "label": "Primera venta",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "achievement-five-sales",
+    "group": "Logros",
+    "label": "5 ventas",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "achievement-fifteen-sales",
+    "group": "Logros",
+    "label": "15 ventas",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "achievement-thirty-sales",
+    "group": "Logros",
+    "label": "30 ventas",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "achievement-retention",
+    "group": "Logros",
+    "label": "Permanencia",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "achievement-first-coin",
+    "group": "Logros",
+    "label": "Primer canje",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "achievement-growth",
+    "group": "Logros",
+    "label": "Crecimiento",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "achievement-founder",
+    "group": "Logros",
+    "label": "Fundador",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "bg-navy",
+    "group": "Fondos",
+    "label": "Azul institucional",
+    "viewBox": "0 0 640 360"
+  },
+  {
+    "id": "bg-ivory",
+    "group": "Fondos",
+    "label": "Marfil",
+    "viewBox": "0 0 640 360"
+  },
+  {
+    "id": "bg-wallet",
+    "group": "Fondos",
+    "label": "Wallet",
+    "viewBox": "0 0 640 360"
+  },
+  {
+    "id": "bg-campaign",
+    "group": "Fondos",
+    "label": "Campaña",
+    "viewBox": "0 0 640 360"
+  },
+  {
+    "id": "motion-pulse",
+    "group": "Animaciones",
+    "label": "Pulso de recompensa",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "motion-shine",
+    "group": "Animaciones",
+    "label": "Destello",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "motion-rise",
+    "group": "Animaciones",
+    "label": "Ascenso",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "motion-redeem",
+    "group": "Animaciones",
+    "label": "Canje",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "brand-partners-dark",
+    "group": "Identidad",
+    "label": "Partners · dark",
+    "viewBox": "0 0 360 120"
+  },
+  {
+    "id": "brand-partners-light",
+    "group": "Identidad",
+    "label": "Partners · light",
+    "viewBox": "0 0 360 120"
+  },
+  {
+    "id": "brand-partners-mark",
+    "group": "Identidad",
+    "label": "Partners · mark",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "brand-coins-dark",
+    "group": "Identidad",
+    "label": "Coins · dark",
+    "viewBox": "0 0 360 120"
+  },
+  {
+    "id": "brand-coins-light",
+    "group": "Identidad",
+    "label": "Coins · light",
+    "viewBox": "0 0 360 120"
+  },
+  {
+    "id": "brand-coins-mark",
+    "group": "Identidad",
+    "label": "Coins · mark",
+    "viewBox": "0 0 160 160"
+  },
+  {
+    "id": "promo-join",
+    "group": "Promoción",
+    "label": "Sé parte de ACSA Partners",
+    "viewBox": "0 0 640 360"
+  },
+  {
+    "id": "promo-learn",
+    "group": "Promoción",
+    "label": "Tu formación tiene recompensa",
+    "viewBox": "0 0 640 360"
+  },
+  {
+    "id": "promo-share",
+    "group": "Promoción",
+    "label": "Compartí oportunidades",
+    "viewBox": "0 0 640 360"
+  },
+  {
+    "id": "promo-growth",
+    "group": "Promoción",
+    "label": "Crece con formación",
+    "viewBox": "0 0 640 360"
+  },
+  {
+    "id": "promo-founders",
+    "group": "Promoción",
+    "label": "Partners Fundadores",
+    "viewBox": "0 0 640 360"
+  },
+  {
+    "id": "promo-benefits",
+    "group": "Promoción",
+    "label": "Beneficios para tu futuro",
+    "viewBox": "0 0 640 360"
+  }
+]
