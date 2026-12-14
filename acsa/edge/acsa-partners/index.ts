@@ -1,6 +1,11 @@
 const allowed=new Set(["https://acsaedu.com.ar","https://www.acsaedu.com.ar","https://acsa-academy.vercel.app","https://yuna-academy.vercel.app","https://instructormap.github.io"]);
 const base=Deno.env.get("SUPABASE_URL")||"",service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
 const code=(x:unknown):x is string=>typeof x==="string"&&/^[A-Z0-9]{8,24}$/.test(x);
+const encoder=new TextEncoder(),ttl=30*86400000;
+async function referralKey(){return crypto.subtle.importKey("raw",encoder.encode(service),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"])}
+const referralMessage=(c:string,t:number)=>encoder.encode("acsa-partners-referral-v2:"+c+":"+t);
+async function issueReferral(c:string){const t=Date.now();const sig=new Uint8Array(await crypto.subtle.sign("HMAC",await referralKey(),referralMessage(c,t)));return {code:c,token:c+"."+t+"."+Array.from(sig,b=>b.toString(16).padStart(2,"0")).join(""),expires_at:t+ttl}}
+async function verifyReferral(token:unknown,c:string){if(typeof token!=="string"||token.length>110)return false;const m=token.match(/^([A-Z0-9]{8,24})\.(\d{13})\.([a-f0-9]{64})$/);if(!m||m[1]!==c)return false;const t=Number(m[2]),now=Date.now();if(!Number.isSafeInteger(t)||t>now||now-t>ttl)return false;const sig=Uint8Array.from(m[3].match(/../g)!,x=>parseInt(x,16));return crypto.subtle.verify("HMAC",await referralKey(),sig,referralMessage(c,t))}
 Deno.serve(async req=>{
  const origin=req.headers.get("origin");
  if(origin&&!allowed.has(origin))return new Response(null,{status:403});
@@ -10,12 +15,13 @@ Deno.serve(async req=>{
  if(req.method!=="POST")return out({error:"method"},405);
  if(!base||!service)return out({error:"unavailable"},503);
  try{
+ const raw=await req.text();if(raw.length>4096)return out({error:"invalid_body"},413);
+ let b;try{b=JSON.parse(raw)}catch{return out({error:"invalid_body"},400)}
+ if(b?.action==="capture_referral"){if(!code(b.code))return out({error:"invalid_referral"},400);return out(await issueReferral(b.code))}
  const auth=req.headers.get("authorization")||"";if(!/^Bearer [A-Za-z0-9._-]+$/.test(auth))return out({error:"auth_required"},401);
  const r=await fetch(base+"/auth/v1/user",{headers:{apikey:service,Authorization:auth},signal:AbortSignal.timeout(8000)});
  if(!r.ok)return out({error:"auth_required"},401);
  const u=await r.json();if(!u.id||u.is_anonymous||!u.email_confirmed_at)return out({error:"auth_required"},401);
- const raw=await req.text();if(raw.length>4096)return out({error:"invalid_body"},413);
- let b;try{b=JSON.parse(raw)}catch{return out({error:"invalid_body"},400)}
  let rpc="",args:Record<string,unknown>={p_actor:u.id};
  switch(b?.action){
  case "dashboard":rpc="acsa_partner_dashboard";break;
@@ -24,7 +30,7 @@ Deno.serve(async req=>{
  case "finance_overview":rpc="acsa_partner_finance_overview";break;
  case "payout":case "convert":case "redeem":return out({error:"pilot_disabled"},409);
  case "register":if(b.accept!==true||b.terms!=="pilot-v1")return out({error:"terms"},400);rpc="acsa_partner_register";args.p_terms=b.terms;break;
- case "enroll":if(!code(b.code)||typeof b.course!=="string"||!/^[a-z0-9-]{1,80}$/.test(b.course))return out({error:"invalid_referral"},400);rpc="acsa_partner_enroll";args.p_code=b.code;args.p_course=b.course;break;
+ case "enroll":if(!code(b.code)||typeof b.course!=="string"||!/^[a-z0-9-]{1,80}$/.test(b.course)||!await verifyReferral(b.token,b.code))return out({error:"invalid_referral"},400);rpc="acsa_partner_enroll";args.p_code=b.code;args.p_course=b.course;break;
  case "admin_list":rpc="acsa_partner_admin_list";break;
  case "review":if(!code(b.code)||!["approved","suspended"].includes(b.status))return out({error:"invalid_review"},400);rpc="acsa_partner_review";args.p_code=b.code;args.p_status=b.status;break;
  default:return out({error:"invalid_action"},400)
