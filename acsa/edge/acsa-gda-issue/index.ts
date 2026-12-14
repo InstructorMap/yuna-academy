@@ -17,23 +17,29 @@ async function asset(bucket:string,path:string){const r=await fetch(base+"/stora
 function rows(text:string,font:any,size:number,width:number){const out:string[]=[];let line="";for(const word of String(text).split(/\s+/)){if(!word)continue;let rest=word;while(font.widthOfTextAtSize(rest,size)>width){if(line){out.push(line);line=""}let n=1;while(n<rest.length&&font.widthOfTextAtSize(rest.slice(0,n+1),size)<=width)n++;out.push(rest.slice(0,n));rest=rest.slice(n)}const candidate=line?line+" "+rest:rest;if(line&&font.widthOfTextAtSize(candidate,size)>width){out.push(line);line=rest}else line=candidate}if(line)out.push(line);return out}
 function to64(bytes:Uint8Array){let s="";for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)}
 function date(s:string){return new Date(s).toLocaleDateString("es-AR",{timeZone:"America/Argentina/Buenos_Aires"})}
-async function render(data:any,kind:string){
+function xml(s:unknown){return String(s).replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&apos;"}[c]!))}
+function svgColor(c:any){return "rgb("+[c.red,c.green,c.blue].map(v=>Math.round(v*255)).join(",")+")"}
+async function render(data:any,kind:string,cardFaces?:string[]){
  const doc=await PDFDocument.create(),regular=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
  const photo=data.photo?await doc.embedJpg(data.photo):null,academic=data.academic?await doc.embedPng(data.academic):null,general=data.general?await doc.embedPng(data.general):null;
  const matrix=QRCode.create(data.qrUrl,{errorCorrectionLevel:"M"}).modules;
- function page(w:number,h:number,back=false){const p=doc.addPage([w,h]);const rect=(x:number,y:number,width:number,height:number,color:any)=>p.drawRectangle({x,y:h-y-height,width,height,color});const line=(s:string,x:number,y:number,size:number,color=ink,f=regular)=>p.drawText(s,{x,y:h-y-size,size,font:f,color});const text=(s:string,x:number,y:number,width:number,size:number,color=ink,f=regular)=>{const a=rows(s,f,size,width);a.forEach((v,i)=>line(v,x,y+i*size*1.25,size,color,f));return y+a.length*size*1.25};
- const image=(img:any,x:number,y:number,width:number,height:number)=>{if(!img)return;const scale=Math.min(width/img.width,height/img.height);p.drawImage(img,{x:x+(width-img.width*scale)/2,y:h-y-(height+img.height*scale)/2,width:img.width*scale,height:img.height*scale})};
+ function page(w:number,h:number,back=false){const p=doc.addPage([w,h]),scene:string[]|null=cardFaces&&w<300?[]:null;
+ const rect=(x:number,y:number,width:number,height:number,color:any)=>{p.drawRectangle({x,y:h-y-height,width,height,color});if(scene)scene.push('<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" fill="'+svgColor(color)+'"/>')};
+ const line=(s:string,x:number,y:number,size:number,color=ink,f=regular)=>{p.drawText(s,{x,y:h-y-size,size,font:f,color});if(scene)scene.push('<text x="'+x+'" y="'+(y+size)+'" font-family="Arial, Helvetica, sans-serif" font-weight="'+(f===bold?'700':'400')+'" font-size="'+size+'" fill="'+svgColor(color)+'">'+xml(s)+'</text>')};const text=(s:string,x:number,y:number,width:number,size:number,color=ink,f=regular)=>{const a=rows(s,f,size,width);a.forEach((v,i)=>line(v,x,y+i*size*1.25,size,color,f));return y+a.length*size*1.25};
+ const image=(img:any,x:number,y:number,width:number,height:number)=>{if(!img)return;const scale=Math.min(width/img.width,height/img.height),iw=img.width*scale,ih=img.height*scale,ix=x+(width-iw)/2,iy=y+(height-ih)/2;p.drawImage(img,{x:ix,y:h-iy-ih,width:iw,height:ih});if(scene){if(img!==photo||!data.photo)throw Error("unsupported_card_image");scene.push('<image x="'+ix+'" y="'+iy+'" width="'+iw+'" height="'+ih+'" href="data:image/jpeg;base64,'+to64(data.photo)+'"/>')}};
  const qr=(x:number,y:number,size:number)=>{rect(x,y,size,size,white);const cell=size/(matrix.size+8);for(let r=0;r<matrix.size;r++)for(let c=0;c<matrix.size;c++)if(matrix.get(r,c))rect(x+(c+4)*cell,y+(r+4)*cell,cell,cell,deep)};
  rect(0,0,w,h,back?deep:white);rect(0,0,w,3,gold);rect(0,h-3,w,3,gold);const m=w<300?7:25,hh=w<300?30:72;
  rect(m,m,w-2*m,hh,navy);rect(m,m+hh-2,w-2*m,2,gold);const side=hh-8,scale=side/384,lx=m+4,ly=h-m-4;rect(lx,m+4,side,side,white);
- p.drawSvgPath(LOGO[0],{x:lx,y:ly,scale,color:navy});
- p.drawSvgPath(LOGO[1],{x:lx,y:ly,scale,color:gold});
- const mirrored=LOGO[1].replace(/M[^Z]+Z/g,part=>{let index=0;return part.replace(/\d+/g,n=>String(index++%2===0?384-Number(n):Number(n)))});p.drawSvgPath(mirrored,{x:lx,y:ly,scale,color:gold});
- p.drawSvgPath(LOGO[2],{x:lx,y:ly,scale,color:red});
+ const logoPath=(path:string,color:any)=>{p.drawSvgPath(path,{x:lx,y:ly,scale,color});if(scene)scene.push('<path d="'+xml(path)+'" transform="translate('+lx+' '+(m+4)+') scale('+scale+')" fill="'+svgColor(color)+'" fill-rule="evenodd"/>')};
+ logoPath(LOGO[0],navy);
+ logoPath(LOGO[1],gold);
+ const mirrored=LOGO[1].replace(/M[^Z]+Z/g,part=>{let index=0;return part.replace(/\d+/g,n=>String(index++%2===0?384-Number(n):Number(n)))});logoPath(mirrored,gold);
+ logoPath(LOGO[2],red);
  line("ACSA",m+hh+5,m+2,w<300?12:28,white,bold);line("ASARI SAS",m+hh+5,m+(w<300?17:37),w<300?6:11,white);line("GDA",w-m-(w<300?29:73),m+4,w<300?11:22,gold,bold);
  if(w>=300)line("Gestión Documental Académica",m+hh+5,m+52,10,white);
  const stamp=(y:number)=>line(w<300?"ACSA · GDA · Documento institucional":"ACSA · GDA · Registro "+data.code,m,y,w<300?6.5:9,back?gold:navy,bold);
- return {p,w,h,rect,line,text,image,qr,stamp,m};
+ const finish=()=>{if(scene&&cardFaces)cardFaces.push('<svg xmlns="http://www.w3.org/2000/svg" width="85.6mm" height="54mm" viewBox="0 0 '+w+' '+h+'">'+scene.join("")+"</svg>")};
+ return {p,w,h,rect,line,text,image,qr,stamp,m,finish};
  }
  const title=data.course.title,holder=data.holder,hrs=data.course.hours;
  function ribbon(p:any,s:string,y:number,size:number){const n=rows(s,bold,size,p.w-p.m*2-14).length,hh=n*size*1.25+8;p.rect(p.m,y,p.w-p.m*2,hh,navy);p.rect(p.m,y,2,hh,gold);p.text(s,p.m+6,y+3,p.w-p.m*2-12,size,white,bold);return y+hh}
@@ -45,15 +51,15 @@ async function render(data:any,kind:string){
  if(y+h>p.h-172){if(i===start)throw Error("module_overflow");break}if(i%2===0)p.rect(25,y,p.w-50,h,rgb(.94,.96,.98));let yy=p.text(head,31,y+4,p.w-64,10,navy,bold);p.text(detail,31,yy+2,p.w-64,9);y+=h;i++}
  p.line("Calificaciones registradas por docentes · Sin promedio automático",25,p.h-166,9,muted);footer(p,p.h-142);p.stamp(p.h-77);p.text(legal,25,p.h-58,p.w-50,7.5,muted);
  }while(i<units.length)}
- if(kind==="credencial"||kind==="all"){const p=page(mm(85.6),mm(54));p.line("CREDENCIAL INSTITUCIONAL DE EGRESADO",7,42,7,navy,bold);const y=ribbon(p,title,52,7.3);p.rect(7,y+3,35,39,rgb(.9,.93,.96));p.image(photo,7,y+3,35,39);if(!photo)p.line("Sin foto",10,y+18,6,muted);const nameEnd=p.text(holder,47,y+3,p.w-91,7.4,navy,bold);if(nameEnd+12>p.h-17||y+47>p.h-17)throw Error("credential_overflow");p.line(hrs+" horas registradas",47,nameEnd+3,6,muted);p.qr(p.w-43,y+5,36);p.line("Verificar GDA",p.w-43,y+42,5,muted);p.stamp(p.h-13);
- const b=page(mm(85.6),mm(54),true);b.line("ALCANCE INSTITUCIONAL",7,42,8,gold,bold);if(b.text(legal,7,54,b.w-14,5.8,white)>b.h-28)throw Error("legal_overflow");b.line("ASARI SAS · No habilitante",7,b.h-25,6.5,white,bold);b.stamp(b.h-13)}
+ if(kind==="credencial"||kind==="all"){const p=page(mm(85.6),mm(54));p.line("CREDENCIAL INSTITUCIONAL DE EGRESADO",7,42,7,navy,bold);const y=ribbon(p,title,52,7.3);p.rect(7,y+3,35,39,rgb(.9,.93,.96));p.image(photo,7,y+3,35,39);if(!photo)p.line("Sin foto",10,y+18,6,muted);const nameEnd=p.text(holder,47,y+3,p.w-91,7.4,navy,bold);if(nameEnd+12>p.h-17||y+47>p.h-17)throw Error("credential_overflow");p.line(hrs+" horas registradas",47,nameEnd+3,6,muted);p.qr(p.w-43,y+5,36);p.line("Verificar GDA",p.w-43,y+42,5,muted);p.stamp(p.h-13);p.finish();
+ const b=page(mm(85.6),mm(54),true);b.line("ALCANCE INSTITUCIONAL",7,42,8,gold,bold);if(b.text(legal,7,54,b.w-14,5.8,white)>b.h-28)throw Error("legal_overflow");b.line("ASARI SAS · No habilitante",7,b.h-25,6.5,white,bold);b.stamp(b.h-13);b.finish()}
  doc.setTitle("ACSA GDA - Documentación institucional");doc.setAuthor("ASARI SAS");const stampDate=new Date(data.reservedAt);if(!Number.isFinite(stampDate.getTime()))throw Error("invalid_reservation_date");doc.setCreationDate(stampDate);doc.setModificationDate(stampDate);return doc.save();
 }
 
 async function rpc(name:string,body:unknown){const r=await fetch(base+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error("rpc_"+name);return r.json()}
 async function digest(bytes:Uint8Array){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))).map(b=>b.toString(16).padStart(2,"0")).join("")}
 async function readStored(path:string){const r=await fetch(base+"/storage/v1/object/authenticated/acsa-gda-documents/"+path,{headers:{apikey:service,Authorization:"Bearer "+service},signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error("stored_file_unavailable");const bytes=new Uint8Array(await r.arrayBuffer());if(bytes.length<100||bytes.length>20*1024*1024)throw Error("stored_file_invalid");return bytes}
-async function uploadOrVerify(path:string,bytes:Uint8Array,expected:string){const r=await fetch(base+"/storage/v1/object/acsa-gda-documents/"+path,{method:"POST",headers:{apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/pdf","x-upsert":"false"},body:bytes,signal:AbortSignal.timeout(25000)});if(!r.ok&&r.status!==409&&r.status!==400)throw Error("storage_write_failed");const stored=await readStored(path);if(await digest(stored)!==expected)throw Error("stored_file_hash_mismatch")}
+async function uploadOrVerify(path:string,bytes:Uint8Array,expected:string,mime="application/pdf"){const r=await fetch(base+"/storage/v1/object/acsa-gda-documents/"+path,{method:"POST",headers:{apikey:service,Authorization:"Bearer "+service,"Content-Type":mime,"x-upsert":"false"},body:bytes,signal:AbortSignal.timeout(25000)});if(!r.ok&&r.status!==409&&r.status!==400)throw Error("storage_write_failed");const stored=await readStored(path);if(await digest(stored)!==expected)throw Error("stored_file_hash_mismatch")}
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response(null,{headers:headers(req)});if(req.method!=="POST")return response(req,{error:"method"},405);
  try{
@@ -73,12 +79,13 @@ Deno.serve(async(req:Request)=>{
  const [photo,academic,general]=await Promise.all([asset("acsa-gda-photos",b.user_id+"/photo.jpg"),asset("acsa-gda-signatures","academic.png"),asset("acsa-gda-signatures","general.png")]);
  if(!photo||!academic||!general)throw Error("required_assets_missing");
  const data={holder:reserved.holder_name,course:{title:reserved.course_title,hours:reserved.hours},completed:true,units:reserved.academic_evidence,photo,academic,general,approvedAt:reserved.certificate_issued_at,reservedAt:reserved.reserved_at,code:reserved.code,qrUrl:"https://yuna-academy.vercel.app/acsa/gda-verificar.html?code="+reserved.code};
- // Generate all four documents before writing. A partial upload is not published and requires review.
- const generated=[];
- for(const [kind,name] of [["diploma","diploma.pdf"],["analitico","analitico.pdf"],["credencial","credencial.pdf"],["all","gda.pdf"]]){const bytes=await render(data,kind);if(bytes.length<100||bytes.length>20*1024*1024)throw Error("invalid_pdf_size");generated.push({name,bytes})}
+ // Freeze four PDFs and two private vector faces before upload. PNG is exported locally from these exact faces.
+ const generated:{name:string,bytes:Uint8Array,mime:string}[]=[],faces:string[]=[];
+ for(const [kind,name] of [["diploma","diploma.pdf"],["analitico","analitico.pdf"],["credencial","credencial.pdf"],["all","gda.pdf"]]){const bytes=await render(data,kind,kind==="credencial"?faces:undefined);if(bytes.length<100||bytes.length>20*1024*1024)throw Error("invalid_pdf_size");generated.push({name,bytes,mime:"application/pdf"})}
+ if(faces.length!==2)throw Error("card_faces_incomplete");for(const [i,name] of ["credencial-frente.svg","credencial-dorso.svg"].entries()){const bytes=new TextEncoder().encode(faces[i]);if(bytes.length<100||bytes.length>4*1024*1024)throw Error("invalid_face_size");generated.push({name,bytes,mime:"image/svg+xml"})}
  const manifest:Record<string,string>={};for(const f of generated)manifest[f.name]=await digest(f.bytes);
  if(await rpc("acsa_gda_bind_manifest",{p_package:reserved.package_id,p_admin:u.id,p_manifest:manifest})!==true)throw Error("manifest_unconfirmed");
- for(const f of generated)await uploadOrVerify(reserved.package_id+"/"+f.name,f.bytes,manifest[f.name]);
+ for(const f of generated)await uploadOrVerify(reserved.package_id+"/"+f.name,f.bytes,manifest[f.name],f.mime);
  const result=await rpc("acsa_gda_finalize_issue",{p_package:reserved.package_id,p_admin:u.id});
  return response(req,result);
  }catch{return response(req,{error:"issuance_or_check_unavailable",message:"No se confirma una emisión. Revisar el registro y los archivos privados antes de reintentar."},422)}
