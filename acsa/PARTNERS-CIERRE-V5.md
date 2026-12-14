@@ -1,0 +1,7 @@
+# ACSA Partners · Cierre técnico v5
+14/12/2026
+- Referidos: token HMAC con emisión del servidor, plazo de 30 días, validación de código y firma al inscribir. El endpoint emite un token sin identificar al visitante; la aprobación del afiliado se valida al inscribir. El usuario puede continuar sin atribución; falta E2E web y limitación de tasa antes de apertura masiva. Volver a visitar un enlace puede crear una nueva atribución; no es un sistema de visitas únicas.
+- Conciliación: RPC exclusiva de servidor con comprobación de admin, candidatos brutos, retención, alertas de pagos y revisión de comisiones; sin asiento, liberación ni reversión. Prueba SQL de acceso administrativo, esquema de respuesta y bloqueo superada.
+- API acsa-partners v4 ACTIVE. Base: 9 tablas Partners verificadas con RLS y sin escritura desde authenticated ni lectura anon. Capacidad 30 confirmada en función de aprobación.
+- Publicación: al consultar, /partners/ y /partners/identidad.html devuelven 404, ACSA y Yuna HTTP 200. No se repitió la solicitud de deploy tras el límite diario informado por Vercel.
+- NO-GO: no activar operations_enabled ni checkout. Pendientes: pruebas navegador, verificación con proveedor de pagos, emisión/liberación/reversión financiera real, canje en contrato, liquidación bancaria y vencimiento efectivo, ascenso automático, métricas de clics, IRIS, revisión de costos y términos legales. No certificar un piloto monetario completo con pruebas de lectura.
