@@ -1,9 +1,9 @@
 // Stable educational camera poses in the original cabin coordinate system.
 // Keep camera origins in the aisle, clear of the upper cabinets (x -1.175 to -.72, y 1.615 to 2.005).
 const P={
- interior:{position:[-.40,1.68,1.85],target:[.26,.91,-.12],fov:68,orbit:false},
- patient:{position:[-.43,1.78,1.25],target:[.26,.92,-.34],fov:62,orbit:false},
- leg:{position:[-.43,1.62,1.48],target:[.26,.91,.57],fov:56,orbit:false},
+ interior:{position:[-.12,1.86,1.91],target:[.26,.91,.10],fov:68,orbit:false},
+ patient:{position:[-.23,1.82,1.12],target:[.26,.92,-.36],fov:62,orbit:false},
+ leg:{position:[-.23,1.70,1.58],target:[.26,.91,.57],fov:56,orbit:false},
  monitor:{position:[.35,1.55,-.72],target:[-.55,1.22,-2.05],fov:52,orbit:false},
  cutaway:{position:[3.8,3,4.5],target:[-.10,.74,0],fov:49,orbit:true},
  exterior:{position:[6.4,3.7,6.2],target:[0,1.1,0],fov:46,orbit:true}
