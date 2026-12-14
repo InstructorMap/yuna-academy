@@ -64,7 +64,7 @@ async function refreshNeural(u,c){
  root.replaceChildren(E("h2","","ACSA Neural Lab · Dirección y evaluación"));
  root.append(E("p","am-muted","Supervisá Apollo, Sophia y Daniel, la biblioteca científica, las vacantes y las propuestas de aprendizaje."));
  const shortcuts=E("div","am-actions");
- for(const [label,symbol,href] of [["Centro de control","home","./neural-lab.html"],["Evaluaciones y evolución","chart","./neural-evolution.html"],["Biblioteca científica · PDF","book","./knowledge-core.html"],["Entrenamiento y revisión ARM","activity","./neural-training.html"]]){
+ for(const [label,symbol,href] of [["Centro de control","home","./neural-lab.html"],["Evaluaciones y evolución","chart","./neural-evolution.html"],["Biblioteca científica · PDF","book","./knowledge-core.html"],["Entrenamiento y revisión ARM","activity","./neural-training.html"],["Laboratorio de avatares 3D","xr","./avatar-3d.html"]]){
   const a=E("a","am-tile");a.href=href;a.append(icon(symbol),E("span","",label));shortcuts.append(a);
  }
  root.append(shortcuts);
