@@ -1,0 +1,15 @@
+{
+  "appId": "ar.com.acsaedu.app",
+  "appName": "ACSA",
+  "webDir": "www",
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#081b30"
+  }
+}
