@@ -26,7 +26,7 @@ Deno.serve(async(req)=>{
   const own=await rest("acsa_neural_applications?select=profile,status,created_at&user_id=eq."+id+"&limit=1");
   if(!director)return json({director:false,applications_open:overview.applications_open,slots:overview.slots,own:own[0]||null});
   const applications=await rest("acsa_neural_applications?select=user_id,display_name,profile,motivation,status,created_at&status=eq.submitted&order=created_at.asc&limit=100");
-  return json({director:true,...overview,applications,own:own[0]||null});
+  let evolution=null;try{evolution=await rest("rpc/acsa_neural_evolution","POST",{});}catch{/* preserve the existing admissions module */}return json({director:true,...overview,evolution,applications,own:own[0]||null});
  }
  if(b.action==="apply"){
   if(b.consent!==true||!profiles.includes(b.profile)||typeof b.name!=="string"||b.name.trim().length<2||b.name.length>120||typeof b.motivation!=="string"||b.motivation.trim().length<10||b.motivation.length>1200)return json({error:"invalid"},400);
