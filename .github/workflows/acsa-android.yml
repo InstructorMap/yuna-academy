@@ -6,6 +6,11 @@ on:
       - 'mobile/acsa-android/**'
       - '.github/workflows/acsa-android.yml'
   workflow_dispatch:
+    inputs:
+      signed:
+        description: 'Build release signed with the authorized ASARI/EMP certificate'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -29,7 +34,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
       - name: Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Install pinned Capacitor
@@ -44,9 +51,46 @@ jobs:
       - name: Store development APK and build metadata
         uses: actions/upload-artifact@v4
         with:
-          name: acsa-mobile2-debug-${{ github.sha }}
+          name: acsa-mobile3-prep-debug-${{ github.sha }}
           path: |
             mobile/acsa-android/android/app/build/outputs/apk/debug/app-debug.apk
             mobile/acsa-android/www/mobile-build.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Compile unsigned release (manual main only)
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.signed
+        working-directory: mobile/acsa-android/android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Sign ACSA release using authorized PKCS12
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.signed
+        env:
+          EMP_KEYSTORE_BASE64: ${{ secrets.EMP_KEYSTORE_BASE64 }}
+          EMP_KEYSTORE_PASSWORD: ${{ secrets.EMP_KEYSTORE_PASSWORD }}
+          EMP_KEY_ALIAS: ${{ secrets.EMP_KEY_ALIAS }}
+          EMP_KEY_PASSWORD: ${{ secrets.EMP_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$EMP_KEYSTORE_BASE64" && test -n "$EMP_KEYSTORE_PASSWORD" && test -n "$EMP_KEY_ALIAS" && test -n "$EMP_KEY_PASSWORD" || { echo 'Signing secrets are not configured in this repository.'; exit 1; }
+          umask 077
+          ks="$RUNNER_TEMP/acsa-signing.p12"
+          trap 'rm -f "$ks" "$RUNNER_TEMP/acsa-aligned.apk"' EXIT
+          printf '%s' "$EMP_KEYSTORE_BASE64" | base64 --decode > "$ks"
+          keytool -list -keystore "$ks" -storetype PKCS12 -storepass:env EMP_KEYSTORE_PASSWORD -alias "$EMP_KEY_ALIAS" >/dev/null
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -f "$apk"
+          "$tools/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.app'"
+          mkdir -p signed-release
+          "$tools/zipalign" -f -P 16 4 "$apk" "$RUNNER_TEMP/acsa-aligned.apk"
+          "$tools/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-key-alias "$EMP_KEY_ALIAS" --ks-pass env:EMP_KEYSTORE_PASSWORD --key-pass env:EMP_KEY_PASSWORD --out signed-release/ACSA-release.apk "$RUNNER_TEMP/acsa-aligned.apk"
+          "$tools/apksigner" verify --verbose --print-certs signed-release/ACSA-release.apk
+          "$tools/zipalign" -c -P 16 4 signed-release/ACSA-release.apk
+          sha256sum signed-release/ACSA-release.apk > signed-release/ACSA-release.sha256
+      - name: Store signed ACSA APK
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.signed
+        uses: actions/upload-artifact@v4
+        with:
+          name: acsa-signed-${{ github.sha }}
+          path: mobile/acsa-android/signed-release/
           if-no-files-found: error
           retention-days: 14
