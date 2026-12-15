@@ -2,7 +2,7 @@ name: ACSA GDA isolated database regression
 on:
   push:
     branches: [main]
-    paths: ["acsa/database/acsa-gda-*.sql", "acsa/database/acsa-tariff-*.sql", "acsa/tests/db/*.mjs", ".github/workflows/acsa-gda-db.yml"]
+    paths: ["acsa/database/acsa-gda-*.sql", "acsa/database/acsa-tariff-*.sql", "acsa/database/acsa-payhub-*.sql", "acsa/database/acsa-partners-*.sql", "acsa/tests/db/*.mjs", ".github/workflows/acsa-gda-db.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -52,5 +52,29 @@ jobs:
         with:
           node-version: "22"
       - run: node acsa/tests/db/tariff-flow.mjs
+        env:
+          GDA_ISOLATED_FIXTURE: "1"
+
+  partner-commission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: acsa_gda_fixture
+          POSTGRES_PASSWORD: fixture-only-no-production
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d acsa_gda_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node acsa/tests/db/partner-commission.mjs
         env:
           GDA_ISOLATED_FIXTURE: "1"
