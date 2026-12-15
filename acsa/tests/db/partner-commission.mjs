@@ -23,7 +23,7 @@ const panel=load("acsa-partners-panel-v2.sql");
 const end=panel.indexOf("-- Server-only RPCs;");assert.ok(end>0);
 const checks=`
 do $test$
-declare admin uuid:='11111111-1111-4111-8111-111111111111';student uuid:='22222222-2222-4222-8222-222222222222';affiliate uuid:='33333333-3333-4333-8333-333333333333';partner uuid;cid uuid;charge uuid;oid uuid;v uuid;commission uuid;r jsonb;verification2 uuid;
+declare admin uuid:='11111111-1111-4111-8111-111111111111';student uuid:='22222222-2222-4222-8222-222222222222';affiliate uuid:='33333333-3333-4333-8333-333333333333';partner uuid;cid uuid;charge uuid;oid uuid;v uuid;commission uuid;r jsonb;verification2 uuid;own_contract uuid;own_charge uuid;reservation uuid;reservation_key uuid:=gen_random_uuid();
 begin
  if has_function_privilege('service_role','acsa_partner_private.book_pending_verified_commission(uuid,uuid)','EXECUTE') or has_function_privilege('authenticated','public.acsa_payhub_record_verification_v2(uuid,uuid,uuid,text,text,timestamptz,text,bigint,bigint,text,boolean)','EXECUTE') then raise exception 'permission guard';end if;
  begin perform acsa_partner_private.book_pending_verified_commission(admin,gen_random_uuid());raise exception 'unexpected';exception when others then if sqlerrm<>'pilot_disabled' then raise;end if;end;
@@ -63,7 +63,23 @@ begin
  if (acsa_partner_private.commission_lifecycle(admin,commission,v,'release')->>'state')<>'released' then raise exception 'release';end if;
  if (acsa_partner_private.commission_lifecycle(admin,commission,v,'release')->>'replayed')::boolean is distinct from true then raise exception 'release duplicate';end if;
  if (select coalesce(sum(amount),0) from public.acsa_partner_ledger where partner_id=partner and bucket='available')<>1500000 then raise exception 'available';end if;
+ begin perform acsa_partner_private.wallet_request(affiliate,'convert',1000000,gen_random_uuid());raise exception 'unexpected';exception when others then if sqlerrm<>'promo_budget_unavailable' then raise;end if;end;
+ -- Fixture-only budget, not a real reserve or money.
+ update public.acsa_partner_promo_budget set approved_cents=200000 where id=1;
  if (acsa_partner_private.wallet_request(affiliate,'convert',1000000,gen_random_uuid())->>'credit_ac_cents')::bigint<>1200000 then raise exception 'conversion';end if;
+ if (select issued_cents from public.acsa_partner_promo_budget where id=1)<>200000 or (select count(*) from public.acsa_partner_coin_lots where partner_id=partner)<>2 or (select issued_ac_cents from public.acsa_partner_coin_lots where partner_id=partner and lot_kind='promo')<>200000 then raise exception 'budget or lot split';end if;
+ begin perform acsa_partner_private.wallet_request(affiliate,'convert',1000,gen_random_uuid());raise exception 'unexpected';exception when others then if sqlerrm<>'promo_budget_unavailable' then raise;end if;end;
+ insert into public.acsa_enrollments values(affiliate,'paramedico','pending');
+ own_contract:=public.acsa_tariff_create_contract(affiliate,'paramedico','monthly');
+ select id into own_charge from public.acsa_tariff_charges where contract_id=own_contract and sequence=1;
+ begin perform acsa_partner_private.reserve_coin_redemption(affiliate,charge,1,gen_random_uuid());raise exception 'unexpected';exception when others then if sqlerrm<>'forbidden' then raise;end if;end;
+ begin perform acsa_partner_private.reserve_coin_redemption(affiliate,own_charge,1500001,gen_random_uuid());raise exception 'unexpected';exception when others then if sqlerrm<>'redemption_limit' then raise;end if;end;
+ r:=acsa_partner_private.reserve_coin_redemption(affiliate,own_charge,1000000,reservation_key);reservation:=(r->>'reservation_id')::uuid;
+ if (r->>'cash_due_preview_cents')::bigint<>6500000 or (r->>'executable')::boolean is distinct from false or (acsa_partner_private.reserve_coin_redemption(affiliate,own_charge,1000000,reservation_key)->>'reservation_id')::uuid<>reservation then raise exception 'reservation';end if;
+ begin perform acsa_partner_private.reserve_coin_redemption(affiliate,own_charge,100000,gen_random_uuid());raise exception 'unexpected';exception when others then if sqlerrm<>'reservation_exists' then raise;end if;end;
+ if (select amount_cents from public.acsa_tariff_charges where id=own_charge)<>7500000 or (select sum(remaining_ac_cents) from public.acsa_partner_coin_lots where partner_id=partner)<>1200000 then raise exception 'premature consumption';end if;
+ if acsa_partner_private.cancel_coin_reservation(affiliate,reservation)<>'cancelled' then raise exception 'reservation cancel';end if;
+
  if (select sum(remaining_ac_cents) from public.acsa_partner_coin_lots where partner_id=partner)<>1200000 then raise exception 'coin lot';end if;
  verification2:=public.acsa_payhub_record_verification_v2(admin,oid,charge,'123','456',clock_timestamp(),'partial_refund',7500000,100,'paid',false);
  if (acsa_partner_private.commission_lifecycle(admin,commission,verification2,'reverse')->>'state')<>'review' then raise exception 'partial review';end if;
@@ -78,10 +94,14 @@ begin
  if (acsa_partner_private.commission_lifecycle(admin,commission,verification2,'reverse')->>'replayed')::boolean is distinct from true then raise exception 'reverse duplicate';end if;
  if (select outstanding_cents from public.acsa_partner_recovery_cases where commission_id=commission)<>1000000 or (select state from public.acsa_partner_commissions where id=commission)<>'reversed' then raise exception 'recovery';end if;
  if (select coalesce(sum(amount),0) from public.acsa_partner_ledger where partner_id=partner and bucket='available')<>0 or (select coalesce(sum(amount),0) from public.acsa_partner_ledger where partner_id=partner and bucket='coins')<>1200000 or (select count(*) from public.acsa_partner_ledger)<>6 then raise exception 'reversal ledger';end if;
+ -- Expire two lots in this disposable database only.
+ update public.acsa_partner_coin_lots set expires_at=clock_timestamp()-interval '1 second' where partner_id=partner;
+ if acsa_partner_private.expire_coin_lots(admin,partner)<>1200000 or acsa_partner_private.expire_coin_lots(admin,partner)<>0 then raise exception 'expiration idempotency';end if;
+ if (select coalesce(sum(amount),0) from public.acsa_partner_ledger where partner_id=partner and bucket='coins')<>0 or (select sum(remaining_ac_cents) from public.acsa_partner_coin_lots where partner_id=partner)<>0 or (select issued_cents from public.acsa_partner_promo_budget where id=1)<>200000 then raise exception 'expiry ledger or budget';end if;
  update public.acsa_partner_program set operations_enabled=false where id=1;
  alter table public.acsa_partner_program add constraint acsa_partner_program_operations_enabled_check check(not operations_enabled);
 end $test$;
 `;
-const result=spawnSync("psql",["-X","--no-password","--host=127.0.0.1","--port=5432","--username=postgres","--dbname=acsa_gda_fixture","--set=ON_ERROR_STOP=1"],{input:[setup,load("acsa-tariff-contracts-v1.sql"),load("acsa-partners-foundation-v1.sql"),panel.slice(0,end)+"commit;",load("acsa-partners-wallet-v3.sql"),load("acsa-partners-wallet-requests-v3.sql"),load("acsa-payhub-order-evidence-v1.sql"),load("acsa-payhub-verification-log-v1.sql"),load("acsa-payhub-bound-commission-v1.sql"),load("acsa-partners-commission-lifecycle-v1.sql"),checks].join("\n"),encoding:"utf8",env:{...process.env,PGPASSWORD:"fixture-only-no-production"},timeout:30000});
+const result=spawnSync("psql",["-X","--no-password","--host=127.0.0.1","--port=5432","--username=postgres","--dbname=acsa_gda_fixture","--set=ON_ERROR_STOP=1"],{input:[setup,load("acsa-tariff-contracts-v1.sql"),load("acsa-partners-foundation-v1.sql"),panel.slice(0,end)+"commit;",load("acsa-partners-wallet-v3.sql"),load("acsa-partners-wallet-requests-v3.sql"),load("acsa-payhub-order-evidence-v1.sql"),load("acsa-payhub-verification-log-v1.sql"),load("acsa-payhub-bound-commission-v1.sql"),load("acsa-partners-commission-lifecycle-v1.sql"),load("acsa-partners-coins-lifecycle-v1.sql"),checks].join("\n"),encoding:"utf8",env:{...process.env,PGPASSWORD:"fixture-only-no-production"},timeout:30000});
 if(result.status!==0){console.error(result.stdout,result.stderr);throw Error("Partner commission isolated regression failed")}
-console.log("Actual PostgreSQL commission transaction: permission gate, bound proof, stale/legacy proof, partner approval, pending math, hold, idempotency, release, conversion, partial review, refund recovery and idempotency passed");
+console.log("Actual PostgreSQL commission transaction: permission gate, bound proof, stale/legacy proof, partner approval, pending math, hold, idempotency, release, conversion, partial review, refund recovery, budget, separated lots, reservation, expiry and idempotency passed");
