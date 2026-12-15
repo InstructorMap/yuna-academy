@@ -27,6 +27,8 @@ declare admin uuid:='11111111-1111-4111-8111-111111111111';student uuid:='222222
 begin
  if has_function_privilege('service_role','acsa_partner_private.book_pending_verified_commission(uuid,uuid)','EXECUTE') or has_function_privilege('authenticated','public.acsa_payhub_record_verification_v2(uuid,uuid,uuid,text,text,timestamptz,text,bigint,bigint,text,boolean)','EXECUTE') then raise exception 'permission guard';end if;
  begin perform acsa_partner_private.book_pending_verified_commission(admin,gen_random_uuid());raise exception 'unexpected';exception when others then if sqlerrm<>'pilot_disabled' then raise;end if;end;
+ if has_function_privilege('service_role','acsa_partner_private.commission_lifecycle(uuid,uuid,uuid,text)','EXECUTE') then raise exception 'lifecycle permission';end if;
+ begin perform acsa_partner_private.commission_lifecycle(admin,gen_random_uuid(),gen_random_uuid(),'release');raise exception 'unexpected';exception when others then if sqlerrm<>'pilot_disabled' then raise;end if;end;
  -- This CHECK is removed ONLY in the disposable fixture to test the gated function.
  alter table public.acsa_partner_program drop constraint acsa_partner_program_operations_enabled_check;
  update public.acsa_partner_program set operations_enabled=true where id=1;
@@ -55,16 +57,31 @@ begin
  if commission is distinct from acsa_partner_private.book_pending_verified_commission(admin,v) then raise exception 'duplicate commission';end if;
  if (select count(*) from public.acsa_partner_commissions)<>1 or (select commission_cents from public.acsa_partner_commissions where id=commission)<>1500000 or (select state from public.acsa_partner_commissions where id=commission)<>'pending' or (select available_after from public.acsa_partner_commissions where id=commission)<>(select paid_at+interval '15 days' from public.acsa_tariff_charges where id=charge) then raise exception 'commission math or hold';end if;
  if (select count(*) from public.acsa_partner_ledger)<>1 or (select amount from public.acsa_partner_ledger where operation_id=commission)<>1500000 or (select bucket from public.acsa_partner_ledger where operation_id=commission)<>'pending' then raise exception 'ledger atomicity';end if;
+ begin perform acsa_partner_private.commission_lifecycle(admin,commission,v,'release');raise exception 'unexpected';exception when others then if sqlerrm<>'not_releasable' then raise;end if;end;
+ -- Fixture-only elapsed time: do not change production retention or dates.
+ update public.acsa_partner_commissions set available_after=clock_timestamp()-interval '1 second' where id=commission;
+ if (acsa_partner_private.commission_lifecycle(admin,commission,v,'release')->>'state')<>'released' then raise exception 'release';end if;
+ if (acsa_partner_private.commission_lifecycle(admin,commission,v,'release')->>'replayed')::boolean is distinct from true then raise exception 'release duplicate';end if;
+ if (select coalesce(sum(amount),0) from public.acsa_partner_ledger where partner_id=partner and bucket='available')<>1500000 then raise exception 'available';end if;
+ if (acsa_partner_private.wallet_request(affiliate,'convert',1000000,gen_random_uuid())->>'credit_ac_cents')::bigint<>1200000 then raise exception 'conversion';end if;
+ if (select sum(remaining_ac_cents) from public.acsa_partner_coin_lots where partner_id=partner)<>1200000 then raise exception 'coin lot';end if;
  verification2:=public.acsa_payhub_record_verification_v2(admin,oid,charge,'123','456',clock_timestamp(),'partial_refund',7500000,100,'paid',false);
+ if (acsa_partner_private.commission_lifecycle(admin,commission,verification2,'reverse')->>'state')<>'review' then raise exception 'partial review';end if;
+ begin perform acsa_partner_private.wallet_request(affiliate,'convert',1,gen_random_uuid());raise exception 'unexpected';exception when others then if sqlerrm<>'financial_review_required' then raise;end if;end;
+
  begin perform acsa_partner_private.book_pending_verified_commission(admin,v);raise exception 'unexpected';exception when others then if sqlerrm<>'newer_verification_exists' then raise;end if;end;
  begin perform acsa_partner_private.book_pending_verified_commission(admin,verification2);raise exception 'unexpected';exception when others then if sqlerrm<>'verification_ineligible' then raise;end if;end;
  if public.acsa_tariff_apply_payment(oid,'123','refunded',7500000,'ARS','456',true)<>'review_refund' then raise exception 'fixture refund';end if;
  begin perform acsa_partner_private.book_pending_verified_commission(admin,v);raise exception 'unexpected';exception when others then if sqlerrm<>'payment_ineligible' then raise;end if;end;
- if (select count(*) from public.acsa_partner_ledger)<>1 then raise exception 'unexpected movement';end if;
+ verification2:=public.acsa_payhub_record_verification_v2(admin,oid,charge,'123','456',clock_timestamp(),'refunded',7500000,7500000,'review',false);
+ if (acsa_partner_private.commission_lifecycle(admin,commission,verification2,'reverse')->>'shortfall_cents')::bigint<>1000000 then raise exception 'shortfall';end if;
+ if (acsa_partner_private.commission_lifecycle(admin,commission,verification2,'reverse')->>'replayed')::boolean is distinct from true then raise exception 'reverse duplicate';end if;
+ if (select outstanding_cents from public.acsa_partner_recovery_cases where commission_id=commission)<>1000000 or (select state from public.acsa_partner_commissions where id=commission)<>'reversed' then raise exception 'recovery';end if;
+ if (select coalesce(sum(amount),0) from public.acsa_partner_ledger where partner_id=partner and bucket='available')<>0 or (select coalesce(sum(amount),0) from public.acsa_partner_ledger where partner_id=partner and bucket='coins')<>1200000 or (select count(*) from public.acsa_partner_ledger)<>6 then raise exception 'reversal ledger';end if;
  update public.acsa_partner_program set operations_enabled=false where id=1;
  alter table public.acsa_partner_program add constraint acsa_partner_program_operations_enabled_check check(not operations_enabled);
 end $test$;
 `;
-const result=spawnSync("psql",["-X","--no-password","--host=127.0.0.1","--port=5432","--username=postgres","--dbname=acsa_gda_fixture","--set=ON_ERROR_STOP=1"],{input:[setup,load("acsa-tariff-contracts-v1.sql"),load("acsa-partners-foundation-v1.sql"),panel.slice(0,end)+"commit;",load("acsa-partners-wallet-v3.sql"),load("acsa-partners-wallet-requests-v3.sql"),load("acsa-payhub-order-evidence-v1.sql"),load("acsa-payhub-verification-log-v1.sql"),load("acsa-payhub-bound-commission-v1.sql"),checks].join("\n"),encoding:"utf8",env:{...process.env,PGPASSWORD:"fixture-only-no-production"},timeout:30000});
+const result=spawnSync("psql",["-X","--no-password","--host=127.0.0.1","--port=5432","--username=postgres","--dbname=acsa_gda_fixture","--set=ON_ERROR_STOP=1"],{input:[setup,load("acsa-tariff-contracts-v1.sql"),load("acsa-partners-foundation-v1.sql"),panel.slice(0,end)+"commit;",load("acsa-partners-wallet-v3.sql"),load("acsa-partners-wallet-requests-v3.sql"),load("acsa-payhub-order-evidence-v1.sql"),load("acsa-payhub-verification-log-v1.sql"),load("acsa-payhub-bound-commission-v1.sql"),load("acsa-partners-commission-lifecycle-v1.sql"),checks].join("\n"),encoding:"utf8",env:{...process.env,PGPASSWORD:"fixture-only-no-production"},timeout:30000});
 if(result.status!==0){console.error(result.stdout,result.stderr);throw Error("Partner commission isolated regression failed")}
-console.log("Actual PostgreSQL commission transaction: permission gate, bound proof, stale/legacy proof, partner approval, pending math, hold, idempotency, refund and newer verification passed");
+console.log("Actual PostgreSQL commission transaction: permission gate, bound proof, stale/legacy proof, partner approval, pending math, hold, idempotency, release, conversion, partial review, refund recovery and idempotency passed");
