@@ -11,5 +11,5 @@ for(const path of selected){const source=resolve(repo,path),target=resolve(dest,
 for(const f of ["index.html","alumno.html","simulador.html","assets/student-client.mjs","assets/private-gate.mjs","assets/vision-engine.mjs"]){await lstat(resolve(dest,f))}
 for(const f of ["mobile-status.html","mobile-bridge.mjs"])await copyFile(resolve(here,"web",f),resolve(dest,f));
 for(const f of ["index.html","simulador.html"]){const p=resolve(dest,f),s=await readFile(p,"utf8");if(!s.includes("</body>"))throw Error("HTML changed "+f);await writeFile(p,s.replace("</body>",'<aside style="position:fixed;right:12px;bottom:12px;z-index:60"><a href="./mobile-status.html" style="display:inline-block;background:#102e4b;color:#fff;border:1px solid #d8b873;border-radius:8px;padding:8px 12px;font:13px system-ui;text-decoration:none">ACSA Android · diagnóstico</a></aside></body>'))}
-const sha=execFileSync("git",["rev-parse","HEAD"],{cwd:repo,encoding:"utf8"}).trim();await writeFile(resolve(dest,"mobile-build.json"),JSON.stringify({version:"0.1.0",commit:sha,files:selected.length},null,2));
+const sha=execFileSync("git",["rev-parse","HEAD"],{cwd:repo,encoding:"utf8"}).trim();await writeFile(resolve(dest,"mobile-build.json"),JSON.stringify({version:"0.2.0",commit:sha,files:selected.length},null,2));
 console.log("ACSA frontend staged:",selected.length,"tracked files; source",sha);
