@@ -1,3 +1,4 @@
+import {installBranding} from "./branding.mjs";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {dirname,resolve} from "node:path";
@@ -14,8 +15,13 @@ if(!xml.includes('android:name=".NativeARActivity"'))xml=xml.replace("</applicat
 if(!xml.includes('android:name="android.hardware.camera.ar"'))xml=xml.replace("</manifest>",'    <uses-feature android:name="android.hardware.camera.ar" android:required="false" />\n</manifest>');
 await writeFile(manifest,xml);
 cap("sync","android");
+await installBranding(android,root);
 const gradle=resolve(android,"app/build.gradle");let grad=await readFile(gradle,"utf8");
 if(!grad.includes("com.google.ar:core:1.48.0"))grad+='\ndependencies {\n    implementation "com.google.ar:core:1.48.0"\n    implementation "com.google.mediapipe:tasks-vision:0.10.21"\n}\n';
+const version=JSON.parse(await readFile(resolve(root,"package.json"),"utf8")).version;
+const code=Number(process.env.GITHUB_RUN_NUMBER||1);
+if(!Number.isSafeInteger(code)||code<1||code>2100000000)throw Error("Invalid version code");
+grad=grad.replace(/\bversionCode\s+\d+/,"versionCode "+code).replace(/\bversionName\s+["'][^"']+["']/,'versionName "'+version+'"');
 await writeFile(gradle,grad);
 const assets=resolve(android,"app/src/main/assets");await mkdir(assets,{recursive:true});
 const model=resolve(assets,"hand_landmarker.task");
