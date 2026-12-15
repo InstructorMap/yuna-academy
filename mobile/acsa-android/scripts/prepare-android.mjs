@@ -6,10 +6,19 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),".."),android=resolve
 const cap=(...args)=>execFileSync("npx",["--no-install","cap",...args],{cwd:root,stdio:"inherit"});
 try{await access(resolve(android,"gradlew"))}catch{cap("add","android")}
 await mkdir(pkg,{recursive:true});
-for(const f of ["MainActivity.java","AcsaNativeXR.java"])await copyFile(resolve(root,"native",f),resolve(pkg,f));
+for(const f of ["MainActivity.java","AcsaNativeXR.java","NativeARActivity.java"])await copyFile(resolve(root,"native",f),resolve(pkg,f));
 const manifest=resolve(android,"app/src/main/AndroidManifest.xml");let xml=await readFile(manifest,"utf8");
 for(const permission of ["android.permission.CAMERA","android.permission.RECORD_AUDIO"]){if(!xml.includes('android:name="'+permission+'"'))xml=xml.replace("</manifest>",'    <uses-permission android:name="'+permission+'" />\n</manifest>')}
 if(!xml.includes('android:name="android.hardware.camera"'))xml=xml.replace("</manifest>",'    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>');
+if(!xml.includes('android:name=".NativeARActivity"'))xml=xml.replace("</application>",'    <activity android:name=".NativeARActivity" android:exported="false" />\n        <meta-data android:name="com.google.ar.core" android:value="optional" />\n    </application>');
+if(!xml.includes('android:name="android.hardware.camera.ar"'))xml=xml.replace("</manifest>",'    <uses-feature android:name="android.hardware.camera.ar" android:required="false" />\n</manifest>');
 await writeFile(manifest,xml);
 cap("sync","android");
-console.log("Android scaffold synchronized. ARCore/MediaPipe native engines are not included yet.");
+const gradle=resolve(android,"app/build.gradle");let grad=await readFile(gradle,"utf8");
+if(!grad.includes("com.google.ar:core:1.48.0"))grad+='\ndependencies {\n    implementation "com.google.ar:core:1.48.0"\n    implementation "com.google.mediapipe:tasks-vision:0.10.21"\n}\n';
+await writeFile(gradle,grad);
+const assets=resolve(android,"app/src/main/assets");await mkdir(assets,{recursive:true});
+const model=resolve(assets,"hand_landmarker.task");
+try{await access(model)}catch{execFileSync("curl",["--fail","--location","--retry","3","--output",model,"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"],{stdio:"inherit"})}
+const bytes=await readFile(model);if(bytes.length<1000000||bytes.length>20000000)throw Error("Unexpected model size");
+console.log("Android scaffold synchronized. ARCore and MediaPipe native diagnostic dependencies staged.");
