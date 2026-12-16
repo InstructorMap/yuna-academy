@@ -13,7 +13,8 @@ Deno.serve(async req=>{
  const m=await rpc("acsa_payhub_bridge_mac",{p_payload:"payhub-to-acsa\n"+t+"\n"+raw});if(typeof m!=="string"||!eq(m,sig))return respond({error:"unauthorized"},401);
  const b=JSON.parse(raw);
  if(b.action!=="settle"||!uuid(b.order_id)||!["course","tariff"].includes(b.kind)||!num(b.payment_id)||!num(b.collector)||!Number.isSafeInteger(b.amount_cents)||b.amount_cents<=0||!["approved","pending","in_process","authorized","rejected","cancelled","refunded","charged_back","in_mediation"].includes(b.status))return respond({error:"invalid"},400);
- const result=await rpc(b.kind==="course"?"acsa_apply_mp_payment":"acsa_tariff_apply_payment",{p_order:b.order_id,p_payment:b.payment_id,p_status:b.status,p_amount:b.amount_cents,p_currency:"ARS",p_collector:b.collector,p_live:true});
+ const refund=b.refund_cents??0;if(!Number.isSafeInteger(refund)||refund<0||refund>b.amount_cents)return respond({error:"refund"},400);
+ const result=await rpc(b.kind==="course"?"acsa_apply_mp_payment":"acsa_tariff_dispatch_settlement",{p_order:b.order_id,p_payment:b.payment_id,p_status:b.status,p_amount:b.amount_cents,p_currency:"ARS",p_collector:b.collector,p_live:true,...(b.kind==="tariff"?{p_refund:refund}:{})});
  if(["unknown_order","mismatch"].includes(result))return respond({error:result},409);
  if(!["activated","applied","already_applied","not_approved","review_refund","review_payment","review_enrollment"].includes(result))return respond({error:"unexpected_result"},503);
  return respond({result});
