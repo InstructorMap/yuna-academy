@@ -1,5 +1,5 @@
 import {capturePartnerRef,enrollWithPartner} from "./partners/referral.mjs?v=2";
-import {mountStudentShell,resetStudentShell,refreshStudentShell,updateCampusDetails,courseImage,readingStats,orderedUnits} from "./student-shell.mjs?v=6";
+import {mountStudentShell,resetStudentShell,refreshStudentShell,updateCampusDetails,courseImage,readingStats,orderedUnits} from "./student-shell.mjs?v=7";
 import {loginReturn} from "./private-navigation.mjs?v=1";
 import {db,verifiedUser,portalURL} from "./student-client.mjs?v=1";
 import {mountStudent} from "./learning-management.mjs?v=3";
