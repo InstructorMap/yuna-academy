@@ -8,6 +8,7 @@ function support(course="",redirect=false){const url=supportURL(course),root=$("
 const returnState=new URLSearchParams(location.search).get("payment_return");
 if(returnState==="failure"){support("",true)}else if(returnState==="pending"||returnState==="success"){$("payment-return").hidden=false;$("payment-return").textContent=returnState==="pending"?"Mercado Pago informa un retorno pendiente. No vuelvas a pagar hasta comprobar la acreditación.":"Regresaste de Mercado Pago. La acreditación se confirma exclusivamente con la verificación del proveedor."}
 const requestedCourse=new URLSearchParams(location.search).get("course");
+if(requestedCourse&&/^[a-z0-9-]{1,80}$/.test(requestedCourse))$("denied").querySelector("a").href="./alumno.html?course="+encodeURIComponent(requestedCourse);
 function deny(s){sandboxReady=false;$("sandbox-pilot").hidden=true;$("sandbox-reference").value="";$("sandbox-payment").value="";$("sandbox-preference").replaceChildren();$("sandbox-payment-result").replaceChildren();epoch++;quoteEpoch++;user=null;admin=false;plans=[];courses=[];enroll=[];code=null;$("workspace").hidden=true;$("admin").hidden=true;$("student").hidden=true;$("denied").hidden=false;for(const i of ["course","quote","review","requests","obligations","tariff-diagnostic-result","sandbox-result"])$(i).replaceChildren();$("ref-code").textContent="Sin código";status(s)}
 function label(id){return courses.find(c=>c.id===id)?.title||id}
 function button(t,fn){const b=el("button",t);b.type="button";b.onclick=()=>run(fn);return b}
