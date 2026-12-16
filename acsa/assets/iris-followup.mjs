@@ -1,4 +1,5 @@
 // Voluntary handoff. Never copy the IRIS transcript, audio or account identifiers.
+import {db} from "./student-client.mjs?v=1";
 export function followUp({body,dlg,stop}){
  const storageKey="acsa.iris.web.v1";
  const panel=document.createElement("details");
@@ -8,7 +9,44 @@ export function followUp({body,dlg,stop}){
  const get=s=>panel.querySelector(s),form=get("form"),fields=get("fieldset"),read=get("[data-read]"),remove=get("[data-delete]"),log=get("[data-log]"),status=get('[role="status"]'),note=get("textarea"),reason=get("select");
  let token="",busy=false,started=false,pending=null,course="",draft="",closed=false;
  try{const saved=sessionStorage.getItem(storageKey);if(/^[a-f0-9]{64}$/.test(saved||""))token=saved}catch{}
+ const measure=document.createElement("details");
+ measure.innerHTML='<summary>Medición voluntaria de inscripción</summary><p>Si ya iniciaste sesión, podés vincular esta consulta con un curso en tu cuenta verificada. ACSA comprobará si luego solicitás la inscripción o pagás. El vínculo vence junto con la consulta y se elimina en la limpieza horaria. ARM recibe solo resultados agregados. Podés continuar sin vincular.</p><label>Curso consultado<select required></select></label><button type="button">Autorizo vincular esta consulta con mi cuenta</button><button type="button">Retirar autorización de medición</button><p role="status"></p>';
+ panel.querySelector(".thread").append(measure);
+ const menu=measure.querySelector("select"),[link,unlink]=measure.querySelectorAll("button"),feedback=measure.querySelector("[role=status]");
+ const flag="acsa.iris.measure.v1";
+ const digest=async t=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t))),v=>v.toString(16).padStart(2,"0")).join("");
+ async function track(action){
+ const ref=await digest("acsa-v1:"+await digest(token));
+ const {data,error}=await db.functions.invoke("acsa-iris-attribution",{body:{ref,action,course:menu.value,consent:action==="link"}});
+ if(error||!data)throw Error();
+ return data.state;
+ }
+ measure.ontoggle=async()=>{
+ if(!measure.open||menu.options.length>1)return;
+ menu.replaceChildren(new Option("Seleccioná una formación",""));
+ try{
+ const {data}=await db.rpc("acsa_catalog_public");
+ for(const c of data||[])menu.add(new Option(c.title,c.id,false,c.title===course));
+ if(!data?.length)throw Error();
+ feedback.textContent=sessionStorage.getItem(flag)==="linked"?"Medición vinculada. Podés retirar la autorización.":"";
+ }catch{feedback.textContent="No se pudo actualizar el catálogo."}
+ };
+ async function change(action){
+ if(busy||!token)return;
+ if(action==="link"&&!menu.value){feedback.textContent="Elegí el curso que consultaste.";return}
+ busy=true;controls();feedback.textContent="Procesando…";
+ try{
+ if(action==="link")sessionStorage.setItem(flag,"pending");
+ const state=await track(action);
+ if(state==="linked")sessionStorage.setItem(flag,"linked");
+ if(state==="removed")sessionStorage.removeItem(flag);
+ feedback.textContent=({linked:"Medición autorizada para este curso.",removed:"Se retiró la vinculación.",login:"Ingresá a Mi campus con una cuenta verificada y volvé en esta pestaña.",prior:"Ya había una solicitud o contrato anterior. No se atribuyó a IRIS.",duplicate:"Ya existe una vinculación vigente.",expired:"La consulta venció o ya no está disponible.",invalid:"Verificá tu cuenta y el curso seleccionado."})[state]||"No se pudo confirmar el cambio.";
+ }catch{feedback.textContent="No se pudo confirmar. Intentá nuevamente."}finally{busy=false;controls()}
+ }
+ link.onclick=()=>change("link");unlink.onclick=()=>change("withdraw");
  function controls(){
+ measure.hidden=!started||!log.childElementCount;
+ menu.disabled=busy;
  fields.disabled=fields.hidden=started;
  read.hidden=remove.hidden=!token;
  form.hidden=closed;
@@ -18,7 +56,7 @@ export function followUp({body,dlg,stop}){
  }
  function reset(){
  token="";pending=null;started=false;closed=false;form.reset();draft="";log.replaceChildren();
- try{sessionStorage.removeItem(storageKey)}catch{}
+ try{sessionStorage.removeItem(storageKey);sessionStorage.removeItem(flag)}catch{}
  }
  async function call(action,extra={}){
  const res=await fetch("https://udvpgthitdxtkicenits.supabase.co/functions/v1/asari-arm-iris-web",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:AbortSignal.timeout(12000),body:JSON.stringify({project:"acsa",action,token,...extra})});
@@ -40,7 +78,12 @@ export function followUp({body,dlg,stop}){
  if(busy)return;
  stop();busy=true;controls();status.textContent="Procesando…";
  try{
- if(action!=="send"){await call(action);return}
+ if(action!=="send"){
+ if(action==="withdraw"&&sessionStorage.getItem(flag)){
+ try{if(await track("withdraw")!=="removed")throw Error();sessionStorage.removeItem(flag)}
+ catch{status.textContent="No se pudo desvincular la medición. Reintentá el retiro.";return}
+ }
+ await call(action);return}
  const message=note.value.trim().replace(/\s+/g," ");
  if(message.length<2||/@|\d(?:[\s.()+-]*\d){6,}|https?:|www\./i.test(message)){status.textContent="Escribí una consulta sin datos personales, teléfonos ni enlaces.";return}
  if(!started){
@@ -63,7 +106,7 @@ export function followUp({body,dlg,stop}){
  }
  reason.onchange=suggest;
  panel.ontoggle=()=>{if(panel.open){stop();if(token)run("read");else suggest();panel.scrollIntoView({block:"nearest"})}};
- dlg.addEventListener("close",()=>{panel.open=false;course="";log.replaceChildren();status.textContent="";if(!busy){form.reset();draft="";pending=null;controls()}});
+ dlg.addEventListener("close",()=>{panel.open=false;measure.open=false;menu.replaceChildren();feedback.textContent="";course="";log.replaceChildren();status.textContent="";if(!busy){form.reset();draft="";pending=null;controls()}});
  controls();
  return result=>{course=result.course?.title||"";if(!token&&!panel.open&&note.value===draft){reason.value=result.intent==="individual"?"individual":result.intent==="institution"?"institution":"other";suggest()}};
 }

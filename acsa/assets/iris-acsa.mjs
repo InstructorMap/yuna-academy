@@ -1,4 +1,4 @@
-import {followUp} from "./iris-followup.mjs?v=1";
+import {followUp} from "./iris-followup.mjs?v=2";
 /* ACSA channel adapter for existing ASARI ARM IRIS. Shared core, voice and original approved visual pack. */
 import {db} from "./student-client.mjs?v=1";
 import {advisor} from "./iris-acsa-commercial.mjs?v=3";
