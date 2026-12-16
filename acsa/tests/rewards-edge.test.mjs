@@ -10,9 +10,10 @@ globalThis.fetch=async (url,options={})=>{
   if(u.hostname!=="db.invalid") throw Error("External request in mock test");
   if(u.pathname==="/auth/v1/user")return Response.json(auth?{id:actor,email_confirmed_at:"2026-12-16",is_anonymous:false}:{error:"no"},{status:auth?200:401});
   if(u.pathname.endsWith("/acsa_rewards_snapshot"))return Response.json({checkout_enabled:false,available_cents:0,actor:body.p_actor});
+  if(u.pathname.endsWith("/acsa_rewards_progress"))return Response.json({paid:0,attributed:0,level:"member",actor:body.p_actor});
   if(u.pathname.endsWith("/acsa_rewards_flex_preview"))return Response.json({checkout_enabled:false,mode:"flexible"});
   if(u.pathname.endsWith("/acsa_admins"))return Response.json(admin?[{user_id:actor}]:[]);
-  if(u.pathname.endsWith("/acsa_rewards_treasury"))return Response.json({issued_cents:0,checkout_enabled:false});
+  if(u.pathname.endsWith("/acsa_rewards_metrics"))return Response.json({issued_cents:0,checkout_enabled:false});
   throw Error("Unexpected call "+u.pathname);
 };
 await import("../edge/acsa-rewards-checkout/index.ts");
@@ -25,3 +26,5 @@ test("checkout disabled before creation or PayHub access",async()=>{calls=[];con
 test("flexible preview read only",async()=>{calls=[];const r=await handler(req({action:"flex_preview",course_id:"paramedico"}));assert.equal(r.status,200);assert.equal((await r.json()).checkout_enabled,false);assert.equal(calls.length,2)});
 test("claim requires affirmative confirmation",async()=>{calls=[];const r=await handler(req({action:"claim",code:fake,course_id:"paramedico",terms_version:"rewards-pilot-v1"}));assert.equal(r.status,400);assert.equal(calls.length,1)});
 test("treasury restricted to current admin",async()=>{admin=false;const r=await handler(req({action:"treasury"}));assert.equal(r.status,403);admin=true;const ok=await handler(req({action:"treasury"}));assert.equal(ok.status,200);assert.equal((await ok.json()).issued_cents,0)});
+
+test("progress cannot select a foreign user",async()=>{calls=[];const r=await handler(req({action:"progress",p_actor:fake}));assert.equal(r.status,200);assert.equal((await r.json()).actor,actor);assert.equal(calls[1].body.p_actor,actor)});
