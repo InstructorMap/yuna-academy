@@ -19,7 +19,7 @@ function inviteUI(){
  $("invite-enroll").onclick=()=>{try{sessionStorage.setItem(inviteKey,JSON.stringify(invite))}catch{}};
  $("accept-invite").hidden=!user;
  $("accept-invite").disabled=!snapshot?.attribution_enabled;
- $("invite-state").textContent=snapshot?.attribution_enabled?"Después de solicitar tu inscripción, podés registrar la recomendación voluntariamente. No garantiza descuentos.":"La recepción comercial de recomendaciones aún no está habilitada. Podés consultar el programa.";
+ $("invite-state").textContent=snapshot?.attribution_enabled?"Después de solicitar tu inscripción, podés registrar la recomendación voluntariamente. No garantiza descuentos.":"Por el momento no se pueden registrar nuevas recomendaciones. Podés consultar el programa.";
 }
 function hidePrivate(){user=null;snapshot=null;progress=null;catalog=[];charges=[];code=null;link="";requestKey=null;requestCharge=null;requestCredit=null;$("dashboard").hidden=true;$("treasury").hidden=true;$("refresh").hidden=true;$("link").value="";$("qr").replaceChildren();$("balance").textContent="—";$("pending").textContent="—";$("effective").textContent="—";$("attributed").textContent="—";$("flex-card").hidden=true;$("payment-details").hidden=true;$("no-payment").hidden=false;$("create-code").disabled=true;$("copy").disabled=true;$("share").disabled=true;$("pay").disabled=true;$("accept-invite").hidden=true;$("referral-state").textContent="";$("level-caption").textContent="Según referidos con pago acreditado y verificado.";$("next-level").textContent="";$("qr-label").textContent="QR disponible con tu enlace";for(const id of ["levels","goals","lots","charge","flex-plan","treasury-tiles","budget-list"])$(id).replaceChildren()}
 function paintLevels(){
@@ -31,8 +31,12 @@ function paintLevels(){
  $("level-caption").textContent="Nivel actual: "+name+". Según referidos con pago inicial verificado y período de retención cumplido.";
  $("next-level").textContent=next===null?"Alcanzaste el nivel Platinum.":(next-paid)+(next-paid===1?" referido efectivo para el próximo nivel.":" referidos efectivos para el próximo nivel.");
  $("goals").replaceChildren();
- for(const g of progress?.goals||[]){const row=el("div","","rw-goal"),text=el("div");text.append(el("b",g.label),el("small",Math.min(integer(g.progress),integer(g.threshold))+" de "+integer(g.threshold)+(g.basis==="attributed"?" invitaciones verificadas":" referidos efectivos")));row.append(el("span","","rw-art "+(g.basis==="attributed"?"chain":"target")),text,el("span",g.awarded?"Acreditado":g.enabled?(integer(g.progress)>=integer(g.threshold)?"En revisión":"Hasta "+formatAC(g.coin_cents)+" AC"):"Pendiente de habilitación","rw-goal-status"));$("goals").append(row)}
- if(!$("goals").children.length)$("goals").append(el("p","No hay objetivos disponibles para esta cuenta.","rw-small"));
+ for(const g of progress?.goals||[]){const row=el("div","","rw-goal"),text=el("div","","rw-goal-copy"),limit=integer(g.threshold),done=Math.min(integer(g.progress),limit);
+  const art=g.basis==="attributed"?"chain":limit===3?"silver":limit===5?"gold":limit===10?"platinum":"target";
+  text.append(el("b",g.label),el("small",done+" de "+limit+(g.basis==="attributed"?" invitaciones verificadas":" referidos efectivos")));
+  if(limit>0){const bar=el("progress");bar.max=limit;bar.value=done;bar.setAttribute("aria-label","Progreso de "+g.label);text.append(bar)}
+  text.append(el("span",g.awarded?"Acreditado":g.enabled?(done>=limit?"En revisión":"Hasta "+formatAC(g.coin_cents)+" AC"):"Próximamente","rw-goal-status"));row.append(el("span","","rw-art "+art),text);$("goals").append(row)}
+ if(!$("goals").children.length)$("goals").append(el("p","Todavía no tenés objetivos disponibles.","rw-small"));
 }
 function paintWallet(){
  $("balance").textContent=formatAC(snapshot.available_cents);$("pending").textContent=formatAC(snapshot.pending_cents);
@@ -65,7 +69,7 @@ async function loadCode(ticket){
  code=null;link="";$("link").value="";$("qr").replaceChildren();$("qr-label").textContent="QR disponible con tu enlace";
  $("create-code").disabled=true;$("copy").disabled=true;$("share").disabled=true;
  if(!progress?.can_share){$("referral-state").textContent="Disponible para alumnos activos o egresados, sin rol de personal o Partner.";return}
- $("referral-state").textContent=snapshot.attribution_enabled?"Programa de recomendaciones habilitado.":"Modo piloto: compartir no genera Coins hasta la activación comercial.";
+ $("referral-state").textContent=snapshot.attribution_enabled?"Programa de recomendaciones habilitado.":"Todavía no se acreditan Coins por recomendaciones.";
  const r=await db.from("acsa_referral_codes").select("code").eq("user_id",user.id).maybeSingle();if(ticket!==epoch)return;
  if(r.error){$("referral-state").textContent="No se pudo consultar tu enlace.";return}
  if(uuid(r.data?.code)){code=r.data.code;link=referralUrl(location.href,code,"paramedico");$("link").value=link;qrCode(link);$("copy").disabled=false;$("share").disabled=false}
@@ -77,7 +81,7 @@ function treasuryView(t){
  for(const b of t.budgets||[]){const row=el("div","","rw-budget");row.append(el("strong",String(b.month_start)),el("p","Presupuesto autorizado: "+formatARS(b.approved_cents)+" · Comprometido: "+formatARS(b.issued_cents)+" · Disponible: "+formatARS(Math.max(0,integer(b.approved_cents)-integer(b.issued_cents))),"rw-small"));$("budget-list").append(row)}
  if(!$("budget-list").children.length)$("budget-list").append(el("p","Sin presupuesto comercial autorizado.","rw-small"))
 }
-function flexView(f){if(!f||f.mode!=="flexible"||!Array.isArray(f.modules)||!f.modules.length)return;$("flex-card").hidden=false;const root=$("flex-plan");root.replaceChildren(el("p","Inscripción completa: "+formatARS(f.registration_cents)),el("p",f.modules.length+" módulos · "+formatARS(f.module_cents)+" por módulo"),el("p",f.checkout_enabled?"Modalidad disponible · consultá tu cuenta.":"Piloto cerrado: cobros deshabilitados."));const b=el("div","","rw-flex-blocks");for(const x of f.modules[0].blocks||[])b.append(el("span","Bloque "+x.sequence+" · "+formatARS(x.cents)));root.append(b)}
+function flexView(f){if(!f||f.mode!=="flexible"||!Array.isArray(f.modules)||!f.modules.length)return;$("flex-card").hidden=false;const root=$("flex-plan");root.replaceChildren(el("p","Inscripción completa: "+formatARS(f.registration_cents)),el("p",f.modules.length+" módulos · "+formatARS(f.module_cents)+" por módulo"),el("p",f.checkout_enabled?"Modalidad disponible · consultá tu cuenta.":"Inscripciones próximamente."));const b=el("div","","rw-flex-blocks");for(const x of f.modules[0].blocks||[])b.append(el("span","Bloque "+x.sequence+" · "+formatARS(x.cents)));root.append(b)}
 async function load(){
  const ticket=++epoch;
  hidePrivate();$("signin").hidden=true;status("Comprobando cuenta verificada…");inviteUI();
@@ -90,9 +94,9 @@ async function load(){
  $("dashboard").hidden=false;
  catalog=Array.isArray(c.value?.data)?c.value.data:[];
  if(t.status==="fulfilled")treasuryView(t.value);
- if(s.status!=="fulfilled"||p.status!=="fulfilled"){status("No se pudieron consultar todos los datos de Rewards. Comprobá tu perfil del campus o reintentá.",true);$("payment-details").hidden=true;$("no-payment").hidden=false;inviteUI();return}
+ if(s.status!=="fulfilled"||p.status!=="fulfilled"){status("No pudimos consultar todos tus beneficios. Volvé a intentarlo.",true);$("payment-details").hidden=true;$("no-payment").hidden=false;inviteUI();return}
  snapshot=s.value;progress=p.value;paintWallet();paintLevels();inviteUI();
- status(snapshot.checkout_enabled?"Tus beneficios muestran datos de tu cuenta.":"ACSA Rewards está en modo piloto. Emisión y canjes sujetos a habilitación comercial.");
+ status(snapshot.checkout_enabled?"Tus beneficios muestran datos de tu cuenta.":"Próximamente podrás ganar y usar tus Coins.");
  if(f.status==="fulfilled")flexView(f.value);
  await loadCode(ticket);
 }
@@ -105,3 +109,4 @@ $("share").onclick=()=>run(async()=>{if(!link)return;if(navigator.share){try{awa
 $("accept-invite").onclick=()=>run(async()=>{if(!invite||!snapshot?.attribution_enabled)return;if(!confirm("¿Registrar voluntariamente el código de recomendación? Requiere una inscripción pendiente y las condiciones de Rewards. No implica descuento garantizado."))return;await operation({action:"claim",code:invite.code,course_id:invite.course,terms_version:snapshot.terms_version,confirmation:"ACEPTO REGLAS REWARDS"});invite=null;try{sessionStorage.removeItem(inviteKey)}catch{}history.replaceState(null,"","./rewards.html");inviteUI();status("Recomendación registrada.")});
 db.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"||event==="TOKEN_REFRESHED"||event==="SIGNED_IN"){busy=false;setTimeout(load,0)}});
 await load();
+

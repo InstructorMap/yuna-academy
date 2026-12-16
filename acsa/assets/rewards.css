@@ -2,3 +2,59 @@
 @media(max-width:1100px){.rw-shell{grid-template-columns:185px minmax(0,1fr)}.rw-main{padding:24px 20px 65px}.rw-referral{grid-template-columns:1fr 1fr}.rw-qr{grid-column:1/-1;display:flex;gap:12px;align-items:center}.rw-qr svg{width:88px}.rw-nav nav a{padding:11px}.rw-wallet{padding:18px}}
 @media(max-width:760px){.rw-shell{display:flex;flex-direction:column}.rw-nav{position:relative;height:auto;padding:10px 12px;overflow:visible;gap:6px}.rw-brand{padding:4px 0 8px;border:0;max-width:170px}.rw-brand img{height:42px}.rw-nav nav{padding:0;display:flex;gap:6px;overflow:auto;white-space:nowrap}.rw-nav nav a{padding:7px 10px;font-size:13px}.rw-help{display:none}.rw-main{padding:18px 12px 75px}.rw-head{gap:10px;align-items:flex-start}.rw-head h1{font-size:31px}.rw-head p{font-size:15px}.rw-head-actions{flex-direction:column;gap:6px}.rw-head-actions .rw-outline{padding:6px 9px;font-size:12px;min-height:30px}.rw-summary,.rw-lower{grid-template-columns:1fr;gap:0}.rw-card{padding:16px;margin-bottom:12px}.rw-wallet{min-height:170px;margin-bottom:12px;padding:20px;gap:8px}.rw-wallet strong{font-size:37px}.rw-coin{width:112px}.rw-referral{grid-template-columns:1fr;gap:10px}.rw-ref-actions{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}.rw-qr{grid-column:auto}.rw-welcome{padding:20px 16px;gap:10px}.rw-welcome h2{font-size:26px}.rw-levels{gap:3px}.rw-tier strong{font-size:14px}.rw-status{font-size:13px}.rw-more img{height:160px}}
 @media(max-width:350px){.rw-wallet strong{font-size:28px}.rw-coin{width:80px}.rw-levels{grid-template-columns:repeat(2,minmax(0,1fr))}.rw-head-actions{min-width:75px}.rw-head h1{font-size:28px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+/* Approved premium Rewards identity; responsive, real account data stays untouched. */
+.acsa-rewards-view .rw-head h1{letter-spacing:-.035em}
+.acsa-rewards-view .rw-card{border-color:#e1ddd5;box-shadow:0 8px 24px #1422390c}
+.acsa-rewards-view .rw-section-title{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.acsa-rewards-view .rw-section-title h2{margin:0;min-width:0}
+.acsa-rewards-view .rw-section-title .rw-art{width:42px;flex:none;border-radius:50%}
+.acsa-rewards-view .rw-wallet{background:radial-gradient(ellipse at 80% 30%,#23486a,#102a47 36%,#071a30 80%);align-items:center;isolation:isolate}
+.acsa-rewards-view .rw-wallet:after{right:-15%;bottom:-60%;height:100%;width:98%;border:1px solid #d4ae5e99}
+.acsa-rewards-view .rw-wallet .rw-coin{border:0;border-radius:0;box-shadow:none;clip-path:ellipse(36.3% 37.3% at 50.5% 51.7%);transform:scale(1.28);margin-right:5px;position:relative;z-index:1}
+.acsa-rewards-view .rw-wallet-copy{flex:1}
+.acsa-rewards-view .rw-wallet-copy>p:first-child{color:#f3f5f8}
+.acsa-rewards-view .rw-levels{gap:9px}
+.acsa-rewards-view .rw-tier{background:linear-gradient(160deg,#fff,#f6f3ee);border:1px solid #ebe4d7;padding:10px 6px}
+.acsa-rewards-view .rw-tier.current{border-color:#c89f4c;background:#fff8e6}
+.acsa-rewards-view .rw-tier .rw-art{width:min(100%,96px);border-radius:50%}
+.acsa-rewards-view .rw-tier strong{white-space:normal;overflow-wrap:normal;word-break:normal}
+.acsa-rewards-view .rw-goals{gap:0}
+.acsa-rewards-view .rw-goal{grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:14px 0}
+.acsa-rewards-view .rw-goal .rw-art{width:56px;border-radius:50%}
+.acsa-rewards-view .rw-goal-copy{min-width:0}
+.acsa-rewards-view .rw-goal-copy b{line-height:1.32}
+.acsa-rewards-view .rw-goal-status{display:block;text-align:left;margin-top:5px}
+.acsa-rewards-view .rw-goal progress{width:100%;height:7px;display:block;border:0;border-radius:10px;appearance:none;overflow:hidden;margin-top:7px;accent-color:var(--gold)}
+.acsa-rewards-view .rw-flex-card{overflow:hidden}
+.acsa-rewards-view .rw-flex-cover{display:block;width:100%;max-height:220px;aspect-ratio:2.6;object-fit:cover;object-position:center 42%;border-radius:10px;margin:0 0 14px}
+.acsa-rewards-view .rw-flex-blocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 15px}
+.acsa-rewards-view .rw-flex-blocks span{font-size:13px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 5px;border:1px solid #e4d9bd}
+.acsa-rewards-view .rw-admin summary{cursor:pointer;color:#34445b;font-weight:700}
+.acsa-rewards-view .rw-referral .rw-inline{align-items:flex-start}
+.acsa-rewards-view .rw-referral .rw-inline>.rw-art{max-width:26%;width:78px;margin-top:2px}
+.acsa-rewards-view .rw-footer{padding-bottom:12px}
+@media(max-width:760px){
+ .acsa-rewards-view .rw-main{padding:17px 12px 90px}
+ .acsa-rewards-view .rw-head h1{font-size:clamp(25px,7.5vw,34px)}
+ .acsa-rewards-view .rw-nav nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));white-space:normal;gap:4px;overflow:visible}
+ .acsa-rewards-view .rw-nav nav a{text-align:center;font-size:12px;line-height:1.2;padding:9px 4px;min-width:0}
+ .acsa-rewards-view .rw-card{padding:16px}
+ .acsa-rewards-view .rw-wallet{min-height:158px;padding:19px;gap:8px}
+ .acsa-rewards-view .rw-wallet .rw-coin{width:126px;max-width:38%;margin-right:1px;transform:scale(1.29)}
+ .acsa-rewards-view .rw-wallet strong{font-size:39px}
+ .acsa-rewards-view .rw-wallet-pending{margin-top:12px;padding-top:8px}
+ .acsa-rewards-view .rw-levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .acsa-rewards-view .rw-tier{padding:8px 6px 10px}
+ .acsa-rewards-view .rw-tier .rw-art{width:75px}
+ .acsa-rewards-view .rw-tier strong{font-size:15px}
+ .acsa-rewards-view .rw-flex-blocks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .acsa-rewards-view .rw-referral .rw-inline>.rw-art{width:54px}
+ .acsa-rewards-view .rw-flex-cover{aspect-ratio:1.9;max-height:180px}
+ .acsa-rewards-view .acsa-iris-launch{padding:3px 9px 3px 3px;gap:4px;min-height:45px;right:10px;font-size:12px}
+ .acsa-rewards-view .acsa-iris-launch img{width:38px;height:38px}
+ .acsa-rewards-view .acsa-iris-launch>span{font-size:0}
+ .acsa-rewards-view .acsa-iris-launch>span:after{content:"IRIS";font-size:12px}
+}
+@media(max-width:355px){.acsa-rewards-view .rw-wallet strong{font-size:30px}.acsa-rewards-view .rw-wallet .rw-coin{width:92px}.acsa-rewards-view .rw-section-title .rw-art{width:34px}}

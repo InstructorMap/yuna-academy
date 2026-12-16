@@ -1,7 +1,7 @@
 import {followUp} from "./iris-followup.mjs?v=2";
 /* ACSA channel adapter for existing ASARI ARM IRIS. Shared core, voice and original approved visual pack. */
 import {db} from "./student-client.mjs?v=1";
-import {advisor} from "./iris-acsa-commercial.mjs?v=5";
+import {advisor} from "./iris-acsa-commercial.mjs?v=6";
 let commercialReply=advisor();
 const E=(tag,t="",cls="")=>{const n=document.createElement(tag);if(t)n.textContent=t;if(cls)n.className=cls;return n};
 const source="https://cdn.jsdelivr.net/gh/InstructorMap/Registros-whitelabel@3681df94522bfc0d2ee23215c9b0c4516bc3f35c/assets/iris/white-label/";
