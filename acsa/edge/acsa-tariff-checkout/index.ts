@@ -67,6 +67,6 @@ Deno.serve(async(req:Request)=>{
   return response({provider:"asari-payhub",orderId:b.orderId,classification:d.classification,amountCents:d.amountCents,refundedCents:d.refundedCents,eligibleForReview:d.eligibleForReview,verificationId:auditId,executable:false});
  }
  const d=await bridge({action:"diagnostic"});
- return response({provider:"asari-payhub",configured:d.configured===true,webhook:d.webhook===true,collectorConfigured:d.collectorConfigured===true,apiReachable:d.apiReachable===true,merchantIdentified:d.apiReachable===true,collectorMatches:d.collectorMatches===true,liveEnabled:d.checkoutReady===true,releaseApproved,checkoutReady:d.checkoutReady===true});
+ return response({provider:"asari-payhub",configured:d.configured===true,webhook:d.webhook===true,notificationMode:d.notificationMode,collectorConfigured:d.collectorConfigured===true,apiReachable:d.apiReachable===true,merchantIdentified:d.apiReachable===true,collectorMatches:d.collectorMatches===true,liveEnabled:d.checkoutReady===true,releaseApproved,checkoutReady:d.checkoutReady===true});
  }catch{return response({error:"payhub_diagnostic_unavailable"},503)}
 });
