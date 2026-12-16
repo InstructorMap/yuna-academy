@@ -39,15 +39,16 @@ Deno.serve(async(req:Request)=>{
  let u:any;try{u=await db("/auth/v1/user",bearer)}catch{return response({error:"auth_required"},401)}
  if(!uuid(u?.id)||!u.email_confirmed_at||u.is_anonymous)return response({error:"auth_required"},401);
  let b:any;try{b=await req.json()}catch{return response({error:"invalid_body"},400)}
- if(!["diagnostic","verify_payment","create_contract","checkout"].includes(b?.action))return response({error:"invalid_action"},400);
- if(b.action==="create_contract"||b.action==="checkout"){
+ if(!["diagnostic","verify_payment","create_contract","checkout","mixed_checkout"].includes(b?.action))return response({error:"invalid_action"},400);
+ if(b.action==="create_contract"||b.action==="checkout"||b.action==="mixed_checkout"){
   if(b.action==="create_contract"&&(!safeCourse(b.course_id)||!["monthly","full"].includes(b.mode)||b.confirmation!=="ACEPTO ARANCEL"))return response({error:"invalid_contract"},400);
   if(b.action==="checkout"&&(!uuid(b.charge_id)||b.confirmation!=="CONTINUAR A MERCADO PAGO"))return response({error:"invalid_charge"},400);
+  if(b.action==="mixed_checkout"&&(!uuid(b.charge_id)||!uuid(b.request_key)||!Number.isSafeInteger(b.credit_cents)||b.credit_cents<=0||b.confirmation!=="ACEPTO PAGO COMBINADO"))return response({error:"invalid_mixed_charge"},400);
   let o:any=null;
   try{
    const d=await bridge({action:"diagnostic"});if(d.checkoutReady!==true)return response({error:"payments_not_ready"},503);
    if(b.action==="create_contract"){const id=await rpc("acsa_tariff_create_contract",{p_user:u.id,p_course:b.course_id,p_mode:b.mode});if(!uuid(id))throw Error("contract");return response({contract_id:id})}
-   o=await rpc("acsa_tariff_begin_order",{p_user:u.id,p_charge:b.charge_id});
+   o=b.action==="mixed_checkout"?await rpc("acsa_mixed_checkout_start",{p_actor:u.id,p_charge:b.charge_id,p_credit:b.credit_cents,p_key:b.request_key}):await rpc("acsa_tariff_begin_order",{p_user:u.id,p_charge:b.charge_id});
    return response(await bindCheckout(o));
   }catch{if(o&&!o.reuse&&uuid(o.id))await serviceCall("/rest/v1/acsa_tariff_orders?id=eq."+o.id+"&status=eq.creating","PATCH",{status:"review"}).catch(()=>{});return response({error:"checkout_unavailable_or_review"},409)}
  }
