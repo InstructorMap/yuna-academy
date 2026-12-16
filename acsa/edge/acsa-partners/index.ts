@@ -32,7 +32,8 @@ Deno.serve(async req=>{
  case "wallet_quote":if(!["convert","payout","redeem"].includes(b.kind)||!Number.isSafeInteger(b.amount_cents)||b.amount_cents<=0||b.amount_cents>100000000000||(b.kind==="redeem"&&(typeof b.course!=="string"||!/^[a-z0-9-]{1,80}$/.test(b.course))))return out({error:"invalid_quote"},400);rpc="acsa_partner_wallet_quote";args.p_kind=b.kind;args.p_amount=b.amount_cents;args.p_course=b.kind==="redeem"?b.course:null;break;
  case "finance_overview":rpc="acsa_partner_finance_overview";break;
  case "reconciliation_preview":rpc="acsa_partner_reconciliation_preview";break;
- case "payout":case "convert":case "redeem":return out({error:"pilot_disabled"},409);
+ case "payout":case "convert":if(!Number.isSafeInteger(b.amount_cents)||b.amount_cents<=0||b.amount_cents>100000000000||typeof b.request_key!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(b.request_key)||b.confirmation!==(b.action==="convert"?"ACEPTO CONVERSION":"SOLICITO RETIRO"))return out({error:"invalid_request"},400);if(b.action==="convert"){try{await coinPolicy(auth,{action:"conversion_preview",amount_cents:b.amount_cents})}catch{return out({error:"payhub_policy_unavailable"},503)}}rpc="acsa_partner_wallet_request";args.p_kind=b.action;args.p_amount=b.amount_cents;args.p_key=b.request_key;break;
+ case "redeem":return out({error:"use_tariff_checkout"},409);
  case "register":if(b.accept!==true||b.terms!=="pilot-v1")return out({error:"terms"},400);rpc="acsa_partner_register";args.p_terms=b.terms;break;
  case "enroll":if(!code(b.code)||typeof b.course!=="string"||!/^[a-z0-9-]{1,80}$/.test(b.course)||!await verifyReferral(b.token,b.code))return out({error:"invalid_referral"},400);rpc="acsa_partner_enroll";args.p_code=b.code;args.p_course=b.course;break;
  case "admin_list":rpc="acsa_partner_admin_list";break;
@@ -46,7 +47,7 @@ Deno.serve(async req=>{
  // Compare the central conversion preview; never forward the service key or partner identity.
  if(b.action==="wallet_quote"&&b.kind==="convert"){
   try{const central=await coinPolicy(auth,{action:"conversion_preview",amount_cents:b.amount_cents});
-   if(data.executable!==false||data.amount_cents!==b.amount_cents||central.principalCents!==data.amount_cents||central.creditCents!==data.credit_ac_cents||central.bonusCents!==data.credit_ac_cents-data.amount_cents)return out({error:"payhub_policy_mismatch"},409);
+   if(typeof data.executable!=="boolean"||data.amount_cents!==b.amount_cents||central.principalCents!==data.amount_cents||central.creditCents!==data.credit_ac_cents||central.bonusCents!==data.credit_ac_cents-data.amount_cents)return out({error:"payhub_policy_mismatch"},409);
    return out({...data,payhub:{provider:central.provider,version:central.version,unit:central.unit,verified:true}});
   }catch{return out({error:"payhub_policy_unavailable"},503)}
  }
