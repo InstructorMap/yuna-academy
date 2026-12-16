@@ -7,3 +7,16 @@
 .acsa-iris-dialog .acsa-iris-body input{width:0;flex:1;font-size:16px}
 .acsa-iris-dialog :focus-visible,.acsa-iris-launch:focus-visible{outline:3px solid #ce9330;outline-offset:2px}
 @media(max-width:600px){.acsa-iris-launch{right:10px}.acsa-iris-visual img{width:74px;height:74px}.acsa-iris-visual{grid-template-columns:74px 1fr}body:has(.acsa-iris-launch){padding-bottom:80px}}
+
+.iris-acsa-team{background:white;border:1px solid #b6cadd;border-radius:10px;overflow-wrap:anywhere}
+.iris-acsa-team summary{padding:12px;color:#123b66;font-weight:700;cursor:pointer}
+.iris-acsa-team .thread{padding:0 12px 12px;font-size:14px;color:#173453}
+.iris-acsa-team .thread form,.iris-acsa-team fieldset{display:grid;min-width:0;gap:10px;padding:0;border:none;margin:0}
+.iris-acsa-team .thread [hidden]{display:none!important}
+.iris-acsa-team .thread input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0 5px 0 0;vertical-align:middle}
+.iris-acsa-team textarea{display:block;color:#173453;background:white;width:100%;box-sizing:border-box;border-radius:8px;padding:8px;font:16px system-ui}
+.iris-acsa-team [role=status]{font-weight:700;color:#155b54}
+.iris-acsa-team button[type=submit]{background:#12365a;color:white}
+.iris-acsa-team [data-delete]{color:#90352a}
+.iris-acsa-team [data-log]{max-height:180px;overflow:auto}
+.iris-acsa-team [data-log] p{background:#edf4fc;border-radius:8px;padding:8px;color:#142d47}
