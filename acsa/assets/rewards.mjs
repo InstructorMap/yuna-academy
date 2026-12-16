@@ -77,7 +77,7 @@ function treasuryView(t){
  for(const b of t.budgets||[]){const row=el("div","","rw-budget");row.append(el("strong",String(b.month_start)),el("p","Presupuesto autorizado: "+formatARS(b.approved_cents)+" · Comprometido: "+formatARS(b.issued_cents)+" · Disponible: "+formatARS(Math.max(0,integer(b.approved_cents)-integer(b.issued_cents))),"rw-small"));$("budget-list").append(row)}
  if(!$("budget-list").children.length)$("budget-list").append(el("p","Sin presupuesto comercial autorizado.","rw-small"))
 }
-function flexView(f){if(!f||f.mode!=="flexible"||!Array.isArray(f.modules)||!f.modules.length)return;$("flex-card").hidden=false;const root=$("flex-plan");root.replaceChildren(el("p",f.modules.length+" módulos · "+formatARS(f.module_cents)+" por módulo"));const b=el("div","","rw-flex-blocks");for(const x of f.modules[0].blocks||[])b.append(el("span","Bloque "+x.sequence+" · "+formatARS(x.cents)));root.append(b)}
+function flexView(f){if(!f||f.mode!=="flexible"||!Array.isArray(f.modules)||!f.modules.length)return;$("flex-card").hidden=false;const root=$("flex-plan");root.replaceChildren(el("p","Inscripción completa: "+formatARS(f.registration_cents)),el("p",f.modules.length+" módulos · "+formatARS(f.module_cents)+" por módulo"),el("p",f.checkout_enabled?"Modalidad disponible · consultá tu cuenta.":"Piloto cerrado: cobros deshabilitados."));const b=el("div","","rw-flex-blocks");for(const x of f.modules[0].blocks||[])b.append(el("span","Bloque "+x.sequence+" · "+formatARS(x.cents)));root.append(b)}
 async function load(){
  const ticket=++epoch;
  hidePrivate();$("signin").hidden=true;status("Comprobando cuenta verificada…");inviteUI();

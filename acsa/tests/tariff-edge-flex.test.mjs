@@ -1,0 +1,14 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+let handler, calls=[];let verified=true,open=false;
+const id='12345678-1234-1234-abcd-123456789abc';
+globalThis.Deno={env:{get:k=>k==='SUPABASE_URL'?'https://example.test':k==='SUPABASE_SERVICE_ROLE_KEY'?'test-service':''},serve:f=>{handler=f}};
+globalThis.fetch=async (url,options={})=>{const path=new URL(url).pathname;calls.push(path);if(path==='/auth/v1/user')return Response.json(verified?{id,email_confirmed_at:'2026-12-01',is_anonymous:false}:{id,is_anonymous:true});if(path.endsWith('/acsa_flex_public_plan'))return Response.json({checkout_enabled:open});if(path.endsWith('/acsa_payhub_bridge_mac'))return Response.json('a'.repeat(64));if(path.endsWith('/payhub-acsa-live'))return Response.json({checkoutReady:true});if(path.endsWith('/acsa_tariff_create_contract'))return Response.json(id);throw Error('unexpected '+path)};
+await import('../edge/acsa-tariff-checkout/index.ts');
+const offer={action:'create_contract',course_id:'paramedico',mode:'flexible',confirmation:'ACEPTO ARANCEL'};
+const invoke=body=>handler(new Request('https://example.test',{method:'POST',headers:{authorization:'Bearer student',origin:'https://acsaedu.com.ar','content-type':'application/json'},body:JSON.stringify(body)}));
+test('pilot closed: refuses before provider or contract write',async()=>{calls=[];open=false;const r=await invoke(offer);assert.equal(r.status,503);assert.equal((await r.json()).error,'flex_pilot_closed');assert.deepEqual(calls,['/auth/v1/user','/rest/v1/rpc/acsa_flex_public_plan']);});
+test('flex only for Paramédico',async()=>{calls=[];const r=await invoke({...offer,course_id:'rcp'});assert.equal(r.status,400);assert.deepEqual(calls,['/auth/v1/user']);});
+test('requires explicit acceptance',async()=>{const r=await invoke({...offer,confirmation:'NO'});assert.equal(r.status,400)});
+test('rejects anonymous user',async()=>{verified=false;const r=await invoke(offer);assert.equal(r.status,401);verified=true;});
+test('monthly checkout creation remains unchanged (mock)',async()=>{calls=[];const r=await invoke({...offer,mode:'monthly'});assert.equal(r.status,200);assert.equal((await r.json()).contract_id,id);assert.ok(!calls.some(x=>x.endsWith('acsa_flex_public_plan')));});
+test('open gate proceeds via existing PayHub contract route (mock)',async()=>{open=true;calls=[];const r=await invoke(offer);assert.equal(r.status,200);assert.equal((await r.json()).contract_id,id);assert.ok(calls.some(x=>x.endsWith('acsa_flex_public_plan')));assert.ok(calls.some(x=>x.endsWith('acsa_tariff_create_contract')));});
