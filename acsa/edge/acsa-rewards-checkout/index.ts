@@ -59,6 +59,7 @@ Deno.serve(async (req: Request) => {
   try {
     switch(b?.action) {
       case "snapshot": return answer(await rpc("acsa_rewards_snapshot",{p_actor:user.id}));
+      case "progress": return answer(await rpc("acsa_rewards_progress",{p_actor:user.id}));
       case "flex_preview":
         if (!course(b.course_id)) return answer({error:"invalid_course"},400);
         return answer(await rpc("acsa_rewards_flex_preview",{p_course:b.course_id}));
@@ -68,7 +69,7 @@ Deno.serve(async (req: Request) => {
       case "treasury": {
         const admins=await db("/rest/v1/acsa_admins?select=user_id&user_id=eq."+user.id);
         if (!Array.isArray(admins)||admins.length!==1) return answer({error:"forbidden"},403);
-        return answer(await rpc("acsa_rewards_treasury",{}));
+        return answer(await rpc("acsa_rewards_metrics",{}));
       }
       case "checkout": {
         if (!uuid(b.charge_id)||!uuid(b.request_key)||!Number.isSafeInteger(b.credit_cents)||b.credit_cents<=0||b.confirmation!=="ACEPTO PAGO CON REWARDS") return answer({error:"invalid_checkout"},400);
