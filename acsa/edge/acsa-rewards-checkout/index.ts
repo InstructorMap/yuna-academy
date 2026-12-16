@@ -66,10 +66,25 @@ Deno.serve(async (req: Request) => {
       case "claim":
         if (!uuid(b.code) || !course(b.course_id) || typeof b.terms_version!=="string" || b.confirmation!=="ACEPTO REGLAS REWARDS") return answer({error:"invalid_claim"},400);
         return answer({status:await rpc("acsa_rewards_claim",{p_actor:user.id,p_code:b.code,p_course:b.course_id,p_terms:b.terms_version})});
-      case "treasury": {
+      case "treasury":
+      case "ops_status":
+      case "budget_approve":
+      case "goal_grant":
+      case "ops_auto": {
         const admins=await db("/rest/v1/acsa_admins?select=user_id&user_id=eq."+user.id);
         if (!Array.isArray(admins)||admins.length!==1) return answer({error:"forbidden"},403);
-        return answer(await rpc("acsa_rewards_metrics",{}));
+        if (b.action==="treasury") return answer(await rpc("acsa_rewards_metrics",{}));
+        if (b.action==="ops_status") return answer(await rpc("acsa_rewards_ops_status",{}));
+        if (b.action==="budget_approve") {
+          if (!Number.isSafeInteger(b.net_cents)||b.net_cents<0||!Number.isSafeInteger(b.budget_cents)||b.budget_cents<0||typeof b.note!=="string"||b.note.trim().length<1||b.note.length>500||b.confirmation!=="AUTORIZO PRESUPUESTO REWARDS") return answer({error:"invalid_budget"},400);
+          return answer(await rpc("acsa_rewards_approve_budget",{p_actor:user.id,p_net:b.net_cents,p_approved:b.budget_cents,p_note:b.note}));
+        }
+        if (b.action==="goal_grant") {
+          if (!uuid(b.student_id)||typeof b.goal!=="string"||!["first-qualified","three-referred","five-referred","ten-referred"].includes(b.goal)||b.confirmation!=="AUTORIZO RECOMPENSA") return answer({error:"invalid_goal"},400);
+          return answer({status:await rpc("acsa_rewards_grant_goal",{p_admin:user.id,p_actor:b.student_id,p_goal:b.goal})});
+        }
+        if (typeof b.enabled!=="boolean"||b.confirmation!=="CONFIRMO AUTOMATIZACION REWARDS") return answer({error:"invalid_control"},400);
+        return answer(await rpc("acsa_rewards_ops_set_auto",{p_actor:user.id,p_enabled:b.enabled}));
       }
       case "checkout": {
         if (!uuid(b.charge_id)||!uuid(b.request_key)||!Number.isSafeInteger(b.credit_cents)||b.credit_cents<=0||b.confirmation!=="ACEPTO PAGO CON REWARDS") return answer({error:"invalid_checkout"},400);

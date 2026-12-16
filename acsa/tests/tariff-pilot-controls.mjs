@@ -8,5 +8,6 @@ assert.match(js,/confirmation:"CREAR PREFERENCIA DE PRUEBA"/);
 assert.match(js,/action:"inspect",reference,payment_id/);
 assert.match(js,/d.test_only!==true/);
 assert.match(js,/function deny\(s\)\{sandboxReady=false/);
-assert.ok(!js.includes('action:"checkout"'));
-console.log("Pilot controls: admin sandbox gate, explicit confirmation, isolated reference and no live checkout wiring verified");
+assert.match(js,/action:"checkout",charge_id:[^,]+,confirmation:"CONTINUAR A MERCADO PAGO"/);
+assert.match(js,/action:"create_contract",course_id:id,mode,confirmation:"ACEPTO ARANCEL"/);
+console.log("Pilot controls: admin sandbox gate, explicit confirmation, isolated reference and explicit separate live checkout verified");

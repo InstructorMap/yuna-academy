@@ -13,6 +13,10 @@ globalThis.fetch=async (url,options={})=>{
   if(u.pathname.endsWith("/acsa_rewards_progress"))return Response.json({paid:0,attributed:0,level:"member",actor:body.p_actor});
   if(u.pathname.endsWith("/acsa_rewards_flex_preview"))return Response.json({checkout_enabled:false,mode:"flexible"});
   if(u.pathname.endsWith("/acsa_admins"))return Response.json(admin?[{user_id:actor}]:[]);
+  if(u.pathname.endsWith("/acsa_rewards_ops_status"))return Response.json({scheduled:true,last_run:null});
+  if(u.pathname.endsWith("/acsa_rewards_approve_budget"))return Response.json({approved_cents:body.p_approved,actor:body.p_actor});
+  if(u.pathname.endsWith("/acsa_rewards_ops_set_auto"))return Response.json({automatic_goals:body.p_enabled,actor:body.p_actor});
+  if(u.pathname.endsWith("/acsa_rewards_grant_goal"))return Response.json("available");
   if(u.pathname.endsWith("/acsa_rewards_metrics"))return Response.json({issued_cents:0,checkout_enabled:false});
   throw Error("Unexpected call "+u.pathname);
 };
@@ -28,3 +32,7 @@ test("claim requires affirmative confirmation",async()=>{calls=[];const r=await 
 test("treasury restricted to current admin",async()=>{admin=false;const r=await handler(req({action:"treasury"}));assert.equal(r.status,403);admin=true;const ok=await handler(req({action:"treasury"}));assert.equal(ok.status,200);assert.equal((await ok.json()).issued_cents,0)});
 
 test("progress cannot select a foreign user",async()=>{calls=[];const r=await handler(req({action:"progress",p_actor:fake}));assert.equal(r.status,200);assert.equal((await r.json()).actor,actor);assert.equal(calls[1].body.p_actor,actor)});
+
+test("operations are admin-only and budget requires explicit authorization",async()=>{admin=false;calls=[];assert.equal((await handler(req({action:"ops_status"}))).status,403);assert.equal(calls.length,2);admin=true;const r=await handler(req({action:"budget_approve",net_cents:10000,budget_cents:500,note:"fixture"}));assert.equal(r.status,400);assert.equal((await handler(req({action:"ops_status"}))).status,200);});
+test("budget binds verified admin and ignores forged actor",async()=>{admin=true;calls=[];const r=await handler(req({action:"budget_approve",net_cents:10000,budget_cents:500,note:"fixture",p_actor:fake,confirmation:"AUTORIZO PRESUPUESTO REWARDS"}));assert.equal(r.status,200);assert.equal((await r.json()).actor,actor);assert.equal(calls.at(-1).body.p_actor,actor);});
+test("goal and auto require explicit confirmation",async()=>{admin=true;assert.equal((await handler(req({action:"goal_grant",student_id:fake,goal:"three-referred"}))).status,400);assert.equal((await handler(req({action:"ops_auto",enabled:true}))).status,400);const r=await handler(req({action:"ops_auto",enabled:false,p_actor:fake,confirmation:"CONFIRMO AUTOMATIZACION REWARDS"}));assert.equal(r.status,200);assert.equal((await r.json()).actor,actor);});

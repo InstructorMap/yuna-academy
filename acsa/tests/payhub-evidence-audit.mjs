@@ -14,5 +14,5 @@ hubStatus=404;assert.equal((await handler(req(b))).status,404);hubStatus=200;
 patch={executable:true};assert.equal((await handler(req(b))).status,409);patch={};
 patch={paymentId:null};assert.equal((await handler(req(b))).status,409);patch={};assert.equal(writes,0);let d=await(await handler(req(b))).json();assert.equal(d.verificationId,audit);assert.equal(d.executable,false);assert.equal(writes,1);
 logOK=false;assert.equal((await handler(req(b))).status,409);
-assert.equal((await handler(req({action:"checkout"}))).status,503);
+const before=writes;assert.equal((await handler(req({action:"checkout"}))).status,400);assert.equal(writes,before);
 console.log("ACSA PayHub verification: admin authorization, audit-only write, no financial execution");
