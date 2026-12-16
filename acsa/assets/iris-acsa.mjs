@@ -1,7 +1,7 @@
 import {followUp} from "./iris-followup.mjs?v=2";
 /* ACSA channel adapter for existing ASARI ARM IRIS. Shared core, voice and original approved visual pack. */
 import {db} from "./student-client.mjs?v=1";
-import {advisor} from "./iris-acsa-commercial.mjs?v=3";
+import {advisor} from "./iris-acsa-commercial.mjs?v=4";
 let commercialReply=advisor();
 const E=(tag,t="",cls="")=>{const n=document.createElement(tag);if(t)n.textContent=t;if(cls)n.className=cls;return n};
 const source="https://cdn.jsdelivr.net/gh/InstructorMap/Registros-whitelabel@3681df94522bfc0d2ee23215c9b0c4516bc3f35c/assets/iris/white-label/";
@@ -17,7 +17,7 @@ const talk=E("button","Hablar"),msg=E("p","","acsa-iris-note");talk.type="button
 body.append(visual,reply,options,form,talk,msg,E("p","Orientación general. No ingreses datos personales, claves ni información de pacientes. Solo se comparte lo que envíes en la sección del equipo. Si usás voz, tu navegador puede procesar el audio en línea.","acsa-iris-note"));dlg.append(header,body);document.body.append(launch,dlg);
 const updateTeam=followUp({body,dlg,stop:()=>voice?.stop()});
 function state(s){avatar.src=image(s)}
-const targets={"catalog-route":"./programas.html","campus-route":"./alumno.html","payments-route":"./pagos.html","tariffs-route":"./aranceles.html","gda-route":"./gda-legajo.html","gda-verify-route":"./gda-verificar.html","verify-route":"./verificar-certificado.html","contact-route":"#institucional"};
+const targets={"rewards-route":"./rewards.html","catalog-route":"./programas.html","campus-route":"./alumno.html","payments-route":"./pagos.html","tariffs-route":"./aranceles.html","gda-route":"./gda-legajo.html","gda-verify-route":"./gda-verificar.html","verify-route":"./verificar-certificado.html","contact-route":"#institucional"};
 function render(result,spoken=false){updateTeam(result);const c=result.course;
  const id=c?encodeURIComponent(c.id):"";
  targets["tariffs-route"]="./aranceles.html"+(id?"?course="+id:"");
