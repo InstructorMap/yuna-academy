@@ -13,7 +13,8 @@ export function advisor(){
  return (result,query="",knowledge={})=>{
  const q=norm(query),rows=knowledge.courses||[],intent=result.intent;
  if(intent==="private-input"||/\d{6,}|@/.test(query))return {intent:"private-input",text:"Por seguridad, no ingreses datos personales, contraseñas ni información de pacientes. Podés preguntar por el nombre de un curso.",choices:[["home","Volver al inicio"]]};
- if(["home","farewell"].includes(intent)&&!q.match(/curso|cuota|precio|whatsapp/)){course=null;return intent==="home"?{...result,choices:[...result.choices,["whatsapp","Hablar con ACSA por WhatsApp"]]}:result}
+ if(/rewards|\bcoins?\b|embajador|recomend|referid/.test(q))return {intent:"rewards",text:"Con ACSA Rewards vas a poder consultar tu monedero y objetivos. Está en piloto cerrado: aún no se emiten ni canjean Coins. Cuando el programa esté habilitado, el canje estará sujeto a saldo, obligaciones elegibles y un máximo del 20 %, sin acumular descuentos. Compartir no garantiza un premio. Consultá tu panel para verificar el estado.",choices:[["rewards-route","Abrir ACSA Rewards"],["tariffs-route","Ver aranceles"],["home","Volver al inicio"]]};
+ if(["home","farewell"].includes(intent)&&!q.match(/curso|cuota|precio|whatsapp/)){course=null;return intent==="home"?{...result,choices:[...result.choices,["rewards-route","ACSA Rewards"],["whatsapp","Hablar con ACSA por WhatsApp"]]}:result}
  const found=match(q,rows);
  if(found)course=found;
  if((/que cursos|ver cursos|otro curso|cambiar curso/.test(q))&&!found)course=null;
