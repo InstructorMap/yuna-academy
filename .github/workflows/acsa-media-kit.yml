@@ -1,0 +1,67 @@
+name: ACSA Media Kit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/acsa-media-kit.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow cairosvg
+      - name: Build promotional frames
+        run: |
+          python - <<'PY'
+          from PIL import Image, ImageOps, ImageDraw, ImageFont
+          from pathlib import Path
+          import cairosvg, io, shutil
+          a=Path('acsa/assets')
+          out=Path('ACSA_MEDIA_KIT')
+          refs=out/'originales'; frames=out/'fotogramas'
+          refs.mkdir(parents=True,exist_ok=True); frames.mkdir(exist_ok=True)
+          logo=a/'gda-logo.svg'
+          brand=Image.open(io.BytesIO(cairosvg.svg2png(url=str(logo),output_width=600,output_height=600))).convert('RGBA')
+          brand.save(refs/'logo.png')
+          scenes=[
+            ('hero.webp','No solo estudies emergencias.','Entrená para enfrentarlas.'),
+            ('paramedico.webp','Paramédico Profesional','Formación prehospitalaria'),
+            ('apollo-invitacion.gif','Conocé a Apollo','Tutor virtual'),
+            ('apollo-sophia-equipo.gif','Apollo y Sophia','Aprendé con tus mentores'),
+            ('trauma.webp','Entrená tu criterio clínico','Cada decisión cuenta'),
+            ('rcp.webp','Preparación para actuar','Conocimiento y vocación'),
+            ('soporte.webp','Formación en salud','Academia de Ciencias de la Salud'),
+            (None,'Inscripciones abiertas','acsaedu.com.ar')]
+          font='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          for i,(name,title,sub) in enumerate(scenes,1):
+            canvas=Image.new('RGB',(1080,1920),'#092b50')
+            d=ImageDraw.Draw(canvas)
+            if name:
+              src=a/name
+              im=Image.open(src).convert('RGB')
+              im.save(refs/(src.stem+'.png'))
+              pic=ImageOps.contain(im,(1000,1050))
+              canvas.paste(pic,((1080-pic.width)//2,240+(1050-pic.height)//2))
+            mark=ImageOps.contain(brand,(220,220) if name else (650,650))
+            canvas.paste(mark,((1080-mark.width)//2,30 if name else 300),mark)
+            d.rectangle((80,1350,1000,1356),fill='#c5a059')
+            for txt,y,size,col in [(title,1410,58,'white'),(sub,1580,42,'#e8c77d'),('ACSA  |  acsaedu.com.ar',1790,32,'white')]:
+              f=ImageFont.truetype(font,size)
+              while d.textlength(txt,font=f)>960:
+                size-=2; f=ImageFont.truetype(font,size)
+              d.text((540,y),txt,font=f,fill=col,anchor='mt')
+            canvas.save(frames/f'{i:02d}.png')
+          prompts=out/'prompts';prompts.mkdir(exist_ok=True)
+          pairs=[('01-02','Cinematic slow push in; transition to professional education. Narration: No solo estudies emergencias. Entrená para enfrentarlas.'),('03-04','Preserve the exact mentor faces and uniforms. Subtle natural movement. Narration: Conocé a Apollo y Sophia, tus tutores virtuales.'),('05-06','Subtle camera movement, preserve original training imagery. Narration: Entrená tu criterio clínico. Cada decisión cuenta.'),('07-08','Elegant transition to the exact official logo. Narration: ACSA, Academia de Ciencias de la Salud. Inscripciones abiertas.')]
+          common='Vertical 9:16. Preserve reference identity, logo and text. No invented interface, accreditation or clinical actions. Natural Argentine Spanish voice if supported. '
+          for n,t in pairs: (prompts/(n+'.txt')).write_text(common+t,encoding='utf-8')
+          (prompts/'maestro.txt').write_text(common+' '.join(t for n,t in pairs),encoding='utf-8')
+          (out/'LEEME.txt').write_text('Kling: subir los fotogramas 01 y 02 como primer y ultimo marco del clip 1; repetir 03-04, 05-06 y 07-08. Usar prompt correspondiente. Las portadas son recursos existentes, no capturas verificadas de la APK ni del simulador. Revisar logo, derechos de imagen y calidad antes de publicar.',encoding='utf-8')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ACSA_MEDIA_KIT
+          path: ACSA_MEDIA_KIT/
+          if-no-files-found: error
