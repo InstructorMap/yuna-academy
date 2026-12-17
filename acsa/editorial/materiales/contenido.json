@@ -1,80 +1,502 @@
 {
-  "version":"0.1.0","estado":"Piloto editorial · revisión académica pendiente",
-  "titulo":"Manual integral de atención prehospitalaria",
-  "capitulo":"Razonamiento clínico y evaluación inicial",
-  "fuentes":[
-    {"id":"OMS","autor":"OMS, CICR e IFEM","titulo":"Atención básica de emergencia: abordaje de lesionados y enfermos agudos","url":"https://www.who.int/es/publications/i/item/9789241513081","nota":"Manual y recursos de evaluación sistemática; consulta 17/12/2026."},
-    {"id":"AHRQ","autor":"Agency for Healthcare Research and Quality","titulo":"TeamSTEPPS: herramientas de comunicación","url":"https://www.ahrq.gov/teamstepps-program/resources/modules/index.html","nota":"Comunicación estructurada y trabajo en equipo."},
-    {"id":"AHRQ_CHECK","autor":"Agency for Healthcare Research and Quality","titulo":"Check-Back (Repeat-Back)","url":"https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html","nota":"Confirmación de mensajes en circuito cerrado."}
+  "version": "0.1.0",
+  "estado": "Piloto editorial · revisión académica pendiente",
+  "titulo": "Manual integral de atención prehospitalaria",
+  "capitulo": "Razonamiento clínico y evaluación inicial",
+  "fuentes": [
+    {
+      "id": "OMS",
+      "autor": "OMS, CICR e IFEM",
+      "titulo": "Atención básica de emergencia: abordaje de lesionados y enfermos agudos",
+      "url": "https://www.who.int/es/publications/i/item/9789241513081",
+      "nota": "Manual y recursos de evaluación sistemática; consulta 17/12/2026."
+    },
+    {
+      "id": "AHRQ",
+      "autor": "Agency for Healthcare Research and Quality",
+      "titulo": "TeamSTEPPS: herramientas de comunicación",
+      "url": "https://www.ahrq.gov/teamstepps-program/resources/modules/index.html",
+      "nota": "Comunicación estructurada y trabajo en equipo."
+    },
+    {
+      "id": "AHRQ_CHECK",
+      "autor": "Agency for Healthcare Research and Quality",
+      "titulo": "Check-Back (Repeat-Back)",
+      "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/checkback.html",
+      "nota": "Confirmación de mensajes en circuito cerrado."
+    }
   ],
-  "indice":[["1","Fundamentos, seguridad de escena y comunicación"],["2","Anatomía, fisiología y fisiopatología aplicadas"],["3","Evaluación inicial, signos vitales y razonamiento clínico"],["4","Vía aérea, ventilación y oxigenación"],["5","Cardiología, ECG y reanimación"],["6","Trauma y control de hemorragias"],["7","Shock, perfusión y emergencias circulatorias"],["8","Emergencias respiratorias, neurológicas y metabólicas"],["9","Urgencias clínicas, toxicología y ambiente"],["10","Obstetricia y atención neonatal"],["11","Pediatría, geriatría y poblaciones especiales"],["12","Farmacología, seguridad y cálculos"],["13","Operaciones, incidentes múltiples y comunicación"],["14","Simulación, práctica supervisada y evaluación"]],
-  "secciones":[
-    {"titulo":"La escena también es parte del paciente","sub":"01 · Seguridad y contexto","img":"escena-segura.webp","fuente":"OMS","parrafos":[
-      "Antes de concentrarnos en una lesión o un síntoma, necesitamos entender dónde estamos, qué está ocurriendo y con qué recursos contamos. En la atención prehospitalaria, una escena que cambia puede comprometer tanto al paciente como al equipo. La evaluación inicial incluye reconocer peligros, mantener la seguridad y comunicar las necesidades de apoyo.",
-      "Separá lo que observás de lo que suponés: un testigo afirma que hubo una caída, pero eso no confirma por qué ocurrió. Una escena que parece tranquila tampoco descarta riesgos. La valoración se adapta al contexto, a los protocolos locales y a las competencias profesionales.",
-      "El equipo necesita una imagen compartida: quién coordina, quién obtiene información, quién registra y quién solicita apoyo. La coordinación se revisa a medida que llegan nuevos datos. La seguridad no es una casilla que se marca una vez: hay que sostenerla durante toda la intervención."
-    ],"tutor":"Apollo","pregunta":"¿Qué información de la escena podría cambiar tu prioridad antes incluso de acercarte al paciente?","practica":"En un escenario simulado, enumerá tres peligros posibles, qué información falta y qué recursos comunicarías. Justificá cada elección."},
-    {"titulo":"De los datos a una hipótesis","sub":"02 · Pensamiento clínico","img":"entrevista-paciente.webp","fuente":"OMS","parrafos":[
-      "Un dato no tiene el mismo significado en todos los pacientes. Una respuesta verbal puede variar por dolor, ansiedad, idioma, discapacidad o enfermedad. La tarea inicial es observar, escuchar, formular hipótesis de trabajo y verificar si la información las sostiene.",
-      "Diferenciá tres niveles: observación (lo que efectivamente percibís), interpretación (lo que puede significar) y decisión (lo que corresponde hacer dentro de tu función). Cuando no disponés de evidencia suficiente, registrá la incertidumbre. Evitá transformar una explicación probable en un diagnóstico definitivo.",
-      "La información nueva puede contradecir tu primera impresión. Preguntate qué explicación alternativa permanece abierta y qué hallazgo puede hacerte cambiar de prioridad. Una conclusión provisional debe mantenerse revisable, especialmente si cambia el estado del paciente."
-    ],"tutor":"Sophia","pregunta":"¿Qué observación te permitiría distinguir un dato confirmado de una interpretación?","practica":"Escribí un hecho observado, dos hipótesis compatibles y un dato que necesitarías obtener. Compará tus respuestas con las de un compañero."},
-    {"titulo":"Evaluar en un orden reproducible","sub":"03 · Evaluación sistemática","img":"briefing.webp","fuente":"OMS","parrafos":[
-      "La valoración primaria sistemática ABCDE (vía aérea, respiración, circulación, estado neurológico y exposición) permite organizar prioridades. No equivale a un diagnóstico ni sustituye la capacitación para reconocer y resolver amenazas vitales. En escenarios de trauma, el esquema puede adaptarse al protocolo del servicio, incluida la priorización de hemorragias críticas.",
-      "Recorrer el esquema no significa completar un interrogatorio antes de atender una amenaza evidente. El orden organiza la atención a los problemas prioritarios, y cada problema detectado exige respuesta acorde al entrenamiento, los recursos y la regulación asistencial disponible.",
-      "La valoración secundaria amplía la historia y los hallazgos cuando la situación lo permite. La reevaluación vuelve a conectar la información con las decisiones: documentar cambios, intervenciones realizadas y la respuesta observada permite comunicar al equipo qué necesita revisión."
-    ],"tutor":"Apollo","pregunta":"¿Por qué el ABCDE ordena prioridades, pero no te autoriza a dar por resuelto un problema?","practica":"Con un compañero, describí el propósito de cada letra y qué datos faltan para decidir. No practiques maniobras fuera del entorno supervisado."},
-    {"titulo":"Fisiología: interpretar, no adivinar","sub":"04 · Fundamentos y perfusión","img":"anatomia-corazon.webp","fuente":"OMS","parrafos":[
-      "La respiración, la circulación y el sistema nervioso se relacionan: los tejidos dependen del aporte de oxígeno y nutrientes, y los cambios sistémicos pueden reflejarse en distintas manifestaciones. La evaluación clínica busca comprender el contexto y establecer qué observaciones requieren atención prioritaria.",
-      "Un valor numérico aislado no describe por sí solo el estado del paciente. Es necesario considerar cómo se obtuvo, su tendencia, la apariencia general y el conjunto de hallazgos. Las condiciones de medición, el entorno y las características del paciente pueden afectar la interpretación.",
-      "Para estudiar, conectá cada hallazgo con una pregunta fisiológica: ¿qué proceso podría explicar este dato?, ¿qué mecanismo alternativo es posible?, ¿qué otra observación ayudaría a distinguirlos? El objetivo no es acertar por intuición, sino construir una explicación que pueda revisarse."
-    ],"tutor":"Sophia","pregunta":"Si un valor parece tranquilizador pero la evolución te preocupa, ¿qué información conviene revisar?","practica":"Representá en un esquema la relación entre ventilación, circulación y suministro de oxígeno a los tejidos. Explicalo con tus palabras."},
-    {"titulo":"Historia y registro: información útil","sub":"05 · SAMPLE y escucha","img":"entrevista-paciente.webp","fuente":"OMS","parrafos":[
-      "SAMPLE es un recordatorio de categorías para obtener información pertinente: signos y síntomas, alergias, medicación, antecedentes relevantes, última ingesta y eventos asociados. La entrevista se ajusta a la situación; no se debe demorar una atención prioritaria para completar todas las preguntas.",
-      "Preguntá de forma clara y respetuosa. Cuando una persona no puede aportar información, registrá quién la proporcionó y qué aspectos no se conocen. Evitá documentar como negativo algo que todavía no se investigó: 'sin datos disponibles' no tiene el mismo significado que 'niega'.",
-      "La historia gana valor cuando se vincula con el momento de los hallazgos y las decisiones del equipo. Usá el registro autorizado para preservar confidencialidad; las prácticas académicas deben emplear casos ficticios o correctamente desidentificados."
-    ],"tutor":"Apollo","pregunta":"¿Cómo registrarías una alergia desconocida para que el receptor no la interprete como ausencia de alergias?","practica":"Ensayá una historia SAMPLE de un caso simulado, identificando quién aporta cada dato y cuáles permanecen sin confirmar."},
-    {"titulo":"Comunicar para que el equipo comprenda","sub":"06 · Circuito cerrado","img":"transferencia.webp","fuente":"AHRQ_CHECK","parrafos":[
-      "Comunicar no es solo emitir un mensaje. En la comunicación de circuito cerrado, una persona transmite una indicación o hallazgo, otra confirma lo que entendió y la primera verifica que la información se recibió correctamente. Esta práctica ayuda a detectar malentendidos.",
-      "En una transferencia, una estructura como SBAR (situación, antecedentes, evaluación y recomendación) ayuda a ordenar el intercambio. Utilizá el esquema institucional vigente y dejá lugar a preguntas, confirmación de información y aceptación explícita del traspaso.",
-      "La claridad incluye nombrar datos faltantes o cambios clínicos sin exagerarlos. Identificá los mensajes que requieren respuesta del receptor. En una simulación, podés practicar la entrega en voz alta sin registrar ni divulgar datos personales reales."
-    ],"tutor":"Sophia","pregunta":"¿Qué diferencias hay entre dar una orden y comprobar que fue entendida?","practica":"Realizá un intercambio ficticio de tres turnos: mensaje, repetición del receptor y confirmación del emisor."},
-    {"titulo":"Reevaluar, registrar y aprender","sub":"07 · Continuidad y reflexión","img":"tutores-dialogo.webp","fuente":"AHRQ","parrafos":[
-      "Un plan de atención necesita observaciones sucesivas. Comparar hallazgos en el tiempo, verificar la calidad de las mediciones y registrar las acciones permiten reconocer cambios que una imagen inicial no refleja. La frecuencia y el contenido de las reevaluaciones dependen del estado del paciente y del protocolo asistencial.",
-      "En la discusión posterior a un escenario simulado, revisá las decisiones sin confundir resultado con calidad del razonamiento. Una decisión puede haber sido razonable con los datos iniciales y necesitar modificación cuando aparece información nueva.",
-      "La conversación de aprendizaje debe incluir qué funcionó, qué información faltó, qué comunicación se podría mejorar y cómo practicarlo de manera segura. Cada observación tiene que convertirse en una acción formativa concreta, respetando la confidencialidad."
-    ],"tutor":"Apollo","pregunta":"¿Qué cambio observado te obligaría a reconsiderar tu hipótesis y comunicarlo al equipo?","practica":"Redactá una nota de aprendizaje posterior a una simulación: una fortaleza, una incertidumbre y una acción de mejora."}
+  "indice": [
+    [
+      "1",
+      "Fundamentos, seguridad de escena y comunicación"
+    ],
+    [
+      "2",
+      "Anatomía, fisiología y fisiopatología aplicadas"
+    ],
+    [
+      "3",
+      "Evaluación inicial, signos vitales y razonamiento clínico"
+    ],
+    [
+      "4",
+      "Vía aérea, ventilación y oxigenación"
+    ],
+    [
+      "5",
+      "Cardiología, ECG y reanimación"
+    ],
+    [
+      "6",
+      "Trauma y control de hemorragias"
+    ],
+    [
+      "7",
+      "Shock, perfusión y emergencias circulatorias"
+    ],
+    [
+      "8",
+      "Emergencias respiratorias, neurológicas y metabólicas"
+    ],
+    [
+      "9",
+      "Urgencias clínicas, toxicología y ambiente"
+    ],
+    [
+      "10",
+      "Obstetricia y atención neonatal"
+    ],
+    [
+      "11",
+      "Pediatría, geriatría y poblaciones especiales"
+    ],
+    [
+      "12",
+      "Farmacología, seguridad y cálculos"
+    ],
+    [
+      "13",
+      "Operaciones, incidentes múltiples y comunicación"
+    ],
+    [
+      "14",
+      "Simulación, práctica supervisada y evaluación"
+    ]
   ],
-  "caso":{"titulo":"Caso Daniel · una historia incompleta","situacion":"Escenario ficticio de aula: Daniel, adulto, refiere malestar y mareo. Está sentado y responde a preguntas. Un acompañante dice que todo comenzó después de caminar, pero no sabe precisar el horario. No hay mediciones ni valoración inicial documentadas todavía.","preguntas":["¿Qué es un hecho observado y qué es una interpretación?","¿Por qué una respuesta verbal no alcanza para descartar un problema importante?","¿Qué datos intentarías obtener sin demorar la valoración prioritaria?","¿Cómo comunicarías la incertidumbre al equipo?"],"devolucion":"La información disponible es insuficiente para asignar un diagnóstico o considerar estable al paciente. En el ejercicio se debe verificar seguridad, organizar la valoración primaria conforme al protocolo, registrar hallazgos, completar historia cuando corresponda y reevaluar. Comunicar explícitamente lo confirmado, lo pendiente y cualquier cambio. No se incluyen indicaciones terapéuticas; la ejecución práctica corresponde al entorno supervisado."},
-  "fichas":[
-    {"id":"P01","titulo":"Escena segura","img":"escena-segura.webp","idea":"Primero, comprendé dónde estás.","items":["Reconocé peligros y cambios del entorno.","Identificá la necesidad de protección y apoyo.","Coordiná roles y comunicación.","Revisá la seguridad durante la intervención."],"pregunta":"¿Qué modificaría tu aproximación a la escena?","fuente":"OMS"},
-    {"id":"P02","titulo":"Observación e hipótesis","img":"entrevista-paciente.webp","idea":"Un dato no es un diagnóstico.","items":["Describí lo observado.","Separá interpretación de hecho.","Considerá alternativas compatibles.","Registrá lo que falta confirmar."],"pregunta":"¿Qué dato haría cambiar tu hipótesis?","fuente":"OMS"},
-    {"id":"P03","titulo":"Orden ABCDE","img":"briefing.webp","idea":"Organizá prioridades.","items":["A: vía aérea; B: respiración.","C: circulación; D: estado neurológico.","E: exposición y contexto ambiental.","Reevaluá según protocolo y competencias."],"pregunta":"¿Por qué la secuencia no es una lista rígida?","fuente":"OMS"},
-    {"id":"P04","titulo":"Historia SAMPLE","img":"entrevista-paciente.webp","idea":"Preguntas útiles, sin demoras innecesarias.","items":["S: signos y síntomas; A: alergias.","M: medicación; P: antecedentes.","L: última ingesta; E: eventos asociados.","Registrá fuentes y datos desconocidos."],"pregunta":"¿Desconocido equivale a negativo?","fuente":"OMS"},
-    {"id":"P05","titulo":"Tendencias y signos vitales","img":"monitor-pulsioximetro.webp","idea":"Interpretá una serie, no una cifra aislada.","items":["Registrá el momento de la medición.","Considerá calidad y contexto del dato.","Relacioná valores con hallazgos clínicos.","Comunicá cambios según el protocolo."],"pregunta":"¿Qué harías si los datos no coinciden?","fuente":"OMS"},
-    {"id":"P06","titulo":"Circuito cerrado","img":"transferencia.webp","idea":"Mensaje, repetición, confirmación.","items":["Transmití información clara.","El receptor confirma lo entendido.","El emisor verifica la comprensión.","Aclarar discrepancias antes de continuar."],"pregunta":"¿El mensaje recibido es el mismo que enviaste?","fuente":"AHRQ_CHECK"},
-    {"id":"P07","titulo":"Entrega SBAR","img":"transferencia.webp","idea":"Estructurá la transferencia.","items":["S: situación actual.","B: antecedentes relevantes.","A: evaluación e incertidumbres.","R: recomendación o solicitud; confirmá recepción."],"pregunta":"¿Qué dato no debería perderse en el traspaso?","fuente":"AHRQ"},
-    {"id":"P08","titulo":"Trabajo en equipo","img":"briefing.webp","idea":"Construí una imagen compartida.","items":["Acordá responsabilidades.","Comunicá cambios y recursos necesarios.","Verificá comprensión y apoyo.","Revisá el plan si cambia el escenario."],"pregunta":"¿Quién necesita conocer este hallazgo?","fuente":"AHRQ"},
-    {"id":"P09","titulo":"Reevaluación","img":"tutores-dialogo.webp","idea":"El estado puede cambiar.","items":["Compará hallazgos con registros previos.","Registrá acciones y respuesta observada.","Reconsiderá hipótesis; no des por sentado.","Comunicá la evolución al equipo."],"pregunta":"¿Qué información te falta para reevaluar?","fuente":"OMS"},
-    {"id":"P10","titulo":"Reflexión postcaso","img":"tutoria-alumno.webp","idea":"Aprender de una decisión, no solo del resultado.","items":["¿Qué observé y qué supuse?","¿Qué funcionó en la coordinación?","¿Qué incertidumbre quedó abierta?","¿Qué entrenaré con supervisión?"],"pregunta":"Elegí una acción concreta de mejora.","fuente":"AHRQ"}
+  "secciones": [
+    {
+      "titulo": "La escena también es parte del paciente",
+      "sub": "01 · Seguridad y contexto",
+      "img": "escena-segura.webp",
+      "fuente": "OMS",
+      "parrafos": [
+        "Antes de concentrarnos en una lesión o un síntoma, necesitamos entender dónde estamos, qué está ocurriendo y con qué recursos contamos. En la atención prehospitalaria, una escena que cambia puede comprometer tanto al paciente como al equipo. La evaluación inicial incluye reconocer peligros, mantener la seguridad y comunicar las necesidades de apoyo.",
+        "Separá lo que observás de lo que suponés: un testigo afirma que hubo una caída, pero eso no confirma por qué ocurrió. Una escena que parece tranquila tampoco descarta riesgos. La valoración se adapta al contexto, a los protocolos locales y a las competencias profesionales.",
+        "El equipo necesita una imagen compartida: quién coordina, quién obtiene información, quién registra y quién solicita apoyo. La coordinación se revisa a medida que llegan nuevos datos. La seguridad no es una casilla que se marca una vez: hay que sostenerla durante toda la intervención."
+      ],
+      "tutor": "Apollo",
+      "pregunta": "¿Qué información de la escena podría cambiar tu prioridad antes incluso de acercarte al paciente?",
+      "practica": "En un escenario simulado, enumerá tres peligros posibles, qué información falta y qué recursos comunicarías. Justificá cada elección."
+    },
+    {
+      "titulo": "De los datos a una hipótesis",
+      "sub": "02 · Pensamiento clínico",
+      "img": "entrevista-paciente.webp",
+      "fuente": "OMS",
+      "parrafos": [
+        "Un dato no tiene el mismo significado en todos los pacientes. Una respuesta verbal puede variar por dolor, ansiedad, idioma, discapacidad o enfermedad. La tarea inicial es observar, escuchar, formular hipótesis de trabajo y verificar si la información las sostiene.",
+        "Diferenciá tres niveles: observación (lo que efectivamente percibís), interpretación (lo que puede significar) y decisión (lo que corresponde hacer dentro de tu función). Cuando no disponés de evidencia suficiente, registrá la incertidumbre. Evitá transformar una explicación probable en un diagnóstico definitivo.",
+        "La información nueva puede contradecir tu primera impresión. Preguntate qué explicación alternativa permanece abierta y qué hallazgo puede hacerte cambiar de prioridad. Una conclusión provisional debe mantenerse revisable, especialmente si cambia el estado del paciente."
+      ],
+      "tutor": "Sophia",
+      "pregunta": "¿Qué observación te permitiría distinguir un dato confirmado de una interpretación?",
+      "practica": "Escribí un hecho observado, dos hipótesis compatibles y un dato que necesitarías obtener. Compará tus respuestas con las de un compañero."
+    },
+    {
+      "titulo": "Evaluar en un orden reproducible",
+      "sub": "03 · Evaluación sistemática",
+      "img": "briefing.webp",
+      "fuente": "OMS",
+      "parrafos": [
+        "La valoración primaria sistemática ABCDE (vía aérea, respiración, circulación, estado neurológico y exposición) permite organizar prioridades. No equivale a un diagnóstico ni sustituye la capacitación para reconocer y resolver amenazas vitales. En escenarios de trauma, el esquema puede adaptarse al protocolo del servicio, incluida la priorización de hemorragias críticas.",
+        "Recorrer el esquema no significa completar un interrogatorio antes de atender una amenaza evidente. El orden organiza la atención a los problemas prioritarios, y cada problema detectado exige respuesta acorde al entrenamiento, los recursos y la regulación asistencial disponible.",
+        "La valoración secundaria amplía la historia y los hallazgos cuando la situación lo permite. La reevaluación vuelve a conectar la información con las decisiones: documentar cambios, intervenciones realizadas y la respuesta observada permite comunicar al equipo qué necesita revisión."
+      ],
+      "tutor": "Apollo",
+      "pregunta": "¿Por qué el ABCDE ordena prioridades, pero no te autoriza a dar por resuelto un problema?",
+      "practica": "Con un compañero, describí el propósito de cada letra y qué datos faltan para decidir. No practiques maniobras fuera del entorno supervisado."
+    },
+    {
+      "titulo": "Fisiología: interpretar, no adivinar",
+      "sub": "04 · Fundamentos y perfusión",
+      "img": "anatomia-corazon.webp",
+      "fuente": "OMS",
+      "parrafos": [
+        "La respiración, la circulación y el sistema nervioso se relacionan: los tejidos dependen del aporte de oxígeno y nutrientes, y los cambios sistémicos pueden reflejarse en distintas manifestaciones. La evaluación clínica busca comprender el contexto y establecer qué observaciones requieren atención prioritaria.",
+        "Un valor numérico aislado no describe por sí solo el estado del paciente. Es necesario considerar cómo se obtuvo, su tendencia, la apariencia general y el conjunto de hallazgos. Las condiciones de medición, el entorno y las características del paciente pueden afectar la interpretación.",
+        "Para estudiar, conectá cada hallazgo con una pregunta fisiológica: ¿qué proceso podría explicar este dato?, ¿qué mecanismo alternativo es posible?, ¿qué otra observación ayudaría a distinguirlos? El objetivo no es acertar por intuición, sino construir una explicación que pueda revisarse."
+      ],
+      "tutor": "Sophia",
+      "pregunta": "Si un valor parece tranquilizador pero la evolución te preocupa, ¿qué información conviene revisar?",
+      "practica": "Representá en un esquema la relación entre ventilación, circulación y suministro de oxígeno a los tejidos. Explicalo con tus palabras."
+    },
+    {
+      "titulo": "Historia y registro: información útil",
+      "sub": "05 · SAMPLE y escucha",
+      "img": "entrevista-paciente.webp",
+      "fuente": "OMS",
+      "parrafos": [
+        "SAMPLE es un recordatorio de categorías para obtener información pertinente: signos y síntomas, alergias, medicación, antecedentes relevantes, última ingesta y eventos asociados. La entrevista se ajusta a la situación; no se debe demorar una atención prioritaria para completar todas las preguntas.",
+        "Preguntá de forma clara y respetuosa. Cuando una persona no puede aportar información, registrá quién la proporcionó y qué aspectos no se conocen. Evitá documentar como negativo algo que todavía no se investigó: 'sin datos disponibles' no tiene el mismo significado que 'niega'.",
+        "La historia gana valor cuando se vincula con el momento de los hallazgos y las decisiones del equipo. Usá el registro autorizado para preservar confidencialidad; las prácticas académicas deben emplear casos ficticios o correctamente desidentificados."
+      ],
+      "tutor": "Apollo",
+      "pregunta": "¿Cómo registrarías una alergia desconocida para que el receptor no la interprete como ausencia de alergias?",
+      "practica": "Ensayá una historia SAMPLE de un caso simulado, identificando quién aporta cada dato y cuáles permanecen sin confirmar."
+    },
+    {
+      "titulo": "Comunicar para que el equipo comprenda",
+      "sub": "06 · Circuito cerrado",
+      "img": "transferencia.webp",
+      "fuente": "AHRQ_CHECK",
+      "parrafos": [
+        "Comunicar no es solo emitir un mensaje. En la comunicación de circuito cerrado, una persona transmite una indicación o hallazgo, otra confirma lo que entendió y la primera verifica que la información se recibió correctamente. Esta práctica ayuda a detectar malentendidos.",
+        "En una transferencia, una estructura como SBAR (situación, antecedentes, evaluación y recomendación) ayuda a ordenar el intercambio. Utilizá el esquema institucional vigente y dejá lugar a preguntas, confirmación de información y aceptación explícita del traspaso.",
+        "La claridad incluye nombrar datos faltantes o cambios clínicos sin exagerarlos. Identificá los mensajes que requieren respuesta del receptor. En una simulación, podés practicar la entrega en voz alta sin registrar ni divulgar datos personales reales."
+      ],
+      "tutor": "Sophia",
+      "pregunta": "¿Qué diferencias hay entre dar una orden y comprobar que fue entendida?",
+      "practica": "Realizá un intercambio ficticio de tres turnos: mensaje, repetición del receptor y confirmación del emisor."
+    },
+    {
+      "titulo": "Reevaluar, registrar y aprender",
+      "sub": "07 · Continuidad y reflexión",
+      "img": "tutores-dialogo.webp",
+      "fuente": "AHRQ",
+      "parrafos": [
+        "Un plan de atención necesita observaciones sucesivas. Comparar hallazgos en el tiempo, verificar la calidad de las mediciones y registrar las acciones permiten reconocer cambios que una imagen inicial no refleja. La frecuencia y el contenido de las reevaluaciones dependen del estado del paciente y del protocolo asistencial.",
+        "En la discusión posterior a un escenario simulado, revisá las decisiones sin confundir resultado con calidad del razonamiento. Una decisión puede haber sido razonable con los datos iniciales y necesitar modificación cuando aparece información nueva.",
+        "La conversación de aprendizaje debe incluir qué funcionó, qué información faltó, qué comunicación se podría mejorar y cómo practicarlo de manera segura. Cada observación tiene que convertirse en una acción formativa concreta, respetando la confidencialidad."
+      ],
+      "tutor": "Apollo",
+      "pregunta": "¿Qué cambio observado te obligaría a reconsiderar tu hipótesis y comunicarlo al equipo?",
+      "practica": "Redactá una nota de aprendizaje posterior a una simulación: una fortaleza, una incertidumbre y una acción de mejora."
+    }
   ],
-  "quiz":[
-    {"q":"En una simulación, el entorno parece tranquilo. ¿Cuál es la mejor forma de razonar sobre la seguridad?","opts":["Dar por segura la escena hasta que ocurra algo.","Revisar peligros, recursos y cambios durante la atención.","Comenzar por completar formularios."],"correct":1,"why":"La seguridad es una valoración continua y depende del contexto."},
-    {"q":"Un acompañante dice que Daniel se cayó por cansancio. ¿Cómo clasificar esa información?","opts":["Hipótesis comunicada por otra persona, no confirmada.","Diagnóstico definitivo.","Dato irrelevante que no se registra."],"correct":0,"why":"La fuente y la incertidumbre deben quedar diferenciadas de lo observado."},
-    {"q":"¿Qué función cumple el método ABCDE?","opts":["Autoriza cualquier procedimiento.","Sustituye la capacitación clínica.","Organiza la evaluación y las prioridades."],"correct":2,"why":"Es una estructura para ordenar la valoración, no una habilitación profesional."},
-    {"q":"¿Cómo interpretar un dato aislado de signos vitales?","opts":["Como prueba suficiente de estabilidad.","En relación con contexto, calidad de medición y evolución.","Ignorándolo hasta la transferencia."],"correct":1,"why":"Un solo dato no describe por completo el estado ni la evolución."},
-    {"q":"La información sobre alergias todavía no se pudo obtener. ¿Qué registro es más preciso?","opts":["Alergias desconocidas / pendiente de confirmar.","Sin alergias.","No hace falta registrarlo."],"correct":0,"why":"La falta de datos no debe transformarse en un hallazgo negativo."},
-    {"q":"¿Cuál es el circuito cerrado de comunicación?","opts":["Emitir el mensaje una sola vez.","Enviar un mensaje sin esperar confirmación.","Mensaje, confirmación del receptor y verificación del emisor."],"correct":2,"why":"El receptor demuestra qué entendió y el emisor confirma o corrige."},
-    {"q":"En SBAR, ¿qué corresponde a la R?","opts":["Recursos sin contexto.","Recomendación o solicitud.","Resultado definitivo de laboratorio."],"correct":1,"why":"Se explicita la recomendación o lo que se necesita del receptor."},
-    {"q":"Un nuevo hallazgo contradice la primera hipótesis. ¿Qué conviene hacer en el ejercicio?","opts":["Revisar la hipótesis y comunicar el cambio.","Mantenerla para terminar rápido.","Descartar el nuevo dato."],"correct":0,"why":"El razonamiento debe poder modificarse con información nueva."},
-    {"q":"¿Qué objetivo tiene una revisión posterior a una simulación?","opts":["Encontrar a quién culpar.","Dar una acreditación profesional por una actividad.","Identificar aprendizajes y acciones de mejora."],"correct":2,"why":"La revisión convierte la experiencia en aprendizaje específico."},
-    {"q":"¿El puntaje de este desafío acredita aptitud para actuar de forma autónoma?","opts":["Sí, si supera el 80%.","No. Es una autoevaluación formativa.","Sí, si lo comparte en redes."],"correct":1,"why":"Un cuestionario no sustituye formación, evaluación práctica ni habilitación."}
+  "caso": {
+    "titulo": "Caso Daniel · una historia incompleta",
+    "situacion": "Escenario ficticio de aula: Daniel, adulto, refiere malestar y mareo. Está sentado y responde a preguntas. Un acompañante dice que todo comenzó después de caminar, pero no sabe precisar el horario. No hay mediciones ni valoración inicial documentadas todavía.",
+    "preguntas": [
+      "¿Qué es un hecho observado y qué es una interpretación?",
+      "¿Por qué una respuesta verbal no alcanza para descartar un problema importante?",
+      "¿Qué datos intentarías obtener sin demorar la valoración prioritaria?",
+      "¿Cómo comunicarías la incertidumbre al equipo?"
+    ],
+    "devolucion": "La información disponible es insuficiente para asignar un diagnóstico o considerar estable al paciente. En el ejercicio se debe verificar seguridad, organizar la valoración primaria conforme al protocolo, registrar hallazgos, completar historia cuando corresponda y reevaluar. Comunicar explícitamente lo confirmado, lo pendiente y cualquier cambio. No se incluyen indicaciones terapéuticas; la ejecución práctica corresponde al entorno supervisado."
+  },
+  "fichas": [
+    {
+      "id": "P01",
+      "titulo": "Escena segura",
+      "img": "escena-segura.webp",
+      "idea": "Primero, comprendé dónde estás.",
+      "items": [
+        "Reconocé peligros y cambios del entorno.",
+        "Identificá la necesidad de protección y apoyo.",
+        "Coordiná roles y comunicación.",
+        "Revisá la seguridad durante la intervención."
+      ],
+      "pregunta": "¿Qué modificaría tu aproximación a la escena?",
+      "fuente": "OMS",
+      "tutor": "Apollo"
+    },
+    {
+      "id": "P02",
+      "titulo": "Observación e hipótesis",
+      "img": "entrevista-paciente.webp",
+      "idea": "Un dato no es un diagnóstico.",
+      "items": [
+        "Describí lo observado.",
+        "Separá interpretación de hecho.",
+        "Considerá alternativas compatibles.",
+        "Registrá lo que falta confirmar."
+      ],
+      "pregunta": "¿Qué dato haría cambiar tu hipótesis?",
+      "fuente": "OMS",
+      "tutor": "Sophia"
+    },
+    {
+      "id": "P03",
+      "titulo": "Orden ABCDE",
+      "img": "briefing.webp",
+      "idea": "Organizá prioridades.",
+      "items": [
+        "A: vía aérea; B: respiración.",
+        "C: circulación; D: estado neurológico.",
+        "E: exposición y contexto ambiental.",
+        "Reevaluá según protocolo y competencias."
+      ],
+      "pregunta": "¿Por qué la secuencia no es una lista rígida?",
+      "fuente": "OMS",
+      "tutor": "Apollo"
+    },
+    {
+      "id": "P04",
+      "titulo": "Historia SAMPLE",
+      "img": "entrevista-paciente.webp",
+      "idea": "Preguntas útiles, sin demoras innecesarias.",
+      "items": [
+        "S: signos y síntomas; A: alergias.",
+        "M: medicación; P: antecedentes.",
+        "L: última ingesta; E: eventos asociados.",
+        "Registrá fuentes y datos desconocidos."
+      ],
+      "pregunta": "¿Desconocido equivale a negativo?",
+      "fuente": "OMS",
+      "tutor": "Sophia"
+    },
+    {
+      "id": "P05",
+      "titulo": "Tendencias y signos vitales",
+      "img": "monitor-pulsioximetro.webp",
+      "idea": "Interpretá una serie, no una cifra aislada.",
+      "items": [
+        "Registrá el momento de la medición.",
+        "Considerá calidad y contexto del dato.",
+        "Relacioná valores con hallazgos clínicos.",
+        "Comunicá cambios según el protocolo."
+      ],
+      "pregunta": "¿Qué harías si los datos no coinciden?",
+      "fuente": "OMS",
+      "tutor": "Apollo"
+    },
+    {
+      "id": "P06",
+      "titulo": "Circuito cerrado",
+      "img": "transferencia.webp",
+      "idea": "Mensaje, repetición, confirmación.",
+      "items": [
+        "Transmití información clara.",
+        "El receptor confirma lo entendido.",
+        "El emisor verifica la comprensión.",
+        "Aclarar discrepancias antes de continuar."
+      ],
+      "pregunta": "¿El mensaje recibido es el mismo que enviaste?",
+      "fuente": "AHRQ_CHECK",
+      "tutor": "Sophia"
+    },
+    {
+      "id": "P07",
+      "titulo": "Entrega SBAR",
+      "img": "transferencia.webp",
+      "idea": "Estructurá la transferencia.",
+      "items": [
+        "S: situación actual.",
+        "B: antecedentes relevantes.",
+        "A: evaluación e incertidumbres.",
+        "R: recomendación o solicitud; confirmá recepción."
+      ],
+      "pregunta": "¿Qué dato no debería perderse en el traspaso?",
+      "fuente": "AHRQ",
+      "tutor": "Apollo"
+    },
+    {
+      "id": "P08",
+      "titulo": "Trabajo en equipo",
+      "img": "briefing.webp",
+      "idea": "Construí una imagen compartida.",
+      "items": [
+        "Acordá responsabilidades.",
+        "Comunicá cambios y recursos necesarios.",
+        "Verificá comprensión y apoyo.",
+        "Revisá el plan si cambia el escenario."
+      ],
+      "pregunta": "¿Quién necesita conocer este hallazgo?",
+      "fuente": "AHRQ",
+      "tutor": "Sophia"
+    },
+    {
+      "id": "P09",
+      "titulo": "Reevaluación",
+      "img": "tutores-dialogo.webp",
+      "idea": "El estado puede cambiar.",
+      "items": [
+        "Compará hallazgos con registros previos.",
+        "Registrá acciones y respuesta observada.",
+        "Reconsiderá hipótesis; no des por sentado.",
+        "Comunicá la evolución al equipo."
+      ],
+      "pregunta": "¿Qué información te falta para reevaluar?",
+      "fuente": "OMS",
+      "tutor": "Apollo"
+    },
+    {
+      "id": "P10",
+      "titulo": "Reflexión postcaso",
+      "img": "tutoria-alumno.webp",
+      "idea": "Aprender de una decisión, no solo del resultado.",
+      "items": [
+        "¿Qué observé y qué supuse?",
+        "¿Qué funcionó en la coordinación?",
+        "¿Qué incertidumbre quedó abierta?",
+        "¿Qué entrenaré con supervisión?"
+      ],
+      "pregunta": "Elegí una acción concreta de mejora.",
+      "fuente": "AHRQ",
+      "tutor": "Sophia"
+    }
   ],
-  "audio":[
-    {"tutor":"Apollo","texto":"Bienvenido. Vamos a entrenar una capacidad esencial: pensar antes de actuar. Imaginá que llegás a una escena y un acompañante te ofrece una explicación inmediata. ¿Es un hecho confirmado, o una hipótesis? Tomate un momento para responder."},
-    {"tutor":"Sophia","texto":"La primera tarea del razonamiento clínico es separar observación de interpretación. Anotá lo que efectivamente percibís, qué podría significar y qué información todavía necesitás. Una explicación inicial puede cambiar cuando obtenés nuevos datos."},
-    {"tutor":"Apollo","texto":"Ahora pensá en el equipo. La evaluación ordenada permite priorizar, pero tiene que adaptarse al entorno y al protocolo. Comunicar una incertidumbre es mejor que dar por confirmado un dato que no pudiste verificar."},
-    {"tutor":"Sophia","texto":"Al terminar, revisá tus decisiones. ¿Qué observaste? ¿Qué hipótesis consideraste? ¿Qué dato te haría cambiar de idea? Este es un ejercicio de aprendizaje. La práctica de procedimientos requiere supervisión y formación habilitante."}
+  "quiz": [
+    {
+      "q": "En una simulación, el entorno parece tranquilo. ¿Cuál es la mejor forma de razonar sobre la seguridad?",
+      "opts": [
+        "Dar por segura la escena hasta que ocurra algo.",
+        "Revisar peligros, recursos y cambios durante la atención.",
+        "Comenzar por completar formularios."
+      ],
+      "correct": 1,
+      "why": "La seguridad es una valoración continua y depende del contexto."
+    },
+    {
+      "q": "Un acompañante dice que Daniel se cayó por cansancio. ¿Cómo clasificar esa información?",
+      "opts": [
+        "Hipótesis comunicada por otra persona, no confirmada.",
+        "Diagnóstico definitivo.",
+        "Dato irrelevante que no se registra."
+      ],
+      "correct": 0,
+      "why": "La fuente y la incertidumbre deben quedar diferenciadas de lo observado."
+    },
+    {
+      "q": "¿Qué función cumple el método ABCDE?",
+      "opts": [
+        "Autoriza cualquier procedimiento.",
+        "Sustituye la capacitación clínica.",
+        "Organiza la evaluación y las prioridades."
+      ],
+      "correct": 2,
+      "why": "Es una estructura para ordenar la valoración, no una habilitación profesional."
+    },
+    {
+      "q": "¿Cómo interpretar un dato aislado de signos vitales?",
+      "opts": [
+        "Como prueba suficiente de estabilidad.",
+        "En relación con contexto, calidad de medición y evolución.",
+        "Ignorándolo hasta la transferencia."
+      ],
+      "correct": 1,
+      "why": "Un solo dato no describe por completo el estado ni la evolución."
+    },
+    {
+      "q": "La información sobre alergias todavía no se pudo obtener. ¿Qué registro es más preciso?",
+      "opts": [
+        "Alergias desconocidas / pendiente de confirmar.",
+        "Sin alergias.",
+        "No hace falta registrarlo."
+      ],
+      "correct": 0,
+      "why": "La falta de datos no debe transformarse en un hallazgo negativo."
+    },
+    {
+      "q": "¿Cuál es el circuito cerrado de comunicación?",
+      "opts": [
+        "Emitir el mensaje una sola vez.",
+        "Enviar un mensaje sin esperar confirmación.",
+        "Mensaje, confirmación del receptor y verificación del emisor."
+      ],
+      "correct": 2,
+      "why": "El receptor demuestra qué entendió y el emisor confirma o corrige."
+    },
+    {
+      "q": "En SBAR, ¿qué corresponde a la R?",
+      "opts": [
+        "Recursos sin contexto.",
+        "Recomendación o solicitud.",
+        "Resultado definitivo de laboratorio."
+      ],
+      "correct": 1,
+      "why": "Se explicita la recomendación o lo que se necesita del receptor."
+    },
+    {
+      "q": "Un nuevo hallazgo contradice la primera hipótesis. ¿Qué conviene hacer en el ejercicio?",
+      "opts": [
+        "Revisar la hipótesis y comunicar el cambio.",
+        "Mantenerla para terminar rápido.",
+        "Descartar el nuevo dato."
+      ],
+      "correct": 0,
+      "why": "El razonamiento debe poder modificarse con información nueva."
+    },
+    {
+      "q": "¿Qué objetivo tiene una revisión posterior a una simulación?",
+      "opts": [
+        "Encontrar a quién culpar.",
+        "Dar una acreditación profesional por una actividad.",
+        "Identificar aprendizajes y acciones de mejora."
+      ],
+      "correct": 2,
+      "why": "La revisión convierte la experiencia en aprendizaje específico."
+    },
+    {
+      "q": "¿El puntaje de este desafío acredita aptitud para actuar de forma autónoma?",
+      "opts": [
+        "Sí, si supera el 80%.",
+        "No. Es una autoevaluación formativa.",
+        "Sí, si lo comparte en redes."
+      ],
+      "correct": 1,
+      "why": "Un cuestionario no sustituye formación, evaluación práctica ni habilitación."
+    }
   ],
-  "catalogo":[{"sku":"ACSA-CHALLENGE","nombre":"Challenge","precio_ars":0,"detalle":"Autoevaluación de 10 preguntas."},{"sku":"ACSA-MINI","nombre":"Mini","precio_ars":1000,"detalle":"Colecciones temáticas."},{"sku":"ACSA-POCKET","nombre":"Pocket","precio_ars":2000,"detalle":"Colección de 100 fichas (objetivo final)."},{"sku":"ACSA-MANUAL","nombre":"Manual","precio_ars":3000,"detalle":"Manual integral (objetivo final)."},{"sku":"ACSA-PREMIUM","nombre":"Premium","precio_ars":5000,"detalle":"Colección y audiolibro (objetivo final)."}]
+  "audio": [
+    {
+      "tutor": "Apollo",
+      "texto": "Bienvenido. Vamos a entrenar una capacidad esencial: pensar antes de actuar. Imaginá que llegás a una escena y un acompañante te ofrece una explicación inmediata. ¿Es un hecho confirmado, o una hipótesis? Tomate un momento para responder."
+    },
+    {
+      "tutor": "Sophia",
+      "texto": "La primera tarea del razonamiento clínico es separar observación de interpretación. Anotá lo que efectivamente percibís, qué podría significar y qué información todavía necesitás. Una explicación inicial puede cambiar cuando obtenés nuevos datos."
+    },
+    {
+      "tutor": "Apollo",
+      "texto": "Ahora pensá en el equipo. La evaluación ordenada permite priorizar, pero tiene que adaptarse al entorno y al protocolo. Comunicar una incertidumbre es mejor que dar por confirmado un dato que no pudiste verificar."
+    },
+    {
+      "tutor": "Sophia",
+      "texto": "Al terminar, revisá tus decisiones. ¿Qué observaste? ¿Qué hipótesis consideraste? ¿Qué dato te haría cambiar de idea? Este es un ejercicio de aprendizaje. La práctica de procedimientos requiere supervisión y formación habilitante."
+    }
+  ],
+  "catalogo": [
+    {
+      "sku": "ACSA-CHALLENGE",
+      "nombre": "Challenge",
+      "precio_ars": 0,
+      "detalle": "Autoevaluación de 10 preguntas."
+    },
+    {
+      "sku": "ACSA-MINI",
+      "nombre": "Mini",
+      "precio_ars": 1000,
+      "detalle": "Colecciones temáticas."
+    },
+    {
+      "sku": "ACSA-POCKET",
+      "nombre": "Pocket",
+      "precio_ars": 2000,
+      "detalle": "Colección de 100 fichas (objetivo final)."
+    },
+    {
+      "sku": "ACSA-MANUAL",
+      "nombre": "Manual",
+      "precio_ars": 3000,
+      "detalle": "Manual integral (objetivo final)."
+    },
+    {
+      "sku": "ACSA-PREMIUM",
+      "nombre": "Premium",
+      "precio_ars": 5000,
+      "detalle": "Colección y audiolibro (objetivo final)."
+    }
+  ]
 }
