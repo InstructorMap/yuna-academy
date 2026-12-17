@@ -2,7 +2,7 @@
 export async function loadCampusDetails(db,ctx){
  const uid=ctx.user.id,active=ctx.enrollments.filter(e=>e.status==="active").map(e=>e.course_id),xr=active.includes("paramedico");
  async function read(fn){try{const r=await fn();if(r.error||!Array.isArray(r.data))return null;return r.data}catch{return null}}
- const [notices,tasks,submissions,reviews,certificates,assignments,scenarios,results,financial]=await Promise.all([
+ const [notices,tasks,submissions,reviews,certificates,assignments,scenarios,results,financial,noticeReads]=await Promise.all([
  read(()=>db.from("acsa_announcements").select("id,course_id,title,body,created_at").eq("published",true).or(active.length?"course_id.is.null,course_id.in.("+active.join(",")+")":"course_id.is.null").order("created_at",{ascending:false}).limit(50)),
  active.length?read(()=>db.from("acsa_learning_tasks").select("id,course_id,title,kind,due_at").eq("published",true).in("course_id",active).order("created_at",{ascending:false}).limit(100)):[],
  read(()=>db.from("acsa_learning_submissions").select("task_id,submitted_at").eq("user_id",uid).limit(1000)),
@@ -11,9 +11,10 @@ export async function loadCampusDetails(db,ctx){
  xr?read(()=>db.from("acsa_xr_assignments").select("scenario_id,due_at,assigned_at").eq("user_id",uid).limit(100)):[],
  xr?read(()=>db.from("acsa_xr_scenarios").select("id,title").eq("status","published").limit(100)):[],
  xr?read(()=>db.from("acsa_xr_results").select("id,scenario_id,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(1000)):[],
- read(()=>db.rpc("acsa_my_financial_schedule"))
+ read(()=>db.rpc("acsa_my_financial_schedule")),
+ read(()=>db.from("acsa_notice_reads").select("notice_id").eq("user_id",uid).order("read_at",{ascending:false}).limit(1000))
  ]);
- return {notices:notices?.filter(n=>n.course_id===null||active.includes(n.course_id))??null,tasks:tasks?.filter(t=>active.includes(t.course_id))??null,submissions,reviews,certificates,assignments,scenarios,results,financial};
+ return {notices:notices?.filter(n=>n.course_id===null||active.includes(n.course_id))??null,tasks:tasks?.filter(t=>active.includes(t.course_id))??null,submissions,reviews,certificates,assignments,scenarios,results,financial,noticeReads};
 }
 export function summarizeCampus(ctx,d,now=Date.now()){
  const active=new Set(ctx.enrollments.filter(e=>e.status==="active").map(e=>e.course_id)),title=id=>ctx.courses.find(c=>c.id===id)?.title||"ACSA";
@@ -30,3 +31,5 @@ export function summarizeCampus(ctx,d,now=Date.now()){
 }
 export function readSeen(uid){try{const value=JSON.parse(localStorage.getItem("acsa-campus-seen:"+uid)||"[]");return new Set(Array.isArray(value)?value.filter(x=>typeof x==="string"):[])}catch{return new Set()}}
 export function storeSeen(uid,seen){try{localStorage.setItem("acsa-campus-seen:"+uid,JSON.stringify([...seen].slice(-500)))}catch{}}
+
+export async function syncSeen(db,uid,seen,serverRows){if(!Array.isArray(serverRows))return false;const remote=new Set(serverRows.map(x=>x.notice_id));for(const id of remote)seen.add(id);storeSeen(uid,seen);const rows=[...seen].filter(id=>typeof id==="string"&&id.length>0&&id.length<=220&&!remote.has(id)).slice(-500).map(notice_id=>({user_id:uid,notice_id}));if(!rows.length)return true;try{const r=await db.from("acsa_notice_reads").upsert(rows,{onConflict:"user_id,notice_id",ignoreDuplicates:true});return !r.error}catch{return false}}

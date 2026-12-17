@@ -42,6 +42,8 @@ jobs:
       - name: Install pinned Capacitor
         run: npm install --no-audit --no-fund
       - name: Test bridge and stage frontend
+        env:
+          ACSA_GOOGLE_SERVICES_JSON: ${{ secrets.ACSA_GOOGLE_SERVICES_JSON }}
         run: |
           npm test
           npm run android:prepare
@@ -65,7 +67,7 @@ jobs:
       - name: Store development APK and build metadata
         uses: actions/upload-artifact@v4
         with:
-          name: acsa-mobile3-prep-debug-${{ github.sha }}
+          name: acsa-mobile-d2-debug-${{ github.sha }}
           path: |
             mobile/acsa-android/android/app/build/outputs/apk/debug/app-debug.apk
             mobile/acsa-android/www/mobile-build.json

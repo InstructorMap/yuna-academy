@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {loginReturn} from "../assets/private-navigation.mjs";
+import {syncSeen} from "../assets/student-details.mjs";
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const s=read("database/acsa-academic-trajectory-d2.sql"),n=read("database/acsa-notice-sync-d2.sql"),p=read("database/acsa-push-d2.sql"),edge=read("edge/acsa-campus-push/index.ts");
+assert.match(s,/token_hash=encode\(sha256/);assert.match(s,/interval '5 minutes'/);assert.match(s,/overlapping_credited_session/);assert.match(s,/a.state='present' and s.state='closed'/);assert.match(s,/acsa_gda_capture_trajectory_d2/);assert.match(s,/acsa_trajectory_session_roster/);
+assert.match(n,/user_id=auth.uid\(\)/);assert.match(n,/primary key\(user_id,notice_id\)/);
+assert.match(p,/values\(true,false\)/);assert.match(p,/grant execute on function public.acsa_push_claim\(\),public.acsa_push_finish\(uuid,text\) to service_role/);assert.match(edge,/restricted_package_name:"ar.com.acsaedu.app"/);assert.match(edge,/ACSA_FCM_SERVICE_ACCOUNT/);
+assert.equal(loginReturn("./presentismo.html"),"./presentismo.html");assert.equal(loginReturn("https://example.org/presentismo.html"),null);
+const seen=new Set(["notice:local"]);let recorded;
+const db={from(name){assert.equal(name,"acsa_notice_reads");return {async upsert(rows,opts){recorded=rows;assert.equal(opts.ignoreDuplicates,true);return {error:null}}}}};
+assert.equal(await syncSeen(db,"u1",seen,[{notice_id:"notice:remote"}]),true);assert.equal(seen.has("notice:remote"),true);assert.deepEqual(recorded,[{user_id:"u1",notice_id:"notice:local"}]);assert.equal(await syncSeen(db,"u1",seen,null),false);
+console.log("D2 structural checks: attendance guards, GDA snapshot, account-bound readings, guarded push dispatch.");
