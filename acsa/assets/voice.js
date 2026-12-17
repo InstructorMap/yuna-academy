@@ -47,7 +47,23 @@ function parseVoice(raw,mode){
  if(mode==="mentor"&&!/^(?:comando|acsa)\b/.test(n)&&raw.trim().length>0)return {kind:"dictate",text:raw.trim()};
  return {kind:"unknown"};
 }
-const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const nativeVoice=(()=>{try{const c=window.Capacitor;return c?.isNativePlatform?.()&&(c.getPlatform?.()||c.platform)==="android"?(c.registerPlugin?.("AcsaNativeVoice")||c.Plugins?.AcsaNativeVoice):null}catch{return null}})();
+let requestSequence=0;const requestId=()=>String(Date.now())+"-"+(++requestSequence);
+class NativeRecognition{
+ constructor(){this.processLocally=false;this.done=false;this.id=requestId()}
+ async start(){try{
+  const handle=await nativeVoice.addListener("recognition",e=>{if(this.done||e.id!==this.id)return;if(e.phase==="ready")this.onstart?.();else if(e.phase==="partial")this.result(e.text,false)});
+  if(this.done){await handle.remove();return}this.handle=handle;
+  const r=await nativeVoice.listen({requestId:this.id,local:this.processLocally,lang:this.lang});
+  if(this.done)return;if(r?.error)this.onerror?.({error:r.error});else if(r?.text)this.result(r.text,true);
+  this.end();
+ }catch{if(!this.done){this.onerror?.({error:"service-unavailable"});this.end()}}}
+ result(text,final){const item=[{transcript:String(text||"")}];item.isFinal=final;this.onresult?.({resultIndex:0,results:[item]})}
+ end(){if(this.done)return;this.done=true;this.handle?.remove().catch(()=>{});this.onend?.()}
+ stop(){nativeVoice.stopListening({requestId:this.id}).catch(()=>this.abort())}
+ abort(){if(this.done)return;this.end();nativeVoice.cancelListening({requestId:this.id}).catch(()=>{})}
+}
+const Recognition=nativeVoice?NativeRecognition:window.SpeechRecognition||window.webkitSpeechRecognition;
 // Shared local-only voice profiles for the original ACSA mentors.
 const profiles={apollo:{rate:.92,pitch:.88},sophia:{rate:1.01,pitch:1.13},patient:{rate:.83,pitch:1.02},system:{rate:1,pitch:.98}};
 const voiceEvent=(who,phase,extra={})=>window.dispatchEvent(new CustomEvent("acsa:mentor-voice",{detail:{who,phase,...extra}}));
@@ -57,8 +73,14 @@ function preference(who){try{return localStorage.getItem("acsa.mentor.voice."+wh
 function setPreference(who,value){if(!profiles[who])return;try{localStorage.setItem("acsa.mentor.voice."+who,value||"")}catch{}}
 function chooseVoice(who){const vs=localVoices(),picked=vs.find(v=>v.voiceURI===preference(who));if(picked)return picked;const first=vs.find(v=>v.voiceURI===preference("apollo"))||vs[0];const second=vs.find(v=>v.voiceURI===preference("sophia"))||vs.find(v=>v.voiceURI!==first?.voiceURI)||first;return who==="sophia"?second:who==="patient"?vs.find(v=>v.voiceURI!==first?.voiceURI&&v.voiceURI!==second?.voiceURI)||first:first}
 let currentSpeech=null,speechEpoch=0,cloud=null;const CLOUD_WAIT_MS=10000,CLOUD_COOLDOWN_MS=60000;
-function cancelSpeech(){speechEpoch++;const job=currentSpeech;if(job)job.finish("cancelled");window.speechSynthesis?.cancel()}
-function speakLocal(message,who="apollo"){return new Promise(resolve=>{const synth=window.speechSynthesis,voice=chooseVoice(who),p=profiles[who];if(!synth||!window.SpeechSynthesisUtterance||!voice||!p){resolve("unavailable");return}cancelSpeech();const u=new SpeechSynthesisUtterance(String(message));u.voice=voice;u.lang=voice.lang;u.rate=p.rate;u.pitch=p.pitch;let done=false,timer=0,started=false;const job={finish};currentSpeech=job;
+function cancelSpeech(){speechEpoch++;const job=currentSpeech;if(job){job.cancel?.();job.finish("cancelled");}window.speechSynthesis?.cancel()}
+function speakNative(message,who){return new Promise(resolve=>{
+ const id=requestId(),p=profiles[who];if(!p){resolve("unavailable");return}cancelSpeech();let done=false,started=false,handle,timer;const cancel=()=>nativeVoice.cancelSpeech({requestId:id}).catch(()=>{});const job={finish,cancel};currentSpeech=job;
+ function finish(result){if(done)return;done=true;clearTimeout(timer);handle?.remove().catch(()=>{});if(currentSpeech===job)currentSpeech=null;voiceEvent(who,started?"end":"prepare-end",{result});if(result!=="spoken"&&result!=="cancelled")window.dispatchEvent(new CustomEvent("acsa:voice-output-error",{detail:{result}}));resolve(result)}
+ voiceEvent(who,"prepare");timer=setTimeout(()=>{cancel();finish("timeout")},Math.min(90000,Math.max(15000,String(message).length*150)));
+ (async()=>{try{handle=await nativeVoice.addListener("speech",e=>{if(!done&&e.id===id&&e.phase==="start"&&!started){started=true;voiceEvent(who,"start",{text:String(message),rate:p.rate,provider:"android"})}});if(done){await handle.remove();return}const r=await nativeVoice.speak({requestId:id,who,text:String(message),rate:p.rate,pitch:p.pitch});if(!done)finish(r?.result||"error")}catch{finish("unavailable")}})();
+})}
+function speakLocal(message,who="apollo"){if(nativeVoice)return speakNative(message,who);return new Promise(resolve=>{const synth=window.speechSynthesis,voice=chooseVoice(who),p=profiles[who];if(!synth||!window.SpeechSynthesisUtterance||!voice||!p){resolve("unavailable");return}cancelSpeech();const u=new SpeechSynthesisUtterance(String(message));u.voice=voice;u.lang=voice.lang;u.rate=p.rate;u.pitch=p.pitch;let done=false,timer=0,started=false;const job={finish};currentSpeech=job;
 function finish(result){if(done)return;done=true;clearTimeout(timer);if(currentSpeech===job)currentSpeech=null;if(started)voiceEvent(who,"end",{result});else voiceEvent(who,"prepare-end",{result});resolve(result)}
 u.onstart=()=>{if(!done){started=true;voiceEvent(who,"start",{text:String(message),rate:u.rate,provider:"local"})}};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{voiceEvent(who,"prepare");synth.speak(u)}catch{finish("error")}})}
 
@@ -98,10 +120,10 @@ async function speakMentor(message,who="apollo"){
 function create({mode,dispatch,dictate,converse,propose=async()=>null,getContextKey=()=>"",confirmIds=[],onStop,isImmersive=()=>false,onStatus=()=>{},onState=()=>{}}){
  const root=document.querySelector("[data-voice-panel]");if(!root)return null;
  const controls=new Map(["consent","status","spoken","listen","stop","auto","local","typed","submit"].map(id=>[id,root.querySelector('[data-v="'+id+'"]')]));const $=id=>controls.get(id)||root.querySelector('[data-v="'+id+'"]'),status=t=>{$("status").textContent=t;onStatus(t)};const visible=()=>!document.hidden||isImmersive();
- let rec=null,active=false,auto=false,busy=false,pending=null,epoch=0,rearm=0,timeout=0,localMode=false,retries=0,speaker=null,heard="";
+ let rec=null,active=false,ready=false,auto=false,busy=false,pending=null,epoch=0,rearm=0,timeout=0,localMode=false,retries=0,speaker=null,heard="";
  const speakBox=$("spoken"),button=$("listen"),stopButton=$("stop"),consent=$("consent");
- const state=()=>({supported:!!Recognition,consent:consent.checked,active,busy,auto,speaker,heard,pending:pending?{id:pending.id,label:pending.label||pending.id,expires:pending.expires}:null,phase:speaker?"speaking":busy?"thinking":active?"listening":auto?"waiting":"idle"});
- function paint(){button.disabled=!Recognition||!consent.checked||active||busy||!!speaker||!!currentSpeech;button.textContent=active?"Escuchando…":"🎙 Hablar";stopButton.disabled=!active&&!busy&&!auto&&!pending&&!speaker&&!currentSpeech;root.dataset.listening=String(active);onState(state())}
+ const state=()=>({supported:!!Recognition,consent:consent.checked,active,ready:active&&ready,busy,auto,speaker,heard,pending:pending?{id:pending.id,label:pending.label||pending.id,expires:pending.expires}:null,phase:speaker?"speaking":busy?"thinking":active?(ready?"listening":"connecting"):auto?"waiting":"idle"});
+ function paint(){button.disabled=!Recognition||!consent.checked||active||busy||!!speaker||!!currentSpeech;button.textContent=active?(ready?"Escuchando…":"Conectando…"):"🎙 Hablar";stopButton.disabled=!active&&!busy&&!auto&&!pending&&!speaker&&!currentSpeech;root.dataset.listening=String(active);onState(state())}
  function invalidate(keepAuto=false){epoch++;auto=keepAuto&&auto&&consent.checked;retries=0;pending=null;heard="";speaker=null;clearTimeout(rearm);clearTimeout(timeout);$("auto").checked=auto;const r=rec;rec=null;active=false;busy=false;try{r?.abort()}catch{}cancelSpeech();onStop?.();paint()}
  function stop(){invalidate(false);status("Voz detenida.")}
  function interrupt(){if(!busy&&!speaker&&!currentSpeech)return false;const resume=auto;invalidate(true);status("Respuesta interrumpida. Tu turno.");if(resume)listen();return true}
@@ -120,11 +142,13 @@ function create({mode,dispatch,dictate,converse,propose=async()=>null,getContext
  }catch{if(token===epoch)status("No se pudo ejecutar la orden. Usá los controles manuales.")}finally{if(token===epoch){busy=false;paint();schedule(token)}}
  }
  function listen(){if(!Recognition||!consent.checked||active||busy||speaker||currentSpeech||!visible())return;clearTimeout(rearm);const token=epoch;let final="",failed=false;let r;
- try{r=new Recognition();r.lang="es-AR";r.continuous=false;r.interimResults=true;r.maxAlternatives=1;if("processLocally"in r&&$("local").checked){r.processLocally=true;localMode=true}else localMode=false;rec=r;active=true;heard="";paint();status("Tu turno · escuchando.");
+ try{r=new Recognition();r.lang="es-AR";r.continuous=false;r.interimResults=true;r.maxAlternatives=1;if("processLocally"in r&&$("local").checked){r.processLocally=true;localMode=true}else localMode=false;rec=r;active=true;ready=false;heard="";paint();status("Conectando micrófono…");
+ r.onstart=()=>{if(token!==epoch||rec!==r)return;ready=true;paint();status("Tu turno · escuchando.")};
  r.onresult=e=>{if(token!==epoch||rec!==r)return;let partial="";for(let i=e.resultIndex;i<e.results.length;i++){const v=e.results[i][0].transcript;if(e.results[i].isFinal)final+=v+" ";else partial+=v} heard=(final+partial).trim();speakBox.textContent=heard;paint()};
- r.onerror=e=>{if(token!==epoch||rec!==r)return;failed=true;const transient=["no-speech","aborted"].includes(e.error);if(!transient||!auto||++retries>3){auto=false;$("auto").checked=false;}status("Micrófono: "+({ "not-allowed":"permiso denegado","audio-capture":"no disponible","network":"error de conexión","no-speech":"no se detectó voz","language-not-supported":"idioma local no disponible"}[e.error]||"reconocimiento interrumpido")+". Podés usar el texto.")};
+ r.onerror=e=>{if(token!==epoch||rec!==r)return;failed=true;clearTimeout(timeout);rec=null;active=false;ready=false;const transient=e.error==="no-speech";if(!transient||!auto||++retries>2){auto=false;$("auto").checked=false}paint();status("Micrófono: "+({"not-allowed":"habilitá el permiso en Ajustes de la app","audio-capture":"no disponible","network":"sin conexión con el servicio de voz","no-speech":"no se detectó voz","language-not-supported":"idioma local no disponible","service-unavailable":"servicio de reconocimiento no disponible"}[e.error]||"reconocimiento interrumpido")+". Podés escribir.");try{r.abort()}catch{}if(auto)schedule(token)};
+
  r.onend=()=>{if(token!==epoch||rec!==r)return;clearTimeout(timeout);rec=null;active=false;paint();if(!failed&&final.trim()){retries=0;process(final,"voice")}else{if(!failed&&++retries>3){auto=false;$("auto").checked=false}paint();if(auto){status("Volviendo a escuchar…");schedule(token)}else if(!failed)status("No se recibió una frase completa.")}};
- r.start();timeout=setTimeout(()=>{if(rec===r){try{r.stop()}catch{} }},20000);
+ r.start();timeout=setTimeout(()=>{if(rec===r){try{r.stop()}catch{}setTimeout(()=>{if(rec===r)r.onerror?.({error:"no-speech"})},4000)}},25000);
  }catch{rec=null;active=false;auto=false;$("auto").checked=false;paint();status("No se pudo iniciar el reconocimiento. Usá texto o controles manuales.")}
  }
  function say(message,who="system"){return speakMentor(message,who)}
@@ -133,8 +157,8 @@ function create({mode,dispatch,dictate,converse,propose=async()=>null,getContext
  $("submit").onclick=()=>{const v=$("typed").value.trim();if(v){$("typed").value="";submitText(v)}};
  $("typed").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submit").click()}});
  if(!Recognition){status("Reconocimiento no disponible en este navegador. Probá por texto.");$("auto").disabled=true}
- let supportsLocal=false;try{supportsLocal=!!Recognition&&"processLocally"in Recognition.prototype}catch{}$("local").disabled=!supportsLocal;
- document.addEventListener("visibilitychange",()=>{if(!visible())stop()});window.addEventListener("pagehide",stop);paint();return {stop,interrupt,submitText,say,process,confirm(yes){if(!pending)return;if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}if(busy)return;return process(yes?"confirmar":"cancelar")},get state(){return state()},prepareImmersive(){if(!Recognition||!consent.checked){status("Habilitá el micrófono y concedé permiso antes de entrar en VR.");return false}auto=true;retries=0;$("auto").checked=true;if(!active&&!busy&&!speaker)listen();return true},get busy(){return busy||active||!!speaker||!!currentSpeech},get listening(){return active}};
+ let supportsLocal=false;try{supportsLocal=!!nativeVoice||!!Recognition&&"processLocally"in Recognition.prototype}catch{}$("local").disabled=!supportsLocal;
+ document.addEventListener("visibilitychange",()=>{if(!visible())stop()});window.addEventListener("pagehide",stop);paint();return {stop,interrupt,submitText,say,process,confirm(yes){if(!pending)return;if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}if(busy)return;return process(yes?"confirmar":"cancelar")},get state(){return state()},prepareImmersive(){if(!Recognition||!consent.checked){status("Permití el micrófono para hablar.");return false}auto=true;retries=0;$("auto").checked=true;if(!active&&!busy&&!speaker)listen();return true},get busy(){return busy||active||!!speaker||!!currentSpeech},get listening(){return active}};
 }
 window.ACSAVoice=Object.freeze({create,parseVoice,localVoices,chooseVoice,setPreference,preference,speakMentor,cancelSpeech,configureCloud});
 })();

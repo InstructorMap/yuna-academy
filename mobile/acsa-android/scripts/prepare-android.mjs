@@ -8,12 +8,13 @@ const cap=(...args)=>execFileSync("npx",["--no-install","cap",...args],{cwd:root
 try{await access(resolve(android,"gradlew"))}catch{cap("add","android")}
 const vars=resolve(android,"variables.gradle");let levels=await readFile(vars,"utf8");if(!/minSdkVersion\s*=\s*\d+/.test(levels))throw Error("Unexpected Android SDK configuration");levels=levels.replace(/minSdkVersion\s*=\s*(\d+)/,(_,v)=>"minSdkVersion = "+Math.max(24,Number(v)));await writeFile(vars,levels);
 await mkdir(pkg,{recursive:true});
-for(const f of ["MainActivity.java","AcsaNativeXR.java","NativeARActivity.java"])await copyFile(resolve(root,"native",f),resolve(pkg,f));
+for(const f of ["MainActivity.java","AcsaNativeXR.java","NativeARActivity.java","AcsaNativeVoice.java"])await copyFile(resolve(root,"native",f),resolve(pkg,f));
 const manifest=resolve(android,"app/src/main/AndroidManifest.xml");let xml=await readFile(manifest,"utf8");
 for(const permission of ["android.permission.CAMERA","android.permission.RECORD_AUDIO","android.permission.POST_NOTIFICATIONS"]){if(!xml.includes('android:name="'+permission+'"'))xml=xml.replace("</manifest>",'    <uses-permission android:name="'+permission+'" />\n</manifest>')}
 if(!xml.includes('android:name="android.hardware.camera"'))xml=xml.replace("</manifest>",'    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>');
 if(!xml.includes('android:name=".NativeARActivity"'))xml=xml.replace("</application>",'    <activity android:name=".NativeARActivity" android:exported="false" />\n        <meta-data android:name="com.google.ar.core" android:value="optional" />\n    </application>');
 if(!xml.includes('android:name="android.hardware.camera.ar"'))xml=xml.replace("</manifest>",'    <uses-feature android:name="android.hardware.camera.ar" android:required="false" />\n</manifest>');
+for(const action of ["android.speech.RecognitionService","android.intent.action.TTS_SERVICE"]){if(!xml.includes(action)){const query='<intent><action android:name="'+action+'" /></intent>';if(xml.includes("</queries>"))xml=xml.replace("</queries>",query+"</queries>");else xml=xml.replace("</manifest>","<queries>"+query+"</queries>\n</manifest>");}}
 await writeFile(manifest,xml);
 const fcm=process.env.ACSA_GOOGLE_SERVICES_JSON;if(fcm){const config=JSON.parse(fcm);if(!config.client?.some(x=>x.client_info?.android_client_info?.package_name==="ar.com.acsaedu.app"))throw Error("Invalid ACSA Firebase package");await writeFile(resolve(android,"app/google-services.json"),fcm,{mode:0o600})}
 cap("sync","android");

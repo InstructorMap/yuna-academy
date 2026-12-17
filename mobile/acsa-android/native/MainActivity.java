@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
  private final Runnable dismissOpening=()->{if(opening!=null){if(opening.getParent() instanceof ViewGroup)((ViewGroup)opening.getParent()).removeView(opening);opening=null;}};
  @Override public void onCreate(Bundle state) {
   registerPlugin(AcsaNativeXR.class);
+  registerPlugin(AcsaNativeVoice.class);
   super.onCreate(state);
   if(state==null)showOpening();
  }
