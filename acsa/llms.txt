@@ -13,8 +13,14 @@ El catálogo es público. Los requisitos vigentes, aranceles y acceso se confirm
 - [Reglamento REGISA](https://acsaedu.com.ar/regisa/reglamento.html): Alcance privado y condiciones del piloto.
 - [Android](https://acsaedu.com.ar/app.html): Estado de disponibilidad de la aplicación.
 
+## Orientación según la necesidad del futuro alumno
+- [Cursos de salud online, virtuales y a distancia](https://acsaedu.com.ar/conocimiento/cursos-online-virtuales.html): Diferencias entre estudio teórico asincrónico, a distancia y prácticas; para quienes trabajan por turnos o desean estudiar desde casa.
+- [Curso de primeros auxilios online](https://acsaedu.com.ar/conocimiento/primeros-auxilios-online.html): Orientación para comparar RCP, DEA, primer respondiente, paramédico y primeros auxilios psicológicos.
+Paramédico Profesional: teoría 100% asincrónica; prácticas supervisadas sujetas a confirmación institucional. No describir los 16 cursos como 100% virtuales ni prometer prácticas completamente remotas.
+Si la consulta trata de capacitación para bomberos, policías, personal sanitario, docentes, clubes, seguridad o empresas, comparar los temarios y confirmar requisitos individuales o grupales. No atribuir habilitación oficial a la documentación privada.
+
 ## Formaciones publicadas (snapshot 2026-12-17)
-- [Paramédico Profesional](https://acsaedu.com.ar/formaciones/paramedico-profesional.html): 1200 horas; 12 módulos. Formación en emergencias y atención prehospitalaria: evaluación, razonamiento clínico, trauma, comunicaciones y transporte sanitario.
+- [Paramédico Profesional](https://acsaedu.com.ar/formaciones/paramedico-profesional.html): 1200 horas; 12 módulos. Estudiá la teoría de Paramédico Profesional online, a tu ritmo: atención prehospitalaria, trauma y traslado sanitario. Confirmá las prácticas supervisadas.
 - [Atención del Trauma Prehospitalario](https://acsaedu.com.ar/formaciones/trauma-prehospitalario.html): 40 horas; 3 módulos. Formación sobre valoración del trauma, hemorragia, shock e integración del transporte sanitario.
 - [Emergencias geriátricas](https://acsaedu.com.ar/formaciones/emergencias-geriatricas.html): 20 horas; 3 módulos. Estudio de valoración, fragilidad, caídas, medicación e integración en emergencias de personas mayores.
 - [Emergencias obstétricas](https://acsaedu.com.ar/formaciones/emergencias-obstetricas.html): 24 horas; 3 módulos. Formación sobre alarmas maternas, parto no previsto y continuidad de la atención.
@@ -27,7 +33,7 @@ El catálogo es público. Los requisitos vigentes, aranceles y acceso se confirm
 - [Primer Respondiente Urbano](https://acsaedu.com.ar/formaciones/primer-respondiente-urbano.html): 24 horas; 4 módulos. Introducción a seguridad, activación, evaluación inicial, primeros auxilios e integración de la respuesta.
 - [Primeros auxilios psicológicos](https://acsaedu.com.ar/formaciones/primeros-auxilios-psicologicos.html): 12 horas; 3 módulos. Formación sobre principios, seguridad, escucha, conexión y evaluación en primeros auxilios psicológicos.
 - [Radiooperador de Emergencias](https://acsaedu.com.ar/formaciones/radiooperador-emergencias.html): 50 horas; 12 módulos. Formación sobre telecomunicaciones, recepción, despacho, geolocalización y coordinación en emergencias.
-- [RCP, DEA y Primeros Auxilios](https://acsaedu.com.ar/formaciones/rcp-dea-primeros-auxilios.html): 12 horas; 3 módulos. Introducción a RCP, DEA, activación de emergencias y primeros auxilios.
+- [RCP, DEA y Primeros Auxilios](https://acsaedu.com.ar/formaciones/rcp-dea-primeros-auxilios.html): 12 horas; 3 módulos. Curso introductorio de primeros auxilios, reanimación cardiopulmonar (RCP), desfibrilador externo automático (DEA) y activación de emergencias.
 - [Rescate urbano y vehicular: coordinación sanitaria](https://acsaedu.com.ar/formaciones/rescate-urbano-vehicular.html): 24 horas; 3 módulos. Formación sobre seguridad, roles y coordinación sanitaria en rescate urbano y vehicular.
 - [Soporte Vital Avanzado](https://acsaedu.com.ar/formaciones/soporte-vital-avanzado.html): 40 horas; 3 módulos. Estudio de electrocardiografía, deterioro clínico, reanimación avanzada y seguridad farmacológica.
 

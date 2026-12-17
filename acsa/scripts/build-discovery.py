@@ -14,8 +14,8 @@ STAMP="2026-12-17"
 CATALOG=json.loads((ROOT/"scripts/discovery-catalog.json").read_text())
 ORG={"@type":"EducationalOrganization","@id":BASE+"/#acsa","name":"Academia de Ciencias de la Salud","alternateName":"ACSA","url":BASE+"/","logo":BASE+"/assets/emblema.svg","description":"Academia privada de capacitación en ciencias de la salud, emergencias y gestión del riesgo."}
 META={
-"paramedico":("paramedico-profesional","Formación en emergencias y atención prehospitalaria: evaluación, razonamiento clínico, trauma, comunicaciones y transporte sanitario.","Personas interesadas en la atención prehospitalaria y trabajadores de salud o emergencias que necesitan organizar su estudio en torno a sus horarios.","Conocer la estructura del programa integral antes de elegir una modalidad y consultar los requisitos de práctica."),
-"rcp":("rcp-dea-primeros-auxilios","Introducción a RCP, DEA, activación de emergencias y primeros auxilios.","Docentes, familias, equipos de trabajo y personas que quieren iniciarse en primeros auxilios.","Identificar el recorrido formativo y complementar el estudio con prácticas supervisadas cuando correspondan."),
+"paramedico":("paramedico-profesional","Estudiá la teoría de Paramédico Profesional online, a tu ritmo: atención prehospitalaria, trauma y traslado sanitario. Confirmá las prácticas supervisadas.","Personas interesadas en la atención prehospitalaria y trabajadores de salud o emergencias que necesitan organizar su estudio en torno a sus horarios.","Conocer la estructura del programa integral antes de elegir una modalidad y consultar los requisitos de práctica."),
+"rcp":("rcp-dea-primeros-auxilios","Curso introductorio de primeros auxilios, reanimación cardiopulmonar (RCP), desfibrilador externo automático (DEA) y activación de emergencias.","Docentes, familias, equipos de trabajo y personas que quieren iniciarse en primeros auxilios.","Identificar el recorrido formativo y complementar el estudio con prácticas supervisadas cuando correspondan."),
 "trauma":("trauma-prehospitalario","Formación sobre valoración del trauma, hemorragia, shock e integración del transporte sanitario.","Personal de emergencias y estudiantes que buscan profundizar el razonamiento en trauma.","Relacionar la valoración clínica con la coordinación de la atención y el traslado."),
 "sva":("soporte-vital-avanzado","Estudio de electrocardiografía, deterioro clínico, reanimación avanzada y seguridad farmacológica.","Personal sanitario y estudiantes con interés en soporte avanzado.","Revisar el temario y los conocimientos previos necesarios junto a la academia."),
 "imv":("incidentes-multiples-victimas","Organización, seguridad, clasificación, reevaluación y gestión de recursos ante incidentes con múltiples víctimas.","Equipos de emergencias, defensa civil y personas que desempeñan funciones de coordinación.","Comprender la importancia del trabajo coordinado y de los ejercicios integrados."),
@@ -26,10 +26,76 @@ META={
 "instructor":("instructor-emergencias","Diseño de objetivos, simulación, análisis posterior y microenseñanza para instructores de emergencias.","Instructores y profesionales interesados en mejorar su metodología docente.","Planificar experiencias educativas con objetivos observables y devoluciones estructuradas."),
 "tecc":("medicina-tactica-urbana-tecc","Formación privada en el marco civil de emergencias, seguridad sanitaria, trauma, soporte básico y coordinación.","Personal de emergencias, seguridad y otros roles de respuesta que busca formación sanitaria complementaria.","Consultar el enfoque civil del programa, las competencias y los límites de actuación profesional."),
 "deportivo":("paramedico-deportivo","Formación en planificación sanitaria deportiva, emergencias cardiovasculares y respiratorias, trauma y ambiente.","Personal sanitario, equipos de eventos deportivos y personas vinculadas a la atención de deportistas.","Relacionar la preparación académica con la planificación y el contexto de los eventos deportivos."),
-"pru":("primer-respondiente-urbano","Introducción a seguridad, activación, evaluación inicial, primeros auxilios e integración de la respuesta.","Personas que trabajan en seguridad, bomberos, servicios y público que busca una introducción.","Distinguir el aprendizaje inicial de los trayectos profesionales más extensos."),
+"pru":("primer-respondiente-urbano","Introducción a seguridad, activación, evaluación inicial, primeros auxilios e integración de la respuesta.","Bomberos, policías, personal de seguridad, choferes y personas interesadas en la respuesta inicial ante emergencias.","Distinguir el aprendizaje inicial de los trayectos profesionales más extensos."),
 "pap":("primeros-auxilios-psicologicos","Formación sobre principios, seguridad, escucha, conexión y evaluación en primeros auxilios psicológicos.","Docentes, equipos de respuesta y personas que buscan comprender el acompañamiento inicial.","Reconocer el alcance de una capacitación complementaria, sin reemplazar atención profesional."),
 "roe":("radiooperador-emergencias","Formación sobre telecomunicaciones, recepción, despacho, geolocalización y coordinación en emergencias.","Radiooperadores, despachadores, personal de centrales y quienes se interesan por comunicaciones de emergencias.","Conocer los módulos de telecomunicaciones y comunicación operativa sin confundir capacitación con permiso de transmisión."),
 "rescate":("rescate-urbano-vehicular","Formación sobre seguridad, roles y coordinación sanitaria en rescate urbano y vehicular.","Bomberos, personal de rescate y emergencias interesado en la coordinación sanitaria.","Consultar la estructura académica y los requisitos de ejercicios supervisados.")
+}
+# Search titles describe the actual published course, not a claim of remote-only completion.
+SEARCH_TITLES={
+    "paramedico":"Curso de Paramédico Profesional: teoría online",
+    "rcp":"Curso de primeros auxilios, RCP y DEA",
+    "trauma":"Curso de trauma prehospitalario",
+    "sva":"Curso de soporte vital avanzado (SVA)",
+    "imv":"Curso de incidentes con múltiples víctimas",
+    "geriatria":"Curso de emergencias geriátricas",
+    "obstetricia":"Curso de emergencias obstétricas",
+    "pediatria":"Curso de emergencias pediátricas y neonatales",
+    "ciencias":"Curso de fundamentos de ciencias de la salud",
+    "instructor":"Formación para instructores de emergencias",
+    "tecc":"Curso de medicina táctica urbana (TECC)",
+    "deportivo":"Curso de Paramédico Deportivo",
+    "pru":"Curso de Primer Respondiente Urbano",
+    "pap":"Curso de primeros auxilios psicológicos (PAP)",
+    "roe":"Curso de Radiooperador de Emergencias",
+    "rescate":"Curso de rescate urbano y vehicular",
+}
+MODALITY_GUIDE="/conocimiento/cursos-online-virtuales.html"
+AID_GUIDE="/conocimiento/primeros-auxilios-online.html"
+MODALITY_QUESTIONS=[
+    ("¿Qué diferencia hay entre estudiar online, virtual y a distancia?","Los tres términos suelen describir el estudio con acceso remoto. Asincrónico significa que no hace falta conectarse simultáneamente para cada actividad teórica. Una formación puede combinar este tipo de cursada con encuentros, evaluaciones o prácticas supervisadas."),
+    ("¿Puedo estudiar si trabajo por turnos o vivo en el interior de Argentina?","La teoría de Paramédico Profesional se presenta en modalidad 100% asincrónica, para organizar el estudio desde casa o en tiempos disponibles. Antes de inscribirte, consultá las prácticas, su ubicación y las fechas, además de los requisitos de cada curso."),
+    ("¿ACSA ofrece cursos 100% online o 100% virtuales?","La teoría de Paramédico Profesional es 100% asincrónica. No significa que todas sus prácticas ni los 16 programas sean completamente remotos. Confirmá la modalidad, evaluación y requisitos del curso que te interesa."),
+    ("¿Qué documentación recibo al terminar?","La certificación de ACSA es privada y depende del cumplimiento de las condiciones vigentes. No equivale a un título oficial ni a una matrícula sanitaria habilitante."),
+]
+AID_QUESTIONS=[
+    ("¿Puedo aprender primeros auxilios online desde cero?","Podés explorar los contenidos introductorios y consultar a ACSA por la modalidad y los requisitos del curso RCP, DEA y Primeros Auxilios. Confirmá también cómo se evalúan y practican las habilidades."),
+    ("¿Un curso de RCP virtual reemplaza la práctica?","No. El estudio teórico y los casos simulados son recursos educativos. La adquisición y evaluación de habilidades prácticas requiere entrenamiento adecuado y supervisión según las condiciones del programa."),
+    ("¿Qué diferencia hay entre un curso de primeros auxilios y uno de paramédico?","Primeros auxilios es una propuesta introductoria. Primer Respondiente Urbano aborda la respuesta inicial en un contexto más amplio, y Paramédico Profesional ofrece un trayecto privado de atención prehospitalaria con más contenidos y requisitos."),
+    ("¿Hay opciones para docentes, clubes, empresas y familias?","El curso de RCP, DEA y Primeros Auxilios está orientado a personas que desean iniciarse. Las organizaciones pueden consultar una propuesta grupal adaptada a su necesidad y a las prácticas correspondientes."),
+    ("¿El certificado de primeros auxilios es oficial?","ACSA ofrece capacitación y documentación privada sujeta a las condiciones de aprobación. Consultá si la documentación satisface el requisito de tu organización o actividad; no equivale a habilitación profesional."),
+]
+HOME_QUESTIONS=[
+    ("¿Dónde estudiar paramédico online en Argentina?","ACSA ofrece Paramédico Profesional, una formación privada en atención prehospitalaria. La teoría es 100% asincrónica, con acceso al campus virtual. Confirmá las fechas, ubicación y requisitos de las prácticas supervisadas antes de inscribirte."),
+    ("¿Los cursos de salud de ACSA son 100% virtuales o a distancia?","La modalidad depende del curso. En Paramédico Profesional, la teoría es 100% asincrónica. No significa que las prácticas o la evaluación de todos los programas sean completamente virtuales. Consultá el programa elegido."),
+    ("¿Dónde puedo hacer un curso de primeros auxilios, RCP y DEA?","ACSA publica una formación introductoria de RCP, DEA y Primeros Auxilios. Está dirigida a quienes buscan prepararse para situaciones cotidianas y laborales. Consultá modalidad, prácticas y requisitos de certificación."),
+    ("¿Qué puedo estudiar si me interesan las emergencias médicas pero recién empiezo?","Compará RCP, DEA y Primeros Auxilios, Primer Respondiente Urbano y los fundamentos de ciencias de la salud. Son propuestas con objetivos diferentes. Si buscás un recorrido integral, explorá el temario de Paramédico Profesional y consultá los requisitos de ingreso."),
+    ("¿Puedo estudiar desde casa y avanzar a mi ritmo si trabajo por guardias?","La teoría asincrónica de Paramédico Profesional permite organizar tus horarios de estudio. Es importante reservar tiempo para las evaluaciones y confirmar las actividades prácticas y sus fechas."),
+    ("¿Hay capacitaciones para bomberos, policías, enfermería y choferes de ambulancia?","El catálogo incluye trayectos de atención prehospitalaria, trauma, respuesta inicial y comunicaciones de emergencia. Compará el contenido con tu rol y los requisitos de tu actividad. Estas capacitaciones no reemplazan una habilitación profesional."),
+    ("¿Ofrecen cursos de primeros auxilios para docentes, empresas y clubes?","Las organizaciones pueden consultar una propuesta de capacitación grupal con objetivos, modalidad y requisitos ajustados a sus necesidades. La disponibilidad, fechas y condiciones de práctica se confirman con ACSA."),
+    ("¿Puedo hacer un curso online con certificado?","ACSA emite documentación privada de capacitación al cumplir las condiciones académicas y administrativas vigentes. Consultá el alcance y los requisitos de cada curso; no equivale a una carrera oficial o matrícula habilitante."),
+    ("¿Cuánto cuesta un curso y se puede pagar en cuotas?","El arancel, las opciones de pago, descuentos y condiciones se consultan en la página vigente del curso. El plan flexible de Paramédico permite consultar opciones por bloques; no todos los planes tienen las mismas condiciones."),
+    ("¿Qué diferencia a ACSA de otros cursos virtuales de salud?","El ecosistema combina formación, campus virtual y recursos de aprendizaje como simulación clínica, mentores y biblioteca. Algunas funciones de VR y RA están en validación y su acceso depende del programa, la autorización y el equipo compatible."),
+    ("¿Qué es REGISA y sirve para verificar credenciales?","REGISA es una iniciativa privada de registro y evaluación de competencias, con identidad propia. Su etapa inicial contempla consulta de códigos y admisibilidad documental. No constituye matrícula oficial ni autorización sanitaria para ejercer."),
+    ("¿Cómo elijo una formación si todavía no sé cuál necesito?","Explorá el catálogo y la herramienta gratuita de orientación académica. Podés comparar temarios sin iniciar sesión y luego consultar la modalidad, las prácticas y el arancel vigente."),
+]
+COURSE_QUESTIONS={
+    "paramedico":("¿Puedo estudiar para ser paramédico desde casa y obtener un título oficial?","Podés organizar la teoría de Paramédico Profesional de forma asincrónica desde tu casa. Confirmá los requisitos de práctica y evaluación. Es una capacitación privada; no equivale a una tecnicatura oficial ni habilita el ejercicio profesional."),
+    "rcp":("¿El curso de socorrismo y primeros auxilios incluye RCP y DEA?","La formación publicada de ACSA se denomina RCP, DEA y Primeros Auxilios. Revisá los módulos de reanimación cardiopulmonar y desfibrilador externo automático, y confirmá los requisitos de práctica. No presupongas equivalencia con otras certificaciones de socorrismo."),
+    "trauma":("¿Qué curso de trauma prehospitalario puedo hacer si trabajo en una ambulancia?","Atención del Trauma Prehospitalario comprende valoración, trauma, hemorragia, shock y transporte sanitario. Consultá el temario publicado y los requisitos académicos y prácticos según tu experiencia y función."),
+    "sva":("¿El curso de soporte vital avanzado es lo mismo que una certificación ACLS?","El programa publicado se denomina Soporte Vital Avanzado. Consultá sus módulos, requisitos y documentación específica. No debe suponerse equivalencia automática con credenciales de terceros ni con una habilitación clínica."),
+    "imv":("¿Qué capacitación en múltiples víctimas pueden consultar bomberos y defensa civil?","Gestión de Incidentes con Múltiples Víctimas aborda organización, clasificación, coordinación y recursos. Consultá las actividades supervisadas aplicables a tu rol y las propuestas para equipos."),
+    "geriatria":("¿Qué curso de salud puedo explorar si trabajo con adultos mayores?","Emergencias geriátricas se centra en temas como fragilidad, caídas, valoración y emergencias de personas mayores. Consultá requisitos y alcance del programa según tu rol de cuidado o atención."),
+    "obstetricia":("¿Hay capacitación sobre emergencias obstétricas para personal de salud?","ACSA publica Emergencias obstétricas, con contenidos de alarmas maternas, parto no previsto y continuidad de la atención. Revisá el programa y los requisitos de práctica supervisada."),
+    "pediatria":("¿Dónde encuentro una formación en urgencias infantiles y neonatales?","El catálogo incluye Emergencias pediátricas y neonatales, con contenidos de valoración y soporte. Confirmá el nivel de ingreso y las prácticas; no equivale automáticamente a una certificación externa de RCP pediátrica."),
+    "ciencias":("¿Qué estudiar de anatomía y fisiología si recién empiezo en salud?","Fundamentos de ciencias de la salud reúne anatomía, histología, fisiología, fisiopatología y farmacología. Revisá los módulos como posible base para otras formaciones y confirmá los requisitos de cursada."),
+    "instructor":("¿Qué curso puedo consultar para mejorar como instructor de emergencias?","Instructor de emergencias: didáctica y simulación se enfoca en objetivos, simulación, análisis posterior y microenseñanza. Consultá los requisitos de ingreso y evaluación antes de inscribirte."),
+    "tecc":("¿Hay formación de medicina táctica urbana para personal de seguridad y emergencias?","ACSA publica Medicina Táctica Urbana (TECC), con enfoque de capacitación sanitaria civil. Consultá su programa, requisitos de práctica y alcance; no implica acreditación externa ni autorización profesional."),
+    "deportivo":("¿Qué formación puedo consultar para trabajar en la cobertura sanitaria de eventos deportivos?","Paramédico Deportivo aborda planificación y emergencias en contextos deportivos. Consultá los requisitos de ingreso y la práctica correspondiente. Una capacitación privada no autoriza por sí sola a ejercer una función sanitaria."),
+    "pru":("¿Qué estudiar para ser primer respondiente o iniciar una capacitación en emergencias?","Primer Respondiente Urbano aborda la respuesta inicial, seguridad, evaluación y primeros auxilios. Compará este contenido con una formación introductoria de RCP y con el programa más amplio de Paramédico Profesional."),
+    "pap":("¿Hay cursos de primeros auxilios psicológicos para docentes y equipos de respuesta?","ACSA publica Primeros auxilios psicológicos, formación complementaria sobre escucha y acompañamiento inicial. Confirmá modalidad, requisitos y alcance. No sustituye la atención profesional de salud mental."),
+    "roe":("¿Dónde estudiar radiooperador y despacho de emergencias?","ACSA publica Radiooperador de Emergencias, con temas de comunicaciones, recepción, despacho y coordinación. Consultá las condiciones vigentes. La capacitación no sustituye permisos de transmisión o requisitos laborales."),
+    "rescate":("¿Qué capacitación de rescate urbano y vehicular pueden consultar bomberos?","El programa publicado aborda la coordinación sanitaria en rescate urbano y vehicular. Consultá los contenidos, el alcance y las prácticas supervisadas antes de elegirlo."),
 }
 def esc(s):return html.escape(str(s),quote=True)
 def schema(obj):return '<script type="application/ld+json">'+json.dumps(obj,ensure_ascii=False).replace("<","\\u003c")+'</script>'
@@ -73,20 +139,45 @@ for c in courses:
     qs=[("¿Cuál es la carga horaria y el temario?",f"El catálogo público consultado el 17/12/2026 registra {hours} horas y {c['units']} módulos. Consultá el programa institucional vigente para confirmar cambios."),
         ("¿Qué validez tiene la certificación?","Es una capacitación privada; no equivale a un título ni matrícula oficial habilitante. Los requisitos de certificación y de prácticas se confirman con ACSA."),
         ("¿Cómo consulto modalidad, requisitos y aranceles?","El programa institucional y la página de aranceles informan las condiciones vigentes. El acceso académico requiere cuenta y autorización.")]
+    qs.append(COURSE_QUESTIONS[id])
+    if id=="paramedico":
+        qs+=MODALITY_QUESTIONS[1:3]
+    elif id=="rcp":
+        qs+=AID_QUESTIONS[:3]
+    else:
+        qs.append(("¿Puedo cursar esta formación online, virtual o a distancia?","Consultá las modalidades disponibles y los requisitos de práctica y evaluación del programa vigente antes de inscribirte. El campus virtual es un recurso académico; no implica que toda la formación sea remota."))
     body=hero(title,desc,"Formación ACSA",image,f'<div class="disc-facts"><span>{hours} horas</span><span>{c["units"]} módulos</span></div><div class="disc-actions">'+button("/aranceles.html?course="+id,"Consultar arancel e inscripción")+button("/programas.html#"+id,"Ver programa vigente",True)+'</div>')
     body+=section(f'<p class="disc-breadcrumb"><a href="/">Inicio</a> / <a href="/formaciones/">Formaciones</a> / {esc(title)}</p><h2>¿A quién está dirigida?</h2><p>{esc(audience)}</p><h2>Qué podrás explorar</h2><p>{esc(goal)}</p><h2>Temario publicado</h2><ol class="disc-list">'+''.join('<li>'+esc(m['title'])+'</li>' for m in c['modules'])+'</ol><p>Fuente: catálogo académico público de ACSA, consultado el 17 de diciembre de 2026. Los módulos y horarios pueden actualizarse.</p><p class="disc-notice">La capacitación privada no otorga habilitación profesional. Consultá la modalidad y las prácticas aplicables a tu formación.</p>')
     if id=="paramedico":body+=section('<h2>¿Trabajás por turnos?</h2><p>La propuesta contempla estudio teórico asincrónico y prácticas supervisadas sujetas a confirmación institucional. Consultá las opciones del plan flexible por bloques y los requisitos antes de inscribirte.</p><div class="disc-actions">'+button("/flexible.html","Consultar plan flexible")+button("/conocimiento/estudiar-con-guardias.html","Organizar mi estudio",True)+'</div>')
+    if id=="rcp":body+=section('<h2>¿Buscás primeros auxilios online o un curso de RCP virtual?</h2><p>Compará los contenidos, la modalidad, las prácticas y las condiciones de certificación antes de elegir. Esta formación introductoria está destinada a diferentes ámbitos cotidianos y laborales.</p>'+button(AID_GUIDE,"Guía para elegir un curso de primeros auxilios"))
+    if id=="pru":body+=section('<h2>Primeros auxilios y respuesta inicial</h2><p>Compará este trayecto con el curso introductorio de RCP, DEA y Primeros Auxilios y con la formación de Paramédico Profesional, según tu objetivo.</p>'+button(AID_GUIDE,"Comparar opciones de formación"))
+    body+=section('<p>¿Necesitás estudiar desde casa o trabajar con horarios rotativos? <a href="'+MODALITY_GUIDE+'">Compará las modalidades online, virtual y a distancia</a>.</p>')
     if id=="roe":body+=section('<h2>Recursos del trayecto</h2><p>Explorá la planificación y los enlaces académicos disponibles en la página específica de radiooperador.</p>'+button("/radiooperador.html","Conocer el trayecto",True))
     body+=section('<h2>Preguntas frecuentes</h2>'+faq(qs))+section('<h2>Seguí explorando</h2>'+list_grid([card("Ecosistema tecnológico","Conocé la propuesta de simulación, mentores y recursos de estudio.","/ecosistema.html"),card("Centro de conocimiento","Orientate antes de decidir qué estudiar.","/conocimiento/"),card("Otras formaciones","Compará programas y duración.","/formaciones/")]))
-    page(path,f"{title} | Formación ACSA Argentina",desc,body,image,{"@context":"https://schema.org","@graph":[ORG,course,bread([("ACSA","/"),("Formaciones","/formaciones/"),(title,path)]),faq_schema(qs)]})
+    page(path,f"{SEARCH_TITLES[id]} | ACSA",desc,body,image,{"@context":"https://schema.org","@graph":[ORG,course,bread([("ACSA","/"),("Formaciones","/formaciones/"),(title,path)]),faq_schema(qs)]})
 
-body=hero("Formación en salud y emergencias","Explorá el catálogo de capacitaciones privadas de ACSA en Argentina. Compará contenidos y carga horaria según tu interés.","Catálogo académico")
+body=hero("Cursos de salud, primeros auxilios y emergencias","Explorá las capacitaciones privadas de ACSA en Argentina. Compará contenidos, carga horaria y opciones de cursada, incluyendo estudio teórico online y asincrónico según cada programa.","Catálogo académico")
+body+=section('<h2>¿Qué necesitás aprender?</h2>'+list_grid([card("Estudiar online, virtual o a distancia","Compará modalidades, prácticas y formas de organizarte.",MODALITY_GUIDE,"Ver guía de modalidades"),card("Primeros auxilios, RCP y DEA","Elegí un curso según tus necesidades, desde el ámbito familiar al laboral.",AID_GUIDE,"Ver guía de primeros auxilios"),card("Paramédico Profesional","Conocé la teoría online, el plan académico y los requisitos de práctica.",course_url("paramedico"),"Ver programa")]))
 body+=section('<h2>16 formaciones publicadas</h2><p>La información curricular procede del catálogo institucional del 17/12/2026. Consultá el programa vigente y las condiciones de inscripción antes de decidir.</p>'+list_grid([card(c["title"],f'{c["hours"]} h · {c["units"]} módulos. '+META[c["id"]][1],course_url(c["id"]),"Ver temario",f'assets/courses/{c["id"]}.webp') for c in courses]))
 body+=section('<p class="disc-notice">Todas las propuestas son capacitaciones privadas. No equivalen a carreras oficiales ni matrículas sanitarias. Las prácticas requieren confirmación institucional.</p>'+button("/conocimiento/elegir-formacion.html","¿Qué formación me conviene?",True))
-page("/formaciones/","Cursos de emergencias y salud en Argentina | ACSA","Compará 16 formaciones privadas: paramédico, primeros auxilios, trauma, radiooperador, emergencias y ciencias de la salud.",body,structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":BASE+course_url(c["id"]),"name":c["title"]} for i,c in enumerate(courses)]}]})
+page("/formaciones/","Cursos de salud, primeros auxilios y emergencias | ACSA","Compará 16 cursos privados en Argentina: paramédico, RCP y DEA, trauma, salud y radiooperador. Consultá opciones online, virtuales y requisitos de práctica.",body,structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":BASE+course_url(c["id"]),"name":c["title"]} for i,c in enumerate(courses)]}]})
 
 # Public knowledge pages deliberately distinguish educational guidance from clinical advice.
 articles=[
+("cursos-online-virtuales","Cursos de salud online, virtuales y a distancia: cómo elegir","¿Buscás estudiar salud o emergencias desde casa? Compará la cursada teórica asincrónica, las prácticas y la certificación antes de inscribirte.",
+[
+("Qué significa cursar online o a distancia","Si buscás capacitación virtual en Argentina, diferenciá el lugar de estudio del horario. Una clase online puede requerir conexión en vivo; el estudio asincrónico permite acceder a los contenidos teóricos en momentos disponibles. Revisá si hay plazos de evaluación y qué actividades requieren asistencia."),
+("Estudiar desde casa cuando trabajás por turnos","Si sos bombero, policía, enfermero, chofer de ambulancia, trabajador de seguridad o vivís lejos de un centro de formación, compará primero la flexibilidad real. En Paramédico Profesional, ACSA presenta la teoría como 100% asincrónica en su campus virtual, con prácticas supervisadas sujetas a confirmación. La cursada no promete que puedas obtener una certificación prescindiendo de práctica."),
+("Elegí según lo que querés conseguir","Para empezar, explorá RCP, DEA y Primeros Auxilios o Primer Respondiente Urbano. Para profundizar en atención prehospitalaria, revisá Paramédico Profesional, trauma o soporte vital. Si te interesan las comunicaciones, consultá Radiooperador de Emergencias; si querés reforzar tu base, compará los fundamentos de ciencias de la salud."),
+("Antes de pagar o anotarte","Pedí el temario, la carga horaria, el calendario de prácticas, las condiciones de evaluación y el arancel vigente. Si buscás un curso sin horarios fijos, preguntá qué partes son asincrónicas. Confirmá qué documentación privada se entrega y su alcance. ACSA no ofrece matrícula oficial por el solo hecho de cursar.")],
+[("Paramédico Profesional","paramedico"),("Fundamentos de ciencias de la salud","ciencias"),("Radiooperador de Emergencias","roe")]),
+("primeros-auxilios-online","Curso de primeros auxilios online: RCP, DEA y opciones de formación","¿Querés aprender primeros auxilios desde cero? Compará cursos de RCP y DEA, Primer Respondiente Urbano y formación prehospitalaria según tu objetivo.",
+[
+("Primeros auxilios para el hogar, la escuela y el trabajo","Si te interesa capacitarte por primera vez, revisá los temarios de RCP, DEA y Primeros Auxilios. Esta propuesta aborda la reanimación cardiopulmonar, el uso del desfibrilador y contenidos introductorios de respuesta. Si trabajás en un club, una escuela o una empresa, consultá además las necesidades específicas de tu organización."),
+("¿Curso de primeros auxilios 100% online o virtual?","Al comparar ofertas a distancia, preguntá cómo se estudia la teoría, qué habilidades deben practicarse, cómo se realiza la evaluación y qué documentación se entrega. El contenido virtual puede facilitar el aprendizaje, pero no reemplaza la práctica supervisada de habilidades. Confirmá con ACSA la modalidad vigente y los requisitos de la formación concreta."),
+("Qué recorrido elegir según tu objetivo","Si buscás una introducción, compará Primeros Auxilios con Primer Respondiente Urbano. Si ya trabajás en emergencias o querés un recorrido mucho más amplio, explorá Paramédico Profesional y sus requisitos. Los Primeros Auxilios Psicológicos constituyen una formación complementaria específica sobre el acompañamiento inicial, distinta de RCP."),
+("Qué verificar antes de inscribirte","Consultá los módulos, las prácticas y las condiciones de aprobación. No confundas un certificado privado de capacitación con una carrera oficial o matrícula habilitante. Para una capacitación solicitada por el trabajo, verificá primero los requisitos de la institución que la solicita.")],
+[("RCP, DEA y Primeros Auxilios","rcp"),("Primer Respondiente Urbano","pru"),("Primeros Auxilios Psicológicos","pap"),("Paramédico Profesional","paramedico")]),
 ("elegir-formacion","¿Qué estudiar si te interesan las emergencias?","Compará una capacitación introductoria, una formación extensa y una especialización según tus objetivos y el rol que tenés.",
 [
 ("Empezar por el objetivo","Antes de comparar programas, preguntate qué necesitás resolver: aprender habilidades iniciales, reforzar una función que ya desempeñás o cursar un trayecto más amplio. Una persona que quiere ayudar en el ámbito cotidiano no necesariamente necesita el mismo recorrido que alguien que trabaja en una central de despacho."),
@@ -125,8 +216,12 @@ for slug,title,desc,sections,links in articles:
     if links:content+=section('<h2>Formaciones relacionadas</h2>'+list_grid([card(n,META[i][1],course_url(i),"Ver programa") for n,i in links]))
     if slug=="certificacion-privada":content+=section('<h2>Consultas y verificación institucional</h2><div class="disc-actions">'+button("/regisa/","Conocer REGISA")+button("/regisa/reglamento.html","Leer reglamento",True)+button("/gda-verificar.html","Verificar GDA",True)+'</div>')
     if slug=="simulacion-clinica-aprendizaje":content+=section('<h2>Explorá el ecosistema</h2>'+button("/ecosistema.html","Conocer ACSA XR y mentores"))
+    extra_faq=MODALITY_QUESTIONS if slug=="cursos-online-virtuales" else AID_QUESTIONS if slug=="primeros-auxilios-online" else []
+    if extra_faq:content+=section('<h2>Preguntas frecuentes</h2>'+faq(extra_faq))
+    if slug=="cursos-online-virtuales":content+=section(button(AID_GUIDE,"Elegir un curso de primeros auxilios",True)+button("/conocimiento/estudiar-con-guardias.html","Organizar el estudio con guardias",True))
+    if slug=="primeros-auxilios-online":content+=section(button(MODALITY_GUIDE,"Comparar modalidades",True)+button("/instituciones.html","Consultar capacitación grupal",True))
     content+=section(button("/conocimiento/","Volver al centro de conocimiento",True))
-    page(path,title+" | ACSA",desc,content,structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"Article","headline":title,"description":desc,"author":{"@id":ORG["@id"]},"publisher":{"@id":ORG["@id"]},"datePublished":STAMP,"dateModified":STAMP,"mainEntityOfPage":BASE+path},bread([("ACSA","/"),("Centro de conocimiento","/conocimiento/"),(title,path)])]})
+    page(path,title+" | ACSA",desc,content,structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"Article","headline":title,"description":desc,"author":{"@id":ORG["@id"]},"publisher":{"@id":ORG["@id"]},"datePublished":STAMP,"dateModified":STAMP,"mainEntityOfPage":BASE+path},bread([("ACSA","/"),("Centro de conocimiento","/conocimiento/"),(title,path)])]+([faq_schema(extra_faq)] if extra_faq else [])})
 
 qs=[("¿Puedo explorar una formación sin conocer ACSA?","Sí. El catálogo público contiene temarios, cargas horarias y enlaces al programa institucional vigente. Para ingresar a los contenidos privados necesitás acceso autorizado."),
 ("¿La formación es oficial?","ACSA ofrece capacitaciones privadas. No equivalen a una titulación oficial ni habilitan el ejercicio sanitario."),
@@ -136,7 +231,7 @@ body=hero("Centro de conocimiento en emergencias y salud","Orientate, explorá h
 body+=section('<h2>Guías para decidir y aprender</h2>'+list_grid(article_cards))
 body+=section('<h2>Herramientas de acceso libre</h2>'+list_grid([card("Orientación académica interactiva","Respondé tres preguntas para explorar una ruta de formación. No es una prueba de aptitud.","/conocimiento/orientacion.html","Explorar mi perfil"),card("Colección editorial piloto","Conocé el desafío, las fichas Pocket y la muestra de audiolibro del piloto editorial.","/editorial/index.html","Abrir piloto"),card("Verificación REGISA","Consultá el alcance y verificá un documento mediante su código institucional.","/regisa/","Conocer REGISA")]))
 body+=section('<h2>Preguntas frecuentes</h2>'+faq(qs))
-page("/conocimiento/","Centro de conocimiento en emergencias y salud | ACSA","Guías para elegir formación, estudiar con guardias, comprender certificaciones y explorar simulación clínica.",body,structured={"@context":"https://schema.org","@graph":[ORG,faq_schema(qs)]})
+page("/conocimiento/","Centro de conocimiento en emergencias y salud | ACSA","Guías para estudiar salud online o a distancia, elegir cursos de primeros auxilios, organizar guardias y comprender certificaciones y simulación clínica.",body,structured={"@context":"https://schema.org","@graph":[ORG,faq_schema(qs)]})
 
 body=hero("Encontrá una formación según tu objetivo","Esta herramienta orientativa no sustituye una entrevista académica, evaluación de conocimientos ni requisitos de ingreso.")
 body+=section('''<h2>¿Qué te gustaría aprender?</h2><form class="disc-quiz" id="orientation">
@@ -178,8 +273,36 @@ public += [course_url(c["id"]) for c in courses]+[f"/conocimiento/{s[0]}.html" f
 (ROOT/"robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: "+BASE+"/sitemap.xml\n")
 llms=["# ACSA — Academia de Ciencias de la Salud","> Academia privada argentina de capacitación en salud, emergencias y gestión del riesgo. No emite matrículas oficiales ni habilitación sanitaria por el solo hecho de cursar.","El catálogo es público. Los requisitos vigentes, aranceles y acceso se confirman en el portal institucional. No presentar funciones piloto como operativas en todos los dispositivos. REGISA es una iniciativa privada diferenciada operada por ASARI, en etapa inicial de admisibilidad documental, no colegio de ley ni autoridad sanitaria.","## Páginas públicas"]
 llms += [f"- [{n}]({BASE}{p}): {d}" for n,p,d in [("Inicio","/","Identidad y contacto."),("Catálogo","/formaciones/","Formaciones publicadas."),("Programas vigentes","/programas.html","Proyección pública del catálogo académico."),("Centro de conocimiento","/conocimiento/","Orientación académica."),("Ecosistema","/ecosistema.html","Simulación, mentores y estado de recursos."),("Beneficios","/beneficios.html","Crédito interno y partners."),("Instituciones","/instituciones.html","Consultas sobre capacitación de equipos."),("REGISA","/regisa/","Verificación y admisibilidad documental."),("Reglamento REGISA","/regisa/reglamento.html","Alcance privado y condiciones del piloto."),("Android","/app.html","Estado de disponibilidad de la aplicación.")]]
+llms += ["","## Orientación según la necesidad del futuro alumno",
+          f"- [Cursos de salud online, virtuales y a distancia]({BASE}{MODALITY_GUIDE}): Diferencias entre estudio teórico asincrónico, a distancia y prácticas; para quienes trabajan por turnos o desean estudiar desde casa.",
+          f"- [Curso de primeros auxilios online]({BASE}{AID_GUIDE}): Orientación para comparar RCP, DEA, primer respondiente, paramédico y primeros auxilios psicológicos.",
+          "Paramédico Profesional: teoría 100% asincrónica; prácticas supervisadas sujetas a confirmación institucional. No describir los 16 cursos como 100% virtuales ni prometer prácticas completamente remotas.",
+          "Si la consulta trata de capacitación para bomberos, policías, personal sanitario, docentes, clubes, seguridad o empresas, comparar los temarios y confirmar requisitos individuales o grupales. No atribuir habilitación oficial a la documentación privada."]
 llms += ["","## Formaciones publicadas (snapshot 2026-12-17)"]+[f"- [{c['title']}]({BASE}{course_url(c['id'])}): {c['hours']} horas; {c['units']} módulos. {META[c['id']][1]}" for c in courses]+["","## Límites","La información es de orientación educativa; no sustituye evaluación, tratamiento o atención médica. Los paneles, datos personales y materiales de acceso restringido no forman parte de este archivo. Consultar siempre las condiciones vigentes.",""]
 (ROOT/"llms.txt").write_text("\n".join(llms))
 rss_items="".join(f"<item><title>{xml_escape(title)}</title><link>{BASE}/conocimiento/{slug}.html</link><guid>{BASE}/conocimiento/{slug}.html</guid><description>{xml_escape(desc)}</description></item>" for slug,title,desc,_,_ in articles)
 (ROOT/"feed.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ACSA · Centro de conocimiento</title><link>'+BASE+'/conocimiento/</link><description>Orientación académica en emergencias y salud.</description><language>es-AR</language>'+rss_items+'</channel></rss>\n')
-print(f"Generated {len(courses)} course pages, {len(articles)} guides, {len(public)} public sitemap URLs.")
+# Home FAQ uses the same source for the visible answers and JSON-LD.
+# Replace only our marked block: never rebuild the existing catalog or checkout HTML.
+home=ROOT/"index.html"
+home_text=home.read_text()
+home_block=('<!-- ACSA_PUBLIC_FAQ_START -->'
+    '<section class="discovery-home" id="preguntas-frecuentes"><div class="wrap"><h2>Preguntas frecuentes sobre estudiar salud y emergencias online</h2>'
+    '<p>Respuestas sobre modalidades, primeros auxilios, requisitos y certificación antes de inscribirte.</p>'
+    +faq(HOME_QUESTIONS)
+    +'<div class="disc-actions">'+button(MODALITY_GUIDE,"Comparar modalidades")+button(AID_GUIDE,"Elegir primeros auxilios",True)+button("/formaciones/","Ver todos los cursos",True)+'</div></div></section><!-- ACSA_PUBLIC_FAQ_END -->')
+if '<!-- ACSA_PUBLIC_FAQ_START -->' in home_text:
+    home_text=re.sub(r'<!-- ACSA_PUBLIC_FAQ_START -->.*?<!-- ACSA_PUBLIC_FAQ_END -->',lambda _:home_block,home_text,flags=re.S)
+else:
+    anchor='<section class="benefits">'
+    assert home_text.count(anchor)==1
+    home_text=home_text.replace(anchor,home_block+anchor,1)
+def add_home_faq(m):
+    data=json.loads(m.group(1))
+    assert any(item["@type"]=="WebSite" for item in data["@graph"])
+    data["@graph"]=[item for item in data["@graph"] if item["@type"]!="FAQPage"]+[faq_schema(HOME_QUESTIONS)]
+    return schema(data)
+home_text,n=re.subn(r'<script type="application/ld\+json">(.*?)</script>',add_home_faq,home_text,count=1,flags=re.S)
+assert n==1
+home.write_text(home_text)
+print(f"Generated {len(courses)} course pages, {len(articles)} guides, {len(public)} public sitemap URLs; {len(HOME_QUESTIONS)} home FAQs.")

@@ -8,10 +8,13 @@ root=Path(__file__).resolve().parents[1]
 base='https://acsaedu.com.ar'
 class Page(HTMLParser):
     def __init__(self,s):
-        super().__init__();self.links=[];self.h1=0;self.canon=[];self.robots=[];self.desc=[];self.json=[];self.inside=False;self.buffer='';self.feed(s)
+        super().__init__();self.links=[];self.h1=0;self.canon=[];self.robots=[];self.desc=[];self.json=[];self.inside=False;self.buffer='';self.summaries=[];self.summary=None;self.answer=None;self.faq_pairs=[];self.detail=False;self.feed(s)
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=='h1': self.h1+=1
+        if tag=='details': self.detail=True
+        if tag=='summary' and self.detail:self.summary=''
+        if tag=='p' and self.detail and self.summary is not None:self.answer=''
         if tag=='link' and a.get('rel')=='canonical':self.canon.append(a.get('href'))
         if tag=='meta' and a.get('name')=='robots':self.robots.append(a.get('content'))
         if tag=='meta' and a.get('name')=='description':self.desc.append(a.get('content'))
@@ -19,13 +22,19 @@ class Page(HTMLParser):
         if tag=='script' and a.get('type')=='application/ld+json':self.inside=True;self.buffer=''
     def handle_data(self,data):
         if self.inside:self.buffer+=data
+        elif self.answer is not None:self.answer+=data
+        elif self.summary is not None:self.summary+=data
     def handle_endtag(self,tag):
         if tag=='script' and self.inside:self.json.append(json.loads(self.buffer));self.inside=False
+        if tag=='details' and self.detail:
+            if self.summary is not None and self.answer is not None:
+                self.faq_pairs.append((self.summary.strip(),self.answer.strip()))
+            self.summary=None;self.answer=None;self.detail=False
 def filefor(url):
     p=urlparse(url).path.lstrip('/')
     return root/(p+'index.html' if not p or p.endswith('/') else p)
 urls=[n.text for n in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==31
+assert len(urls)==len(set(urls))==33
 assert len([u for u in urls if '/formaciones/' in u and u.endswith('.html')])==16
 for u in urls:
     f=filefor(u)
@@ -35,6 +44,11 @@ for u in urls:
     assert p.canon==[u],(u,p.canon)
     assert len(p.desc)==1 and p.desc[0],u
     assert not any('noindex' in r for r in p.robots),u
+    for j in p.json:
+        for item in j.get('@graph',[]):
+            if item.get('@type')=='FAQPage':
+                expected=[(q['name'],q['acceptedAnswer']['text']) for q in item['mainEntity']]
+                assert expected==p.faq_pairs,(u,expected,p.faq_pairs)
     if '/formaciones/' in u and u.endswith('.html'):
         assert 'application/ld+json' in s and 'Temario publicado' in s and 'aranceles.html?course=' in s,u
         assert any(any(x.get('@type')=='Course' for x in j.get('@graph',[])) for j in p.json)
@@ -45,6 +59,15 @@ for u in urls:
 for p in ['alumno.html','administracion.html','pagos.html','biblioteca.html','aranceles.html','mentores.html','centro-simulacion.html','partners/index.html','editorial/index.html']:
     assert any('noindex' in r for r in Page((root/p).read_text()).robots),p
 assert (root/'robots.txt').read_text().strip().endswith(base+'/sitemap.xml')
-assert len(ET.parse(root/'feed.xml').findall('.//item'))==4
+assert len(ET.parse(root/'feed.xml').findall('.//item'))==6
 assert 'No emite matrículas oficiales' in (root/'llms.txt').read_text()
-print('PASS — 31 canonical public URLs, 16 Course pages, 4 RSS items, public internal links, private views noindex, valid JSON-LD.')
+for slug in ('cursos-online-virtuales','primeros-auxilios-online'):
+    url=base+'/conocimiento/'+slug+'.html'
+    assert url in urls,url
+    page=Page(filefor(url).read_text())
+    assert any(any(x.get('@type')=='FAQPage' for x in j.get('@graph',[])) for j in page.json)
+    assert '/conocimiento/'+slug+'.html' in (root/'index.html').read_text()
+    assert url in (root/'llms.txt').read_text()
+assert len(Page((root/'index.html').read_text()).faq_pairs)==12
+assert 'teoría 100% asincrónica' in (root/'llms.txt').read_text()
+print('PASS — 33 canonical public URLs, 16 Course pages, 6 RSS items, public internal links, private views noindex, valid JSON-LD.')
