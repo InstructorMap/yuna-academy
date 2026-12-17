@@ -1,6 +1,7 @@
-/* ASARI ARM — shared IRIS Voice v2. No paid API or stored conversations. */
+/* ASARI ARM — Iris voice, Kokoro local with device fallback. No paid voice API. */
 (function(root){
 "use strict";
+const voiceModuleUrl=root.document?.currentScript?.src?new URL("./kokoro-client.mjs?v=1",root.document.currentScript.src).href:null;
 function selectVoice(voices){
  const list=(voices||[]).filter(v=>/^es(?:[-_]|$)/i.test(v.lang||""));
  const score=v=>{const n=String(v.name||"");let s=0;
@@ -14,12 +15,13 @@ function selectVoice(voices){
 function spokenText(text){return String(text||"").replace(/\bRENMCYCF\b/gi,"Registro Nacional de Criminalística y Ciencias Forenses").replace(/\bREMAEP\b/gi,"Remaep").replace(/\bRELAM\b/gi,"Relam").replace(/\bA([1-4])\b/g,"A $1").replace(/\bDNI\b/g,"de ene i").replace(/\bQR\b/g,"cu erre").replace(/\$\s*([\d.,]+)\s*ARS\b/gi,"$1 pesos argentinos").replace(/\bARS\b/g,"pesos argentinos").replace(/\$\s*([\d.,]+)/g,"$1 pesos").replace(/^[ \t]*[•*–-][ \t]*/gm,"").replace(/\n+/g,". ").replace(/\.\s*\.+/g,".").replace(/\s+/g," ").trim().slice(0,2400);}
 function create(options,env=root){
  const Recognition=env.SpeechRecognition||env.webkitSpeechRecognition,synth=env.speechSynthesis,Utterance=env.SpeechSynthesisUtterance;
- const available=options.enabled!==false&&!!Recognition&&!!synth&&typeof Utterance==="function"&&env.isSecureContext===true;
- let active=false,rec=null,utterance=null,timer=0,watchdog=0,generation=0;
+ const canKokoro=typeof env.Worker==="function"&&typeof env.WebAssembly==="object";
+ const available=options.enabled!==false&&!!Recognition&&(canKokoro||!!synth&&typeof Utterance==="function")&&env.isSecureContext===true;
+ let active=false,rec=null,utterance=null,kokoroAbort=null,timer=0,watchdog=0,generation=0;
  const clear=()=>{env.clearTimeout(timer);env.clearTimeout(watchdog);timer=watchdog=0;};
  const emit=(state,message)=>options.onState?.({active,state,message});
  const alive=()=>active&&options.isActive()&&!env.document?.hidden;
- function pause(){generation++;clear();const old=rec;rec=null;if(old)try{old.abort();}catch{}if(utterance){utterance=null;try{synth.cancel();}catch{}}}
+ function pause(){generation++;kokoroAbort?.abort();kokoroAbort=null;clear();const old=rec;rec=null;if(old)try{old.abort();}catch{}if(utterance){utterance=null;try{synth.cancel();}catch{}}}
  function stop(message="Modo escrito. Podés consultar por texto."){active=false;pause();emit("idle",message);}
  function listen(){
   if(!alive()){stop();return;}pause();const token=generation;let instance;
@@ -35,6 +37,15 @@ function create(options,env=root){
  function start(){if(!available||!options.isActive()||env.document?.hidden)return false;active=true;listen();return active;}
  function speak(text){
   if(!alive())return false;pause();const token=generation;const words=spokenText(text);if(!words){stop();return false;}
+  if(canKokoro){
+   const controller=new AbortController();kokoroAbort=controller;emit("speaking","Preparando la voz Kokoro de Iris…");
+   (async()=>{try{const src=voiceModuleUrl||"./assets/kokoro-client.mjs?v=1",mod=await import(src);if(token!==generation||!alive())return;await mod.play(words,"iris",{signal:controller.signal,onStart:()=>{if(token===generation)emit("speaking","IRIS está respondiendo…")}});if(token!==generation||!alive())return;kokoroAbort=null;emit("waiting","Tu turno…");timer=env.setTimeout(()=>{if(token===generation&&alive())listen();},450)}
+   catch{if(token===generation&&alive()){kokoroAbort=null;emit("speaking","Kokoro no disponible. Voz del dispositivo de respaldo.");speakDevice(words,token)}}})();return true;
+  }
+  return speakDevice(words,token);
+ }
+ function speakDevice(words,token){
+  if(!synth||typeof Utterance!=="function"){stop("La voz no está disponible. La respuesta está escrita.");return false;}
   const u=new Utterance(words);utterance=u;const selected=selectVoice(synth.getVoices());if(selected)u.voice=selected;u.lang=selected?.lang||"es-AR";u.rate=.92;u.pitch=1.0;u.volume=1;
   emit("speaking","IRIS está respondiendo…");
   u.onend=()=>{if(token!==generation||utterance!==u)return;utterance=null;clear();if(!alive()){stop();return;}emit("waiting","Tu turno…");timer=env.setTimeout(()=>{if(token===generation&&alive())listen();},450);};

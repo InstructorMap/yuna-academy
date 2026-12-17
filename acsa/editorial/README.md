@@ -1,4 +1,4 @@
-# ACSA Editorial · Entrega 1 / Piloto 0.1.0
+# ACSA Editorial · Entrega 1 / Piloto 0.2.0
 
 Este paquete es independiente de YUNA y no altera el campus, los cursos, pagos, Android ni simulador ACSA.
 **Estado: piloto de revisión académica, no publicación clínica o comercial.**
@@ -8,7 +8,7 @@ Este paquete es independiente de YUNA y no altera el campus, los cursos, pagos, 
 - Carpeta aislada: `acsa/editorial/`.
 - Conservar exactamente las rutas `assets/` y `materiales/`.
 - En local, descomprimir el kit y abrir `index.html`; no requiere servidor ni librerías externas.
-- El desafío y sus devoluciones funcionan localmente, sin cuentas. El audio utiliza lectura por voz en español del dispositivo. No es el MP3 definitivo y puede sonar distinto según el equipo.
+- El desafío y sus devoluciones funcionan localmente, sin cuentas. El audio piloto se sintetizó previamente con Kokoro 82M en español latino (Apollo: Alex; Sophia: Dora), y se reproduce como MP3 sin depender de las voces del dispositivo.
 
 ## Carga gráfica
 - 20 WEBP individuales, más logotipo institucional, referencia original de tutores, concepto visual e inventario.

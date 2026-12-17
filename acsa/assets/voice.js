@@ -72,7 +72,7 @@ function score(v){return (/natural|premium|enhanced|mejorada|neural/i.test(v.nam
 function preference(who){try{return localStorage.getItem("acsa.mentor.voice."+who)||""}catch{return ""}}
 function setPreference(who,value){if(!profiles[who])return;try{localStorage.setItem("acsa.mentor.voice."+who,value||"")}catch{}}
 function chooseVoice(who){const vs=localVoices(),picked=vs.find(v=>v.voiceURI===preference(who));if(picked)return picked;const first=vs.find(v=>v.voiceURI===preference("apollo"))||vs[0];const second=vs.find(v=>v.voiceURI===preference("sophia"))||vs.find(v=>v.voiceURI!==first?.voiceURI)||first;return who==="sophia"?second:who==="patient"?vs.find(v=>v.voiceURI!==first?.voiceURI&&v.voiceURI!==second?.voiceURI)||first:first}
-let currentSpeech=null,speechEpoch=0,cloud=null;const CLOUD_WAIT_MS=10000,CLOUD_COOLDOWN_MS=60000;
+let currentSpeech=null,speechEpoch=0;
 function cancelSpeech(){speechEpoch++;const job=currentSpeech;if(job){job.cancel?.();job.finish("cancelled");}window.speechSynthesis?.cancel()}
 function speakNative(message,who){return new Promise(resolve=>{
  const id=requestId(),p=profiles[who];if(!p){resolve("unavailable");return}cancelSpeech();let done=false,started=false,handle,timer;const cancel=()=>nativeVoice.cancelSpeech({requestId:id}).catch(()=>{});const job={finish,cancel};currentSpeech=job;
@@ -84,37 +84,35 @@ function speakLocal(message,who="apollo"){if(nativeVoice)return speakNative(mess
 function finish(result){if(done)return;done=true;clearTimeout(timer);if(currentSpeech===job)currentSpeech=null;if(started)voiceEvent(who,"end",{result});else voiceEvent(who,"prepare-end",{result});resolve(result)}
 u.onstart=()=>{if(!done){started=true;voiceEvent(who,"start",{text:String(message),rate:u.rate,provider:"local"})}};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{voiceEvent(who,"prepare");synth.speak(u)}catch{finish("error")}})}
 
-// Experimental provider: session-only, explicit consent; never sends microphone audio.
-function configureCloud(db,course){
- const root=document.querySelector("[data-voice-panel]");if(!root||cloud)return;
- const label=document.createElement("label"),box=document.createElement("input"),status=document.createElement("small");
- box.type="checkbox";box.autocomplete="off";box.checked=false;label.className="voice-consent";label.append(box,document.createTextNode(" Voces neuronales (piloto Gemini). Envía el texto de las respuestas ficticias a Google; no ingreses datos personales ni de pacientes reales."));
- status.setAttribute("role","status");status.textContent="Voz local activa.";const section=root.querySelector("section")||root;section.append(label,status);
- cloud={db,course,box,status,retryAfter:0};box.onchange=()=>{if(!box.checked){cancelSpeech();status.textContent="Voz local activa."}else status.textContent="Voz neuronal solicitada; respaldo local disponible."};
+// Kokoro in-device, shared profiles. Model resources are downloaded once; no TTS API.
+const kokoroSupported=!!window.ACSAKokoroClient||typeof window.Worker==="function"&&typeof window.WebAssembly==="object";
+const kokoroUrl=typeof document!=="undefined"&&document.currentScript?.src?new URL("./kokoro-client.mjs?v=1",document.currentScript.src).href:null;
+let kokoroModule=null,kokoroStatus=null;
+const getKokoro=()=>window.ACSAKokoroClient?Promise.resolve(window.ACSAKokoroClient):(kokoroModule??=(import(kokoroUrl||"./assets/kokoro-client.mjs?v=1").catch(e=>{kokoroModule=null;throw e})));
+const kokoroChoices=who=>{const ids=who==="sophia"||who==="system"?["ef_dora"]:["em_alex","em_alex75_santa25","em_alex50_santa50","em_alex25_santa75","em_santa"];const names={em_alex:"Alex",em_alex75_santa25:"Alex 75 / Santa 25",em_alex50_santa50:"Alex 50 / Santa 50",em_alex25_santa75:"Alex 25 / Santa 75",em_santa:"Santa",ef_dora:"Dora"};return ids.map(voiceURI=>({voiceURI,name:names[voiceURI],lang:"es-419",localService:true}))};
+function configureCloud(){
+ if(kokoroStatus)return;const root=document.querySelector("[data-voice-panel]");if(!root)return;
+ const section=root.querySelector("section")||root,status=document.createElement("small");status.setAttribute("role","status");
+ status.textContent=kokoroSupported?"Kokoro local · primera descarga aproximada: 100 MB. Después se reutiliza el modelo; no consume créditos de voz.":"Este dispositivo utiliza su voz local de respaldo.";
+ section.append(status);kokoroStatus=status;
 }
-function cloudSpeak(message,who){return new Promise(resolve=>{
- const cfg=cloud,controller=new AbortController();let audio=null,url=null,started=false,done=false,timer=0;
- const job={finish};currentSpeech=job;
- function finish(result){if(done)return;done=true;clearTimeout(timer);controller.abort();if(audio){audio.onplaying=audio.onended=audio.onerror=audio.ontimeupdate=null;audio.pause();audio.removeAttribute("src");audio.load()}if(url)URL.revokeObjectURL(url);if(currentSpeech===job)currentSpeech=null;if(started)voiceEvent(who,"end",{result});else voiceEvent(who,"prepare-end",{result});resolve(result)}
- function fallback(label,cooldown=true){if(done)return;if(cooldown)cfg.retryAfter=Date.now()+CLOUD_COOLDOWN_MS;cfg.status.textContent=label+(started?" · continuá leyendo.":" · respaldo local.");finish(started?"error":"fallback")}
- timer=setTimeout(()=>fallback("Tiempo de espera agotado"),CLOUD_WAIT_MS);
- cfg.status.textContent="Preparando voz neuronal…";voiceEvent(who,"prepare");
+function setKokoroStatus(text){if(kokoroStatus)kokoroStatus.textContent=text}
+function speakKokoro(text,who){return new Promise(resolve=>{
+ const controller=new AbortController();let done=false,started=false;
+ const job={finish,cancel:()=>controller.abort()};currentSpeech=job;
+ function finish(result){if(done)return;done=true;controller.abort();if(currentSpeech===job)currentSpeech=null;voiceEvent(who,started?"end":"prepare-end",{result});resolve(result)}
+ voiceEvent(who,"prepare");setKokoroStatus("Preparando voz Kokoro…");
  (async()=>{try{
- const {data}=await cfg.db.auth.getSession();if(done)return;if(!data.session?.access_token){fallback("Sesión no disponible");return}
- const response=await fetch("https://mlqnagmbbtmcounefmvz.supabase.co/functions/v1/acsa-voice",{method:"POST",headers:{apikey:"sb_publishable_1PZCiOgKGRJfOPAxBRrWWA_5gWzRhWq",Authorization:"Bearer "+data.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({who,text:message,course:cfg.course,consent:true}),signal:controller.signal});
- if(done)return;if(!response.ok){const b=await response.json().catch(()=>({}));if(done)return;fallback(({credential_missing:"Gemini sin clave",pilot_limit:"Cuota del piloto alcanzada",signin:"Acceso no disponible",provider_unavailable:"Proveedor no disponible"}[b.state])||"Voz neuronal no disponible");return}
- if(!/^audio\/wav/i.test(response.headers.get("content-type")||"")){fallback("Audio inválido");return}
- const blob=await response.blob();if(done)return;if(blob.size<44||blob.size>3000000){fallback("Audio inválido");return}
- url=URL.createObjectURL(blob);audio=new Audio(url);audio.onplaying=()=>{if(done||started)return;started=true;cfg.status.textContent="Voz neuronal Gemini · "+({apollo:"Apollo",sophia:"Sophia",patient:"Daniel"}[who]);voiceEvent(who,"start",{text:message,rate:profiles[who].rate,provider:"gemini",duration:Number.isFinite(audio.duration)?audio.duration:0});clearTimeout(timer);timer=setTimeout(()=>fallback("Reproducción interrumpida",false),Math.min(90000,Math.max(45000,(Number.isFinite(audio.duration)?audio.duration:0)*1000+5000)))};
- audio.ontimeupdate=()=>{if(started&&!done&&Number.isFinite(audio.duration)&&audio.duration>0)voiceEvent(who,"progress",{position:audio.currentTime,duration:audio.duration})};audio.onended=()=>finish("spoken");audio.onerror=()=>fallback("No se pudo reproducir");await audio.play();
- }catch{if(!done)fallback("Voz neuronal no disponible")}})();
+ const m=await getKokoro();if(done)return;
+ const pref=preference(who);const selected=kokoroChoices(who).some(x=>x.voiceURI===pref)?pref:undefined;
+ await m.play(text,who,{selected,signal:controller.signal,onProgress:phase=>{if(!done)setKokoroStatus(phase==="preparing"?"Preparando modelo Kokoro…":"Generando audio en tu dispositivo…")},onStart:duration=>{if(done)return;started=true;setKokoroStatus("Kokoro · voz institucional");voiceEvent(who,"start",{text,provider:"kokoro",rate:1,duration})},onTime:(position,duration)=>{if(!done)voiceEvent(who,"progress",{position,duration})}});
+ finish("spoken");
+ }catch{if(!done){setKokoroStatus("Kokoro no disponible · voz local de respaldo.");finish(started?"error":"fallback")}}})();
 })}
 async function speakMentor(message,who="apollo"){
- const text=String(message);cancelSpeech();const token=speechEpoch;
- if(cloud?.box.checked&&["apollo","sophia","patient"].includes(who)&&text.trim()&&text.length<=450&&Date.now()>=cloud.retryAfter){
-  const result=await cloudSpeak(text,who);if(result!=="fallback"||token!==speechEpoch)return result==="fallback"?"cancelled":result;
- }
- if(cloud?.box.checked&&Date.now()<cloud.retryAfter)cloud.status.textContent="Respaldo local temporal · reintento neuronal automático en el próximo turno elegible.";return token===speechEpoch?speakLocal(text,who):"cancelled";
+ const text=String(message||"");cancelSpeech();const token=speechEpoch;if(!text.trim())return "unavailable";
+ if(kokoroSupported){const result=await speakKokoro(text,who);if(result!=="fallback"||token!==speechEpoch)return result==="fallback"?"cancelled":result}
+ return token===speechEpoch?speakLocal(text,who):"cancelled";
 }
 
 function create({mode,dispatch,dictate,converse,propose=async()=>null,getContextKey=()=>"",confirmIds=[],onStop,isImmersive=()=>false,onStatus=()=>{},onState=()=>{}}){
@@ -160,5 +158,5 @@ function create({mode,dispatch,dictate,converse,propose=async()=>null,getContext
  let supportsLocal=false;try{supportsLocal=!!nativeVoice||!!Recognition&&"processLocally"in Recognition.prototype}catch{}$("local").disabled=!supportsLocal;
  document.addEventListener("visibilitychange",()=>{if(!visible())stop()});window.addEventListener("pagehide",stop);paint();return {stop,interrupt,submitText,say,process,confirm(yes){if(!pending)return;if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}if(busy)return;return process(yes?"confirmar":"cancelar")},get state(){return state()},prepareImmersive(){if(!Recognition||!consent.checked){status("Permití el micrófono para hablar.");return false}auto=true;retries=0;$("auto").checked=true;if(!active&&!busy&&!speaker)listen();return true},get busy(){return busy||active||!!speaker||!!currentSpeech},get listening(){return active}};
 }
-window.ACSAVoice=Object.freeze({create,parseVoice,localVoices,chooseVoice,setPreference,preference,speakMentor,cancelSpeech,configureCloud});
+window.ACSAVoice=Object.freeze({create,parseVoice,localVoices,chooseVoice,setPreference,preference,speakMentor,cancelSpeech,configureCloud,kokoroChoices,kokoroSupported});
 })();
