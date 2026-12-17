@@ -29,5 +29,5 @@ public class MainActivity extends BridgeActivity {
    opening.postDelayed(dismissOpening,1700);
   }catch(java.io.IOException ignored){}
  }
- @Override protected void onDestroy(){if(opening!=null){opening.removeCallbacks(dismissOpening);dismissOpening.run();}super.onDestroy();}
+ @Override public void onDestroy(){if(opening!=null){opening.removeCallbacks(dismissOpening);dismissOpening.run();}super.onDestroy();}
 }
