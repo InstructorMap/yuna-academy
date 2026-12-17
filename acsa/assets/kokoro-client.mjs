@@ -1,9 +1,9 @@
-import {optionsFor,profile} from "./kokoro-core.mjs?v=2";
+import {optionsFor,profile} from "./kokoro-core.mjs?v=3";
 export {optionsFor,profile};
 let worker=null,seq=0,pending=new Map(),memory=new Map(),bytes=0;
 const MAX_CACHE=12*1024*1024;
 function getWorker(){
- if(!worker){worker=new Worker(new URL("./kokoro-worker.mjs?v=2",import.meta.url),{type:"module"});worker.onmessage=({data})=>{
+ if(!worker){worker=new Worker(new URL("./kokoro-worker.mjs?v=3",import.meta.url),{type:"module"});worker.onmessage=({data})=>{
   const job=pending.get(data.id);if(!job)return;
   if(data.phase==="done"||data.phase==="error"){pending.delete(data.id);clearTimeout(job.timer);if(data.phase==="done")job.resolve(data.audio);else job.reject(new Error(data.error))}else job.progress?.(data.phase);
  };worker.onerror=()=>{for(const job of pending.values()){clearTimeout(job.timer);job.reject(Error("Kokoro worker no disponible"))}pending.clear();worker.terminate();worker=null}}

@@ -5,7 +5,7 @@ import {db,verifiedUser} from "./assets/student-client.mjs?v=1";
 import {createEngine} from "./assets/sim-engine.mjs?v=7";
 import {patientReply,mentorReply} from "./assets/clinical-dialogue.mjs?v=2";
 import {contextReply} from "./assets/context-dialogue.mjs?v=3";
-import {play as playKokoro} from "./assets/kokoro-client.mjs?v=2";
+import {play as playKokoro} from "./assets/kokoro-client.mjs?v=3";
 import {chooseSpeaker,mentorQuestion} from "./assets/intelligence.mjs?v=6";
 import {intentOf} from "./assets/pedagogic-dialogue.mjs?v=1";
 const $=id=>document.getElementById(id),e=(tag,t,cls)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;if(cls)n.className=cls;return n},show=(id,b)=>$(id).hidden=!b,set=(id,t)=>$(id).textContent=String(t??"—"),val=id=>$(id).value;

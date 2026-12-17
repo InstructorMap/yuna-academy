@@ -86,10 +86,10 @@ u.onstart=()=>{if(!done){started=true;voiceEvent(who,"start",{text:String(messag
 
 // Kokoro in-device, shared profiles. Model resources are downloaded once; no TTS API.
 const kokoroSupported=!!window.ACSAKokoroClient||typeof window.Worker==="function"&&typeof window.WebAssembly==="object";
-const kokoroUrl=typeof document!=="undefined"&&document.currentScript?.src?new URL("./kokoro-client.mjs?v=2",document.currentScript.src).href:null;
+const kokoroUrl=typeof document!=="undefined"&&document.currentScript?.src?new URL("./kokoro-client.mjs?v=3",document.currentScript.src).href:null;
 let kokoroModule=null,kokoroStatus=null;
-const getKokoro=()=>window.ACSAKokoroClient?Promise.resolve(window.ACSAKokoroClient):(kokoroModule??=(import(kokoroUrl||"./assets/kokoro-client.mjs?v=2").catch(e=>{kokoroModule=null;throw e})));
-const kokoroChoices=who=>{const ids=who==="patient"||who==="daniel"?["bm_george_ar","bm_george","bm_george85_santa15","bm_george70_santa30"]:who==="apollo"?["em_alex"]:["ef_dora"];const names={em_alex:"Alex",bm_george:"George · español latino",bm_george_ar:"George · rioplatense",bm_george85_santa15:"George 85 / Santa 15 · rioplatense",bm_george70_santa30:"George 70 / Santa 30 · rioplatense",ef_dora:"Dora"};return ids.map(voiceURI=>({voiceURI,name:names[voiceURI],lang:"es-419",localService:true}))};
+const getKokoro=()=>window.ACSAKokoroClient?Promise.resolve(window.ACSAKokoroClient):(kokoroModule??=(import(kokoroUrl||"./assets/kokoro-client.mjs?v=3").catch(e=>{kokoroModule=null;throw e})));
+const kokoroChoices=who=>{const ids=who==="patient"||who==="daniel"?["bm_george70_santa30"]:who==="apollo"?["em_alex"]:["ef_dora"];const names={em_alex:"Alex",bm_george:"George · español latino",bm_george_ar:"George · rioplatense",bm_george85_santa15:"George 85 / Santa 15 · rioplatense",bm_george70_santa30:"George 70 / Santa 30 · rioplatense",ef_dora:"Dora"};return ids.map(voiceURI=>({voiceURI,name:names[voiceURI],lang:"es-419",localService:true}))};
 function configureCloud(){
  if(kokoroStatus)return;const root=document.querySelector("[data-voice-panel]");if(!root)return;
  const section=root.querySelector("section")||root,status=document.createElement("small");status.setAttribute("role","status");

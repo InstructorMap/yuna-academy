@@ -11,8 +11,8 @@ export const VOICES=Object.freeze({
   bm_george70_santa30:{name:"George 70 / Santa 30 · rioplatense",mix:{bm_george:.70,em_santa:.30},accent:"ar"},
   ef_dora:{name:"Dora",mix:{ef_dora:1}}
 });
-export const PROFILES=Object.freeze({apollo:{voice:"em_alex",speed:1},sophia:{voice:"ef_dora",speed:1},patient:{voice:"bm_george_ar",speed:.96},daniel:{voice:"bm_george_ar",speed:.96},iris:{voice:"ef_dora",speed:1.04},system:{voice:"ef_dora",speed:1}});
-export const optionsFor=who=>Object.entries(VOICES).filter(([id])=>["patient","daniel"].includes(who)?id.startsWith("bm_george"):who==="apollo"?id==="em_alex":id==="ef_dora").map(([voiceURI,v])=>({voiceURI,name:v.name,lang:"es-419",localService:true}));
+export const PROFILES=Object.freeze({apollo:{voice:"em_alex",speed:1},sophia:{voice:"ef_dora",speed:1},patient:{voice:"bm_george70_santa30",speed:.96},daniel:{voice:"bm_george70_santa30",speed:.96},iris:{voice:"ef_dora",speed:1.04},system:{voice:"ef_dora",speed:1}});
+export const optionsFor=who=>Object.entries(VOICES).filter(([id])=>["patient","daniel"].includes(who)?id==="bm_george70_santa30":who==="apollo"?id==="em_alex":id==="ef_dora").map(([voiceURI,v])=>({voiceURI,name:v.name,lang:"es-419",localService:true}));
 export function profile(who,selected){const p=PROFILES[who]||PROFILES.system;return {...p,voice:optionsFor(who).some(v=>v.voiceURI===selected)?selected:p.voice}}
 export function normalize(text){
  return String(text||"").replace(/\bACSA\b/g,"Acsa").replace(/\bRCP\b/g,"erre ce pe").replace(/\bABCDE\b/g,"a, be, ce, de, e").replace(/\bDEA\b/g,"de e a").replace(/\bSVB\b/g,"ese ve be").replace(/\bSVA\b/g,"ese ve a").replace(/\bECG\b/g,"e ce ge").replace(/\bSpO2\b/gi,"saturación de oxígeno").replace(/\bmmHg\b/g,"milímetros de mercurio").replace(/\bDNI\b/g,"de ene i").replace(/\bQR\b/g,"cu erre").replace(/\n+/g,". ").replace(/\s+/g," ").trim();
