@@ -1,4 +1,4 @@
-name: ACSA Android debug
+name: ACSA Android institutional
 on:
   push:
     branches: [main]
@@ -10,7 +10,7 @@ on:
       signed:
         description: 'Build release signed with the authorized ASARI/EMP certificate'
         type: boolean
-        default: false
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -20,10 +20,28 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    env:
+      ACSA_SIGNED: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.signed) }}
     defaults:
       run:
         working-directory: mobile/acsa-android
     steps:
+      - name: Check institutional signing credentials before building
+        working-directory: .
+        if: env.ACSA_SIGNED == 'true'
+        env:
+          EMP_KEYSTORE_BASE64: ${{ secrets.EMP_KEYSTORE_BASE64 }}
+          EMP_KEYSTORE_PASSWORD: ${{ secrets.EMP_KEYSTORE_PASSWORD }}
+          EMP_KEY_ALIAS: ${{ secrets.EMP_KEY_ALIAS }}
+          EMP_KEY_PASSWORD: ${{ secrets.EMP_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for credential in EMP_KEYSTORE_BASE64 EMP_KEYSTORE_PASSWORD EMP_KEY_ALIAS EMP_KEY_PASSWORD; do
+            if [ -z "${!credential:-}" ]; then
+              echo "::error::Missing approved signing credential: $credential"
+              exit 1
+            fi
+          done
       - uses: actions/checkout@v4
         with:
           lfs: true
@@ -48,19 +66,25 @@ jobs:
           npm test
           npm run android:prepare
       - uses: gradle/actions/setup-gradle@v4
-      - name: Compile debug APK
+      - name: Compile selected APK
         working-directory: mobile/acsa-android/android
         run: |
           set -euo pipefail
+          if [ "$ACSA_SIGNED" = true ]; then task=assembleRelease; else task=assembleDebug; fi
           for attempt in 1 2 3; do
-            if ./gradlew assembleDebug --no-daemon 2>&1 | tee "$RUNNER_TEMP/acsa-gradle.log"; then exit 0; fi
+            if ./gradlew "$task" --no-daemon 2>&1 | tee "$RUNNER_TEMP/acsa-gradle.log"; then exit 0; fi
             if ! grep -Eq 'status code 429|Too Many Requests|Read timed out|Connection reset' "$RUNNER_TEMP/acsa-gradle.log" || [ "$attempt" = 3 ]; then exit 1; fi
             sleep $((attempt * 20))
           done
       - name: Verify bundled assets and application identity
         run: |
           set -euo pipefail
-          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          if [ "$ACSA_SIGNED" = true ]; then
+            apk=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          else
+            apk=android/app/build/outputs/apk/debug/app-debug.apk
+          fi
+          test -f "$apk"
           unzip -p "$apk" assets/public/assets/pantalla_de_lanzamiento_acsa_en_azul_y_oro.png | cmp - www/assets/pantalla_de_lanzamiento_acsa_en_azul_y_oro.png
           unzip -p "$apk" assets/public/assets/lanzamiento_de_acsa_app_en_android.png | cmp - www/assets/lanzamiento_de_acsa_app_en_android.png
           for asset in assets/kokoro-core.mjs assets/kokoro-client.mjs assets/kokoro-worker.mjs editorial/index.html editorial/audio/capitulo-piloto-kokoro.mp3 editorial/materiales/ACSA_Manual_Capitulo_Piloto.pdf editorial/materiales/ACSA_Pocket_10_fichas_piloto.pdf; do
@@ -68,6 +92,7 @@ jobs:
           done
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.app'"
       - name: Store development APK and build metadata
+        if: env.ACSA_SIGNED != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: acsa-mobile-d2-debug-${{ github.sha }}
@@ -76,12 +101,8 @@ jobs:
             mobile/acsa-android/www/mobile-build.json
           if-no-files-found: error
           retention-days: 14
-      - name: Compile unsigned release (manual main only)
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.signed
-        working-directory: mobile/acsa-android/android
-        run: ./gradlew assembleRelease --no-daemon
       - name: Sign ACSA release using authorized PKCS12
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.signed
+        if: env.ACSA_SIGNED == 'true'
         env:
           EMP_KEYSTORE_BASE64: ${{ secrets.EMP_KEYSTORE_BASE64 }}
           EMP_KEYSTORE_PASSWORD: ${{ secrets.EMP_KEYSTORE_PASSWORD }}
@@ -102,11 +123,16 @@ jobs:
           mkdir -p signed-release
           "$tools/zipalign" -f -P 16 4 "$apk" "$RUNNER_TEMP/acsa-aligned.apk"
           "$tools/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-key-alias "$EMP_KEY_ALIAS" --ks-pass env:EMP_KEYSTORE_PASSWORD --key-pass env:EMP_KEY_PASSWORD --out signed-release/ACSA-release.apk "$RUNNER_TEMP/acsa-aligned.apk"
-          "$tools/apksigner" verify --verbose --print-certs signed-release/ACSA-release.apk
+          expected="$(keytool -exportcert -keystore "$ks" -storetype PKCS12 -storepass:env EMP_KEYSTORE_PASSWORD -alias "$EMP_KEY_ALIAS" | sha256sum | cut -d' ' -f1)"
+          "$tools/apksigner" verify --verbose --print-certs signed-release/ACSA-release.apk | tee "$RUNNER_TEMP/acsa-signature.txt"
+          actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/acsa-signature.txt")"
+          test "$actual" = "$expected" || { echo 'APK signer does not match authorized keystore'; exit 1; }
+          printf '%s\n' "$actual" > signed-release/ACSA-signing-certificate.sha256
+          cp www/mobile-build.json signed-release/mobile-build.json
           "$tools/zipalign" -c -P 16 4 signed-release/ACSA-release.apk
           sha256sum signed-release/ACSA-release.apk > signed-release/ACSA-release.sha256
       - name: Store signed ACSA APK
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.signed
+        if: env.ACSA_SIGNED == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: acsa-signed-${{ github.sha }}
