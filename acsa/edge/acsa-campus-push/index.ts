@@ -1,4 +1,4 @@
-// Dispatch is service-role only; ACSA package constrained; no sensitive text in FCM.
+// Dispatch authenticates a dedicated worker secret; service role is internal only.
 // The database gate must stay disabled until Firebase credentials and scheduling are configured.
 const env=(key:string)=>Deno.env.get(key)||"";
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -18,7 +18,9 @@ async function rpc(name:string,args:unknown){
 }
 Deno.serve(async req=>{
  if(req.method!=="POST")return json({error:"method_not_allowed"},405);
- const key=env("SUPABASE_SERVICE_ROLE_KEY");if(!key||req.headers.get("Authorization")!=="Bearer "+key)return json({error:"forbidden"},403);
+ const key=env("ACSA_PUSH_WORKER_SECRET"),provided=req.headers.get("Authorization")||"";
+ if(key.length<32)return json({error:"forbidden"},403);
+ const expected="Bearer "+key;let diff=provided.length^expected.length;for(let i=0;i<expected.length;i++)diff|=(provided.charCodeAt(i)||0)^expected.charCodeAt(i);if(diff!==0)return json({error:"forbidden"},403);
  const raw=env("ACSA_FCM_SERVICE_ACCOUNT");if(!raw)return json({status:"firebase_not_configured"},503);
  try{
  const sa=JSON.parse(raw);if(!sa.private_key||!sa.client_email||!/^[a-z0-9-]{4,40}$/.test(sa.project_id))return json({status:"firebase_invalid_configuration"},503);
