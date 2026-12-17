@@ -5,10 +5,14 @@ export const VOICES=Object.freeze({
   em_alex50_santa50:{name:"Alex 50 / Santa 50",mix:{em_alex:.5,em_santa:.5}},
   em_alex25_santa75:{name:"Alex 25 / Santa 75",mix:{em_alex:.25,em_santa:.75}},
   em_santa:{name:"Santa",mix:{em_santa:1}},
+  bm_george:{name:"George · español latino",mix:{bm_george:1}},
+  bm_george_ar:{name:"George · rioplatense",mix:{bm_george:1},accent:"ar"},
+  bm_george85_santa15:{name:"George 85 / Santa 15 · rioplatense",mix:{bm_george:.85,em_santa:.15},accent:"ar"},
+  bm_george70_santa30:{name:"George 70 / Santa 30 · rioplatense",mix:{bm_george:.70,em_santa:.30},accent:"ar"},
   ef_dora:{name:"Dora",mix:{ef_dora:1}}
 });
-export const PROFILES=Object.freeze({apollo:{voice:"em_alex",speed:1},sophia:{voice:"ef_dora",speed:1},patient:{voice:"em_santa",speed:.96},daniel:{voice:"em_santa",speed:.96},iris:{voice:"ef_dora",speed:1.04},system:{voice:"ef_dora",speed:1}});
-export const optionsFor=who=>Object.entries(VOICES).filter(([id])=>["apollo","patient","daniel"].includes(who)?id.startsWith("em_"):id==="ef_dora").map(([voiceURI,v])=>({voiceURI,name:v.name,lang:"es-419",localService:true}));
+export const PROFILES=Object.freeze({apollo:{voice:"em_alex",speed:1},sophia:{voice:"ef_dora",speed:1},patient:{voice:"bm_george_ar",speed:.96},daniel:{voice:"bm_george_ar",speed:.96},iris:{voice:"ef_dora",speed:1.04},system:{voice:"ef_dora",speed:1}});
+export const optionsFor=who=>Object.entries(VOICES).filter(([id])=>["patient","daniel"].includes(who)?id.startsWith("bm_george"):who==="apollo"?id==="em_alex":id==="ef_dora").map(([voiceURI,v])=>({voiceURI,name:v.name,lang:"es-419",localService:true}));
 export function profile(who,selected){const p=PROFILES[who]||PROFILES.system;return {...p,voice:optionsFor(who).some(v=>v.voiceURI===selected)?selected:p.voice}}
 export function normalize(text){
  return String(text||"").replace(/\bACSA\b/g,"Acsa").replace(/\bRCP\b/g,"erre ce pe").replace(/\bABCDE\b/g,"a, be, ce, de, e").replace(/\bDEA\b/g,"de e a").replace(/\bSVB\b/g,"ese ve be").replace(/\bSVA\b/g,"ese ve a").replace(/\bECG\b/g,"e ce ge").replace(/\bSpO2\b/gi,"saturación de oxígeno").replace(/\bmmHg\b/g,"milímetros de mercurio").replace(/\bDNI\b/g,"de ene i").replace(/\bQR\b/g,"cu erre").replace(/\n+/g,". ").replace(/\s+/g," ").trim();
@@ -17,6 +21,10 @@ function split(text){
  const sentences=text.match(/[^.!?;]+[.!?;]*|[.!?;]+/g)||[];
  const out=[];for(const s of sentences){let part="";for(const word of s.trim().split(/\s+/)){if(part&&part.length+word.length>140){out.push(part);part=""}part+=(part?" ":"")+word}if(part)out.push(part)}
  return out;
+}
+// Argentine yeísmo rehilado: affect consonants only, not the vowel /i/ or glide /j/.
+export function accentPhones(phones,accent){
+ return accent==="ar"?phones.replace(/ɟʝ|ʝ|ʎ|jj/g,"ʃ"):phones;
 }
 function speechPhones(espeak,text){
  return text.split(/([,.;:!?¿¡—…]+)/).map((part,i)=>i%2?part:(part.trim()?espeak.phonemes(part.trim()).replace(/\s+/g," ").trim():"")).join(" ").replace(/\s+([,.;:!?])/g,"$1").replace(/\s+/g," ").trim();
@@ -28,7 +36,7 @@ export async function synthesize({ort,session,espeak,vocab,loadVoice},message,wh
  const styles=await Promise.all(mix.map(async([key,weight])=>[await loadVoice(key),weight]));
  const outputs=[];
  for(const chunk of split(text)){
-  const ids=Array.from(speechPhones(espeak,chunk),p=>vocab[p]).filter(Number.isInteger);
+  const ids=Array.from(accentPhones(speechPhones(espeak,chunk),VOICES[p.voice].accent),p=>vocab[p]).filter(Number.isInteger);
   if(!ids.length)continue;
   if(ids.length>480)throw Error("phonemes_too_long");
   const row=Math.min(ids.length,510)-1,style=new Float32Array(256);

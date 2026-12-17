@@ -15,7 +15,7 @@ class CE{constructor(type,options){this.detail=options.detail}}
 new Function("window","document","SpeechSynthesisUtterance","CustomEvent","fetch",code)(window,document,U,CE,()=>{fetchCount++;throw Error("TTS API forbidden")});
 const api=window.ACSAVoice,turn=()=>new Promise(r=>setImmediate(r));
 api.configureCloud();assert.match(statuses.at(-1).textContent,/Kokoro/);
-assert.equal(api.kokoroChoices("apollo").length,5);assert.equal(api.kokoroChoices("sophia").length,1);
+assert.equal(api.kokoroChoices("apollo").length,1);assert.equal(api.kokoroChoices("apollo")[0].voiceURI,"em_alex");assert.equal(api.kokoroChoices("patient").length,4);assert.equal(api.kokoroChoices("sophia").length,1);
 let p=api.speakMentor("Hola","apollo");await turn();assert.equal(calls.at(-1).who,"apollo");assert.equal(events.find(e=>e.phase==="start").provider,"kokoro");assert.equal(events.at(-1).phase,"progress");current.resolve("spoken");assert.equal(await p,"spoken");assert.equal(events.at(-1).result,"spoken");
 p=api.speakMentor("Hola","sophia");await turn();api.cancelSpeech();assert.equal(await p,"cancelled");assert.equal(events.at(-1).result,"cancelled");
 fail=true;p=api.speakMentor("Respaldo","patient");await turn();assert.equal(events.at(-1).provider,"local");utterance.onend();assert.equal(await p,"spoken");

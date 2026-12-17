@@ -1,4 +1,4 @@
-import {synthesize,wav} from "./kokoro-core.mjs";
+import {synthesize,wav} from "./kokoro-core.mjs?v=2";
 // Only version-pinned, public static dependencies and model weights are fetched.
 // Student text is processed inside this worker; never used in a URL or request body.
 const ORT="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
