@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Render static, crawler-readable public ACSA pages from an approved catalog snapshot.
+Run from any directory: python acsa/scripts/build-discovery.py.
+Before refreshing the snapshot, export only public.acsa_catalog_public() metadata.
+Never include private content, personal records, prices or authentication tokens.
+"""
+from pathlib import Path
+import json, html, re
+from xml.sax.saxutils import escape as xml_escape
+
+ROOT=Path(__file__).resolve().parents[1]
+BASE="https://acsaedu.com.ar"
+STAMP="2026-12-17"
+CATALOG=json.loads((ROOT/"scripts/discovery-catalog.json").read_text())
+ORG={"@type":"EducationalOrganization","@id":BASE+"/#acsa","name":"Academia de Ciencias de la Salud","alternateName":"ACSA","url":BASE+"/","logo":BASE+"/assets/emblema.svg","description":"Academia privada de capacitación en ciencias de la salud, emergencias y gestión del riesgo."}
+META={
+"paramedico":("paramedico-profesional","Formación en emergencias y atención prehospitalaria: evaluación, razonamiento clínico, trauma, comunicaciones y transporte sanitario.","Personas interesadas en la atención prehospitalaria y trabajadores de salud o emergencias que necesitan organizar su estudio en torno a sus horarios.","Conocer la estructura del programa integral antes de elegir una modalidad y consultar los requisitos de práctica."),
+"rcp":("rcp-dea-primeros-auxilios","Introducción a RCP, DEA, activación de emergencias y primeros auxilios.","Docentes, familias, equipos de trabajo y personas que quieren iniciarse en primeros auxilios.","Identificar el recorrido formativo y complementar el estudio con prácticas supervisadas cuando correspondan."),
+"trauma":("trauma-prehospitalario","Formación sobre valoración del trauma, hemorragia, shock e integración del transporte sanitario.","Personal de emergencias y estudiantes que buscan profundizar el razonamiento en trauma.","Relacionar la valoración clínica con la coordinación de la atención y el traslado."),
+"sva":("soporte-vital-avanzado","Estudio de electrocardiografía, deterioro clínico, reanimación avanzada y seguridad farmacológica.","Personal sanitario y estudiantes con interés en soporte avanzado.","Revisar el temario y los conocimientos previos necesarios junto a la academia."),
+"imv":("incidentes-multiples-victimas","Organización, seguridad, clasificación, reevaluación y gestión de recursos ante incidentes con múltiples víctimas.","Equipos de emergencias, defensa civil y personas que desempeñan funciones de coordinación.","Comprender la importancia del trabajo coordinado y de los ejercicios integrados."),
+"geriatria":("emergencias-geriatricas","Estudio de valoración, fragilidad, caídas, medicación e integración en emergencias de personas mayores.","Personal sanitario, cuidadores y estudiantes interesados en la atención de adultos mayores.","Consultar los contenidos y elegir la formación conforme al rol y la preparación previa."),
+"obstetricia":("emergencias-obstetricas","Formación sobre alarmas maternas, parto no previsto y continuidad de la atención.","Personal de salud y emergencias con interés en situaciones obstétricas.","Comprender el alcance académico y los requisitos de práctica supervisada."),
+"pediatria":("emergencias-pediatricas-neonatales","Valoración pediátrica, reanimación, soporte y casos integrados de neonatos y niños.","Personal sanitario y estudiantes interesados en urgencias pediátricas.","Organizar el estudio según el temario y el nivel de experiencia."),
+"ciencias":("fundamentos-ciencias-salud","Fundamentos de anatomía, histología, fisiología, fisiopatología, terminología y farmacología.","Personas que desean fortalecer la base teórica antes o durante otras formaciones de salud.","Establecer un recorrido de estudio por los principales fundamentos de las ciencias de la salud."),
+"instructor":("instructor-emergencias","Diseño de objetivos, simulación, análisis posterior y microenseñanza para instructores de emergencias.","Instructores y profesionales interesados en mejorar su metodología docente.","Planificar experiencias educativas con objetivos observables y devoluciones estructuradas."),
+"tecc":("medicina-tactica-urbana-tecc","Formación privada en el marco civil de emergencias, seguridad sanitaria, trauma, soporte básico y coordinación.","Personal de emergencias, seguridad y otros roles de respuesta que busca formación sanitaria complementaria.","Consultar el enfoque civil del programa, las competencias y los límites de actuación profesional."),
+"deportivo":("paramedico-deportivo","Formación en planificación sanitaria deportiva, emergencias cardiovasculares y respiratorias, trauma y ambiente.","Personal sanitario, equipos de eventos deportivos y personas vinculadas a la atención de deportistas.","Relacionar la preparación académica con la planificación y el contexto de los eventos deportivos."),
+"pru":("primer-respondiente-urbano","Introducción a seguridad, activación, evaluación inicial, primeros auxilios e integración de la respuesta.","Personas que trabajan en seguridad, bomberos, servicios y público que busca una introducción.","Distinguir el aprendizaje inicial de los trayectos profesionales más extensos."),
+"pap":("primeros-auxilios-psicologicos","Formación sobre principios, seguridad, escucha, conexión y evaluación en primeros auxilios psicológicos.","Docentes, equipos de respuesta y personas que buscan comprender el acompañamiento inicial.","Reconocer el alcance de una capacitación complementaria, sin reemplazar atención profesional."),
+"roe":("radiooperador-emergencias","Formación sobre telecomunicaciones, recepción, despacho, geolocalización y coordinación en emergencias.","Radiooperadores, despachadores, personal de centrales y quienes se interesan por comunicaciones de emergencias.","Conocer los módulos de telecomunicaciones y comunicación operativa sin confundir capacitación con permiso de transmisión."),
+"rescate":("rescate-urbano-vehicular","Formación sobre seguridad, roles y coordinación sanitaria en rescate urbano y vehicular.","Bomberos, personal de rescate y emergencias interesado en la coordinación sanitaria.","Consultar la estructura académica y los requisitos de ejercicios supervisados.")
+}
+def esc(s):return html.escape(str(s),quote=True)
+def schema(obj):return '<script type="application/ld+json">'+json.dumps(obj,ensure_ascii=False).replace("<","\\u003c")+'</script>'
+def head(title,desc,path,image="assets/hero.webp",structured=None):
+    url=BASE+path
+    return f'''<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#062544"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:site_name" content="ACSA"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/{image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/emblema.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/discovery.css?v=1">{schema(structured) if structured else ""}</head>'''
+def header():
+    return '''<body class="discovery"><header class="discovery-header"><div class="discovery-wrap"><a href="/" aria-label="ACSA Inicio"><img class="discovery-logo" src="/assets/logo-animated.svg?v=17" width="680" height="132" alt="ACSA Academia de Ciencias de la Salud"></a><nav class="discovery-nav" aria-label="Principal"><a href="/formaciones/">Formaciones</a><a href="/conocimiento/">Centro de conocimiento</a><a href="/ecosistema.html">Ecosistema</a><a href="/regisa/">REGISA</a><a href="/alumno.html">Mi campus</a></nav></div></header>'''
+def footer():
+    return '''<footer class="disc-footer"><div class="discovery-wrap"><span>ACSA · Conocimiento, vocación y excelencia profesional.</span><span><a href="/#contacto">Contacto institucional</a> · <a href="/programas.html">Catálogo vigente</a></span></div></footer></body></html>'''
+def section(content,extra=""):return f'<section class="disc-section {extra}"><div class="discovery-wrap">{content}</div></section>'
+def button(link,label,secondary=False):return f'<a class="disc-button{" secondary" if secondary else ""}" href="{esc(link)}">{esc(label)}</a>'
+def card(title,desc,link,label="Conocer más",image=None):
+    img=f'<img src="/{esc(image)}" alt="" width="640" height="400" loading="lazy" decoding="async">' if image else ""
+    return f'<article class="disc-card">{img}<h3>{esc(title)}</h3><p>{esc(desc)}</p><a class="disc-link" href="{esc(link)}">{esc(label)} →</a></article>'
+def hero(title,desc,kicker=None,image=None,extra=""):
+    pic=f'<img src="/{esc(image)}" alt="Imagen ilustrativa de formación ACSA" width="640" height="400" fetchpriority="high">' if image else ""
+    return f'<section class="disc-hero"><div class="discovery-wrap{" disc-split" if pic else ""}"><div>{f"<div class=disc-kicker>{esc(kicker)}</div>" if kicker else ""}<h1>{esc(title)}</h1><p>{esc(desc)}</p>{extra}</div>{pic}</div></section>'
+def page(path,title,desc,body,image="assets/hero.webp",structured=None):
+    file=ROOT/(path.lstrip("/")+"index.html" if path.endswith("/") else path.lstrip("/"))
+    file.parent.mkdir(parents=True,exist_ok=True)
+    file.write_text(head(title,desc,path,image,structured)+header()+"<main>"+body+"</main>"+footer()+"\n")
+def course_url(id):return "/formaciones/"+META[id][0]+".html"
+def bread(items):
+    return {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":BASE+p} for i,(n,p) in enumerate(items)]}
+def faq(items):
+    return '<div class="disc-faq">'+''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q,a in items)+'</div>'
+def faq_schema(items):
+    return {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in items]}
+def list_grid(cards):return '<div class="disc-grid">'+''.join(cards)+'</div>'
+
+ids={c["id"] for c in CATALOG}
+assert ids==set(META) and len(CATALOG)==16, "update metadata only for published courses"
+assert all(c["units"]==len(c["modules"]) and c["hours"]>0 for c in CATALOG)
+courses=sorted(CATALOG,key=lambda c:(c["id"]!="paramedico", c["title"].casefold()))
+for c in courses:
+    id=c["id"]; slug,desc,audience,goal=META[id]; path=course_url(id)
+    hours=f"{c['hours']:,}".replace(",","."); title=c["title"]; image=f"assets/courses/{id}.webp"
+    assert (ROOT/image).is_file()
+    course={"@type":"Course","@id":BASE+path+"#course","name":title,"description":desc,"url":BASE+path,"provider":{"@id":ORG["@id"]},"inLanguage":"es-AR"}
+    qs=[("¿Cuál es la carga horaria y el temario?",f"El catálogo público consultado el 17/12/2026 registra {hours} horas y {c['units']} módulos. Consultá el programa institucional vigente para confirmar cambios."),
+        ("¿Qué validez tiene la certificación?","Es una capacitación privada; no equivale a un título ni matrícula oficial habilitante. Los requisitos de certificación y de prácticas se confirman con ACSA."),
+        ("¿Cómo consulto modalidad, requisitos y aranceles?","El programa institucional y la página de aranceles informan las condiciones vigentes. El acceso académico requiere cuenta y autorización.")]
+    body=hero(title,desc,"Formación ACSA",image,f'<div class="disc-facts"><span>{hours} horas</span><span>{c["units"]} módulos</span></div><div class="disc-actions">'+button("/aranceles.html?course="+id,"Consultar arancel e inscripción")+button("/programas.html#"+id,"Ver programa vigente",True)+'</div>')
+    body+=section(f'<p class="disc-breadcrumb"><a href="/">Inicio</a> / <a href="/formaciones/">Formaciones</a> / {esc(title)}</p><h2>¿A quién está dirigida?</h2><p>{esc(audience)}</p><h2>Qué podrás explorar</h2><p>{esc(goal)}</p><h2>Temario publicado</h2><ol class="disc-list">'+''.join('<li>'+esc(m['title'])+'</li>' for m in c['modules'])+'</ol><p>Fuente: catálogo académico público de ACSA, consultado el 17 de diciembre de 2026. Los módulos y horarios pueden actualizarse.</p><p class="disc-notice">La capacitación privada no otorga habilitación profesional. Consultá la modalidad y las prácticas aplicables a tu formación.</p>')
+    if id=="paramedico":body+=section('<h2>¿Trabajás por turnos?</h2><p>La propuesta contempla estudio teórico asincrónico y prácticas supervisadas sujetas a confirmación institucional. Consultá las opciones del plan flexible por bloques y los requisitos antes de inscribirte.</p><div class="disc-actions">'+button("/flexible.html","Consultar plan flexible")+button("/conocimiento/estudiar-con-guardias.html","Organizar mi estudio",True)+'</div>')
+    if id=="roe":body+=section('<h2>Recursos del trayecto</h2><p>Explorá la planificación y los enlaces académicos disponibles en la página específica de radiooperador.</p>'+button("/radiooperador.html","Conocer el trayecto",True))
+    body+=section('<h2>Preguntas frecuentes</h2>'+faq(qs))+section('<h2>Seguí explorando</h2>'+list_grid([card("Ecosistema tecnológico","Conocé la propuesta de simulación, mentores y recursos de estudio.","/ecosistema.html"),card("Centro de conocimiento","Orientate antes de decidir qué estudiar.","/conocimiento/"),card("Otras formaciones","Compará programas y duración.","/formaciones/")]))
+    page(path,f"{title} | Formación ACSA Argentina",desc,body,image,{"@context":"https://schema.org","@graph":[ORG,course,bread([("ACSA","/"),("Formaciones","/formaciones/"),(title,path)]),faq_schema(qs)]})
+
+body=hero("Formación en salud y emergencias","Explorá el catálogo de capacitaciones privadas de ACSA en Argentina. Compará contenidos y carga horaria según tu interés.","Catálogo académico")
+body+=section('<h2>16 formaciones publicadas</h2><p>La información curricular procede del catálogo institucional del 17/12/2026. Consultá el programa vigente y las condiciones de inscripción antes de decidir.</p>'+list_grid([card(c["title"],f'{c["hours"]} h · {c["units"]} módulos. '+META[c["id"]][1],course_url(c["id"]),"Ver temario",f'assets/courses/{c["id"]}.webp') for c in courses]))
+body+=section('<p class="disc-notice">Todas las propuestas son capacitaciones privadas. No equivalen a carreras oficiales ni matrículas sanitarias. Las prácticas requieren confirmación institucional.</p>'+button("/conocimiento/elegir-formacion.html","¿Qué formación me conviene?",True))
+page("/formaciones/","Cursos de emergencias y salud en Argentina | ACSA","Compará 16 formaciones privadas: paramédico, primeros auxilios, trauma, radiooperador, emergencias y ciencias de la salud.",body,structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":BASE+course_url(c["id"]),"name":c["title"]} for i,c in enumerate(courses)]}]})
+
+# Public knowledge pages deliberately distinguish educational guidance from clinical advice.
+articles=[
+("elegir-formacion","¿Qué estudiar si te interesan las emergencias?","Compará una capacitación introductoria, una formación extensa y una especialización según tus objetivos y el rol que tenés.",
+[
+("Empezar por el objetivo","Antes de comparar programas, preguntate qué necesitás resolver: aprender habilidades iniciales, reforzar una función que ya desempeñás o cursar un trayecto más amplio. Una persona que quiere ayudar en el ámbito cotidiano no necesariamente necesita el mismo recorrido que alguien que trabaja en una central de despacho."),
+("Comparar tres tipos de recorrido","Una capacitación de primeros auxilios o primer respondiente permite acercarse a contenidos introductorios. Paramédico Profesional ofrece un plan privado mucho más amplio. Los cursos de trauma, comunicaciones, pediatría o didáctica permiten profundizar áreas concretas según la preparación previa."),
+("Verificar antes de inscribirte","Leé el temario, la modalidad, las horas, los requisitos de práctica y la documentación que se entrega. Pedí por escrito las condiciones aplicables a tu caso. Una capacitación privada no reemplaza un título oficial ni una matrícula habilitante; si buscás una carrera oficial, consultá la autoridad educativa correspondiente."),
+("Tu siguiente paso","Elegí dos formaciones relacionadas con tu objetivo, compará sus módulos y consultá a ACSA por los requisitos vigentes.")],
+[("Primer Respondiente Urbano","pru"),("Paramédico Profesional","paramedico"),("RCP, DEA y Primeros Auxilios","rcp")]),
+("estudiar-con-guardias","Cómo estudiar emergencias si trabajás con guardias o turnos rotativos","Ideas para organizar una cursada asincrónica y aprovechar los recursos de estudio sin descuidar descanso ni prácticas.",
+[
+("Armá una semana que se adapte a tu guardia","En lugar de imponerte un horario fijo todos los días, identificá tus ventanas de estudio disponibles. Reservá sesiones que no interfieran con las tareas del turno, el descanso ni la conducción. Si tu turno cambia, mové las sesiones en lugar de abandonar el módulo."),
+("Una sesión, un objetivo","Elegí un tema acotado; leé el material, anotá una pregunta y al final explicá con tus palabras qué comprendiste. La siguiente sesión puede empezar por esa pregunta. Esta estructura te ayuda a identificar qué temas necesitan repaso."),
+("Combiná formatos","Usá la lectura, las fichas y las muestras de audio como formatos complementarios. Los audios son útiles en momentos seguros en los que puedas prestar atención; no reemplazan el material ni las actividades prácticas."),
+("Separá estudio de práctica","Una cursada teórica asincrónica no vuelve virtual toda práctica. Confirmá con la academia cuándo se realizan las actividades supervisadas y qué condiciones tiene la evaluación. Consultá también el plan de pagos vigente y la modalidad flexible antes de comprometerte.")],
+[("Paramédico Profesional","paramedico"),("Fundamentos de ciencias de la salud","ciencias"),("Radiooperador de Emergencias","roe")]),
+("certificacion-privada","Cómo interpretar y verificar una certificación privada de salud","Qué información revisar en un certificado de capacitación, qué verifica un código y qué no acredita por sí solo.",
+[
+("Identificá el documento","Comprobá quién emite, qué programa se declara, si figuran las fechas y las condiciones de emisión. No des por equivalentes documentos con nombres similares, especialmente cuando la persona busca cumplir exigencias laborales."),
+("Verificación no es habilitación","Una respuesta positiva del verificador institucional permite comprobar la existencia o vigencia de un registro dentro de su alcance. No demuestra por sí sola identidad del portador, autorización para ejercer ni una matrícula de una autoridad pública."),
+("El alcance de REGISA","REGISA es una iniciativa privada de registro institucional y evaluación de competencias. Su etapa inicial incluye consulta de códigos, presentación de antecedentes y revisión de admisibilidad; la evaluación y la comercialización requieren validaciones posteriores. No es un colegio de ley ni una autoridad sanitaria."),
+("Protegé tus documentos","Usá el portal oficial y evitá publicar información personal o documentos de terceros. Si un registro no aparece, consultá al emisor antes de sacar conclusiones. Si buscás un título oficial, verificá sus requisitos con la autoridad correspondiente.")],
+[]),
+("simulacion-clinica-aprendizaje","Qué aporta la simulación clínica al aprendizaje prehospitalario","Cómo entender los casos simulados, la tutoría y la revisión de decisiones dentro de la formación.",
+[
+("Practicar sin confundir simulación con atención real","Un caso educativo construye un escenario y permite examinar el razonamiento del participante. No debe utilizarse como indicación para atender a una persona real ni sustituir la supervisión docente."),
+("Del escenario a la reflexión","Una sesión puede comenzar con un objetivo y roles claros, seguir con la resolución del caso y finalizar analizando qué información faltaba, cómo se comunicaron las decisiones y qué habría que repasar. El objetivo no es memorizar una respuesta aislada, sino fundamentar el proceso."),
+("Realidad virtual y aumentada","ACSA trabaja en simulación con interfaces inmersivas, mentores virtuales Apollo y Sophia y el paciente virtual Daniel. El acceso depende de la autorización académica, del estado de validación y de la compatibilidad del equipo. Algunas experiencias permanecen en piloto."),
+("Qué preguntar al elegir un curso","Consultá qué simulaciones están habilitadas, cuál es su objetivo, cómo se realiza la devolución docente y qué prácticas presenciales se requieren. La tecnología complementa la formación; no equivale por sí sola a una acreditación práctica.")],
+[("Paramédico Profesional","paramedico"),("Instructor de emergencias","instructor")])
+]
+article_cards=[]
+for slug,title,desc,sections,links in articles:
+    path=f"/conocimiento/{slug}.html"
+    article_cards.append(card(title,desc,path,"Leer guía"))
+    content=hero(title,desc,"Orientación académica ACSA")
+    content+=section('<p class="disc-breadcrumb"><a href="/">Inicio</a> / <a href="/conocimiento/">Centro de conocimiento</a></p><p>Contenido institucional de orientación académica · Actualizado el 17/12/2026. No constituye asesoramiento para atender pacientes.</p>'+''.join(f'<h2>{esc(h)}</h2><p>{esc(p)}</p>' for h,p in sections))
+    if links:content+=section('<h2>Formaciones relacionadas</h2>'+list_grid([card(n,META[i][1],course_url(i),"Ver programa") for n,i in links]))
+    if slug=="certificacion-privada":content+=section('<h2>Consultas y verificación institucional</h2><div class="disc-actions">'+button("/regisa/","Conocer REGISA")+button("/regisa/reglamento.html","Leer reglamento",True)+button("/gda-verificar.html","Verificar GDA",True)+'</div>')
+    if slug=="simulacion-clinica-aprendizaje":content+=section('<h2>Explorá el ecosistema</h2>'+button("/ecosistema.html","Conocer ACSA XR y mentores"))
+    content+=section(button("/conocimiento/","Volver al centro de conocimiento",True))
+    page(path,title+" | ACSA",desc,content,structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"Article","headline":title,"description":desc,"author":{"@id":ORG["@id"]},"publisher":{"@id":ORG["@id"]},"datePublished":STAMP,"dateModified":STAMP,"mainEntityOfPage":BASE+path},bread([("ACSA","/"),("Centro de conocimiento","/conocimiento/"),(title,path)])]})
+
+qs=[("¿Puedo explorar una formación sin conocer ACSA?","Sí. El catálogo público contiene temarios, cargas horarias y enlaces al programa institucional vigente. Para ingresar a los contenidos privados necesitás acceso autorizado."),
+("¿La formación es oficial?","ACSA ofrece capacitaciones privadas. No equivalen a una titulación oficial ni habilitan el ejercicio sanitario."),
+("¿Puedo estudiar desde otra provincia?","Podés explorar las modalidades teóricas y remotas disponibles. Las prácticas, requisitos y condiciones se deben confirmar con ACSA."),
+("¿El simulador reemplaza las prácticas?","No. Es un recurso académico complementario, con acceso y funciones sujetos a validación y compatibilidad.")]
+body=hero("Centro de conocimiento en emergencias y salud","Orientate, explorá herramientas educativas y encontrá la formación adecuada antes de inscribirte.")
+body+=section('<h2>Guías para decidir y aprender</h2>'+list_grid(article_cards))
+body+=section('<h2>Herramientas de acceso libre</h2>'+list_grid([card("Orientación académica interactiva","Respondé tres preguntas para explorar una ruta de formación. No es una prueba de aptitud.","/conocimiento/orientacion.html","Explorar mi perfil"),card("Colección editorial piloto","Conocé el desafío, las fichas Pocket y la muestra de audiolibro del piloto editorial.","/editorial/index.html","Abrir piloto"),card("Verificación REGISA","Consultá el alcance y verificá un documento mediante su código institucional.","/regisa/","Conocer REGISA")]))
+body+=section('<h2>Preguntas frecuentes</h2>'+faq(qs))
+page("/conocimiento/","Centro de conocimiento en emergencias y salud | ACSA","Guías para elegir formación, estudiar con guardias, comprender certificaciones y explorar simulación clínica.",body,structured={"@context":"https://schema.org","@graph":[ORG,faq_schema(qs)]})
+
+body=hero("Encontrá una formación según tu objetivo","Esta herramienta orientativa no sustituye una entrevista académica, evaluación de conocimientos ni requisitos de ingreso.")
+body+=section('''<h2>¿Qué te gustaría aprender?</h2><form class="disc-quiz" id="orientation">
+<fieldset><legend>¿Cuál es tu objetivo inicial?</legend><label><input type="radio" name="goal" value="initial" required> Aprender primeros auxilios o comenzar en emergencias.</label><label><input type="radio" name="goal" value="clinical"> Explorar atención prehospitalaria y profundizar el razonamiento.</label><label><input type="radio" name="goal" value="coordination"> Mejorar comunicaciones, coordinación o instrucción.</label></fieldset>
+<fieldset><legend>¿Cómo describís tu experiencia?</legend><label><input type="radio" name="experience" value="start" required> Estoy iniciando mi formación.</label><label><input type="radio" name="experience" value="prior"> Tengo alguna capacitación previa.</label><label><input type="radio" name="experience" value="work"> Trabajo en un rol relacionado.</label></fieldset>
+<fieldset><legend>¿Qué necesitás priorizar?</legend><label><input type="radio" name="priority" value="flexible" required> Organizar el tiempo de estudio.</label><label><input type="radio" name="priority" value="content"> Comparar contenidos y carga horaria.</label><label><input type="radio" name="priority" value="scope"> Entender modalidades y alcance de la certificación.</label></fieldset>
+<button class="disc-button" type="submit">Explorar opciones</button></form>
+<div id="orientation-result" class="disc-result" hidden role="status" aria-live="polite"></div><noscript><p>Consultá el <a href="/formaciones/">catálogo de formaciones</a> si no tenés JavaScript.</p></noscript><p class="disc-notice">Las respuestas se procesan en tu navegador, sin solicitar datos personales ni enviarlos a un servidor. La sugerencia no garantiza admisión, aptitud profesional ni certificación.</p>''')
+page("/conocimiento/orientacion.html","Orientación académica para elegir formación | ACSA","Herramienta gratuita para explorar cursos de emergencias y ciencias de la salud según tus objetivos y experiencia.",body)
+p=ROOT/"conocimiento/orientacion.html"
+p.write_text(p.read_text().replace("</body>",'<script defer src="/assets/discovery-orientation.js?v=1"></script></body>'))
+
+ecosystem=[
+("Simulación clínica, VR y RA","ACSA XR integra experiencias de entrenamiento y razonamiento. El acceso al centro es académico y algunas modalidades de realidad virtual o aumentada continúan en validación.","/conocimiento/simulacion-clinica-aprendizaje.html","Conocer la metodología","assets/courses/paramedico.webp"),
+("Apollo y Sophia","Mentores virtuales para fundamentar decisiones, debatir hipótesis y revisar el aprendizaje. Experiencia piloto con acceso según autorización.","/mentores.html","Explorar mentoría","assets/apollo-estado-neutral.png"),
+("Daniel","Paciente virtual del entorno de simulación para escenarios educativos; las interacciones se encuentran sujetas al estado de validación del simulador.","/centro-simulacion.html","Acceso al centro","assets/courses/trauma.webp"),
+("Biblioteca y audiolibros","El piloto ACSA Editorial incluye una muestra de capítulo, fichas Pocket, desafío y audiolibro. El resto de recursos académicos requiere autorización.","/editorial/index.html","Explorar colección piloto",None),
+("Iris","Asistente institucional de orientación para encontrar formaciones y canales de consulta. No sustituye atención médica ni asesoramiento profesional.","/#contacto","Consultar a ACSA",None),
+("ACSA App","Aplicación Android de campus y simulación en desarrollo y validación. La disponibilidad de una instalación autorizada se informa en su página.","/app.html","Ver disponibilidad",None),
+("ACSA Coins y Partners","Coins como crédito interno y un programa de referidos sujeto a condiciones; panel institucional de partners con acceso autorizado.","/beneficios.html","Conocer beneficios",None),
+("REGISA","Iniciativa institucional privada operada por ASARI, con identidad propia. Ofrece consulta de códigos y un circuito de admisibilidad documental en fase piloto.","/regisa/","Conocer REGISA","regisa/assets/brand-light.webp")]
+body=hero("Tecnología, criterio clínico y desarrollo profesional","Conocé los recursos del ecosistema ACSA, su alcance y estado de disponibilidad. La simulación y la mentoría complementan el aprendizaje.")
+body+=section('<h2>Recursos académicos e institucionales</h2>'+list_grid([card(*item) for item in ecosystem]))
+body+=section('<p class="disc-notice">No todas las funciones están disponibles públicamente ni en todos los dispositivos. Consultá los requisitos de acceso. REGISA mantiene su identidad y su alcance institucional propios.</p>'+button("/formaciones/","Explorar formaciones"))
+page("/ecosistema.html","Simulación, tutores y recursos de formación | ACSA","Conocé el ecosistema ACSA: simulación VR/RA, Apollo, Sophia, Daniel, Iris, biblioteca, app, beneficios y REGISA.",body,structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"WebPage","name":"Ecosistema académico ACSA","url":BASE+"/ecosistema.html","about":{"@id":ORG["@id"]}}]})
+body=hero("Beneficios para estudiar y colaborar con ACSA","Conocé las opciones de crédito interno, referidos y colaboración institucional. Las condiciones vigentes se confirman en los circuitos autorizados.")
+body+=section('<h2>ACSA Coins y Rewards</h2><p>Un AC representa un peso argentino de crédito interno (1 AC = $1). Los objetivos y referidos pueden generar beneficios sujetos a las reglas y validaciones aplicables. No se garantizan recompensas, no constituye criptomoneda ni saldo de libre disponibilidad; el crédito se utiliza según las obligaciones elegibles.</p><p>Los beneficios no son acumulables cuando el plan así lo establece. El plan flexible de Paramédico por bloques no admite Coins ni descuentos.</p>'+button("/rewards.html","Consultar mi monedero")+button("/aranceles.html","Consultar aranceles",True))
+body+=section('<h2>ACSA Partners</h2><p>Propuesta de colaboración para instituciones, instructores y organizaciones interesadas en difundir capacitaciones. Los referidos, comisiones y solicitudes de retiro se gestionan mediante el panel autorizado y sus condiciones vigentes. No se promete una ganancia fija.</p>'+button("/partners/","Ingresar al panel Partners")+button("/#contacto","Consultar colaboración",True))
+page("/beneficios.html","ACSA Coins, referidos y Partners | ACSA","Conocé ACSA Coins como crédito interno, beneficios académicos, referidos y colaboración con instituciones.",body)
+
+body=hero("Capacitación en emergencias para instituciones y equipos","Explorá opciones de formación para empresas, clubes, cuarteles, organizaciones y equipos de respuesta, según sus roles y necesidades.")
+body+=section('<h2>Elegí por necesidad</h2>'+list_grid([card("Empresas y clubes","Primeros auxilios, RCP y gestión del riesgo según requisitos y alcance.","/formaciones/rcp-dea-primeros-auxilios.html"),card("Equipos de respuesta","Explorá trauma, coordinación sanitaria y trayectos de comunicación.","/formaciones/trauma-prehospitalario.html"),card("Docentes e instructores","Conocé herramientas de didáctica, simulación y evaluación.","/formaciones/instructor-emergencias.html")]))
+body+=section('<h2>Cómo iniciar una propuesta</h2><ol class="disc-list"><li>Definir público, cantidad de participantes y objetivos.</li><li>Consultar programa, modalidad, requisitos de práctica y documentación.</li><li>Solicitar una propuesta institucional y confirmar condiciones antes de comprometer cupos.</li></ol><div class="disc-actions">'+button("/#contacto","Solicitar información institucional")+button("/beneficios.html","Conocer Partners",True)+'</div><p class="disc-notice">Las modalidades y los convenios están sujetos a confirmación. No se anuncian avales ni acuerdos institucionales no formalizados.</p>')
+page("/instituciones.html","Capacitación en emergencias para empresas e instituciones | ACSA","Opciones formativas privadas para empresas, clubes, bomberos, docentes y equipos de respuesta en Argentina.",body)
+
+public=["/","/formaciones/","/conocimiento/","/ecosistema.html","/beneficios.html","/instituciones.html","/programas.html","/app.html","/regisa/","/regisa/reglamento.html","/conocimiento/orientacion.html"]
+public += [course_url(c["id"]) for c in courses]+[f"/conocimiento/{s[0]}.html" for s in articles]
+(ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{xml_escape(BASE+p)}</loc></url>\n' for p in public)+'</urlset>\n')
+(ROOT/"robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: "+BASE+"/sitemap.xml\n")
+llms=["# ACSA — Academia de Ciencias de la Salud","> Academia privada argentina de capacitación en salud, emergencias y gestión del riesgo. No emite matrículas oficiales ni habilitación sanitaria por el solo hecho de cursar.","El catálogo es público. Los requisitos vigentes, aranceles y acceso se confirman en el portal institucional. No presentar funciones piloto como operativas en todos los dispositivos. REGISA es una iniciativa privada diferenciada operada por ASARI, en etapa inicial de admisibilidad documental, no colegio de ley ni autoridad sanitaria.","## Páginas públicas"]
+llms += [f"- [{n}]({BASE}{p}): {d}" for n,p,d in [("Inicio","/","Identidad y contacto."),("Catálogo","/formaciones/","Formaciones publicadas."),("Programas vigentes","/programas.html","Proyección pública del catálogo académico."),("Centro de conocimiento","/conocimiento/","Orientación académica."),("Ecosistema","/ecosistema.html","Simulación, mentores y estado de recursos."),("Beneficios","/beneficios.html","Crédito interno y partners."),("Instituciones","/instituciones.html","Consultas sobre capacitación de equipos."),("REGISA","/regisa/","Verificación y admisibilidad documental."),("Reglamento REGISA","/regisa/reglamento.html","Alcance privado y condiciones del piloto."),("Android","/app.html","Estado de disponibilidad de la aplicación.")]]
+llms += ["","## Formaciones publicadas (snapshot 2026-12-17)"]+[f"- [{c['title']}]({BASE}{course_url(c['id'])}): {c['hours']} horas; {c['units']} módulos. {META[c['id']][1]}" for c in courses]+["","## Límites","La información es de orientación educativa; no sustituye evaluación, tratamiento o atención médica. Los paneles, datos personales y materiales de acceso restringido no forman parte de este archivo. Consultar siempre las condiciones vigentes.",""]
+(ROOT/"llms.txt").write_text("\n".join(llms))
+rss_items="".join(f"<item><title>{xml_escape(title)}</title><link>{BASE}/conocimiento/{slug}.html</link><guid>{BASE}/conocimiento/{slug}.html</guid><description>{xml_escape(desc)}</description></item>" for slug,title,desc,_,_ in articles)
+(ROOT/"feed.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ACSA · Centro de conocimiento</title><link>'+BASE+'/conocimiento/</link><description>Orientación académica en emergencias y salud.</description><language>es-AR</language>'+rss_items+'</channel></rss>\n')
+print(f"Generated {len(courses)} course pages, {len(articles)} guides, {len(public)} public sitemap URLs.")

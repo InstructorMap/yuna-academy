@@ -1,0 +1,406 @@
+[
+  {
+    "id": "trauma",
+    "hours": 40,
+    "title": "Atención del Trauma Prehospitalario",
+    "units": 3,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Valoración del trauma"
+      },
+      {
+        "id": 2,
+        "title": "Hemorragia y shock"
+      },
+      {
+        "id": 3,
+        "title": "Integración y transporte"
+      }
+    ]
+  },
+  {
+    "id": "geriatria",
+    "hours": 20,
+    "title": "Emergencias geriátricas",
+    "units": 3,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Valoración y fragilidad"
+      },
+      {
+        "id": 2,
+        "title": "Caídas y medicación"
+      },
+      {
+        "id": 3,
+        "title": "Integración"
+      }
+    ]
+  },
+  {
+    "id": "obstetricia",
+    "hours": 24,
+    "title": "Emergencias obstétricas",
+    "units": 3,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Alarmas maternas"
+      },
+      {
+        "id": 2,
+        "title": "Parto no previsto y continuidad"
+      },
+      {
+        "id": 3,
+        "title": "Evaluación"
+      }
+    ]
+  },
+  {
+    "id": "pediatria",
+    "hours": 40,
+    "title": "Emergencias pediátricas y neonatales",
+    "units": 3,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Valoración pediátrica"
+      },
+      {
+        "id": 2,
+        "title": "Reanimación y soporte"
+      },
+      {
+        "id": 3,
+        "title": "Casos integrados"
+      }
+    ]
+  },
+  {
+    "id": "ciencias",
+    "hours": 80,
+    "title": "Fundamentos de ciencias de la salud",
+    "units": 3,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Anatomía e histología"
+      },
+      {
+        "id": 2,
+        "title": "Fisiología y fisiopatología"
+      },
+      {
+        "id": 3,
+        "title": "Terminología y farmacología"
+      }
+    ]
+  },
+  {
+    "id": "imv",
+    "hours": 24,
+    "title": "Gestión de Incidentes con Múltiples Víctimas",
+    "units": 3,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Organización y seguridad"
+      },
+      {
+        "id": 2,
+        "title": "Clasificación y reevaluación"
+      },
+      {
+        "id": 3,
+        "title": "Recursos y simulacro"
+      }
+    ]
+  },
+  {
+    "id": "instructor",
+    "hours": 40,
+    "title": "Instructor de emergencias: didáctica y simulación",
+    "units": 3,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Diseño y objetivos"
+      },
+      {
+        "id": 2,
+        "title": "Simulación y debriefing"
+      },
+      {
+        "id": 3,
+        "title": "Microenseñanza"
+      }
+    ]
+  },
+  {
+    "id": "tecc",
+    "hours": 50,
+    "title": "Medicina Táctica Urbana (TECC)",
+    "units": 4,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Marco civil y seguridad sanitaria"
+      },
+      {
+        "id": 2,
+        "title": "Valoración y trauma"
+      },
+      {
+        "id": 3,
+        "title": "Hemorragia y soporte básico"
+      },
+      {
+        "id": 4,
+        "title": "Coordinación e integración"
+      }
+    ]
+  },
+  {
+    "id": "deportivo",
+    "hours": 50,
+    "title": "Paramédico Deportivo",
+    "units": 4,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Plan sanitario deportivo"
+      },
+      {
+        "id": 2,
+        "title": "Emergencias cardiovasculares y respiratorias"
+      },
+      {
+        "id": 3,
+        "title": "Trauma y conmoción"
+      },
+      {
+        "id": 4,
+        "title": "Calor, ambiente y simulación"
+      }
+    ]
+  },
+  {
+    "id": "paramedico",
+    "hours": 1200,
+    "title": "Paramédico Profesional",
+    "units": 12,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Introducción, legislación, ética y bioseguridad"
+      },
+      {
+        "id": 2,
+        "title": "Anatomía, fisiología y fisiopatología"
+      },
+      {
+        "id": 3,
+        "title": "Evaluación clínica y razonamiento prehospitalario"
+      },
+      {
+        "id": 4,
+        "title": "Soporte vital básico, vía aérea y oxigenación"
+      },
+      {
+        "id": 5,
+        "title": "Emergencias cardiovasculares y electrocardiografía"
+      },
+      {
+        "id": 6,
+        "title": "Emergencias médicas"
+      },
+      {
+        "id": 7,
+        "title": "Trauma y atención del politraumatizado"
+      },
+      {
+        "id": 8,
+        "title": "Farmacología y soporte vital avanzado"
+      },
+      {
+        "id": 9,
+        "title": "Emergencias pediátricas, neonatales y obstétricas"
+      },
+      {
+        "id": 10,
+        "title": "Rescate, incidentes múltiples y desastres"
+      },
+      {
+        "id": 11,
+        "title": "Comunicaciones, despacho y transporte sanitario"
+      },
+      {
+        "id": 12,
+        "title": "Integración clínica y evaluación final"
+      }
+    ]
+  },
+  {
+    "id": "pru",
+    "hours": 24,
+    "title": "Primer Respondiente Urbano",
+    "units": 4,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Seguridad y activación"
+      },
+      {
+        "id": 2,
+        "title": "Evaluación inicial y primeros auxilios"
+      },
+      {
+        "id": 3,
+        "title": "RCP, DEA y hemorragias"
+      },
+      {
+        "id": 4,
+        "title": "Integración y entrega"
+      }
+    ]
+  },
+  {
+    "id": "pap",
+    "hours": 12,
+    "title": "Primeros auxilios psicológicos",
+    "units": 3,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Principios y seguridad"
+      },
+      {
+        "id": 2,
+        "title": "Escucha y conexión"
+      },
+      {
+        "id": 3,
+        "title": "Evaluación"
+      }
+    ]
+  },
+  {
+    "id": "roe",
+    "hours": 50,
+    "title": "Radiooperador de Emergencias",
+    "units": 12,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Fundamentos de telecomunicaciones"
+      },
+      {
+        "id": 2,
+        "title": "Equipos y antenas"
+      },
+      {
+        "id": 3,
+        "title": "Alfabeto fonético y lenguaje claro"
+      },
+      {
+        "id": 4,
+        "title": "Disciplina radiofónica"
+      },
+      {
+        "id": 5,
+        "title": "Recepción de llamadas"
+      },
+      {
+        "id": 6,
+        "title": "Interrogatorio y clasificación"
+      },
+      {
+        "id": 7,
+        "title": "Despacho y geolocalización"
+      },
+      {
+        "id": 8,
+        "title": "Coordinación interinstitucional"
+      },
+      {
+        "id": 9,
+        "title": "Regulación e instrucciones prearribo"
+      },
+      {
+        "id": 10,
+        "title": "Comunicaciones en catástrofes"
+      },
+      {
+        "id": 11,
+        "title": "Sistemas digitales, GPS y PTT"
+      },
+      {
+        "id": 12,
+        "title": "Integración operativa"
+      }
+    ]
+  },
+  {
+    "id": "rcp",
+    "hours": 12,
+    "title": "RCP, DEA y Primeros Auxilios",
+    "units": 3,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Reconocimiento y activación"
+      },
+      {
+        "id": 2,
+        "title": "RCP y DEA"
+      },
+      {
+        "id": 3,
+        "title": "Primeros auxilios"
+      }
+    ]
+  },
+  {
+    "id": "rescate",
+    "hours": 24,
+    "title": "Rescate urbano y vehicular: coordinación sanitaria",
+    "units": 3,
+    "modules": [
+      {
+        "id": 1,
+        "title": "Seguridad y roles"
+      },
+      {
+        "id": 2,
+        "title": "Atención coordinada"
+      },
+      {
+        "id": 3,
+        "title": "Integración"
+      }
+    ]
+  },
+  {
+    "id": "sva",
+    "hours": 40,
+    "title": "Soporte Vital Avanzado",
+    "units": 3,
+    "modules": [
+      {
+        "id": 1,
+        "title": "ECG y deterioro"
+      },
+      {
+        "id": 2,
+        "title": "Reanimación avanzada"
+      },
+      {
+        "id": 3,
+        "title": "Seguridad farmacológica"
+      }
+    ]
+  }
+]

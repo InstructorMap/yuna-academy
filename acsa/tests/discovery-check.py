@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Static discovery regression: python acsa/tests/discovery-check.py."""
+from pathlib import Path
+from urllib.parse import urlparse
+from html.parser import HTMLParser
+import json, xml.etree.ElementTree as ET
+root=Path(__file__).resolve().parents[1]
+base='https://acsaedu.com.ar'
+class Page(HTMLParser):
+    def __init__(self,s):
+        super().__init__();self.links=[];self.h1=0;self.canon=[];self.robots=[];self.desc=[];self.json=[];self.inside=False;self.buffer='';self.feed(s)
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=='h1': self.h1+=1
+        if tag=='link' and a.get('rel')=='canonical':self.canon.append(a.get('href'))
+        if tag=='meta' and a.get('name')=='robots':self.robots.append(a.get('content'))
+        if tag=='meta' and a.get('name')=='description':self.desc.append(a.get('content'))
+        if tag=='a' and a.get('href'):self.links.append(a['href'])
+        if tag=='script' and a.get('type')=='application/ld+json':self.inside=True;self.buffer=''
+    def handle_data(self,data):
+        if self.inside:self.buffer+=data
+    def handle_endtag(self,tag):
+        if tag=='script' and self.inside:self.json.append(json.loads(self.buffer));self.inside=False
+def filefor(url):
+    p=urlparse(url).path.lstrip('/')
+    return root/(p+'index.html' if not p or p.endswith('/') else p)
+urls=[n.text for n in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]
+assert len(urls)==len(set(urls))==31
+assert len([u for u in urls if '/formaciones/' in u and u.endswith('.html')])==16
+for u in urls:
+    f=filefor(u)
+    assert f.is_file(),u
+    s=f.read_text();p=Page(s)
+    assert p.h1==1,(u,p.h1)
+    assert p.canon==[u],(u,p.canon)
+    assert len(p.desc)==1 and p.desc[0],u
+    assert not any('noindex' in r for r in p.robots),u
+    if '/formaciones/' in u and u.endswith('.html'):
+        assert 'application/ld+json' in s and 'Temario publicado' in s and 'aranceles.html?course=' in s,u
+        assert any(any(x.get('@type')=='Course' for x in j.get('@graph',[])) for j in p.json)
+    if any(x in u for x in ('/formaciones/','/conocimiento/','/beneficios.html','/ecosistema.html','/instituciones.html')):
+        for l in p.links:
+            if l.startswith('/') and not l.startswith('//'):
+                assert filefor(l).exists(),(u,l)
+for p in ['alumno.html','administracion.html','pagos.html','biblioteca.html','aranceles.html','mentores.html','centro-simulacion.html','partners/index.html','editorial/index.html']:
+    assert any('noindex' in r for r in Page((root/p).read_text()).robots),p
+assert (root/'robots.txt').read_text().strip().endswith(base+'/sitemap.xml')
+assert len(ET.parse(root/'feed.xml').findall('.//item'))==4
+assert 'No emite matrículas oficiales' in (root/'llms.txt').read_text()
+print('PASS — 31 canonical public URLs, 16 Course pages, 4 RSS items, public internal links, private views noindex, valid JSON-LD.')

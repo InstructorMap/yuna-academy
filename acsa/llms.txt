@@ -1,0 +1,35 @@
+# ACSA — Academia de Ciencias de la Salud
+> Academia privada argentina de capacitación en salud, emergencias y gestión del riesgo. No emite matrículas oficiales ni habilitación sanitaria por el solo hecho de cursar.
+El catálogo es público. Los requisitos vigentes, aranceles y acceso se confirman en el portal institucional. No presentar funciones piloto como operativas en todos los dispositivos. REGISA es una iniciativa privada diferenciada operada por ASARI, en etapa inicial de admisibilidad documental, no colegio de ley ni autoridad sanitaria.
+## Páginas públicas
+- [Inicio](https://acsaedu.com.ar/): Identidad y contacto.
+- [Catálogo](https://acsaedu.com.ar/formaciones/): Formaciones publicadas.
+- [Programas vigentes](https://acsaedu.com.ar/programas.html): Proyección pública del catálogo académico.
+- [Centro de conocimiento](https://acsaedu.com.ar/conocimiento/): Orientación académica.
+- [Ecosistema](https://acsaedu.com.ar/ecosistema.html): Simulación, mentores y estado de recursos.
+- [Beneficios](https://acsaedu.com.ar/beneficios.html): Crédito interno y partners.
+- [Instituciones](https://acsaedu.com.ar/instituciones.html): Consultas sobre capacitación de equipos.
+- [REGISA](https://acsaedu.com.ar/regisa/): Verificación y admisibilidad documental.
+- [Reglamento REGISA](https://acsaedu.com.ar/regisa/reglamento.html): Alcance privado y condiciones del piloto.
+- [Android](https://acsaedu.com.ar/app.html): Estado de disponibilidad de la aplicación.
+
+## Formaciones publicadas (snapshot 2026-12-17)
+- [Paramédico Profesional](https://acsaedu.com.ar/formaciones/paramedico-profesional.html): 1200 horas; 12 módulos. Formación en emergencias y atención prehospitalaria: evaluación, razonamiento clínico, trauma, comunicaciones y transporte sanitario.
+- [Atención del Trauma Prehospitalario](https://acsaedu.com.ar/formaciones/trauma-prehospitalario.html): 40 horas; 3 módulos. Formación sobre valoración del trauma, hemorragia, shock e integración del transporte sanitario.
+- [Emergencias geriátricas](https://acsaedu.com.ar/formaciones/emergencias-geriatricas.html): 20 horas; 3 módulos. Estudio de valoración, fragilidad, caídas, medicación e integración en emergencias de personas mayores.
+- [Emergencias obstétricas](https://acsaedu.com.ar/formaciones/emergencias-obstetricas.html): 24 horas; 3 módulos. Formación sobre alarmas maternas, parto no previsto y continuidad de la atención.
+- [Emergencias pediátricas y neonatales](https://acsaedu.com.ar/formaciones/emergencias-pediatricas-neonatales.html): 40 horas; 3 módulos. Valoración pediátrica, reanimación, soporte y casos integrados de neonatos y niños.
+- [Fundamentos de ciencias de la salud](https://acsaedu.com.ar/formaciones/fundamentos-ciencias-salud.html): 80 horas; 3 módulos. Fundamentos de anatomía, histología, fisiología, fisiopatología, terminología y farmacología.
+- [Gestión de Incidentes con Múltiples Víctimas](https://acsaedu.com.ar/formaciones/incidentes-multiples-victimas.html): 24 horas; 3 módulos. Organización, seguridad, clasificación, reevaluación y gestión de recursos ante incidentes con múltiples víctimas.
+- [Instructor de emergencias: didáctica y simulación](https://acsaedu.com.ar/formaciones/instructor-emergencias.html): 40 horas; 3 módulos. Diseño de objetivos, simulación, análisis posterior y microenseñanza para instructores de emergencias.
+- [Medicina Táctica Urbana (TECC)](https://acsaedu.com.ar/formaciones/medicina-tactica-urbana-tecc.html): 50 horas; 4 módulos. Formación privada en el marco civil de emergencias, seguridad sanitaria, trauma, soporte básico y coordinación.
+- [Paramédico Deportivo](https://acsaedu.com.ar/formaciones/paramedico-deportivo.html): 50 horas; 4 módulos. Formación en planificación sanitaria deportiva, emergencias cardiovasculares y respiratorias, trauma y ambiente.
+- [Primer Respondiente Urbano](https://acsaedu.com.ar/formaciones/primer-respondiente-urbano.html): 24 horas; 4 módulos. Introducción a seguridad, activación, evaluación inicial, primeros auxilios e integración de la respuesta.
+- [Primeros auxilios psicológicos](https://acsaedu.com.ar/formaciones/primeros-auxilios-psicologicos.html): 12 horas; 3 módulos. Formación sobre principios, seguridad, escucha, conexión y evaluación en primeros auxilios psicológicos.
+- [Radiooperador de Emergencias](https://acsaedu.com.ar/formaciones/radiooperador-emergencias.html): 50 horas; 12 módulos. Formación sobre telecomunicaciones, recepción, despacho, geolocalización y coordinación en emergencias.
+- [RCP, DEA y Primeros Auxilios](https://acsaedu.com.ar/formaciones/rcp-dea-primeros-auxilios.html): 12 horas; 3 módulos. Introducción a RCP, DEA, activación de emergencias y primeros auxilios.
+- [Rescate urbano y vehicular: coordinación sanitaria](https://acsaedu.com.ar/formaciones/rescate-urbano-vehicular.html): 24 horas; 3 módulos. Formación sobre seguridad, roles y coordinación sanitaria en rescate urbano y vehicular.
+- [Soporte Vital Avanzado](https://acsaedu.com.ar/formaciones/soporte-vital-avanzado.html): 40 horas; 3 módulos. Estudio de electrocardiografía, deterioro clínico, reanimación avanzada y seguridad farmacológica.
+
+## Límites
+La información es de orientación educativa; no sustituye evaluación, tratamiento o atención médica. Los paneles, datos personales y materiales de acceso restringido no forman parte de este archivo. Consultar siempre las condiciones vigentes.

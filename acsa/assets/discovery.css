@@ -1,0 +1,50 @@
+:root{--disc-navy:#062544;--disc-gold:#b89455;--disc-muted:#53647a;--disc-line:#d5e0e9;--disc-bg:#f5f8fb}
+*{box-sizing:border-box}
+.discovery{color:#102744;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--disc-bg);margin:0}
+.discovery-header{background:white;border-bottom:1px solid var(--disc-line)}
+.discovery-wrap{max-width:1140px;margin:auto;padding:0 clamp(16px,4vw,38px)}
+.discovery-header .discovery-wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-block:14px}
+.discovery-logo{display:block;width:min(340px,100%);height:auto}
+.discovery-nav{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center;font-size:.92rem;font-weight:650}
+.discovery-nav a,.discovery a:not(.disc-button){color:var(--disc-navy);text-decoration:underline;text-underline-offset:3px}
+.discovery a:focus-visible,.discovery-home a:focus-visible,.discovery button:focus-visible,.discovery input:focus-visible{outline:3px solid #1271d4;outline-offset:3px}
+.disc-hero{padding:clamp(28px,6vw,64px) 0;background:var(--disc-navy);color:white}
+.disc-hero h1{font-size:clamp(30px,5vw,54px);line-height:1.12;margin:12px 0 14px;letter-spacing:-.035em}
+.disc-hero p{max-width:70ch;color:#e4edf5;margin:0 0 16px}
+.disc-hero a:not(.disc-button){color:#f3d59a!important}
+.disc-kicker{font-size:.82rem;font-weight:700;color:#f0ce90;letter-spacing:.08em;text-transform:uppercase}
+.disc-split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,42px);align-items:center}
+.disc-hero img{width:100%;height:auto;max-height:300px;object-fit:cover;border-radius:14px;border:1px solid #52718d}
+.disc-section{padding:clamp(24px,4vw,44px) 0}
+.disc-section h2,.discovery-home h2{font-size:clamp(23px,3vw,34px);line-height:1.2;letter-spacing:-.025em;color:var(--disc-navy);margin:0 0 14px}
+.disc-section h3,.discovery-home h3{line-height:1.25;color:var(--disc-navy);margin:0 0 10px}
+.disc-section p{max-width:78ch}
+.disc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.disc-card{background:white;border:1px solid var(--disc-line);border-radius:13px;padding:20px;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column}
+.disc-card img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;margin-bottom:16px}
+.disc-card p{color:var(--disc-muted);margin:0 0 14px}
+.disc-card .disc-link{font-weight:700;margin-top:auto;color:#0755a4!important;text-decoration:underline}
+.disc-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.disc-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;border:1px solid var(--disc-gold);background:#f2d7a0;color:#092748!important;padding:10px 16px;text-decoration:none!important;font:inherit;font-weight:750;cursor:pointer}
+.disc-button.secondary{background:white;border-color:var(--disc-line)}
+.disc-notice{background:#fff8e9;border-left:4px solid var(--disc-gold);padding:13px 17px;color:#41351e;border-radius:6px;max-width:83ch}
+.disc-list{padding-left:24px;max-width:78ch}
+.disc-list li{margin:8px 0}
+.disc-facts{display:flex;flex-wrap:wrap;gap:10px 20px;color:#e2ecf5;font-weight:650}
+.disc-faq details{background:white;border:1px solid var(--disc-line);border-radius:9px;padding:14px 18px;margin:9px 0}
+.disc-faq summary{font-weight:700;cursor:pointer}
+.disc-faq p{margin-bottom:0}
+.disc-footer{border-top:1px solid var(--disc-line);padding:22px 0;background:white;color:#465975;font-size:.9rem}
+.disc-footer .discovery-wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+.discovery-home{background:var(--disc-bg);padding:36px 0}
+.discovery-home .disc-grid{margin:18px 0}
+.discovery-home .disc-card a{display:inline-block}
+.discovery-home .disc-card p{font-size:.95rem}
+.disc-quiz fieldset{border:1px solid var(--disc-line);border-radius:10px;margin:14px 0;padding:15px;background:white}
+.disc-quiz label{display:flex;gap:10px;align-items:start;padding:10px 4px;cursor:pointer}
+.disc-quiz input{margin-top:5px;flex:none}
+.disc-quiz legend{font-weight:700;line-height:1.35}
+.disc-result{border:1px solid var(--disc-line);padding:16px;border-radius:10px;margin:18px 0;background:white}
+.disc-breadcrumb{font-size:.88rem;margin:0 0 16px;overflow-wrap:anywhere}
+@media(max-width:720px){.disc-split{grid-template-columns:1fr}.discovery-header .discovery-wrap{gap:8px}.discovery-nav{gap:8px 16px}.disc-hero img{max-height:245px}.disc-card{padding:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
