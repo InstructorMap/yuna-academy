@@ -6,6 +6,7 @@ import {access,readFile,writeFile,copyFile,mkdir} from "node:fs/promises";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),".."),android=resolve(root,"android"),pkg=resolve(android,"app/src/main/java/ar/com/acsaedu/app");
 const cap=(...args)=>execFileSync("npx",["--no-install","cap",...args],{cwd:root,stdio:"inherit"});
 try{await access(resolve(android,"gradlew"))}catch{cap("add","android")}
+const vars=resolve(android,"variables.gradle");let levels=await readFile(vars,"utf8");if(!/minSdkVersion\s*=\s*\d+/.test(levels))throw Error("Unexpected Android SDK configuration");levels=levels.replace(/minSdkVersion\s*=\s*(\d+)/,(_,v)=>"minSdkVersion = "+Math.max(24,Number(v)));await writeFile(vars,levels);
 await mkdir(pkg,{recursive:true});
 for(const f of ["MainActivity.java","AcsaNativeXR.java","NativeARActivity.java"])await copyFile(resolve(root,"native",f),resolve(pkg,f));
 const manifest=resolve(android,"app/src/main/AndroidManifest.xml");let xml=await readFile(manifest,"utf8");
