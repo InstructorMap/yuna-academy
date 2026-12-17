@@ -63,6 +63,9 @@ jobs:
           apk=android/app/build/outputs/apk/debug/app-debug.apk
           unzip -p "$apk" assets/public/assets/pantalla_de_lanzamiento_acsa_en_azul_y_oro.png | cmp - www/assets/pantalla_de_lanzamiento_acsa_en_azul_y_oro.png
           unzip -p "$apk" assets/public/assets/lanzamiento_de_acsa_app_en_android.png | cmp - www/assets/lanzamiento_de_acsa_app_en_android.png
+          for asset in assets/kokoro-core.mjs assets/kokoro-client.mjs assets/kokoro-worker.mjs editorial/index.html editorial/audio/capitulo-piloto-kokoro.mp3 editorial/materiales/ACSA_Manual_Capitulo_Piloto.pdf editorial/materiales/ACSA_Pocket_10_fichas_piloto.pdf; do
+            unzip -p "$apk" "assets/public/$asset" | cmp - "www/$asset"
+          done
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.app'"
       - name: Store development APK and build metadata
         uses: actions/upload-artifact@v4
