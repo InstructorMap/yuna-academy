@@ -1,0 +1,14 @@
+ACSA AUDIO — MUESTRA DE GUIÓN (v0.1.0)
+Narración adaptada en turnos de Apollo y Sophia. Leer con pausa breve después de cada pregunta. Revisar pronunciación y voces oficiales antes de grabar máster descargable.
+
+APOLLO
+Bienvenido. Vamos a entrenar una capacidad esencial: pensar antes de actuar. Imaginá que llegás a una escena y un acompañante te ofrece una explicación inmediata. ¿Es un hecho confirmado, o una hipótesis? Tomate un momento para responder.
+
+SOPHIA
+La primera tarea del razonamiento clínico es separar observación de interpretación. Anotá lo que efectivamente percibís, qué podría significar y qué información todavía necesitás. Una explicación inicial puede cambiar cuando obtenés nuevos datos.
+
+APOLLO
+Ahora pensá en el equipo. La evaluación ordenada permite priorizar, pero tiene que adaptarse al entorno y al protocolo. Comunicar una incertidumbre es mejor que dar por confirmado un dato que no pudiste verificar.
+
+SOPHIA
+Al terminar, revisá tus decisiones. ¿Qué observaste? ¿Qué hipótesis consideraste? ¿Qué dato te haría cambiar de idea? Este es un ejercicio de aprendizaje. La práctica de procedimientos requiere supervisión y formación habilitante.

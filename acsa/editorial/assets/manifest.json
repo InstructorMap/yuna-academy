@@ -1,0 +1,187 @@
+{
+  "version": "0.1.0",
+  "status": "piloto no validado para enseñanza clínica",
+  "assets": [
+    {
+      "file": "escena-segura.webp",
+      "width": 762,
+      "height": 506,
+      "category": "escena",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "entrevista-paciente.webp",
+      "width": 762,
+      "height": 506,
+      "category": "escena",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "briefing.webp",
+      "width": 762,
+      "height": 506,
+      "category": "escena",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "transferencia.webp",
+      "width": 762,
+      "height": 506,
+      "category": "escena",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "mochila-emergencias.webp",
+      "width": 762,
+      "height": 506,
+      "category": "equipo",
+      "kind": "illustrative_generated",
+      "review": "REQUIERE revisión técnica antes de uso formativo"
+    },
+    {
+      "file": "auscultacion-presion.webp",
+      "width": 762,
+      "height": 506,
+      "category": "equipo",
+      "kind": "illustrative_generated",
+      "review": "REQUIERE revisión técnica antes de uso formativo"
+    },
+    {
+      "file": "monitor-pulsioximetro.webp",
+      "width": 762,
+      "height": 506,
+      "category": "equipo",
+      "kind": "illustrative_generated",
+      "review": "REQUIERE revisión técnica antes de uso formativo"
+    },
+    {
+      "file": "oxigenoterapia-conceptual.webp",
+      "width": 762,
+      "height": 506,
+      "category": "equipo",
+      "kind": "illustrative_generated",
+      "review": "REQUIERE revisión técnica antes de uso formativo"
+    },
+    {
+      "file": "anatomia-corazon.webp",
+      "width": 762,
+      "height": 506,
+      "category": "anatomia",
+      "kind": "illustrative_generated",
+      "review": "REQUIERE revisión técnica antes de uso formativo"
+    },
+    {
+      "file": "anatomia-pulmones.webp",
+      "width": 762,
+      "height": 506,
+      "category": "anatomia",
+      "kind": "illustrative_generated",
+      "review": "REQUIERE revisión técnica antes de uso formativo"
+    },
+    {
+      "file": "anatomia-encefalo.webp",
+      "width": 762,
+      "height": 506,
+      "category": "anatomia",
+      "kind": "illustrative_generated",
+      "review": "REQUIERE revisión técnica antes de uso formativo"
+    },
+    {
+      "file": "anatomia-circulacion.webp",
+      "width": 762,
+      "height": 506,
+      "category": "anatomia",
+      "kind": "illustrative_generated",
+      "review": "REQUIERE revisión técnica antes de uso formativo"
+    },
+    {
+      "file": "apollo.webp",
+      "width": 762,
+      "height": 506,
+      "category": "tutores",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "sophia.webp",
+      "width": 762,
+      "height": 506,
+      "category": "tutores",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "tutores-dialogo.webp",
+      "width": 762,
+      "height": 506,
+      "category": "tutores",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "tutoria-alumno.webp",
+      "width": 762,
+      "height": 506,
+      "category": "tutores",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "estudio-pocket.webp",
+      "width": 762,
+      "height": 506,
+      "category": "aprendizaje",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "escucha-audiolibro.webp",
+      "width": 762,
+      "height": 506,
+      "category": "aprendizaje",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "desafio-grupal.webp",
+      "width": 762,
+      "height": 506,
+      "category": "aprendizaje",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "coleccion-editorial.webp",
+      "width": 762,
+      "height": 506,
+      "category": "aprendizaje",
+      "kind": "illustrative_generated",
+      "review": "Revisar identidad y contexto antes de publicación"
+    },
+    {
+      "file": "acsa-logo.png",
+      "width": 2720,
+      "height": 528,
+      "category": "identidad",
+      "kind": "referencia institucional"
+    },
+    {
+      "file": "tutores-originales.png",
+      "width": 315,
+      "height": 310,
+      "category": "identidad",
+      "kind": "referencia institucional"
+    },
+    {
+      "file": "concepto-identidad.webp",
+      "width": 1536,
+      "height": 1024,
+      "category": "identidad",
+      "kind": "referencia institucional"
+    }
+  ]
+}
