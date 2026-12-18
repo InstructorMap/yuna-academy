@@ -30,6 +30,8 @@ async function prepare(){
 }
 let serial=Promise.resolve();
 self.onmessage=({data})=>{const {id,who,text,selected}=data||{};serial=serial.catch(()=>{}).then(async()=>{
- try{self.postMessage({id,phase:"preparing"});const ctx=await prepare();self.postMessage({id,phase:"generating"});const audio=wav(await synthesize(ctx,text,who,selected));self.postMessage({id,phase:"done",audio},[audio])}
+ try{self.postMessage({id,phase:"preparing"});const ctx=await prepare();
+ if(data.preload){await Promise.all(["em_alex","ef_dora","bm_george","em_santa"].map(ctx.loadVoice));self.postMessage({id,phase:"done"});return}
+ self.postMessage({id,phase:"generating"});const audio=wav(await synthesize(ctx,text,who,selected));self.postMessage({id,phase:"done",audio},[audio])}
  catch{self.postMessage({id,phase:"error",error:"Kokoro no está disponible. Revisá la conexión y la memoria del dispositivo."})}
 })}

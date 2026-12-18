@@ -1,13 +1,18 @@
 // ACSA E7: deterministic, fictional scenario dialogue. Not a medical decision system.
+import {phrase} from "./case-lines.mjs";
 const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 export function patientReply(question,s,v){
  const q=norm(question),stress=Number(s.stress)||0;
  if(s.phase!=="running")return {topic:"inactive",text:"El paciente del caso solo responde mientras la simulación está en curso."};
  if(/^(?:hola|buen dia|buenas|buenas tardes|buenas noches)[ .!?¡¿]*$/.test(q))return {topic:"greeting",text:"Hola. Estoy nervioso y me duele la pierna."};
- if(/nombre|como te llamas|identidad/.test(q))return {topic:"identity",text:"Me llamo Daniel. Soy el paciente ficticio de este escenario."};
+ if(!s.scenario&&/nombre|como te llamas|identidad/.test(q))return {topic:"identity",text:phrase("identity")};
+ if(!s.scenario&&/que (?:te )?paso|accidente|ocurr|mecanismo|cuando te|ca[ií]ste|bicicleta|como te (?:hiciste|lastimaste)/.test(q))return {topic:"mechanism",text:phrase("mechanism")};
+ if(!s.scenario&&/podes escuchar|me ois|me escucha|me oye/.test(q))return {topic:"awareness",text:phrase("helloPatient")};
+ if(!s.scenario&&/dolor|duele|lastim|pierna|herida|sangr/.test(q))return {topic:"injury",text:phrase(s.bleeding?"injury":"pain")};
+ if(/nombre|como te llamas|identidad/.test(q))return {topic:"identity",text:"Me llamo Daniel."};
  if(/alerg|medic|antecedent|enfermed|comi|beb|ultima comida|edad|anos tenes|vive|domicilio/.test(q))return {topic:"unknown-history",text:"No tengo ese dato registrado en este escenario. Anotalo como información pendiente."};
  if(/respir|aire|ahog|falta de aire/.test(q))return {topic:"breathing",text:stress>.55?"Me cuesta más respirar y estoy muy cansado.":stress>.2?"Estoy respirando rápido y me siento agitado.":"Estoy agitado, pero puedo hablar."};
- if(/mare|desmay|debil|siento|sentis|sentir|como estas|como te va/.test(q))return {topic:"general",text:stress>.55?"Estoy muy débil y mareado; me cuesta concentrarme.":stress>.2?"Estoy mareado y preocupado.":"Estoy consciente, nervioso y me duele la pierna."};
+ if(/mare|desmay|debil|siento|sentis|sentir|como estas|como te va/.test(q))return {topic:"general",text:stress>.55?"Estoy muy débil y mareado, me cuesta concentrarme.":stress>.2?"Estoy mareado y preocupado.":"Estoy consciente, nervioso y me duele la pierna."};
  if(/dolor|duele|lastim|pierna|herida|sangr/.test(q))return {topic:"injury",text:s.bleeding?"Me duele la pierna y veo que sigue sangrando.":"Me sigue doliendo la pierna; parece que el sangrado externo ya no continúa."};
  if(/paso|accidente|ocurr|mecanismo|cuando/.test(q))return {topic:"mechanism",text:"Me lastimé la pierna. El mecanismo exacto y el momento previo al caso no están definidos."};
  if(/conciencia|escucha|responde|orienta/.test(q))return {topic:"awareness",text:stress>.55?"Te escucho, pero me cuesta concentrarme.":"Sí, te escucho."};

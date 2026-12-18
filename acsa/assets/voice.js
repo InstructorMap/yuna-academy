@@ -30,12 +30,19 @@ function naturalSim(raw,n){
 }
 function parseVoice(raw,mode){
  const normalize=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[.,¡!¿?;:]+/g," ").replace(/\s+/g," ").trim();
- const n=normalize(raw);
+ const n=normalize(raw).replace(/\bapolo\b/g,"apollo").replace(/\bsofia\b/g,"sophia");
+ if(mode==="sim"){
+  const pair=n.match(/^(?:hola )?(?:apollo (?:y )?sophia|sophia (?:y )?apollo|ambos tutores|los dos tutores|tutores)(?: (.*))?$/);
+  if(pair)return {kind:"conversation",target:"both",text:pair[1]||"hola"};
+  const named=n.match(/^(?:hola )?(daniel|paciente|apollo|sophia|mentores)$/);
+  if(named)return {kind:"conversation",target:({daniel:"patient",paciente:"patient",mentores:"both"})[named[1]]||named[1],text:"hola"};
+  raw=raw.replace(/\bapolo\b/gi,"Apollo").replace(/\bsof[ií]a\b/gi,"Sophia");
+ }
  if(["confirmar","confirmo","si confirmo","si hacelo","si adelante","dale confirmo","correcto hacelo"].includes(n))return {kind:"confirm"};
  if(["cancelar","cancelar comando","detener voz","no lo hagas","no gracias"].includes(n))return {kind:"cancel"};
  const m=raw.match(/^\s*(?:fundamento|argumento|mi razonamiento|mi respuesta|respuesta)\s*[:,]?\s+(.+)/i);
  if(m&&m[1].trim())return {kind:"dictate",text:m[1].trim()};
- const k=n.replace(/^(?:acsa |comando )+/,"");
+ const k=n.replace(/^(?:acsa |comando )+/,"").replace(/^hablar con daniel$/,"hablar con paciente");
  const simCommands={
  "iniciar caso":"start","inicia el caso":"start","reanudar caso":"start","continuar caso":"start","pausar caso":"pause","pausa el caso":"pause","finalizar caso":"finish","reiniciar caso":"reset",
  "abrir escena":"room","abrir ambulancia":"room","cerrar escena":"close","ver cabina":"interior","primera persona":"interior","vista abierta":"cutaway","ver exterior":"exterior","acercar paciente":"patient","acercar monitor":"viewmonitor","restablecer camara":"interior",
@@ -75,20 +82,20 @@ function chooseVoice(who){const vs=localVoices(),picked=vs.find(v=>v.voiceURI===
 let currentSpeech=null,speechEpoch=0;
 function cancelSpeech(){speechEpoch++;const job=currentSpeech;if(job){job.cancel?.();job.finish("cancelled");}window.speechSynthesis?.cancel()}
 function speakNative(message,who){return new Promise(resolve=>{
- const id=requestId(),p=profiles[who];if(!p){resolve("unavailable");return}cancelSpeech();let done=false,started=false,handle,timer;const cancel=()=>nativeVoice.cancelSpeech({requestId:id}).catch(()=>{});const job={finish,cancel};currentSpeech=job;
- function finish(result){if(done)return;done=true;clearTimeout(timer);handle?.remove().catch(()=>{});if(currentSpeech===job)currentSpeech=null;voiceEvent(who,started?"end":"prepare-end",{result});if(result!=="spoken"&&result!=="cancelled")window.dispatchEvent(new CustomEvent("acsa:voice-output-error",{detail:{result}}));resolve(result)}
- voiceEvent(who,"prepare");timer=setTimeout(()=>{cancel();finish("timeout")},Math.min(90000,Math.max(15000,String(message).length*150)));
- (async()=>{try{handle=await nativeVoice.addListener("speech",e=>{if(!done&&e.id===id&&e.phase==="start"&&!started){started=true;voiceEvent(who,"start",{text:String(message),rate:p.rate,provider:"android"})}});if(done){await handle.remove();return}const r=await nativeVoice.speak({requestId:id,who,text:String(message),rate:p.rate,pitch:p.pitch});if(!done)finish(r?.result||"error")}catch{finish("unavailable")}})();
+ const id=requestId(),p=profiles[who];if(!p){resolve("unavailable");return}cancelSpeech();let done=false,started=false,handle,timer,startTimer;const cancel=()=>nativeVoice.cancelSpeech({requestId:id}).catch(()=>{});const job={finish,cancel};currentSpeech=job;
+ function finish(result){if(done)return;done=true;clearTimeout(timer);clearTimeout(startTimer);handle?.remove().catch(()=>{});if(currentSpeech===job)currentSpeech=null;voiceEvent(who,started?"end":"prepare-end",{result});if(result!=="spoken"&&result!=="cancelled")window.dispatchEvent(new CustomEvent("acsa:voice-output-error",{detail:{result}}));resolve(result)}
+ voiceEvent(who,"prepare");startTimer=setTimeout(()=>{cancel();finish("timeout")},3000);timer=setTimeout(()=>{cancel();finish("timeout")},Math.min(90000,Math.max(15000,String(message).length*150)));
+ (async()=>{try{handle=await nativeVoice.addListener("speech",e=>{if(!done&&e.id===id&&e.phase==="start"&&!started){started=true;clearTimeout(startTimer);voiceEvent(who,"start",{text:String(message),rate:p.rate,provider:"android"})}});if(done){await handle.remove();return}const r=await nativeVoice.speak({requestId:id,who,text:String(message),rate:p.rate,pitch:p.pitch});if(!done)finish(r?.result||"error")}catch{finish("unavailable")}})();
 })}
-function speakLocal(message,who="apollo"){if(nativeVoice)return speakNative(message,who);return new Promise(resolve=>{const synth=window.speechSynthesis,voice=chooseVoice(who),p=profiles[who];if(!synth||!window.SpeechSynthesisUtterance||!voice||!p){resolve("unavailable");return}cancelSpeech();const u=new SpeechSynthesisUtterance(String(message));u.voice=voice;u.lang=voice.lang;u.rate=p.rate;u.pitch=p.pitch;let done=false,timer=0,started=false;const job={finish};currentSpeech=job;
-function finish(result){if(done)return;done=true;clearTimeout(timer);if(currentSpeech===job)currentSpeech=null;if(started)voiceEvent(who,"end",{result});else voiceEvent(who,"prepare-end",{result});resolve(result)}
-u.onstart=()=>{if(!done){started=true;voiceEvent(who,"start",{text:String(message),rate:u.rate,provider:"local"})}};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{voiceEvent(who,"prepare");synth.speak(u)}catch{finish("error")}})}
+function speakLocal(message,who="apollo"){if(nativeVoice)return speakNative(message,who);return new Promise(resolve=>{const synth=window.speechSynthesis,voice=chooseVoice(who),p=profiles[who];if(!synth||!window.SpeechSynthesisUtterance||!voice||!p){resolve("unavailable");return}cancelSpeech();const u=new SpeechSynthesisUtterance(String(message));u.voice=voice;u.lang=voice.lang;u.rate=p.rate;u.pitch=p.pitch;let done=false,timer=0,started=false,startTimer;const job={finish};currentSpeech=job;
+function finish(result){if(done)return;done=true;clearTimeout(timer);clearTimeout(startTimer);if(currentSpeech===job)currentSpeech=null;if(started)voiceEvent(who,"end",{result});else voiceEvent(who,"prepare-end",{result});resolve(result)}
+startTimer=setTimeout(()=>{finish("timeout");synth.cancel()},3000);u.onstart=()=>{if(!done){started=true;clearTimeout(startTimer);voiceEvent(who,"start",{text:String(message),rate:u.rate,provider:"local"})}};u.onboundary=e=>{if(!done)voiceEvent(who,"boundary",{charIndex:e.charIndex})};u.onend=()=>finish("spoken");u.onerror=()=>finish("error");timer=setTimeout(()=>{finish("timeout");synth.cancel()},Math.min(45000,Math.max(8000,String(message).length*125)));try{voiceEvent(who,"prepare");synth.speak(u)}catch{finish("error")}})}
 
 // Kokoro in-device, shared profiles. Model resources are downloaded once; no TTS API.
 const kokoroSupported=!!window.ACSAKokoroClient||typeof window.Worker==="function"&&typeof window.WebAssembly==="object";
-const kokoroUrl=typeof document!=="undefined"&&document.currentScript?.src?new URL("./kokoro-client.mjs?v=3",document.currentScript.src).href:null;
+const kokoroUrl=typeof document!=="undefined"&&document.currentScript?.src?new URL("./kokoro-client.mjs?v=4",document.currentScript.src).href:null;
 let kokoroModule=null,kokoroStatus=null;
-const getKokoro=()=>window.ACSAKokoroClient?Promise.resolve(window.ACSAKokoroClient):(kokoroModule??=(import(kokoroUrl||"./assets/kokoro-client.mjs?v=3").catch(e=>{kokoroModule=null;throw e})));
+const getKokoro=()=>window.ACSAKokoroClient?Promise.resolve(window.ACSAKokoroClient):(kokoroModule??=(import(kokoroUrl||"./assets/kokoro-client.mjs?v=4").catch(e=>{kokoroModule=null;throw e})));
 const kokoroChoices=who=>{const ids=who==="patient"||who==="daniel"?["bm_george70_santa30"]:who==="apollo"?["em_alex"]:["ef_dora"];const names={em_alex:"Alex",bm_george:"George · español latino",bm_george_ar:"George · rioplatense",bm_george85_santa15:"George 85 / Santa 15 · rioplatense",bm_george70_santa30:"George 70 / Santa 30 · rioplatense",ef_dora:"Dora"};return ids.map(voiceURI=>({voiceURI,name:names[voiceURI],lang:"es-419",localService:true}))};
 function configureCloud(){
  if(kokoroStatus)return;const root=document.querySelector("[data-voice-panel]");if(!root)return;
@@ -99,35 +106,49 @@ function configureCloud(){
 function setKokoroStatus(text){if(kokoroStatus)kokoroStatus.textContent=text}
 function speakKokoro(text,who){return new Promise(resolve=>{
  const controller=new AbortController();let done=false,started=false;
+ const deadline=setTimeout(()=>{if(!done&&!started)finish("fallback")},4500);
  const job={finish,cancel:()=>controller.abort()};currentSpeech=job;
- function finish(result){if(done)return;done=true;controller.abort();if(currentSpeech===job)currentSpeech=null;voiceEvent(who,started?"end":"prepare-end",{result});resolve(result)}
+ function finish(result){if(done)return;done=true;clearTimeout(deadline);controller.abort();if(currentSpeech===job)currentSpeech=null;voiceEvent(who,started?"end":"prepare-end",{result});resolve(result)}
  voiceEvent(who,"prepare");setKokoroStatus("Preparando voz Kokoro…");
  (async()=>{try{
  const m=await getKokoro();if(done)return;
  const pref=preference(who);const selected=kokoroChoices(who).some(x=>x.voiceURI===pref)?pref:undefined;
- await m.play(text,who,{selected,signal:controller.signal,onProgress:phase=>{if(!done)setKokoroStatus(phase==="preparing"?"Preparando modelo Kokoro…":"Generando audio en tu dispositivo…")},onStart:duration=>{if(done)return;started=true;setKokoroStatus("Kokoro · voz institucional");voiceEvent(who,"start",{text,provider:"kokoro",rate:1,duration})},onTime:(position,duration)=>{if(!done)voiceEvent(who,"progress",{position,duration})}});
+ await m.play(text,who,{selected,signal:controller.signal,onProgress:phase=>{if(!done)setKokoroStatus(phase==="preparing"?"Preparando modelo Kokoro…":"Generando audio en tu dispositivo…")},onStart:duration=>{if(done)return;started=true;clearTimeout(deadline);setKokoroStatus("Kokoro · voz institucional");voiceEvent(who,"start",{text,provider:"kokoro",rate:1,duration})},onTime:(position,duration)=>{if(!done)voiceEvent(who,"progress",{position,duration})}});
  finish("spoken");
  }catch{if(!done){setKokoroStatus("Kokoro no disponible · voz local de respaldo.");finish(started?"error":"fallback")}}})();
 })}
 async function speakMentor(message,who="apollo"){
  const text=String(message||"");cancelSpeech();const token=speechEpoch;if(!text.trim())return "unavailable";
  if(kokoroSupported){const result=await speakKokoro(text,who);if(result!=="fallback"||token!==speechEpoch)return result==="fallback"?"cancelled":result}
- return token===speechEpoch?speakLocal(text,who):"cancelled";
+ if(token!==speechEpoch)return "cancelled";
+ const result=await speakLocal(text,who);
+ if(!nativeVoice&&!["spoken","cancelled"].includes(result))window.dispatchEvent(new CustomEvent("acsa:voice-output-error",{detail:{result}}));
+ return result;
 }
 
+async function warmVoices(){
+ if(!kokoroSupported)return false;
+ try{const m=await getKokoro();await m.preload?.();return true}catch{return false}
+}
 function create({mode,dispatch,dictate,converse,propose=async()=>null,getContextKey=()=>"",confirmIds=[],onStop,isImmersive=()=>false,onStatus=()=>{},onState=()=>{}}){
  const root=document.querySelector("[data-voice-panel]");if(!root)return null;
  const controls=new Map(["consent","status","spoken","listen","stop","auto","local","typed","submit"].map(id=>[id,root.querySelector('[data-v="'+id+'"]')]));const $=id=>controls.get(id)||root.querySelector('[data-v="'+id+'"]'),status=t=>{$("status").textContent=t;onStatus(t)};const visible=()=>!document.hidden||isImmersive();
- let rec=null,active=false,ready=false,auto=false,busy=false,pending=null,epoch=0,rearm=0,timeout=0,localMode=false,retries=0,speaker=null,heard="";
+ let rec=null,active=false,ready=false,auto=false,busy=false,pending=null,epoch=0,rearm=0,timeout=0,localMode=false,retries=0,speaker=null,heard="",preparing=false,provider="",lastError="",finishing=false;
  const speakBox=$("spoken"),button=$("listen"),stopButton=$("stop"),consent=$("consent");
- const state=()=>({supported:!!Recognition,consent:consent.checked,active,ready:active&&ready,busy,auto,speaker,heard,pending:pending?{id:pending.id,label:pending.label||pending.id,expires:pending.expires}:null,phase:speaker?"speaking":busy?"thinking":active?(ready?"listening":"connecting"):auto?"waiting":"idle"});
+ const state=()=>({supported:!!Recognition,preparing,provider,lastError,finishing,consent:consent.checked,active,ready:active&&ready,busy,auto,speaker,heard,pending:pending?{id:pending.id,label:pending.label||pending.id,expires:pending.expires}:null,phase:speaker?"speaking":busy?"thinking":active?(ready?"listening":"connecting"):auto?"waiting":"idle"});
  function paint(){button.disabled=!Recognition||!consent.checked||active||busy||!!speaker||!!currentSpeech;button.textContent=active?(ready?"Escuchando…":"Conectando…"):"🎙 Hablar";stopButton.disabled=!active&&!busy&&!auto&&!pending&&!speaker&&!currentSpeech;root.dataset.listening=String(active);onState(state())}
- function invalidate(keepAuto=false){epoch++;auto=keepAuto&&auto&&consent.checked;retries=0;pending=null;heard="";speaker=null;clearTimeout(rearm);clearTimeout(timeout);$("auto").checked=auto;const r=rec;rec=null;active=false;busy=false;try{r?.abort()}catch{}cancelSpeech();onStop?.();paint()}
+ function invalidate(keepAuto=false){epoch++;preparing=false;finishing=false;lastError="";auto=keepAuto&&auto&&consent.checked;retries=0;pending=null;heard="";speaker=null;clearTimeout(rearm);clearTimeout(timeout);$("auto").checked=auto;const r=rec;rec=null;active=false;busy=false;try{r?.abort()}catch{}cancelSpeech();onStop?.();paint()}
  function stop(){invalidate(false);status("Voz detenida.")}
+ function finishTurn(){
+  if(!rec||!active||finishing)return;
+  const r=rec;finishing=true;clearTimeout(timeout);paint();
+  try{r.stop()}catch{r.onerror?.({error:"no-speech"})}
+  if(rec===r)timeout=setTimeout(()=>{if(rec===r)r.onerror?.({error:"no-speech"})},3000);
+ }
  function interrupt(){if(!busy&&!speaker&&!currentSpeech)return false;const resume=auto;invalidate(true);status("Respuesta interrumpida. Tu turno.");if(resume)listen();return true}
  function submitText(raw){const value=String(raw||"").trim();if(!value)return Promise.resolve();if(busy||speaker||currentSpeech)invalidate(true);else if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);clearTimeout(rearm);try{r?.abort()}catch{}paint()}return process(value,"text")}
  function schedule(token){if(auto&&token===epoch&&visible()&&consent.checked&&!speaker){clearTimeout(rearm);rearm=setTimeout(()=>{if(token===epoch)listen()},350)}}
- async function process(raw,source="text"){if(busy||active||speaker)return;const value=String(raw).trim().slice(0,1000);if(!value)return;const token=epoch,key=getContextKey();busy=true;heard=value;speakBox.textContent=value;paint();
+ async function process(raw,source="text"){if(busy||active||speaker)return;const value=String(raw).trim().slice(0,1000);if(!value)return;const token=epoch,key=getContextKey();busy=true;finishing=false;lastError="";heard=value;speakBox.textContent=value;paint();
  try{const p=parseVoice(value,mode);let result;const context={source,isCurrent:()=>token===epoch};
  if(p.kind==="cancel"){if(pending&&!/detener voz/i.test(value)){pending=null;status("Solicitud cancelada. No se modificó el caso.");return}stop();return}
  if(p.kind==="confirm"){const job=pending;pending=null;if(!job){status("No hay una orden pendiente.");return}if(Date.now()>job.expires||job.key!==getContextKey()){status("La confirmación venció o cambió el caso. Repetí la solicitud.");return}result=await dispatch(job.id,context)}
@@ -140,23 +161,23 @@ function create({mode,dispatch,dictate,converse,propose=async()=>null,getContext
  }catch{if(token===epoch)status("No se pudo ejecutar la orden. Usá los controles manuales.")}finally{if(token===epoch){busy=false;paint();schedule(token)}}
  }
  function listen(){if(!Recognition||!consent.checked||active||busy||speaker||currentSpeech||!visible())return;clearTimeout(rearm);const token=epoch;let final="",failed=false;let r;
- try{r=new Recognition();r.lang="es-AR";r.continuous=false;r.interimResults=true;r.maxAlternatives=1;if("processLocally"in r&&$("local").checked){r.processLocally=true;localMode=true}else localMode=false;rec=r;active=true;ready=false;heard="";paint();status("Conectando micrófono…");
+ try{r=new Recognition();r.lang="es-AR";r.continuous=false;r.interimResults=true;r.maxAlternatives=1;if("processLocally"in r&&$("local").checked){r.processLocally=true;localMode=true}else localMode=false;rec=r;active=true;ready=false;heard="";lastError="";finishing=false;paint();status("Conectando micrófono…");
  r.onstart=()=>{if(token!==epoch||rec!==r)return;ready=true;paint();status("Tu turno · escuchando.")};
  r.onresult=e=>{if(token!==epoch||rec!==r)return;let partial="";for(let i=e.resultIndex;i<e.results.length;i++){const v=e.results[i][0].transcript;if(e.results[i].isFinal)final+=v+" ";else partial+=v} heard=(final+partial).trim();speakBox.textContent=heard;paint()};
- r.onerror=e=>{if(token!==epoch||rec!==r)return;failed=true;clearTimeout(timeout);rec=null;active=false;ready=false;const transient=e.error==="no-speech";if(!transient||!auto||++retries>2){auto=false;$("auto").checked=false}paint();status("Micrófono: "+({"not-allowed":"habilitá el permiso en Ajustes de la app","audio-capture":"no disponible","network":"sin conexión con el servicio de voz","no-speech":"no se detectó voz","language-not-supported":"idioma local no disponible","service-unavailable":"servicio de reconocimiento no disponible"}[e.error]||"reconocimiento interrumpido")+". Podés escribir.");try{r.abort()}catch{}if(auto)schedule(token)};
+ r.onerror=e=>{if(token!==epoch||rec!==r)return;failed=true;clearTimeout(timeout);rec=null;active=false;ready=false;finishing=false;lastError=e.error;const transient=["no-speech","busy"].includes(e.error);if(!transient||!auto||++retries>2){auto=false;$("auto").checked=false}paint();status("Micrófono: "+({"not-allowed":"habilitá el permiso en Ajustes de la app","busy":"el servicio está ocupado. Volvé a intentar","audio-capture":"no disponible","network":"sin conexión con el servicio de voz","no-speech":"no se detectó voz","language-not-supported":"idioma local no disponible","service-unavailable":"servicio de reconocimiento no disponible"}[e.error]||"reconocimiento interrumpido")+". Podés escribir.");try{r.abort()}catch{}if(auto)schedule(token)};
 
- r.onend=()=>{if(token!==epoch||rec!==r)return;clearTimeout(timeout);rec=null;active=false;paint();if(!failed&&final.trim()){retries=0;process(final,"voice")}else{if(!failed&&++retries>3){auto=false;$("auto").checked=false}paint();if(auto){status("Volviendo a escuchar…");schedule(token)}else if(!failed)status("No se recibió una frase completa.")}};
+ r.onend=()=>{if(token!==epoch||rec!==r)return;clearTimeout(timeout);rec=null;active=false;finishing=false;paint();if(!failed&&final.trim()){retries=0;process(final,"voice")}else{if(!failed&&++retries>3){auto=false;$("auto").checked=false}paint();if(auto){status("Volviendo a escuchar…");schedule(token)}else if(!failed)status("No se recibió una frase completa.")}};
  r.start();timeout=setTimeout(()=>{if(rec===r){try{r.stop()}catch{}setTimeout(()=>{if(rec===r)r.onerror?.({error:"no-speech"})},4000)}},25000);
  }catch{rec=null;active=false;auto=false;$("auto").checked=false;paint();status("No se pudo iniciar el reconocimiento. Usá texto o controles manuales.")}
  }
  function say(message,who="system"){return speakMentor(message,who)}
- window.addEventListener("acsa:mentor-voice",e=>{const d=e.detail||{};if(d.phase==="prepare"){if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}clearTimeout(rearm);paint()}else if(d.phase==="prepare-end"){paint();if(!busy)schedule(epoch)}else if(d.phase==="start"){speaker=d.who||"apollo";if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}clearTimeout(rearm);paint()}else if(d.phase==="end"){speaker=null;paint();if(!busy)schedule(epoch)}});
+ window.addEventListener("acsa:mentor-voice",e=>{const d=e.detail||{};if(d.phase==="prepare"){preparing=true;provider="";if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}clearTimeout(rearm);paint()}else if(d.phase==="prepare-end"){preparing=false;paint();if(!busy)schedule(epoch)}else if(d.phase==="start"){preparing=false;provider=d.provider||"";speaker=d.who||"apollo";if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}clearTimeout(rearm);paint()}else if(d.phase==="end"){preparing=false;speaker=null;paint();if(!busy)schedule(epoch)}});
  consent.onchange=()=>{if(!consent.checked)stop();paint()};$("auto").onchange=()=>{auto=$("auto").checked&&consent.checked;if(!auto)$("auto").checked=false;paint()};button.onclick=()=>{auto=$("auto").checked;listen()};stopButton.onclick=stop;
  $("submit").onclick=()=>{const v=$("typed").value.trim();if(v){$("typed").value="";submitText(v)}};
  $("typed").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submit").click()}});
  if(!Recognition){status("Reconocimiento no disponible en este navegador. Probá por texto.");$("auto").disabled=true}
  let supportsLocal=false;try{supportsLocal=!!nativeVoice||!!Recognition&&"processLocally"in Recognition.prototype}catch{}$("local").disabled=!supportsLocal;
- document.addEventListener("visibilitychange",()=>{if(!visible())stop()});window.addEventListener("pagehide",stop);paint();return {stop,interrupt,submitText,say,process,confirm(yes){if(!pending)return;if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}if(busy)return;return process(yes?"confirmar":"cancelar")},get state(){return state()},prepareImmersive(){if(!Recognition||!consent.checked){status("Permití el micrófono para hablar.");return false}auto=true;retries=0;$("auto").checked=true;if(!active&&!busy&&!speaker)listen();return true},get busy(){return busy||active||!!speaker||!!currentSpeech},get listening(){return active}};
+ document.addEventListener("visibilitychange",()=>{if(!visible())stop()});window.addEventListener("pagehide",stop);paint();return {stop,interrupt,finishTurn,submitText,say,process,confirm(yes){if(!pending)return;if(active){const r=rec;rec=null;active=false;clearTimeout(timeout);try{r?.abort()}catch{}}if(busy)return;return process(yes?"confirmar":"cancelar")},get state(){return state()},prepareImmersive(){if(!Recognition||!consent.checked){status("Permití el micrófono para hablar.");return false}auto=true;retries=0;$("auto").checked=true;if(!active&&!busy&&!speaker)listen();return true},get busy(){return busy||active||!!speaker||!!currentSpeech},get listening(){return active}};
 }
-window.ACSAVoice=Object.freeze({create,parseVoice,localVoices,chooseVoice,setPreference,preference,speakMentor,cancelSpeech,configureCloud,kokoroChoices,kokoroSupported});
+window.ACSAVoice=Object.freeze({create,warmVoices,parseVoice,localVoices,chooseVoice,setPreference,preference,speakMentor,cancelSpeech,configureCloud,kokoroChoices,kokoroSupported});
 })();

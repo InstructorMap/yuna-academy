@@ -4,7 +4,7 @@ export function createEngine(scenario=null){
  const snap=()=>JSON.parse(JSON.stringify(s));const vitals=()=>Object.fromEntries(["hr","sbp","dbp","spo2","rr","etco2","temp"].map(k=>[k,k==="temp"?Math.round(s[k]*10)/10:Math.round(s[k])]));
  const log=(action,reason="",detail="")=>s.events.push({t:s.t,action,reason,detail,vitals:vitals()});
  const sample=()=>s.samples.push({t:s.t,...vitals()});reset();
- const start=()=>{if(s.phase==="ready"){log("inicio");sample()}if(["ready","paused"].includes(s.phase))s.phase="running";return snap()};
+ const start=scene=>{if(s.phase==="ready"){if(scene?.confirmation)s.scene={...scene};log("inicio","",s.scene?"Escena · "+s.scene.risk+". "+s.scene.confirmation+". Revisiones adicionales: "+s.scene.attempts+".":"");sample()}if(["ready","paused"].includes(s.phase))s.phase="running";return snap()};
  const pause=()=>{if(s.phase==="running")s.phase="paused";return snap()};
  const finish=()=>{if(["running","paused"].includes(s.phase)){s.phase="finished";log("fin");sample()}return snap()};
  function step(n=1){if(!Number.isInteger(n)||n<1||n>60)throw Error("invalid step");for(let i=0;i<n&&s.phase==="running";i++){s.t++;advancePhysiology(s);if(s.t%5===0)sample();if(s.t>=600)finish()}return snap()}

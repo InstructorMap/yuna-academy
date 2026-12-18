@@ -1,0 +1,65 @@
+// Runs only against an isolated static fixture. Never calls the production campus or a real microphone.
+import {createServer} from "node:http";
+import {existsSync,readFileSync,mkdtempSync,rmSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+import {join,resolve,extname} from "node:path";
+import {tmpdir} from "node:os";
+import {spawn} from "node:child_process";
+const chrome=[process.env.CHROME_BIN,"/usr/bin/google-chrome","/usr/bin/google-chrome-stable","/opt/google/chrome/chrome","/usr/lib/chromium/chromium"].filter(Boolean).find(existsSync);
+if(!chrome){console.log("Case browser: Chromium unavailable in this runner");process.exit(0)}
+const base=fileURLToPath(new URL("../",import.meta.url));
+async function exercise(){
+ const received=[],errors=[];
+ const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+ const el=s=>document.querySelector(s),click=s=>{check(el(s),"missing "+s);el(s).click()};
+ const wait=async test=>{for(let i=0;i<250;i++){if(test())return;await new Promise(r=>setTimeout(r,60))}throw Error("timeout "+test+" / "+(el("#room-status")?.textContent||"")+" / "+errors.join(" "))};
+ window.addEventListener("error",e=>errors.push(e.message));
+ window.addEventListener("unhandledrejection",e=>errors.push(String(e.reason)));
+ window.ACSAKokoroClient={play:async(t,w,o)=>{received.push(w);o.onStart(1)}};
+ let rec;
+ window.SpeechRecognition=class{start(){rec=this;this.onstart()}stop(){this.onend()}abort(){}};
+ try{
+  await wait(()=>el(".ux-primary"));
+  click(".ux-primary");click("[data-actions] button:last-child");
+  check(el("[data-notice]").textContent,"missed safety check");
+  el("[data-options] select").selectedIndex=2;click(".dispatch-primary");click(".dispatch-primary");
+  await wait(()=>el("#phase").textContent==="En curso");
+  check(el("#room-canvas canvas"),"No 3D canvas");
+  click(".ux-mic");click(".ux-mic-permission button");
+  for(const transcript of ["Daniel, qué te pasó","Apolo cómo empiezo","Sofía me escuchás","Apollo y Sofía qué opinan"]){
+   await wait(()=>el(".ux-mic").dataset.active==="true");
+   rec.onresult({results:[Object.assign([{transcript}],{isFinal:true})],resultIndex:0});rec.onend();
+  }
+  await wait(()=>el(".ux-mic").dataset.active==="true");
+  check(received.slice(-5).join()==="patient,apollo,sophia,apollo,sophia","wrong order "+received.join());
+  click(".ux-end-voice");
+  check(el(".ux-stage").clientHeight>100,"stage too small");
+  check(el(".ux-workspace").scrollWidth<=innerWidth+3,"horizontal overflow");
+  if(window.exerciseXR)await window.exerciseXR({check,click,el,wait});
+  click("#finish");
+  check(el("#review-observations").textContent.includes("Tránsito"),"safety missing from debrief");
+  check(errors.length===0,errors.join(","));
+  await fetch("/complete",{method:"POST",body:"passed"});
+ }catch(e){await fetch("/complete",{method:"POST",body:String(e).slice(0,500)})}
+}
+let finish;
+const done=new Promise(r=>finish=r);
+const server=createServer((req,res)=>{
+ const path=new URL(req.url,"http://localhost").pathname;
+ if(path==="/complete"){let body="";req.on("data",d=>body+=d);req.on("end",()=>{res.end();finish(body)});return}
+ const src=resolve(base,"."+path);
+ if(!src.startsWith(base)||!existsSync(src)||path.endsWith("/")){res.writeHead(404);res.end();return}
+ let data=readFileSync(src);
+ if(path==="/simulador.html")data=data.toString().replace("</body>","<script>("+exercise.toString()+")()</script></body>");
+ if(path==="/assets/private-client.mjs")data="export const db={auth:{onAuthStateChange(){}}},access=async()=>({courses:[{id:'paramedico'}]}),bundle=async()=>({});";
+ if(path==="/assets/student-client.mjs")data="export const db={auth:{getSession:async()=>({data:{}})}},verifiedUser=async()=>null;";
+ const type=({".mjs":"text/javascript",".js":"text/javascript",".html":"text/html",".css":"text/css",".glb":"model/gltf-binary"})[extname(src)];
+ res.writeHead(200,{"Content-Type":type||"application/octet-stream","Content-Security-Policy":"connect-src 'self'; img-src 'self' blob: data:; script-src 'self' 'unsafe-inline' blob:"});res.end(data);
+});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const profile=mkdtempSync(join(tmpdir(),"acsa-case-"));
+const child=spawn(chrome,["--headless","--no-sandbox","--disable-dev-shm-usage","--use-angle=swiftshader","--enable-unsafe-swiftshader","--no-first-run","--window-size=420,880","--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+"/simulador.html"],{stdio:"ignore"});
+child.on("error",e=>finish(String(e)));child.on("exit",()=>finish("Browser exited"));
+const timer=setTimeout(()=>finish("Browser test timeout"),40000);
+try{const result=await done;if(result!=="passed")throw Error(result);console.log("Mobile-sized Chromium: dispatch, WebGL, simulated mic and actors, debrief OK")}
+finally{clearTimeout(timer);child.kill();server.closeAllConnections();server.close();await new Promise(r=>setTimeout(r,400));rmSync(profile,{force:true,recursive:true,maxRetries:4})}
