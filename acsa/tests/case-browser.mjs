@@ -54,7 +54,7 @@ const server=createServer((req,res)=>{
  if(path==="/assets/private-client.mjs")data="export const db={auth:{onAuthStateChange(){}}},access=async()=>({courses:[{id:'paramedico'}]}),bundle=async()=>({});";
  if(path==="/assets/student-client.mjs")data="export const db={auth:{getSession:async()=>({data:{}})}},verifiedUser=async()=>null;";
  const type=({".mjs":"text/javascript",".js":"text/javascript",".html":"text/html",".css":"text/css",".glb":"model/gltf-binary"})[extname(src)];
- res.writeHead(200,{"Content-Type":type||"application/octet-stream","Content-Security-Policy":"connect-src 'self'; img-src 'self' blob: data:; script-src 'self' 'unsafe-inline' blob:"});res.end(data);
+ res.writeHead(200,{"Content-Type":type||"application/octet-stream","Content-Security-Policy":"connect-src 'self'; img-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:"});res.end(data);
 });
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const profile=mkdtempSync(join(tmpdir(),"acsa-case-"));
