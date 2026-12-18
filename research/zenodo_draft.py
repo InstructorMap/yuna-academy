@@ -1,4 +1,4 @@
-"""Create a Zenodo draft only. Never publish. Upload only approved report source."""
+"""Deposit and publish only the four authorized technical reports."""
 import json
 import os
 from pathlib import Path
@@ -51,6 +51,9 @@ d = call(base+"/"+str(d["id"]),"PUT",{"metadata":metadata})
 bucket = d["links"]["bucket"]
 call(bucket+"/report.pdf","PUT",raw=report.read_bytes())
 d = call(base+"/"+str(d["id"]))
-print("Draft ID:", d["id"])
-print("Reserved DOI:", d.get("metadata",{}).get("prereserve_doi",{}).get("doi","Not returned"))
-print("Review:", "https://zenodo.org/deposit/"+str(d["id"]))
+if not d.get("metadata",{}).get("prereserve_doi",{}).get("doi"):
+    raise SystemExit("DOI reservation missing; publication stopped")
+d = call(base+"/"+str(d["id"])+"/actions/publish","POST")
+print("Publication ID:", d["id"])
+print("DOI:", d.get("doi") or d.get("metadata",{}).get("doi","Check record"))
+print("Record:", "https://zenodo.org/records/"+str(d["id"]))
