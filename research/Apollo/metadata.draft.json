@@ -1,0 +1,27 @@
+{
+  "internal_id": "ACSA-002",
+  "status": "draft_not_for_deposit",
+  "title": "Apollo: Tutor virtual para razonamiento clínico",
+  "title_en": "Apollo: Virtual tutor for clinical reasoning",
+  "version": "0.1",
+  "resource_type": "technical report",
+  "languages": [
+    "spa",
+    "eng"
+  ],
+  "affiliation": "ASARI / ACSA",
+  "proposed_creators": [
+    {
+      "name": "Patri, Marcelo Alejandro",
+      "affiliation": "ASARI / ACSA"
+    }
+  ],
+  "authorship_confirmed": false,
+  "license": null,
+  "doi": null,
+  "keywords": [
+    "clinical reasoning",
+    "virtual tutor"
+  ],
+  "related_website": "https://acsaedu.com.ar"
+}
