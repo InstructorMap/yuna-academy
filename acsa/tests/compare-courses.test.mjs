@@ -1,0 +1,31 @@
+import {strict as assert} from "node:assert";
+import {readFileSync} from "node:fs";
+import {matchesCourse,initializeComparison} from "../assets/compare-courses.mjs";
+const catalog=JSON.parse(readFileSync(new URL("../scripts/discovery-catalog.json",import.meta.url),"utf8"));
+const html=readFileSync(new URL("../conocimiento/comparador-cursos.html",import.meta.url),"utf8");
+const rows=[...html.matchAll(/class="disc-card compare-course" data-goals="([^"]+)" data-hours="(\d+)"><h3>([^<]+)<\/h3>/g)].map(([,g,h,n])=>({goals:g.split(" "),hours:Number(h),name:n}));
+assert.equal(rows.length,16);assert.equal(new Set(rows.map(r=>r.name)).size,16);
+for(const c of catalog)assert.ok(rows.some(r=>r.name===c.title&&r.hours===c.hours),c.title);
+assert.equal(rows.filter(r=>matchesCourse(r)).length,16);
+assert.equal(rows.filter(r=>matchesCourse(r,"initial","24")).length,3);
+assert.equal(rows.filter(r=>matchesCourse(r,"clinical","more")).length,1);
+assert.equal(rows.filter(r=>matchesCourse(r,"communication","more")).length,0);
+assert.equal(rows.filter(r=>matchesCourse(r,"all","24")).length,7);
+assert.equal(rows.filter(r=>matchesCourse(r,"all","50")).length,7);
+assert.equal(rows.filter(r=>matchesCourse(r,"all","100")).length,1);
+assert.equal(rows.filter(r=>matchesCourse(r,"all","more")).length,1);
+assert.equal(matchesCourse(rows[0],"initial","bad"),false);
+assert.equal(matchesCourse({goals:["initial"],hours:NaN}),false);
+// Simulated DOM exercises actual render, empty-state and reset.
+class Element{constructor(){this.hidden=true;this.value="all";this.listeners={};this.focused=false;}addEventListener(k,f){this.listeners[k]=f}focus(){this.focused=true}}
+const elements=Object.fromEntries(["controls","results","goal","hours","count","empty","reset"].map(k=>["#compare-"+k,new Element()]));
+const cards=rows.map(r=>Object.assign(new Element(),{dataset:{hours:String(r.hours),goals:r.goals.join(" ")}}));
+elements["#compare-results"].querySelectorAll=()=>cards;
+initializeComparison({querySelector:k=>elements[k]});
+assert.equal(elements["#compare-controls"].hidden,false);
+assert.equal(cards.filter(c=>!c.hidden).length,16);
+elements["#compare-goal"].value="communication";elements["#compare-hours"].value="more";elements["#compare-hours"].listeners.change();
+assert.equal(cards.filter(c=>!c.hidden).length,0);assert.equal(elements["#compare-empty"].hidden,false);
+elements["#compare-reset"].listeners.click();
+assert.equal(cards.filter(c=>!c.hidden).length,16);assert.equal(elements["#compare-empty"].hidden,true);assert.ok(elements["#compare-goal"].focused);
+console.log("PASS — 16 source-aligned courses, non-overlapping duration bands, combined filters, empty state and reset.");

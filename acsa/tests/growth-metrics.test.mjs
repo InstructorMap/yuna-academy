@@ -5,6 +5,8 @@ assert.equal(pageKey("/"),"home");
 assert.equal(pageKey("/acerca.html"),"about");
 assert.equal(pageKey("/recursos-de-difusion.html"),"resources");
 assert.equal(pageKey("/conocimiento/checklist-elegir-curso.html"),"guide_checklist");
+assert.equal(pageKey("/conocimiento/comparador-cursos.html"),"guide_compare");
+assert.equal(classifyLink("/conocimiento/comparador-cursos.html",base),"guide_click");
 assert.equal(pageKey("/formaciones/rcp-dea-primeros-auxilios.html"),"course_rcp");
 assert.equal(pageKey("/alumno.html"),null);
 assert.equal(pageKey("/pagos.html"),null);

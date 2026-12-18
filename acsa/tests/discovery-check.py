@@ -34,7 +34,7 @@ def filefor(url):
     p=urlparse(url).path.lstrip('/')
     return root/(p+'index.html' if not p or p.endswith('/') else p)
 urls=[n.text for n in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==36
+assert len(urls)==len(set(urls))==37
 assert len([u for u in urls if '/formaciones/' in u and u.endswith('.html')])==16
 for u in urls:
     f=filefor(u)
@@ -68,15 +68,15 @@ for slug in ('cursos-online-virtuales','primeros-auxilios-online'):
     assert any(any(x.get('@type')=='FAQPage' for x in j.get('@graph',[])) for j in page.json)
     assert '/conocimiento/'+slug+'.html' in (root/'index.html').read_text()
     assert url in (root/'llms.txt').read_text()
-assert len(Page((root/'index.html').read_text()).faq_pairs)==12
+assert len(Page((root/'index.html').read_text()).faq_pairs)==16
 assert 'teoría 100% asincrónica' in (root/'llms.txt').read_text()
-for path in ('/acerca.html','/recursos-de-difusion.html','/conocimiento/checklist-elegir-curso.html'):
+for path in ('/acerca.html','/recursos-de-difusion.html','/conocimiento/checklist-elegir-curso.html','/conocimiento/comparador-cursos.html'):
     assert base+path in urls
     assert base+path in (root/'llms.txt').read_text()
     assert path in (root/'index.html').read_text()
-    assert 'metrics.js?v=4' in filefor(base+path).read_text()
+    assert 'metrics.js?v=5' in filefor(base+path).read_text()
 for name in ('elegir-curso','paramedico-online','primeros-auxilios'):
     assert (root/'assets/difusion'/f'{name}.jpg').stat().st_size>10000
     assert '/assets/difusion/'+name+'.jpg' in (root/'recursos-de-difusion.html').read_text()
 assert 'Autoría institucional:' in (root/'conocimiento/checklist-elegir-curso.html').read_text()
-print('PASS — 36 canonical public URLs, 16 Course pages, 7 RSS items, public internal links, private views noindex, valid JSON-LD.')
+print('PASS — 37 canonical public URLs, 16 Course pages, 7 RSS items, public internal links, private views noindex, valid JSON-LD.')

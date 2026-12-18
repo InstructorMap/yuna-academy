@@ -1,4 +1,4 @@
-import {pageKey,classifySource,classifyLink,SOURCE_CHANNELS} from "./metrics-core.mjs?v=2";
+import {pageKey,classifySource,classifyLink,SOURCE_CHANNELS} from "./metrics-core.mjs?v=3";
 const ENDPOINT="https://udvpgthitdxtkicenits.supabase.co/rest/v1/academic_site_events";
 const PUBLIC_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkdnBndGhpdGR4dGtpY2VuaXRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5OTYxMzAsImV4cCI6MjEwNDU3MjEzMH0.M6sokWDtgis7wPydD-y9OoMYWQSy1DQaQ08LmNQnbtc';
 const page=pageKey(location.pathname);

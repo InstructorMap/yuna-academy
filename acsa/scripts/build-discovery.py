@@ -15,6 +15,29 @@ AUTHORITY_STAMP="2026-12-18"
 ABOUT="/acerca.html"
 RESOURCES="/recursos-de-difusion.html"
 CHECKLIST="/conocimiento/checklist-elegir-curso.html"
+COMPARE="/conocimiento/comparador-cursos.html"
+CHOOSE="/conocimiento/elegir-formacion.html"
+# Thematic filters are editorial navigation, not admission criteria or a professional recommendation.
+COMPARE_GOALS={
+    "initial":"Aprender a ayudar / empezar desde cero",
+    "clinical":"Atención prehospitalaria y salud",
+    "response":"Respuesta operativa y gestión del riesgo",
+    "special":"Profundizar según población o contexto",
+    "communication":"Comunicaciones e instrucción"
+}
+COMPARE_GROUPS={
+    "rcp":["initial"],"pap":["initial","special"],"pru":["initial","response"],
+    "ciencias":["initial","clinical"],"paramedico":["clinical"],"trauma":["clinical","response"],
+    "sva":["clinical"],"geriatria":["special"],"obstetricia":["special"],"pediatria":["special"],
+    "tecc":["response"],"rescate":["response"],"imv":["response"],
+    "deportivo":["special"],"roe":["communication","response"],"instructor":["communication"]
+}
+INTENT_FAQ=[
+    ("¿Qué curso corto de salud puedo hacer si no tengo experiencia?","Para explorar desde cero, compará RCP, DEA y Primeros Auxilios y Primeros Auxilios Psicológicos (12 horas publicadas cada uno), Primer Respondiente Urbano (24 horas) y Fundamentos de Ciencias de la Salud (80 horas). Tienen objetivos distintos: confirmá los requisitos reales y no elijas solo por duración."),
+    ("¿Qué estudiar si quiero trabajar en una ambulancia o en emergencias médicas?","Identificá primero el puesto y los requisitos de formación, habilitación y contratación que solicita el empleador. ACSA ofrece capacitación privada, entre otras, Paramédico Profesional, Primer Respondiente Urbano y Radiooperador de Emergencias. Ninguna garantiza un puesto ni reemplaza una tecnicatura oficial o habilitación exigida."),
+    ("¿Hay cursos de poca carga horaria para estudiar a distancia mientras trabajo?","El comparador permite filtrar las horas publicadas de los 16 cursos de ACSA y revisar su objetivo. La carga horaria no indica cuántas semanas dura ni que todas las actividades sean virtuales. Confirmá modalidad, plazos y prácticas del programa antes de inscribirte."),
+    ("¿Cuál es la diferencia entre primeros auxilios, socorrismo y formación prehospitalaria?","Primeros auxilios se centra en una preparación inicial; el término socorrismo puede abarcar distintos contenidos según la institución. La atención prehospitalaria es un campo más amplio. Compará los temarios y requisitos publicados, sin presuponer equivalencias o permisos de ejercicio.")
+]
 CATALOG=json.loads((ROOT/"scripts/discovery-catalog.json").read_text())
 ORG={"@type":"EducationalOrganization","@id":BASE+"/#acsa","name":"Academia de Ciencias de la Salud","alternateName":"ACSA","url":BASE+"/","logo":BASE+"/assets/emblema.svg","description":"Academia privada de capacitación en ciencias de la salud, emergencias y gestión del riesgo."}
 # Stable institutional entity; only identifiers and channels already published by ACSA.
@@ -86,7 +109,7 @@ HOME_QUESTIONS=[
     ("¿Qué diferencia a ACSA de otros cursos virtuales de salud?","El ecosistema combina formación, campus virtual y recursos de aprendizaje como simulación clínica, mentores y biblioteca. Algunas funciones de VR y RA están en validación y su acceso depende del programa, la autorización y el equipo compatible."),
     ("¿Qué es REGISA y sirve para verificar credenciales?","REGISA es una iniciativa privada de registro y evaluación de competencias, con identidad propia. Su etapa inicial contempla consulta de códigos y admisibilidad documental. No constituye matrícula oficial ni autorización sanitaria para ejercer."),
     ("¿Cómo elijo una formación si todavía no sé cuál necesito?","Explorá el catálogo y la herramienta gratuita de orientación académica. Podés comparar temarios sin iniciar sesión y luego consultar la modalidad, las prácticas y el arancel vigente."),
-]
+]+INTENT_FAQ
 COURSE_QUESTIONS={
     "paramedico":("¿Puedo estudiar para ser paramédico desde casa y obtener un título oficial?","Podés organizar la teoría de Paramédico Profesional de forma asincrónica desde tu casa. Confirmá los requisitos de práctica y evaluación. Es una capacitación privada; no equivale a una tecnicatura oficial ni habilita el ejercicio profesional."),
     "rcp":("¿El curso de socorrismo y primeros auxilios incluye RCP y DEA?","La formación publicada de ACSA se denomina RCP, DEA y Primeros Auxilios. Revisá los módulos de reanimación cardiopulmonar y desfibrilador externo automático, y confirmá los requisitos de práctica. No presupongas equivalencia con otras certificaciones de socorrismo."),
@@ -109,7 +132,7 @@ def esc(s):return html.escape(str(s),quote=True)
 def schema(obj):return '<script type="application/ld+json">'+json.dumps(obj,ensure_ascii=False).replace("<","\\u003c")+'</script>'
 def head(title,desc,path,image="assets/hero.webp",structured=None):
     url=BASE+path
-    return f'''<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#062544"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:site_name" content="ACSA"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/{image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/emblema.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/discovery.css?v=1"><link rel="stylesheet" href="/assets/metrics.css?v=3">{"<link rel=stylesheet href=/assets/authority.css?v=1>" if path in (ABOUT,RESOURCES,CHECKLIST) else ""}<script type="module" src="/assets/metrics.js?v=4"></script>{schema(structured) if structured else ""}</head>'''
+    return f'''<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#062544"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:site_name" content="ACSA"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/{image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/emblema.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/discovery.css?v=1"><link rel="stylesheet" href="/assets/metrics.css?v=3">{"<link rel=stylesheet href=/assets/authority.css?v=1>" if path in (ABOUT,RESOURCES,CHECKLIST) else ""}{"<link rel=stylesheet href=/assets/compare-courses.css?v=1>" if path == COMPARE else ""}<script type="module" src="/assets/metrics.js?v=5"></script>{schema(structured) if structured else ""}</head>'''
 def header():
     return '''<body class="discovery"><header class="discovery-header"><div class="discovery-wrap"><a href="/" aria-label="ACSA Inicio"><img class="discovery-logo" src="/assets/logo-animated.svg?v=17" width="680" height="132" alt="ACSA Academia de Ciencias de la Salud"></a><nav class="discovery-nav" aria-label="Principal"><a href="/formaciones/">Formaciones</a><a href="/conocimiento/">Centro de conocimiento</a><a href="/ecosistema.html">Ecosistema</a><a href="/regisa/">REGISA</a><a href="/alumno.html">Mi campus</a></nav></div></header>'''
 def footer():
@@ -136,7 +159,8 @@ def faq_schema(items):
 def list_grid(cards):return '<div class="disc-grid">'+''.join(cards)+'</div>'
 
 ids={c["id"] for c in CATALOG}
-assert ids==set(META) and len(CATALOG)==16, "update metadata only for published courses"
+assert ids==set(META)==set(COMPARE_GROUPS) and len(CATALOG)==16, "update metadata only for published courses"
+assert all(set(groups)<=set(COMPARE_GOALS) for groups in COMPARE_GROUPS.values())
 assert all(c["units"]==len(c["modules"]) and c["hours"]>0 for c in CATALOG)
 courses=sorted(CATALOG,key=lambda c:(c["id"]!="paramedico", c["title"].casefold()))
 for c in courses:
@@ -166,6 +190,7 @@ for c in courses:
 
 body=hero("Cursos de salud, primeros auxilios y emergencias","Explorá las capacitaciones privadas de ACSA en Argentina. Compará contenidos, carga horaria y opciones de cursada, incluyendo estudio teórico online y asincrónico según cada programa.","Catálogo académico")
 body+=section('<h2>¿Qué necesitás aprender?</h2>'+list_grid([card("Estudiar online, virtual o a distancia","Compará modalidades, prácticas y formas de organizarte.",MODALITY_GUIDE,"Ver guía de modalidades"),card("Primeros auxilios, RCP y DEA","Elegí un curso según tus necesidades, desde el ámbito familiar al laboral.",AID_GUIDE,"Ver guía de primeros auxilios"),card("Paramédico Profesional","Conocé la teoría online, el plan académico y los requisitos de práctica.",course_url("paramedico"),"Ver programa")]))
+body+=section('<h2>Compará opciones por objetivo y carga horaria</h2><p>Si todavía no sabés qué estudiar, filtrá los programas por tema y horas publicadas sin iniciar sesión. Las horas no equivalen a duración calendario.</p>'+button(COMPARE,"Comparar los 16 cursos")+button(CHOOSE,"Elegir según mi objetivo",True))
 body+=section('<h2>16 formaciones publicadas</h2><p>La información curricular procede del catálogo institucional del 17/12/2026. Consultá el programa vigente y las condiciones de inscripción antes de decidir.</p>'+list_grid([card(c["title"],f'{c["hours"]} h · {c["units"]} módulos. '+META[c["id"]][1],course_url(c["id"]),"Ver temario",f'assets/courses/{c["id"]}.webp') for c in courses]))
 body+=section('<p class="disc-notice">Todas las propuestas son capacitaciones privadas. No equivalen a carreras oficiales ni matrículas sanitarias. Las prácticas requieren confirmación institucional.</p>'+button("/conocimiento/elegir-formacion.html","¿Qué formación me conviene?",True))
 page("/formaciones/","Cursos de salud, primeros auxilios y emergencias | ACSA","Compará 16 cursos privados en Argentina: paramédico, RCP y DEA, trauma, salud y radiooperador. Consultá opciones online, virtuales y requisitos de práctica.",body,structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":BASE+course_url(c["id"]),"name":c["title"]} for i,c in enumerate(courses)]}]})
@@ -194,14 +219,17 @@ articles=[
 ("Primeros auxilios para el hogar, la escuela y el trabajo","Si te interesa capacitarte por primera vez, revisá los temarios de RCP, DEA y Primeros Auxilios. Esta propuesta aborda la reanimación cardiopulmonar, el uso del desfibrilador y contenidos introductorios de respuesta. Si trabajás en un club, una escuela o una empresa, consultá además las necesidades específicas de tu organización."),
 ("¿Curso de primeros auxilios 100% online o virtual?","Al comparar ofertas a distancia, preguntá cómo se estudia la teoría, qué habilidades deben practicarse, cómo se realiza la evaluación y qué documentación se entrega. El contenido virtual puede facilitar el aprendizaje, pero no reemplaza la práctica supervisada de habilidades. Confirmá con ACSA la modalidad vigente y los requisitos de la formación concreta."),
 ("Qué recorrido elegir según tu objetivo","Si buscás una introducción, compará Primeros Auxilios con Primer Respondiente Urbano. Si ya trabajás en emergencias o querés un recorrido mucho más amplio, explorá Paramédico Profesional y sus requisitos. Los Primeros Auxilios Psicológicos constituyen una formación complementaria específica sobre el acompañamiento inicial, distinta de RCP."),
+("Elegí según dónde querés aplicar lo aprendido","En el hogar o la escuela, consultá contenidos básicos y prácticas adecuadas a las personas a cargo; en un club, además, revisá la preparación según las actividades deportivas. Para seguridad, bomberos o equipos de trabajo, compará Primer Respondiente Urbano y propuestas grupales, definiendo primero los roles de cada integrante. La capacitación no sustituye los protocolos y requisitos de la organización."),
 ("Qué verificar antes de inscribirte","Consultá los módulos, las prácticas y las condiciones de aprobación. No confundas un certificado privado de capacitación con una carrera oficial o matrícula habilitante. Para una capacitación solicitada por el trabajo, verificá primero los requisitos de la institución que la solicita.")],
 [("RCP, DEA y Primeros Auxilios","rcp"),("Primer Respondiente Urbano","pru"),("Primeros Auxilios Psicológicos","pap"),("Paramédico Profesional","paramedico")]),
-("elegir-formacion","¿Qué estudiar si te interesan las emergencias?","Compará una capacitación introductoria, una formación extensa y una especialización según tus objetivos y el rol que tenés.",
+("elegir-formacion","¿Qué estudiar si te interesan las emergencias médicas?","Orientación para quienes todavía no saben qué estudiar: desde primeros auxilios y cursos cortos de salud hasta atención prehospitalaria, comunicaciones y actualización.",
 [
 ("Empezar por el objetivo","Antes de comparar programas, preguntate qué necesitás resolver: aprender habilidades iniciales, reforzar una función que ya desempeñás o cursar un trayecto más amplio. Una persona que quiere ayudar en el ámbito cotidiano no necesariamente necesita el mismo recorrido que alguien que trabaja en una central de despacho."),
 ("Comparar tres tipos de recorrido","Una capacitación de primeros auxilios o primer respondiente permite acercarse a contenidos introductorios. Paramédico Profesional ofrece un plan privado mucho más amplio. Los cursos de trauma, comunicaciones, pediatría o didáctica permiten profundizar áreas concretas según la preparación previa."),
 ("Verificar antes de inscribirte","Leé el temario, la modalidad, las horas, los requisitos de práctica y la documentación que se entrega. Pedí por escrito las condiciones aplicables a tu caso. Una capacitación privada no reemplaza un título oficial ni una matrícula habilitante; si buscás una carrera oficial, consultá la autoridad educativa correspondiente."),
-("Tu siguiente paso","Elegí dos formaciones relacionadas con tu objetivo, compará sus módulos y consultá a ACSA por los requisitos vigentes.")],
+("¿Querés trabajar en una ambulancia o en un servicio de emergencias?","Antes de elegir un curso, averiguá qué puesto concreto te interesa: conducción, comunicaciones, apoyo, asistencia sanitaria u otro. Pedí al empleador o institución los requisitos de estudios formales, experiencia, habilitaciones y prácticas. Una capacitación privada puede complementar tu preparación, pero no garantiza empleo ni habilita a ejercer."),
+("¿Venís de otro rubro o no tenés experiencia en salud?","Si te interesa aprender por vocación o iniciar un recorrido, compará un curso introductorio con fundamentos de ciencias de la salud. Si tu objetivo requiere un título oficial, verificá el trayecto formal correspondiente antes de comprometerte con una capacitación privada."),
+("Tu siguiente paso","Elegí dos formaciones relacionadas con tu objetivo, compará sus módulos, carga horaria y modalidad. Consultá a ACSA por los requisitos vigentes y, si corresponde, a la institución que exige la formación.")],
 [("Primer Respondiente Urbano","pru"),("Paramédico Profesional","paramedico"),("RCP, DEA y Primeros Auxilios","rcp")]),
 ("estudiar-con-guardias","Cómo estudiar emergencias si trabajás con guardias o turnos rotativos","Ideas para organizar una cursada asincrónica y aprovechar los recursos de estudio sin descuidar descanso ni prácticas.",
 [
@@ -232,6 +260,17 @@ for slug,title,desc,sections,links in articles:
     content=hero(title,desc,"Orientación académica ACSA")
     date_published=AUTHORITY_STAMP if slug=="checklist-elegir-curso" else STAMP
     content+=section('<p class="disc-breadcrumb"><a href="/">Inicio</a> / <a href="/conocimiento/">Centro de conocimiento</a></p><p>Autoría institucional: <a href="/acerca.html">ACSA · Academia de Ciencias de la Salud</a> · Actualizado el 18/12/2026. Orientación académica; no constituye asesoramiento para atender pacientes.</p>' +''.join(f'<h2>{esc(h)}</h2><p>{esc(p)}</p>' for h,p in sections))
+    if slug=="elegir-formacion":
+        role_rows=[
+            ("Quiero aprender a ayudar en casa, escuela o trabajo",["rcp","pap"],"Objetivos iniciales: no son equivalentes entre sí."),
+            ("Quiero prepararme para una primera respuesta",["pru","rcp"],"Consultá práctica supervisada y alcance del rol."),
+            ("Me interesa estudiar salud desde cero",["ciencias","paramedico"],"Compará base científica y recorrido integral. Confirmá requisitos de ingreso."),
+            ("Ya trabajo en salud o emergencias",["trauma","sva","imv"],"Revisá la formación previa y las competencias necesarias."),
+            ("Trabajo con niños, adultos mayores o deportes",["pediatria","geriatria","deportivo"],"Consultá requisitos según el ámbito, no son cursos básicos por defecto."),
+            ("Me interesan las comunicaciones y la coordinación",["roe","imv","instructor"],"Revisá los objetivos del puesto; instrucción y despacho no son lo mismo.")
+        ]
+        names={c["id"]:c["title"] for c in courses}
+        content+=section('<h2>Rutas para explorar según tu objetivo</h2><div class="disc-grid">'+''.join('<article class="disc-card"><h3>'+esc(role)+'</h3><p>'+esc(note)+'</p><ul class="disc-list">'+''.join('<li><a href="'+course_url(i)+'">'+esc(names[i])+'</a></li>' for i in options)+'</ul></article>' for role,options,note in role_rows)+'</div><div class="disc-actions">'+button(COMPARE,"Comparar las 16 formaciones")+button("/conocimiento/orientacion.html","Hacer orientación académica",True)+'</div>')
     if slug=="checklist-elegir-curso":
         content+=section('<h2>Tu lista para comparar opciones</h2><p>Marcá cada punto cuando tengas una respuesta clara. La lista funciona en tu navegador; no envía respuestas ni datos personales.</p><div class="authority-checklist">'+''.join(f'<label><input type="checkbox"> {esc(h)}</label>' for h,_ in sections)+'</div><div class="disc-actions"><button type="button" class="disc-button secondary" id="print-checklist">Imprimir o guardar como PDF</button>'+button("/conocimiento/orientacion.html","Explorar opciones de formación")+'</div><script defer src="/assets/authority.js?v=1"></script>')
     if links:content+=section('<h2>Formaciones relacionadas</h2>'+list_grid([card(n,META[i][1],course_url(i),"Ver programa") for n,i in links]))
@@ -241,10 +280,10 @@ for slug,title,desc,sections,links in articles:
         ("¿Cómo comparo cursos de salud virtuales y presenciales?","Compará objetivos, módulos, horas, formas de evaluación y práctica supervisada, además del arancel completo y la documentación que se entrega."),
         ("¿Un certificado privado es igual a un título oficial?","No. Consultá quién emite el certificado y las condiciones; una capacitación privada no equivale a una titulación oficial ni a una matrícula sanitaria habilitante."),
         ("¿Puedo compartir esta lista con mi equipo?","Sí. Es un recurso público de orientación académica de ACSA. Podés compartir su enlace o guardar una copia para comparar propuestas.")
-    ] if slug=="checklist-elegir-curso" else []
+    ] if slug=="checklist-elegir-curso" else INTENT_FAQ if slug=="elegir-formacion" else []
     if extra_faq:content+=section('<h2>Preguntas frecuentes</h2>'+faq(extra_faq))
     if slug=="cursos-online-virtuales":content+=section(button(AID_GUIDE,"Elegir un curso de primeros auxilios",True)+button("/conocimiento/estudiar-con-guardias.html","Organizar el estudio con guardias",True))
-    if slug=="primeros-auxilios-online":content+=section(button(MODALITY_GUIDE,"Comparar modalidades",True)+button("/instituciones.html","Consultar capacitación grupal",True))
+    if slug=="primeros-auxilios-online":content+=section(button(MODALITY_GUIDE,"Comparar modalidades",True)+button("/instituciones.html","Consultar capacitación grupal",True)+button(COMPARE,"Comparar por carga horaria",True))
     content+=section(button("/conocimiento/","Volver al centro de conocimiento",True))
     page(path,title+" | ACSA",desc,content,image="assets/difusion/elegir-curso.jpg" if slug=="checklist-elegir-curso" else "assets/hero.webp",structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"Article","headline":title,"description":desc,"author":{"@id":ORG["@id"]},"publisher":{"@id":ORG["@id"]},"datePublished":date_published,"dateModified":AUTHORITY_STAMP,"mainEntityOfPage":BASE+path},bread([("ACSA","/"),("Centro de conocimiento","/conocimiento/"),(title,path)])]+([faq_schema(extra_faq)] if extra_faq else [])})
 
@@ -254,7 +293,7 @@ qs=[("¿Puedo explorar una formación sin conocer ACSA?","Sí. El catálogo púb
 ("¿El simulador reemplaza las prácticas?","No. Es un recurso académico complementario, con acceso y funciones sujetos a validación y compatibilidad.")]
 body=hero("Centro de conocimiento en emergencias y salud","Orientate, explorá herramientas educativas y encontrá la formación adecuada antes de inscribirte.")
 body+=section('<h2>Guías para decidir y aprender</h2>'+list_grid(article_cards))
-body+=section('<h2>Herramientas de acceso libre</h2>'+list_grid([card("Orientación académica interactiva","Respondé tres preguntas para explorar una ruta de formación. No es una prueba de aptitud.","/conocimiento/orientacion.html","Explorar mi perfil"),card("Colección editorial piloto","Conocé el desafío, las fichas Pocket y la muestra de audiolibro del piloto editorial.","/editorial/index.html","Abrir piloto"),card("Verificación REGISA","Consultá el alcance y verificá un documento mediante su código institucional.","/regisa/","Conocer REGISA")]))
+body+=section('<h2>Herramientas de acceso libre</h2>'+list_grid([card("Comparador de cursos","Filtrá todas las formaciones según tus intereses y las horas publicadas.",COMPARE,"Comparar cursos"),card("Orientación académica interactiva","Respondé tres preguntas para explorar una ruta de formación. No es una prueba de aptitud.","/conocimiento/orientacion.html","Explorar mi perfil"),card("Colección editorial piloto","Conocé el desafío, las fichas Pocket y la muestra de audiolibro del piloto editorial.","/editorial/index.html","Abrir piloto"),card("Verificación REGISA","Consultá el alcance y verificá un documento mediante su código institucional.","/regisa/","Conocer REGISA")]))
 body+=section('<h2>Preguntas frecuentes</h2>'+faq(qs))
 page("/conocimiento/","Centro de conocimiento en emergencias y salud | ACSA","Guías para estudiar salud online o a distancia, elegir cursos de primeros auxilios, organizar guardias y comprender certificaciones y simulación clínica.",body,structured={"@context":"https://schema.org","@graph":[ORG,faq_schema(qs)]})
 
@@ -265,9 +304,27 @@ body+=section('''<h2>¿Qué te gustaría aprender?</h2><form class="disc-quiz" i
 <fieldset><legend>¿Qué necesitás priorizar?</legend><label><input type="radio" name="priority" value="flexible" required> Organizar el tiempo de estudio.</label><label><input type="radio" name="priority" value="content"> Comparar contenidos y carga horaria.</label><label><input type="radio" name="priority" value="scope"> Entender modalidades y alcance de la certificación.</label></fieldset>
 <button class="disc-button" type="submit">Explorar opciones</button></form>
 <div id="orientation-result" class="disc-result" hidden role="status" aria-live="polite"></div><noscript><p>Consultá el <a href="/formaciones/">catálogo de formaciones</a> si no tenés JavaScript.</p></noscript><p class="disc-notice">Las respuestas se procesan en tu navegador, sin solicitar datos personales ni enviarlos a un servidor. La sugerencia no garantiza admisión, aptitud profesional ni certificación.</p>''')
+body+=section('<h2>¿Querés ver más opciones?</h2><p>Compará las horas y objetivos de las 16 formaciones, o revisá qué estudiar si te interesan las emergencias.</p><div class="disc-actions">'+button(COMPARE,"Comparar cursos")+button(CHOOSE,"Explorar rutas según mi objetivo",True)+'</div>')
 page("/conocimiento/orientacion.html","Orientación académica para elegir formación | ACSA","Herramienta gratuita para explorar cursos de emergencias y ciencias de la salud según tus objetivos y experiencia.",body)
 p=ROOT/"conocimiento/orientacion.html"
 p.write_text(p.read_text().replace("</body>",'<script defer src="/assets/discovery-orientation.js?v=1"></script></body>'))
+
+# A single public comparison page. Every link and course fact is server-rendered; JS only filters the list locally.
+compare_title="Comparador de cursos de salud y emergencias"
+compare_desc="Compará 16 capacitaciones privadas de ACSA por objetivo, horas publicadas y módulos. Encontrá opciones de primeros auxilios, salud y atención prehospitalaria antes de elegir."
+compare_qs=[
+    ("¿Cuáles son los cursos de menor carga horaria publicada?","En el catálogo consultado figuran RCP, DEA y Primeros Auxilios y Primeros Auxilios Psicológicos con 12 horas cada uno; Emergencias geriátricas con 20 horas. Son programas de distintos objetivos; una menor carga horaria no implica menor exigencia de ingreso ni cursada totalmente virtual."),
+    ("¿Las horas publicadas equivalen a semanas o duración del curso?","No. La carga horaria informada no es un calendario. Confirmá la distribución de horas, si son cátedra o reloj, las prácticas, fechas y plazos de evaluación antes de organizar tu cursada."),
+    ("¿Puedo ver los cursos sin registrarme ni dejar mis datos?","Sí. La tabla y sus filtros son públicos. Los filtros se procesan en tu navegador y no se envían. La medición general del sitio es opcional y no registra tus selecciones."),
+    ("¿Qué cursos son 100% online o virtuales?","La teoría de Paramédico Profesional es 100% asincrónica. Confirmá cómo se cursa y practica cada programa; la tabla no afirma que una formación completa sea remota."),
+    ("¿El comparador recomienda un curso para obtener trabajo o una matrícula?","No. Permite explorar temas y carga horaria publicada. Consultá los requisitos de ingreso, práctica, contratación y documentación. ACSA ofrece capacitación privada, no títulos oficiales ni habilitación sanitaria.")
+]
+body=hero(compare_title,compare_desc,extra='<div class="disc-actions">'+button("#comparar","Comparar ahora")+button(CHOOSE,"No sé qué estudiar",True)+'</div>')
+body+=section('<div id="comparar"><h2>Encontrá opciones según tus intereses</h2><p>Elegí un tema y, si querés, un rango de horas. Todos los programas siguen disponibles en el catálogo. Las categorías orientan la búsqueda, no indican admisión ni requisitos de ejercicio.</p><div class="compare-controls" id="compare-controls" hidden><label>¿Qué querés aprender?<select id="compare-goal"><option value="all">Todos los objetivos</option>'+''.join('<option value="'+esc(k)+'">'+esc(v)+'</option>' for k,v in COMPARE_GOALS.items())+'</select></label><label>Carga horaria publicada<select id="compare-hours"><option value="all">Cualquier cantidad</option><option value="24">Hasta 24 horas</option><option value="50">Más de 24 y hasta 50 horas</option><option value="100">Más de 50 y hasta 100 horas</option><option value="more">Más de 100 horas</option></select></label><button type="button" class="disc-button secondary" id="compare-reset">Limpiar filtros</button></div><p id="compare-count" role="status" aria-live="polite">16 formaciones en el catálogo.</p><p class="disc-notice">Fuente: catálogo público de ACSA consultado el 17/12/2026. Las horas son las publicadas; no equivalen a semanas de cursada ni indican modalidad o prácticas. Consultá el programa vigente.</p><div class="disc-grid compare-results" id="compare-results">'+''.join('<article class="disc-card compare-course" data-goals="'+esc(" ".join(COMPARE_GROUPS[c["id"]]))+'" data-hours="'+str(c["hours"])+'"><h3>'+esc(c["title"])+'</h3><div class="compare-facts"><strong>'+f'{c["hours"]:,}'.replace(",",".")+' horas</strong><span>'+str(c["units"])+' módulos</span></div><p>'+esc(META[c["id"]][2])+'</p><a class="disc-link" href="'+course_url(c["id"])+'">Ver temario y requisitos →</a></article>' for c in sorted(courses,key=lambda c:(c["hours"],c["title"].casefold())))+'</div><p id="compare-empty" hidden>No hay formaciones con esa combinación. Probá otro rango o limpiá los filtros. No significa que no puedas consultar una propuesta adaptada.</p><noscript><p>Los 16 programas están visibles. Para filtrar las opciones, activá JavaScript.</p></noscript></div>')
+body+=section('<h2>Cómo usar esta comparación</h2><ol class="disc-list"><li>Definí tu objetivo: aprender desde cero, complementar un rol o explorar un trayecto más amplio.</li><li>Revisá el programa, modalidad, prácticas, requisitos y plazos; no elijas solo por cantidad de horas.</li><li>Confirmá documentación, arancel y condiciones vigentes en la ficha de cada formación.</li></ol><div class="disc-actions">'+button(CHECKLIST,"Lista de 7 preguntas para elegir")+button(MODALITY_GUIDE,"Comparar modalidad online y práctica",True)+'</div>')
+body+=section('<h2>Preguntas frecuentes</h2>'+faq(compare_qs))
+body+=section('<p>Autoría institucional: <a href="/acerca.html">ACSA · Academia de Ciencias de la Salud</a> · Actualizado el 18/12/2026. Herramienta de orientación académica; no constituye evaluación de aptitud ni asesoramiento sanitario.</p><script type="module" src="/assets/compare-courses.mjs?v=1"></script>')
+page(COMPARE,compare_title+" | ACSA",compare_desc,body,structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"CollectionPage","name":compare_title,"description":compare_desc,"url":BASE+COMPARE,"dateModified":AUTHORITY_STAMP,"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":n+1,"url":BASE+course_url(c["id"]),"name":c["title"]} for n,c in enumerate(sorted(courses,key=lambda c:(c["hours"],c["title"].casefold())))]}},bread([("ACSA","/"),("Centro de conocimiento","/conocimiento/"),(compare_title,COMPARE)]),faq_schema(compare_qs)]})
 
 ecosystem=[
 ("Simulación clínica, VR y RA","ACSA XR integra experiencias de entrenamiento y razonamiento. El acceso al centro es académico y algunas modalidades de realidad virtual o aumentada continúan en validación.","/conocimiento/simulacion-clinica-aprendizaje.html","Conocer la metodología","assets/courses/paramedico.webp"),
@@ -319,7 +376,7 @@ body+=section('<h2>Piezas para difundir</h2><p>Imágenes institucionales ilustra
 body+=section('<h2>Enlazar desde otras instituciones</h2><p>Si una organización considera útil una guía, puede compartir un enlace directo a ese recurso y citar a ACSA como autor institucional, sin insinuar un aval o convenio. Las colaboraciones se acuerdan por escrito y no están condicionadas a enlaces recíprocos.</p>'+button("/instituciones.html","Consultar una colaboración")+button("/#contacto","Contactar",True))
 page(RESOURCES,"Recursos de difusión y material institucional | ACSA","Guías públicas, logotipo, piezas de difusión y enlaces de Academia de Ciencias de la Salud para compartir con equipos y estudiantes.",body,image="assets/difusion/elegir-curso.jpg",structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"CollectionPage","name":"Recursos de difusión ACSA","url":BASE+RESOURCES,"dateModified":AUTHORITY_STAMP,"about":{"@id":ORG["@id"]}},bread([("ACSA","/"),("Recursos para compartir",RESOURCES)])]})
 
-public=["/","/formaciones/","/conocimiento/","/ecosistema.html","/beneficios.html","/instituciones.html","/programas.html","/app.html","/regisa/","/regisa/reglamento.html","/conocimiento/orientacion.html",ABOUT,RESOURCES]
+public=["/","/formaciones/","/conocimiento/","/ecosistema.html","/beneficios.html","/instituciones.html","/programas.html","/app.html","/regisa/","/regisa/reglamento.html","/conocimiento/orientacion.html",ABOUT,RESOURCES,COMPARE]
 public += [course_url(c["id"]) for c in courses]+[f"/conocimiento/{s[0]}.html" for s in articles]
 (ROOT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{xml_escape(BASE+p)}</loc></url>\n' for p in public)+'</urlset>\n')
 (ROOT/"robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: "+BASE+"/sitemap.xml\n")
@@ -330,6 +387,8 @@ llms += ["",f"- [Identidad y alcance institucional]({BASE}{ABOUT}): Autoría, pu
          f"- [Lista para elegir un curso de salud]({BASE}{CHECKLIST}): Siete preguntas que ayudan a comparar formación, práctica, documentación y costos.",
          "No atribuir avales, testimonios, acuerdos, credenciales oficiales, reconocimiento externo ni perfiles sociales a ACSA si no están comprobados."]
 llms += ["","## Orientación según la necesidad del futuro alumno",
+          f"- [Comparador de cursos de salud y emergencias]({BASE}{COMPARE}): 16 programas con filtros locales por objetivo y carga horaria. No es recomendación de admisión ni garantiza trabajo.",
+          f"- [Qué estudiar si te interesan las emergencias médicas]({BASE}{CHOOSE}): Rutas iniciales, formación prehospitalaria, actualización, poblaciones y comunicaciones. Si se requiere un título oficial, consultar el trayecto formal.",
           f"- [Cursos de salud online, virtuales y a distancia]({BASE}{MODALITY_GUIDE}): Diferencias entre estudio teórico asincrónico, a distancia y prácticas; para quienes trabajan por turnos o desean estudiar desde casa.",
           f"- [Curso de primeros auxilios online]({BASE}{AID_GUIDE}): Orientación para comparar RCP, DEA, primer respondiente, paramédico y primeros auxilios psicológicos.",
           "Paramédico Profesional: teoría 100% asincrónica; prácticas supervisadas sujetas a confirmación institucional. No describir los 16 cursos como 100% virtuales ni prometer prácticas completamente remotas.",
@@ -346,7 +405,7 @@ home_block=('<!-- ACSA_PUBLIC_FAQ_START -->'
     '<section class="discovery-home" id="preguntas-frecuentes"><div class="wrap"><h2>Preguntas frecuentes sobre estudiar salud y emergencias online</h2>'
     '<p>Respuestas sobre modalidades, primeros auxilios, requisitos y certificación antes de inscribirte.</p>'
     +faq(HOME_QUESTIONS)
-    +'<div class="disc-actions">'+button(MODALITY_GUIDE,"Comparar modalidades")+button(AID_GUIDE,"Elegir primeros auxilios",True)+button("/formaciones/","Ver todos los cursos",True)+'</div></div></section><!-- ACSA_PUBLIC_FAQ_END -->')
+    +'<div class="disc-actions">'+button(COMPARE,"Comparar cursos por horas y objetivo")+button(CHOOSE,"¿Qué puedo estudiar?",True)+button(MODALITY_GUIDE,"Comparar modalidades",True)+button(AID_GUIDE,"Elegir primeros auxilios",True)+'</div></div></section><!-- ACSA_PUBLIC_FAQ_END -->')
 if '<!-- ACSA_PUBLIC_FAQ_START -->' in home_text:
     home_text=re.sub(r'<!-- ACSA_PUBLIC_FAQ_START -->.*?<!-- ACSA_PUBLIC_FAQ_END -->',lambda _:home_block,home_text,flags=re.S)
 else:
@@ -369,5 +428,10 @@ if CHECKLIST not in home_text:
     anchor='<section class="discovery-home" id="conocimiento"><div class="wrap">'
     assert anchor in home_text
     home_text=home_text.replace(anchor,anchor+'<p><a class="disc-link" href="'+CHECKLIST+'">Lista gratuita: 7 preguntas antes de elegir un curso de salud</a></p>',1)
+if COMPARE not in home_text.split("<!-- ACSA_PUBLIC_FAQ_START -->")[0]:
+    anchor='<section class="discovery-home" id="conocimiento"><div class="wrap">'
+    assert anchor in home_text
+    home_text=home_text.replace(anchor,anchor+'<div class="disc-actions">'+button(COMPARE,"Compará cursos según tus intereses y horas disponibles")+'</div>',1)
+home_text=home_text.replace("/assets/metrics.js?v=4","/assets/metrics.js?v=5")
 home.write_text(home_text)
 print(f"Generated {len(courses)} course pages, {len(articles)} guides, {len(public)} public sitemap URLs; {len(HOME_QUESTIONS)} home FAQs.")
