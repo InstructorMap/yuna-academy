@@ -1,9 +1,9 @@
 {
   "internal_id": "ACSA-004",
-  "status": "draft_not_for_deposit",
+  "status": "approved_for_draft_deposit",
   "title": "Daniel: Paciente virtual interactivo para simulación clínica",
   "title_en": "Daniel: Interactive virtual patient for clinical simulation",
-  "version": "0.1",
+  "version": "1.0",
   "resource_type": "technical report",
   "languages": [
     "spa",
@@ -30,5 +30,6 @@
     }
   ],
   "license_scope": "Technical documents only; excludes software and source code.",
-  "author_credentials": "Técnicos en Emergencias Prehospitalarias e Instructores de Emergencias Médicas"
+  "author_credentials": "Técnicos en Emergencias Prehospitalarias e Instructores de Emergencias Médicas",
+  "abstract": "El paciente virtual se representa mediante escenarios sintéticos y diálogo. El debriefing registra entrevistas y signos iniciales y finales cuando están disponibles. La documentación de voz describe un perfil George/Santa. La auditoría identifica limitaciones de articulación 3D y validación de hardware. No constituye un modelo fisiológico clínicamente validado.\n\nThe virtual patient is represented through synthetic scenarios and dialogue. Debriefing records interviews and initial and final signs when available. Voice documentation describes a George/Santa profile. The audit identifies limitations in 3D articulation and hardware validation. It is not a clinically validated physiological model."
 }
