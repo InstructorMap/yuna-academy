@@ -34,5 +34,5 @@ assert.equal(pageKey("/alumno.html"),null);assert.equal(pageKey("/aranceles.html
 for(const name of ["alumno.html","aranceles.html"]){const txt=read(name);assert.match(txt,/name="robots" content="noindex/);assert(!txt.includes("assets/metrics.js"))}
 assert(read("assets/student.mjs").includes("if(quoteDestination&&!recovering){location.replace(quoteDestination);return}"));
 assert(read("assets/student.mjs").includes("emailRedirectTo:accountEmailRedirect(portalURL,location.search)"));
-assert(read("assets/tariffs.mjs").includes('selectedQuoteCourse(plans,requestedCourse,old,admin)'));
+assert(read("assets/tariffs.mjs").includes('selectedQuoteCourse(options,requestedCourse,old,false)'));
 console.log("PASS — all 16 course routes, safe signup return, explicit selection & privacy boundaries.");

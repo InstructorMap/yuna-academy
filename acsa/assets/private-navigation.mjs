@@ -1,5 +1,5 @@
 // Only these same-campus paths may be used as a post-login destination.
-const pages=new Set(["simulador.html","mentores.html","centro-simulacion.html","avatar-3d.html","knowledge.html","rewards.html","flexible.html","presentismo.html"]);
+const pages=new Set(["simulador.html","mentores.html","centro-simulacion.html","avatar-3d.html","knowledge.html","rewards.html","flexible.html","presentismo.html","mis-pagos.html"]);
 export function privateTarget(page,search=""){
  if(!pages.has(page))return null;
  const source=new URLSearchParams(search),out=new URLSearchParams();

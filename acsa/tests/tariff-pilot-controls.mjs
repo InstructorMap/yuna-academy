@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const html=readFileSync(new URL("../aranceles.html",import.meta.url),"utf8"),js=readFileSync(new URL("../assets/tariffs.mjs",import.meta.url),"utf8");
+const html=readFileSync(new URL("../admin-aranceles.html",import.meta.url),"utf8"),js=readFileSync(new URL("../assets/tariff-admin.mjs",import.meta.url),"utf8"),student=readFileSync(new URL("../assets/tariffs.mjs",import.meta.url),"utf8");
 assert.match(html,/<div id="sandbox-pilot" hidden>/);
 assert.match(js,/sandboxReady=d.ready===true&&d.separate===true&&d.sellerVerified===true&&d.enabled===true/);
 assert.match(js,/if\(!admin\|\|!sandboxReady\|\|!confirm/);
@@ -8,6 +8,6 @@ assert.match(js,/confirmation:"CREAR PREFERENCIA DE PRUEBA"/);
 assert.match(js,/action:"inspect",reference,payment_id/);
 assert.match(js,/d.test_only!==true/);
 assert.match(js,/function deny\(s\)\{sandboxReady=false/);
-assert.match(js,/action:"checkout",charge_id:[^,]+,confirmation:"CONTINUAR A MERCADO PAGO"/);
-assert.match(js,/action:"create_contract",course_id:id,mode,confirmation:"ACEPTO ARANCEL"/);
+assert.match(student,/action:"checkout",charge_id:[^,]+,confirmation:"CONTINUAR A MERCADO PAGO"/);
+assert.match(student,/action:"create_contract",course_id:id,mode,confirmation:"ACEPTO ARANCEL"/);
 console.log("Pilot controls: admin sandbox gate, explicit confirmation, isolated reference and explicit separate live checkout verified");

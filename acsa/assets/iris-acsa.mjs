@@ -10,14 +10,14 @@ const engine=core.create({education:true,name:"ACSA"});let session=engine.freshS
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function image(state){return source+"iris-"+(reduced?"avatar":state)+".webp"}
 const launch=E("button","","acsa-iris-launch");launch.type="button";launch.setAttribute("aria-label","Consultar a Iris");const mini=E("img");mini.src=source+"iris-avatar.webp";mini.alt="";launch.append(mini,E("span","IRIS · Consultas"));const dlg=E("dialog","","acsa-iris-dialog");dlg.setAttribute("aria-labelledby","acsa-iris-title");
-const header=E("div","","acsa-iris-head"),title=E("strong","IRIS · ASARI ARM");title.id="acsa-iris-title";const close=E("button","Cerrar");close.type="button";header.append(title,close);
+const header=E("div","","acsa-iris-head"),title=E("strong","IRIS · ACSA");title.id="acsa-iris-title";const close=E("button","Cerrar");close.type="button";header.append(title,close);
 const visual=E("div","","acsa-iris-visual"),avatar=E("img");avatar.alt="IRIS, asistente institucional";avatar.src=image("reposo");avatar.onerror=()=>{avatar.onerror=null;avatar.src=source+"iris-avatar.webp"};const label=E("div");label.append(E("strong","Orientación ACSA"),E("small","Cursos, inscripción y cuotas"));visual.append(avatar,label);
 const body=E("div","","acsa-iris-body"),reply=E("p","","acsa-iris-reply");reply.setAttribute("aria-live","polite");const options=E("div","","acsa-iris-options"),form=E("form"),input=E("input");input.type="text";input.maxLength=160;input.required=true;input.placeholder="Escribí tu consulta";input.setAttribute("aria-label","Consulta para Iris");const send=E("button","Enviar");send.type="submit";form.append(input,send);
 const talk=E("button","Hablar"),msg=E("p","","acsa-iris-note");talk.type="button";talk.setAttribute("aria-pressed","false");msg.setAttribute("role","status");
 body.append(visual,reply,options,form,talk,msg,E("p","Orientación general. No ingreses datos personales, claves ni información de pacientes. Solo se comparte lo que envíes en la sección del equipo. Si usás voz, tu navegador puede procesar el audio en línea.","acsa-iris-note"));dlg.append(header,body);document.body.append(launch,dlg);
 const updateTeam=followUp({body,dlg,stop:()=>voice?.stop()});
 function state(s){avatar.src=image(s)}
-const targets={"flexible-route":"./flexible.html","rewards-route":"./rewards.html","catalog-route":"./programas.html","campus-route":"./alumno.html","payments-route":"./pagos.html","tariffs-route":"./aranceles.html","gda-route":"./gda-legajo.html","gda-verify-route":"./gda-verificar.html","verify-route":"./verificar-certificado.html","contact-route":"#institucional"};
+const targets={"flexible-route":"./flexible.html","rewards-route":"./rewards.html","catalog-route":"./programas.html","campus-route":"./alumno.html","payments-route":"./mis-pagos.html","tariffs-route":"./aranceles.html","gda-route":"./gda-legajo.html","gda-verify-route":"./gda-verificar.html","verify-route":"./verificar-certificado.html","contact-route":"#institucional"};
 function render(result,spoken=false){updateTeam(result);const c=result.course;
  const id=c?encodeURIComponent(c.id):"";
  targets["tariffs-route"]="./aranceles.html"+(id?"?course="+id:"");

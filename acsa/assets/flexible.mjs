@@ -17,7 +17,7 @@ function blockState(module,b){return (module.position-1)*6+b.sequence}
 function render(){
  const root=$("account-content");root.replaceChildren();$("account").hidden=false;$("progress-row").hidden=true;
  if(!user){root.append(el("p","Ingresá a tu cuenta para consultar tu plan y tus bloques."),login());}
- else if(progress?.contract_mode&&progress.contract_mode!=="flexible"){root.append(el("p","Ya tenés un plan contratado para Paramédico. No se puede crear otro ni cambiarlo automáticamente."),link("Ver mis obligaciones","./aranceles.html?course=paramedico"));}
+ else if(progress?.contract_mode&&progress.contract_mode!=="flexible"){root.append(el("p","Ya tenés un plan contratado para Paramédico. No se puede crear otro ni cambiarlo automáticamente."),link("Ver mis pagos","./mis-pagos.html?course=paramedico"));}
  else if(progress?.contract_mode==="flexible"){
   const p=Math.max(0,Math.min(72,Number(progress.prefix)||0));$("progress").value=p;$("progress-label").textContent=p+" de 72 bloques · "+Math.floor(p/6)+" de 12 módulos completos";$("progress-row").hidden=false;
   root.append(el("p",progress.prefix<0?"Inscripción pendiente: todavía no se habilita material.":progress.review?"Hay una operación en revisión. Consultá antes de pagar nuevamente.":"El contenido acreditado queda disponible; los siguientes bloques se habilitan en orden."));
@@ -45,7 +45,7 @@ async function refresh(){const t=++epoch;clear();status("Consultando el plan vig
 async function accept(){if(busy||!user||!plan.checkout_enabled||progress?.enrollment_status!=="pending"||progress.contract_mode)return;
  if(!confirm("¿Aceptás el plan flexible? Inscripción "+formatARS(plan.registration_cents)+", 12 módulos de "+formatARS(plan.module_cents)+" cada uno (72 bloques en total), y GDA al finalizar "+formatARS(plan.gda_cents)+". Sin Coins ni descuento."))return;busy=true;try{
   const r=check(await db.functions.invoke("acsa-tariff-checkout",{body:{action:"create_contract",course_id:"paramedico",mode:"flexible",confirmation:"ACEPTO ARANCEL"}}));if(!uuid(r.contract_id))throw Error("contract");await refresh();
- }catch{status("No se pudo registrar el contrato flexible. Verificá Mis obligaciones antes de reintentar.",true)}finally{busy=false}}
+ }catch{status("No se pudo registrar el contrato flexible. Verificá Mis pagos antes de reintentar.",true)}finally{busy=false}}
 async function pay(n){if(busy||!user||!progress?.checkout_enabled||progress.next?.charge_id!==n.charge_id||!uuid(n.charge_id))return;
  if(!confirm("¿Continuar a Mercado Pago por "+formatARS(n.amount_cents)+"? El acceso se actualiza tras la acreditación del proveedor."))return;busy=true;const t=epoch;try{
   const r=check(await db.functions.invoke("acsa-tariff-checkout",{body:{action:"checkout",charge_id:n.charge_id,confirmation:"CONTINUAR A MERCADO PAGO"}}));if(t===epoch&&user)location.assign(safeCheckout(r.checkout_url));

@@ -1,3 +1,4 @@
+import {loginReturn} from "./private-navigation.mjs?v=5";
 // Narrow, same-site navigation for the public course -> verified account -> quotation flow.
 // This module never creates enrollment, contracts, orders or payments.
 export function safeCourse(value){
@@ -18,6 +19,7 @@ export function accountEmailRedirect(portalURL,search){
  const p=new URLSearchParams(search),u=new URL(portalURL),id=safeCourse(p.get("course"));
  if(id)u.searchParams.set("course",id);
  if(p.get("intent")==="quote")u.searchParams.set("intent","quote");
+ const ret=loginReturn(p.get("return"));if(ret)u.searchParams.set("return",ret);
  return u.href;
 }
 // No silent fallback to a different course for a student. Admin keeps its usual default.

@@ -43,3 +43,6 @@ body.acsa-identity-page .media-controls>*{min-width:0}
 body.acsa-identity-page .video-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){.acsa-identity-header *{scroll-behavior:auto!important}}
+
+/* Public entrance: a single clearly visible campus action, even with menu closed. */
+.home-header-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;grid-column:2;grid-row:1}.home-campus-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 13px;border-radius:9px;background:#092b50;color:#fff!important;font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none}.home-campus-link:focus-visible{outline:3px solid #bd963d;outline-offset:3px}@media(max-width:390px){.home-header-actions{gap:5px}.home-campus-link{padding:8px;font-size:13px}.acsa-original-header .header{column-gap:8px!important}}
