@@ -1,0 +1,28 @@
+name: ACSA Research - Zenodo draft
+on:
+  workflow_dispatch:
+    inputs:
+      publication:
+        description: Publication to deposit
+        required: true
+        type: choice
+        options:
+          - ACSA-XR
+          - Apollo
+          - Sophia
+          - Daniel
+permissions:
+  contents: read
+concurrency:
+  group: zenodo-${{ inputs.publication }}
+  cancel-in-progress: false
+jobs:
+  deposit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create or reuse unpublished deposit
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          PUBLICATION: ${{ inputs.publication }}
+        run: python3 research/zenodo_draft.py
