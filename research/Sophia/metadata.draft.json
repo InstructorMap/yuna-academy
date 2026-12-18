@@ -1,9 +1,9 @@
 {
   "internal_id": "ACSA-003",
-  "status": "draft_not_for_deposit",
+  "status": "approved_for_draft_deposit",
   "title": "Sophia: Tutora virtual para acompañamiento pedagógico",
   "title_en": "Sophia: Virtual tutor for educational support",
-  "version": "0.1",
+  "version": "1.0",
   "resource_type": "technical report",
   "languages": [
     "spa",
@@ -30,5 +30,6 @@
     }
   ],
   "license_scope": "Technical documents only; excludes software and source code.",
-  "author_credentials": "Técnicos en Emergencias Prehospitalarias e Instructores de Emergencias Médicas"
+  "author_credentials": "Técnicos en Emergencias Prehospitalarias e Instructores de Emergencias Médicas",
+  "abstract": "La tutoría pedagógica comparte el entorno académico y permite orientar el repaso por unidad. La documentación editorial describe audio prerenderizado con Dora y recursos de aprendizaje locales. Se propone evaluar claridad, adecuación al nivel, accesibilidad y consistencia; no hay resultados de aprendizaje comparativos disponibles.\n\nPedagogical tutoring shares the academic environment and supports unit-based review. Editorial documentation describes prerendered Dora audio and local learning resources. Clarity, level appropriateness, accessibility and consistency are proposed evaluation targets; comparative learning outcomes are unavailable."
 }
