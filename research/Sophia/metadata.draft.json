@@ -1,0 +1,27 @@
+{
+  "internal_id": "ACSA-003",
+  "status": "draft_not_for_deposit",
+  "title": "Sophia: Tutora virtual para acompañamiento pedagógico",
+  "title_en": "Sophia: Virtual tutor for educational support",
+  "version": "0.1",
+  "resource_type": "technical report",
+  "languages": [
+    "spa",
+    "eng"
+  ],
+  "affiliation": "ASARI / ACSA",
+  "proposed_creators": [
+    {
+      "name": "Patri, Marcelo Alejandro",
+      "affiliation": "ASARI / ACSA"
+    }
+  ],
+  "authorship_confirmed": false,
+  "license": null,
+  "doi": null,
+  "keywords": [
+    "formative feedback",
+    "virtual tutor"
+  ],
+  "related_website": "https://acsaedu.com.ar"
+}
