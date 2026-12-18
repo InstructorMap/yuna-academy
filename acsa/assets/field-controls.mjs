@@ -1,0 +1,65 @@
+export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
+ const toolbar=document.createElement("div"),status=document.createElement("div");
+ toolbar.className="field-modes";toolbar.setAttribute("role","group");toolbar.setAttribute("aria-label","Vista y material");
+ const workspace=document.querySelector(".ux-workspace"),stage=workspace.querySelector(".ux-stage");
+ const modal=document.createElement("dialog");modal.className="acsa-arrival field-modal";document.body.append(modal);
+ const b=(label,fn,key)=>{const item=document.createElement("button");item.textContent=label;item.type="button";item.onclick=fn;if(key)item.dataset.field=key;return item};
+ const group={};let live={mode:"3d"},webMode=null;
+ const field=()=>getRoom()?.field;
+ const paint=state=>{
+  if(state)live=state;
+  const mode=webMode||live.mode;
+  for(const [id,btn] of Object.entries(group))btn.setAttribute("aria-pressed",String(id===mode||(id==="ar"&&["native","camera"].includes(mode))));
+  group.gear.disabled=!!webMode||getSnapshot().phase!=="running";
+  group.gear.textContent=live.armed||live.holding?"Soltar…":"Mover";
+  let label=document.querySelector(".room-overlay span");
+  if(label)label.textContent=({"3d":"3D","360":"360°",native:"RA · ARCore",camera:"Cámara · sin anclaje",ar:"RA · WebXR",vr:"VR"})[mode];
+  place.hidden=mode!=="native";place.disabled=!live.anchored&&!live.anchorCandidate;place.textContent=live.anchored?"Reubicar":"Colocar a Daniel";
+  center.hidden=mode!=="360";
+  confirm.hidden=!live.contact;cancel.hidden=!(live.contact||live.armed||live.holding);
+  document.querySelectorAll(".ux-scene-quick").forEach(el=>el.hidden=mode!=="3d");
+  status.hidden=!(live.contact||live.armed||live.holding||["native","camera","360"].includes(mode)||notice.textContent);
+ };
+ const notice=document.createElement("span");notice.setAttribute("role","status");
+ const tell=text=>{notice.textContent=text;paint()};
+ const place=b("Colocar a Daniel",()=>field()?.anchor(),"place"),center=b("Centrar",()=>field()?.center(),"center"),confirm=b("Confirmar contacto",()=>field()?.confirm(),"confirm"),cancel=b("Cancelar",()=>field()?.cancel(),"cancel");
+ status.className="field-status";status.append(notice,place,center,confirm,cancel);
+ function modalStart(title,note){
+  const heading=document.createElement("h2");heading.textContent=title;heading.id="field-title";
+  const text=document.createElement("p");text.textContent=note;
+  modal.setAttribute("aria-labelledby",heading.id);
+  modal.replaceChildren(heading,text);modal.showModal()
+ }
+ function option(title,fn,id){const btn=b(title,()=>{modal.close();fn()},id);modal.append(btn)}
+ async function run(kind){
+  close();tell("");
+  if(!field()){
+   await load();
+   if(!field()){tell("No se pudo abrir 3D. Podés usar Paciente y Equipo.");return}
+   if(kind==="ar"||kind==="vr"){tell("Escena lista. Volvé a tocar la modalidad para ingresar.");return}
+  }
+  if(kind==="gear"){
+   modalStart("Mover material","Elegí un objeto y tocá el destino. También podés arrastrar los objetos visibles.");
+   for(const [id,label] of Object.entries({bag:"Bolso",radio:"Radio",defib:"Desfibrilador",gauze:"Gasas",bandage:"Venda",tourniquet:"Torniquete"})){
+    option(label,()=>{const r=field().choose(id);if(!r.ok)tell(r.detail)},"take-"+id)
+   }
+   option("Devolver todo a su lugar",()=>{field().reset();tell("Material en posición inicial.")},"restore");
+   option("Cerrar",()=>{});return
+  }
+  if(kind==="ar"){
+   const native=window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.getPlatform?.()==="android";
+   modalStart("Realidad aumentada","Usa la cámara y procesa las manos en este dispositivo. Elegí una zona despejada. La vista Cámara permite practicar sin anclaje espacial.");
+   if(native)option("Colocar a Daniel con ARCore",()=>run("native"),"native");
+   if(!native||navigator.xr)option("RA con WebXR",()=>run("web-ar"),"web-ar");
+   option("Cámara sin anclaje",()=>run("camera"),"camera");
+   option("Cancelar",()=>{});return
+  }
+  await field().start(kind==="web-ar"?"ar":kind);paint(field()?.state)
+ }
+ for(const [id,title] of [["3d","3D"],["360","360°"],["ar","RA"],["vr","Visor VR"],["gear","Mover"]]){
+  const btn=group[id]=b(title,()=>run(id),id);toolbar.append(btn)
+ }
+ workspace.insertBefore(toolbar,stage);workspace.insertBefore(status,stage.nextSibling);paint();
+ window.addEventListener("acsa:xr-state",e=>{webMode=e.detail.active?e.detail.mode==="immersive-vr"?"vr":"ar":null;paint()});
+ return {tell,paint,sync(){const state=field()?.state||{mode:"3d"};if(getSnapshot().phase==="finished"&&modal.open)modal.close();paint(state)}}
+}

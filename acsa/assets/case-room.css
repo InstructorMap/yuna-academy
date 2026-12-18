@@ -31,3 +31,29 @@
 }
 @media(max-width:370px){.ux-workspace .ux-voice-bar button{font-size:11px;padding:4px}.ux-workspace .ux-voice-bar .ux-mic{font-size:12px}}
 
+.field-modes,.field-status{display:flex;gap:5px;flex:none;align-items:center}
+.field-modes button,.field-status button{font-size:13px;min-height:38px;background:#132d42;border:1px solid #476881;color:#edf6ff;white-space:normal;border-radius:9px;padding:5px 8px}
+.field-modes button{flex:1;min-width:0;padding-inline:2px;font-weight:650}
+.field-modes button:last-child{color:#ffe2a9;border-color:#caac73}
+.field-modes button[aria-pressed=true],.field-status button[data-field=confirm],.field-status button[data-field=place]:enabled{color:#072e33;background:#95e7d8;border-color:#9aeede}
+.field-status{font-size:13px;line-height:1.25;color:#d3f6ed;overflow-wrap:anywhere}
+.field-status span{flex:1;max-height:4em;overflow:auto}
+.field-status button{max-width:30%;font-size:12px}
+.acsa-arrival.field-modal[open]{display:grid;gap:9px;grid-template-columns:1fr 1fr}
+.field-modal h2,.field-modal p,.field-modal button:not([data-field^=take-]){grid-column:1/-1}
+.ux-scene .room-viewport #room-canvas canvas{display:block;width:100%;height:100%;touch-action:none}
+#room-canvas canvas.case-skeleton,#room-canvas .case-feed{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1}
+#room-canvas .case-feed{z-index:0}
+#room-canvas canvas:not(.case-skeleton){position:relative;z-index:1}
+#room-canvas canvas.case-skeleton{z-index:2!important}
+.case-aim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:35px;height:35px;border:3px solid white;border-radius:50%;box-shadow:0 0 0 1px #051b29;z-index:3;pointer-events:none}
+.case-aim.ready{border-color:#65ffd0;background:#39fba94a}
+html.case-native,html.case-native body,html.case-native main,.case-native .ux-workspace,.case-native .ux-stage,.case-native #case-scene,.case-native #room-body,.case-native #room-viewport,.case-native #room-canvas,.case-native #room-canvas canvas{background:transparent!important}
+.case-native .ux-active main{background:transparent!important}
+.case-native .ux-workspace>*:not(.ux-stage){background-color:#071c2f}
+.case-native .ux-workspace,.case-native #room-viewport{color:#fff}
+.case-native #room-full,.case-camera #room-full,.case-360 #room-full{display:none!important}
+.case-native .ux-mentor-presence,.case-camera .ux-mentor-presence{display:none!important}
+.case-native .ux-scene-quick,.case-camera .ux-scene-quick,.case-360 .ux-scene-quick{display:none!important}
+@media(max-height:690px){.ux-workspace .field-modes button,.ux-workspace .case-actors button{min-height:32px}.ux-workspace .ux-top .ux-mode-tag{display:none}.ux-workspace .ux-voice-status{font-size:12px}}
+@media(max-height:540px){.ux-workspace .ux-stage{flex:1 0 170px}.ux-workspace{overflow:auto}.field-modes button{min-height:30px}}

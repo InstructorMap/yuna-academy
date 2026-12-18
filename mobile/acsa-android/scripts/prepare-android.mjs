@@ -8,7 +8,7 @@ const cap=(...args)=>execFileSync("npx",["--no-install","cap",...args],{cwd:root
 try{await access(resolve(android,"gradlew"))}catch{cap("add","android")}
 const vars=resolve(android,"variables.gradle");let levels=await readFile(vars,"utf8");if(!/minSdkVersion\s*=\s*\d+/.test(levels))throw Error("Unexpected Android SDK configuration");levels=levels.replace(/minSdkVersion\s*=\s*(\d+)/,(_,v)=>"minSdkVersion = "+Math.max(24,Number(v)));await writeFile(vars,levels);
 await mkdir(pkg,{recursive:true});
-for(const f of ["MainActivity.java","AcsaNativeXR.java","NativeARActivity.java","AcsaNativeVoice.java"])await copyFile(resolve(root,"native",f),resolve(pkg,f));
+for(const f of ["MainActivity.java","ClinicalSurface.java","AcsaNativeXR.java","NativeARActivity.java","AcsaNativeVoice.java"])await copyFile(resolve(root,"native",f),resolve(pkg,f));
 const manifest=resolve(android,"app/src/main/AndroidManifest.xml");let xml=await readFile(manifest,"utf8");
 for(const permission of ["android.permission.CAMERA","android.permission.RECORD_AUDIO","android.permission.POST_NOTIFICATIONS"]){if(!xml.includes('android:name="'+permission+'"'))xml=xml.replace("</manifest>",'    <uses-permission android:name="'+permission+'" />\n</manifest>')}
 if(!xml.includes('android:name="android.hardware.camera"'))xml=xml.replace("</manifest>",'    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>');
@@ -22,7 +22,7 @@ await installBranding(android,root);
 const gradle=resolve(android,"app/build.gradle");let grad=await readFile(gradle,"utf8");
 if(!grad.includes("com.google.ar:core:1.48.0"))grad+='\ndependencies {\n    implementation "com.google.ar:core:1.48.0"\n    implementation "com.google.mediapipe:tasks-vision:0.10.21"\n}\n';
 const version=JSON.parse(await readFile(resolve(root,"package.json"),"utf8")).version;
-const code=Number(process.env.GITHUB_RUN_NUMBER||1);
+const code=40000+Number(process.env.GITHUB_RUN_NUMBER||1);
 if(!Number.isSafeInteger(code)||code<1||code>2100000000)throw Error("Invalid version code");
 grad=grad.replace(/\bversionCode\s+\d+/,"versionCode "+code).replace(/\bversionName\s+["'][^"']+["']/,'versionName "'+version+'"');
 await writeFile(gradle,grad);

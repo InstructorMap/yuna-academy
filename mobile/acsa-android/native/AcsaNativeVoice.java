@@ -52,6 +52,7 @@ public class AcsaNativeVoice extends Plugin {
  private String first(Bundle b){ArrayList<String> texts=b==null?null:b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);return texts==null||texts.isEmpty()?"":texts.get(0);}
  private String errorCode(int code){switch(code){
   case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:return "not-allowed";
+  case SpeechRecognizer.ERROR_RECOGNIZER_BUSY:return "busy";
   case SpeechRecognizer.ERROR_AUDIO:return "audio-capture";
   case SpeechRecognizer.ERROR_NETWORK:case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:case SpeechRecognizer.ERROR_SERVER:return "network";
   case SpeechRecognizer.ERROR_NO_MATCH:case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:return "no-speech";

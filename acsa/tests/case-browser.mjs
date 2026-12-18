@@ -35,7 +35,17 @@ async function exercise(){
   click(".ux-end-voice");
   check(el(".ux-stage").clientHeight>100,"stage too small");
   check(el(".ux-workspace").scrollWidth<=innerWidth+3,"horizontal overflow");
-  if(window.exerciseXR)await window.exerciseXR({check,click,el,wait});
+  const mode=k=>click('[data-field="'+k+'"]');
+  mode("360");await wait(()=>el('[data-field="360"]').getAttribute('aria-pressed')==="true");
+  mode("center");mode("3d");
+  mode("gear");mode("take-gauze");
+  check(!el('[data-field="cancel"]').hidden,"supply not available");
+  mode("cancel");mode("gear");mode("take-radio");mode("cancel");
+  mode("vr");await wait(()=>el(".field-status span").textContent.includes("360"));
+  mode("ar");check(el(".field-modal").open,"missing AR selection");el(".field-modal").close();
+  check(el("#phase").textContent==="En curso","mode switch reset case");
+  check(el("#events").textContent.includes("DANIEL")||el("#events").textContent.includes("PATIENT"),"lost interview");
+  check(!el("#events").textContent.includes("Control simulado"),"moving an object mutated the case");
   click("#finish");
   check(el("#review-observations").textContent.includes("Tránsito"),"safety missing from debrief");
   check(errors.length===0,errors.join(","));
