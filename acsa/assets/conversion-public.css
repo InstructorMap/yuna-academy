@@ -1,0 +1,11 @@
+/* Public course actions. No trackers, overlays over the desktop UI, or changes to checkout. */
+.course-conversion .disc-quote-note{font-size:.94rem;margin-block:2px 12px}
+.course-mobile-actions{display:none}
+@media(max-width:720px){
+ .course-conversion{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+ .course-conversion #como-inscribirme{scroll-margin-bottom:96px}
+ .course-mobile-actions{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px;align-items:stretch;padding:9px max(12px,env(safe-area-inset-left,0px)) calc(9px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-right,0px));background:white;border-top:1px solid var(--disc-line);box-shadow:0 -5px 20px #06254415;z-index:10}
+ .course-mobile-actions .disc-button{font-size:.95rem;line-height:1.2;min-height:48px;text-align:center;white-space:normal;padding:8px 6px}
+ .course-conversion :focus-visible{scroll-margin-bottom:120px}
+}
+@media print{.course-mobile-actions{display:none!important}.course-conversion{padding-bottom:0}}

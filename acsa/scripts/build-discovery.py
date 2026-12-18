@@ -7,6 +7,7 @@ Never include private content, personal records, prices or authentication tokens
 from pathlib import Path
 import json, html, re
 from xml.sax.saxutils import escape as xml_escape
+from urllib.parse import quote as urlquote
 
 ROOT=Path(__file__).resolve().parents[1]
 BASE="https://acsaedu.com.ar"
@@ -39,6 +40,8 @@ INTENT_FAQ=[
     ("¿Cuál es la diferencia entre primeros auxilios, socorrismo y formación prehospitalaria?","Primeros auxilios se centra en una preparación inicial; el término socorrismo puede abarcar distintos contenidos según la institución. La atención prehospitalaria es un campo más amplio. Compará los temarios y requisitos publicados, sin presuponer equivalencias o permisos de ejercicio.")
 ]
 CATALOG=json.loads((ROOT/"scripts/discovery-catalog.json").read_text())
+# Public title context for the account and quotation screens; no prices, private data or enrollment status.
+(ROOT/"assets/public-course-labels.mjs").write_text('// Public catalog snapshot: 2026-12-17. Display-only labels; not an admission or pricing check.\nexport const COURSE_LABELS=Object.freeze('+json.dumps({c['id']:c['title'] for c in sorted(CATALOG,key=lambda x:x['id'])},ensure_ascii=False,indent=1)+');\nexport const publicCourseLabel=id=>Object.hasOwn(COURSE_LABELS,id)?COURSE_LABELS[id]:"";\n')
 ORG={"@type":"EducationalOrganization","@id":BASE+"/#acsa","name":"Academia de Ciencias de la Salud","alternateName":"ACSA","url":BASE+"/","logo":BASE+"/assets/emblema.svg","description":"Academia privada de capacitación en ciencias de la salud, emergencias y gestión del riesgo."}
 # Stable institutional entity; only identifiers and channels already published by ACSA.
 ORG.update({"mainEntityOfPage":BASE+ABOUT,"areaServed":{"@type":"Country","name":"Argentina"},
@@ -105,10 +108,11 @@ HOME_QUESTIONS=[
     ("¿Hay capacitaciones para bomberos, policías, enfermería y choferes de ambulancia?","El catálogo incluye trayectos de atención prehospitalaria, trauma, respuesta inicial y comunicaciones de emergencia. Compará el contenido con tu rol y los requisitos de tu actividad. Estas capacitaciones no reemplazan una habilitación profesional."),
     ("¿Ofrecen cursos de primeros auxilios para docentes, empresas y clubes?","Las organizaciones pueden consultar una propuesta de capacitación grupal con objetivos, modalidad y requisitos ajustados a sus necesidades. La disponibilidad, fechas y condiciones de práctica se confirman con ACSA."),
     ("¿Puedo hacer un curso online con certificado?","ACSA emite documentación privada de capacitación al cumplir las condiciones académicas y administrativas vigentes. Consultá el alcance y los requisitos de cada curso; no equivale a una carrera oficial o matrícula habilitante."),
-    ("¿Cuánto cuesta un curso y se puede pagar en cuotas?","El arancel, las opciones de pago, descuentos y condiciones se consultan en la página vigente del curso. El plan flexible de Paramédico permite consultar opciones por bloques; no todos los planes tienen las mismas condiciones."),
+    ("¿Cuánto cuesta un curso y se puede pagar en cuotas?","Abrí la ficha de la formación y consultá el arancel vigente con tu cuenta de correo verificada. Si todavía no tenés cuenta, podés consultar a ACSA por WhatsApp sin registrarte. El plan flexible de Paramédico permite consultar opciones por bloques; no todos los planes tienen las mismas condiciones."),
     ("¿Qué diferencia a ACSA de otros cursos virtuales de salud?","El ecosistema combina formación, campus virtual y recursos de aprendizaje como simulación clínica, mentores y biblioteca. Algunas funciones de VR y RA están en validación y su acceso depende del programa, la autorización y el equipo compatible."),
     ("¿Qué es REGISA y sirve para verificar credenciales?","REGISA es una iniciativa privada de registro y evaluación de competencias, con identidad propia. Su etapa inicial contempla consulta de códigos y admisibilidad documental. No constituye matrícula oficial ni autorización sanitaria para ejercer."),
     ("¿Cómo elijo una formación si todavía no sé cuál necesito?","Explorá el catálogo y la herramienta gratuita de orientación académica. Podés comparar temarios sin iniciar sesión y luego consultar la modalidad, las prácticas y el arancel vigente."),
+    ("¿Tengo que registrarme para consultar un arancel o pedir información?","La cotización requiere una cuenta con correo verificado. Si creás una desde el módulo de aranceles, al iniciar sesión volvés directamente a la cotización del curso elegido. También podés consultar por WhatsApp desde cada ficha sin registrarte. Solicitar información o consultar un arancel no realiza un cobro."),
 ]+INTENT_FAQ
 COURSE_QUESTIONS={
     "paramedico":("¿Puedo estudiar para ser paramédico desde casa y obtener un título oficial?","Podés organizar la teoría de Paramédico Profesional de forma asincrónica desde tu casa. Confirmá los requisitos de práctica y evaluación. Es una capacitación privada; no equivale a una tecnicatura oficial ni habilita el ejercicio profesional."),
@@ -132,7 +136,7 @@ def esc(s):return html.escape(str(s),quote=True)
 def schema(obj):return '<script type="application/ld+json">'+json.dumps(obj,ensure_ascii=False).replace("<","\\u003c")+'</script>'
 def head(title,desc,path,image="assets/hero.webp",structured=None):
     url=BASE+path
-    return f'''<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#062544"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:site_name" content="ACSA"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/{image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/emblema.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/discovery.css?v=1"><link rel="stylesheet" href="/assets/metrics.css?v=3">{"<link rel=stylesheet href=/assets/authority.css?v=1>" if path in (ABOUT,RESOURCES,CHECKLIST) else ""}{"<link rel=stylesheet href=/assets/compare-courses.css?v=1>" if path == COMPARE else ""}<script type="module" src="/assets/metrics.js?v=5"></script>{schema(structured) if structured else ""}</head>'''
+    return f'''<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#062544"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:site_name" content="ACSA"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}/{image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/emblema.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/discovery.css?v=1"><link rel="stylesheet" href="/assets/metrics.css?v=3">{"<link rel=stylesheet href=/assets/authority.css?v=1>" if path in (ABOUT,RESOURCES,CHECKLIST) else ""}{"<link rel=stylesheet href=/assets/compare-courses.css?v=1>" if path == COMPARE else ""}{"<link rel=stylesheet href=/assets/conversion-public.css?v=1>" if path.startswith("/formaciones/") and path.endswith(".html") else ""}<script type="module" src="/assets/metrics.js?v=5"></script>{schema(structured) if structured else ""}</head>'''
 def header():
     return '''<body class="discovery"><header class="discovery-header"><div class="discovery-wrap"><a href="/" aria-label="ACSA Inicio"><img class="discovery-logo" src="/assets/logo-animated.svg?v=17" width="680" height="132" alt="ACSA Academia de Ciencias de la Salud"></a><nav class="discovery-nav" aria-label="Principal"><a href="/formaciones/">Formaciones</a><a href="/conocimiento/">Centro de conocimiento</a><a href="/ecosistema.html">Ecosistema</a><a href="/regisa/">REGISA</a><a href="/alumno.html">Mi campus</a></nav></div></header>'''
 def footer():
@@ -148,8 +152,14 @@ def hero(title,desc,kicker=None,image=None,extra=""):
 def page(path,title,desc,body,image="assets/hero.webp",structured=None):
     file=ROOT/(path.lstrip("/")+"index.html" if path.endswith("/") else path.lstrip("/"))
     file.parent.mkdir(parents=True,exist_ok=True)
-    file.write_text(head(title,desc,path,image,structured)+header()+"<main>"+body+"</main>"+footer()+"\n")
+    is_course=path.startswith("/formaciones/") and path.endswith(".html")
+    header_html=header().replace('class="discovery"','class="discovery course-conversion"',1) if is_course else header()
+    file.write_text(head(title,desc,path,image,structured)+header_html+"<main>"+body+"</main>"+footer()+"\n")
 def course_url(id):return "/formaciones/"+META[id][0]+".html"
+def consult_url(title):
+    return "https://wa.me/5492213642475?text="+urlquote("Hola, quisiera consultar el arancel, la modalidad y los requisitos de inscripción sobre "+title+" de ACSA. Gracias.",safe="")
+def enrollment_steps():
+    return '<ol class="disc-list"><li><strong>Elegí una formación.</strong> Revisá el temario, la modalidad y las prácticas.</li><li><strong>Consultá el arancel.</strong> Ingresá o creá una cuenta con correo verificado; conservarás el curso seleccionado. Consultar no crea una inscripción ni un cobro.</li><li><strong>Solicitá la inscripción.</strong> Completá tu perfil, elegí el arancel aprobado y verificá qué concepto se paga hoy, cuándo vencen las cuotas y qué incluye la GDA.</li><li><strong>Confirmá el pago en Mercado Pago.</strong> No repitas un pago pendiente. Revisá la acreditación y el estado de tu acceso en Mi campus.</li></ol>'
 def bread(items):
     return {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":BASE+p} for i,(n,p) in enumerate(items)]}
 def faq(items):
@@ -178,14 +188,18 @@ for c in courses:
         qs+=AID_QUESTIONS[:3]
     else:
         qs.append(("¿Puedo cursar esta formación online, virtual o a distancia?","Consultá las modalidades disponibles y los requisitos de práctica y evaluación del programa vigente antes de inscribirte. El campus virtual es un recurso académico; no implica que toda la formación sea remota."))
-    body=hero(title,desc,"Formación ACSA",image,f'<div class="disc-facts"><span>{hours} horas</span><span>{c["units"]} módulos</span></div><div class="disc-actions">'+button("/aranceles.html?course="+id,"Consultar arancel e inscripción")+button("/programas.html#"+id,"Ver programa vigente",True)+'</div>')
+    tariff="/aranceles.html?course="+id
+    whatsapp=consult_url(title)
+    body=hero(title,desc,"Formación ACSA",image,f'<div class="disc-facts"><span>{hours} horas</span><span>{c["units"]} módulos</span></div><div class="disc-actions">'+button(tariff,"Consultar arancel e inscripción")+button(whatsapp,"Preguntar por WhatsApp",True)+'</div><p class="disc-quote-note">Para consultar el arancel necesitás una cuenta con correo verificado. Si preferís, preguntá por este curso sin registrarte.</p><p><a href="#como-inscribirme">Cómo funciona la inscripción</a> · <a href="/programas.html#'+esc(id)+'">Ver programa vigente</a></p>')
     body+=section(f'<p class="disc-breadcrumb"><a href="/">Inicio</a> / <a href="/formaciones/">Formaciones</a> / {esc(title)}</p><h2>¿A quién está dirigida?</h2><p>{esc(audience)}</p><h2>Qué podrás explorar</h2><p>{esc(goal)}</p><h2>Temario publicado</h2><ol class="disc-list">'+''.join('<li>'+esc(m['title'])+'</li>' for m in c['modules'])+'</ol><p>Fuente: catálogo académico público de ACSA, consultado el 17 de diciembre de 2026. Los módulos y horarios pueden actualizarse.</p><p class="disc-notice">La capacitación privada no otorga habilitación profesional. Consultá la modalidad y las prácticas aplicables a tu formación.</p>')
     if id=="paramedico":body+=section('<h2>¿Trabajás por turnos?</h2><p>La propuesta contempla estudio teórico asincrónico y prácticas supervisadas sujetas a confirmación institucional. Consultá las opciones del plan flexible por bloques y los requisitos antes de inscribirte.</p><div class="disc-actions">'+button("/flexible.html","Consultar plan flexible")+button("/conocimiento/estudiar-con-guardias.html","Organizar mi estudio",True)+'</div>')
     if id=="rcp":body+=section('<h2>¿Buscás primeros auxilios online o un curso de RCP virtual?</h2><p>Compará los contenidos, la modalidad, las prácticas y las condiciones de certificación antes de elegir. Esta formación introductoria está destinada a diferentes ámbitos cotidianos y laborales.</p>'+button(AID_GUIDE,"Guía para elegir un curso de primeros auxilios"))
     if id=="pru":body+=section('<h2>Primeros auxilios y respuesta inicial</h2><p>Compará este trayecto con el curso introductorio de RCP, DEA y Primeros Auxilios y con la formación de Paramédico Profesional, según tu objetivo.</p>'+button(AID_GUIDE,"Comparar opciones de formación"))
     body+=section('<p>¿Necesitás estudiar desde casa o trabajar con horarios rotativos? <a href="'+MODALITY_GUIDE+'">Compará las modalidades online, virtual y a distancia</a>.</p>')
     if id=="roe":body+=section('<h2>Recursos del trayecto</h2><p>Explorá la planificación y los enlaces académicos disponibles en la página específica de radiooperador.</p>'+button("/radiooperador.html","Conocer el trayecto",True))
+    body+=section('<div id="como-inscribirme"><h2>Cómo inscribirte en '+esc(title)+'</h2>'+enrollment_steps()+'<p class="disc-notice">La cotización no reserva cupos ni realiza cobros. Confirmá los requisitos de ingreso y prácticas antes de solicitar la inscripción. La certificación es privada.</p><div class="disc-actions">'+button(tariff,"Consultar arancel de este curso")+button(whatsapp,"Preguntar por WhatsApp",True)+'</div></div>')
     body+=section('<h2>Preguntas frecuentes</h2>'+faq(qs))+section('<h2>Seguí explorando</h2>'+list_grid([card("Ecosistema tecnológico","Conocé la propuesta de simulación, mentores y recursos de estudio.","/ecosistema.html"),card("Centro de conocimiento","Orientate antes de decidir qué estudiar.","/conocimiento/"),card("Otras formaciones","Compará programas y duración.","/formaciones/")]))
+    body+='<aside class="course-mobile-actions" aria-label="Acciones para esta formación">'+button(tariff,"Consultar arancel")+button(whatsapp,"WhatsApp",True)+'</aside>'
     page(path,f"{SEARCH_TITLES[id]} | ACSA",desc,body,image,{"@context":"https://schema.org","@graph":[ORG,course,bread([("ACSA","/"),("Formaciones","/formaciones/"),(title,path)]),faq_schema(qs)]})
 
 body=hero("Cursos de salud, primeros auxilios y emergencias","Explorá las capacitaciones privadas de ACSA en Argentina. Compará contenidos, carga horaria y opciones de cursada, incluyendo estudio teórico online y asincrónico según cada programa.","Catálogo académico")
@@ -193,6 +207,7 @@ body+=section('<h2>¿Qué necesitás aprender?</h2>'+list_grid([card("Estudiar o
 body+=section('<h2>Compará opciones por objetivo y carga horaria</h2><p>Si todavía no sabés qué estudiar, filtrá los programas por tema y horas publicadas sin iniciar sesión. Las horas no equivalen a duración calendario.</p>'+button(COMPARE,"Comparar los 16 cursos")+button(CHOOSE,"Elegir según mi objetivo",True))
 body+=section('<h2>16 formaciones publicadas</h2><p>La información curricular procede del catálogo institucional del 17/12/2026. Consultá el programa vigente y las condiciones de inscripción antes de decidir.</p>'+list_grid([card(c["title"],f'{c["hours"]} h · {c["units"]} módulos. '+META[c["id"]][1],course_url(c["id"]),"Ver temario",f'assets/courses/{c["id"]}.webp') for c in courses]))
 body+=section('<p class="disc-notice">Todas las propuestas son capacitaciones privadas. No equivalen a carreras oficiales ni matrículas sanitarias. Las prácticas requieren confirmación institucional.</p>'+button("/conocimiento/elegir-formacion.html","¿Qué formación me conviene?",True))
+body+=section('<div id="como-inscribirme"><h2>Cómo funciona la inscripción en ACSA</h2>'+enrollment_steps()+'<div class="disc-actions">'+button("/aranceles.html","Consultar aranceles con mi cuenta")+button("/conocimiento/comparador-cursos.html","Comparar cursos",True)+'</div><p>Para una consulta sin registro, abrí la ficha de la formación y usá el enlace de WhatsApp. Si ya tenés una solicitud o un pago anterior, verificalo en <a href="/alumno.html">Mi campus</a>.</p></div>')
 page("/formaciones/","Cursos de salud, primeros auxilios y emergencias | ACSA","Compará 16 cursos privados en Argentina: paramédico, RCP y DEA, trauma, salud y radiooperador. Consultá opciones online, virtuales y requisitos de práctica.",body,structured={"@context":"https://schema.org","@graph":[ORG,{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":BASE+course_url(c["id"]),"name":c["title"]} for i,c in enumerate(courses)]}]})
 
 # Public knowledge pages deliberately distinguish educational guidance from clinical advice.
@@ -385,6 +400,7 @@ llms += [f"- [{n}]({BASE}{p}): {d}" for n,p,d in [("Inicio","/","Identidad y con
 llms += ["",f"- [Identidad y alcance institucional]({BASE}{ABOUT}): Autoría, publicación de orientación académica, certificación privada y contacto para correcciones.",
          f"- [Recursos de difusión]({BASE}{RESOURCES}): Guías, material de marca y recursos públicos para recomendar.",
          f"- [Lista para elegir un curso de salud]({BASE}{CHECKLIST}): Siete preguntas que ayudan a comparar formación, práctica, documentación y costos.",
+         f"- [Cómo inscribirse]({BASE}/formaciones/#como-inscribirme): Consultar el arancel con una cuenta de correo verificado devuelve al curso elegido; cotizar no genera una inscripción ni un cobro. Las fichas permiten consulta institucional por WhatsApp sin registro.",
          "No atribuir avales, testimonios, acuerdos, credenciales oficiales, reconocimiento externo ni perfiles sociales a ACSA si no están comprobados."]
 llms += ["","## Orientación según la necesidad del futuro alumno",
           f"- [Comparador de cursos de salud y emergencias]({BASE}{COMPARE}): 16 programas con filtros locales por objetivo y carga horaria. No es recomendación de admisión ni garantiza trabajo.",
@@ -405,7 +421,7 @@ home_block=('<!-- ACSA_PUBLIC_FAQ_START -->'
     '<section class="discovery-home" id="preguntas-frecuentes"><div class="wrap"><h2>Preguntas frecuentes sobre estudiar salud y emergencias online</h2>'
     '<p>Respuestas sobre modalidades, primeros auxilios, requisitos y certificación antes de inscribirte.</p>'
     +faq(HOME_QUESTIONS)
-    +'<div class="disc-actions">'+button(COMPARE,"Comparar cursos por horas y objetivo")+button(CHOOSE,"¿Qué puedo estudiar?",True)+button(MODALITY_GUIDE,"Comparar modalidades",True)+button(AID_GUIDE,"Elegir primeros auxilios",True)+'</div></div></section><!-- ACSA_PUBLIC_FAQ_END -->')
+    +'<div class="disc-actions">'+button(COMPARE,"Comparar cursos por horas y objetivo")+button(CHOOSE,"¿Qué puedo estudiar?",True)+button(MODALITY_GUIDE,"Comparar modalidades",True)+button(AID_GUIDE,"Elegir primeros auxilios",True)+button("/formaciones/#como-inscribirme","Cómo inscribirme",True)+'</div></div></section><!-- ACSA_PUBLIC_FAQ_END -->')
 if '<!-- ACSA_PUBLIC_FAQ_START -->' in home_text:
     home_text=re.sub(r'<!-- ACSA_PUBLIC_FAQ_START -->.*?<!-- ACSA_PUBLIC_FAQ_END -->',lambda _:home_block,home_text,flags=re.S)
 else:
@@ -433,5 +449,6 @@ if COMPARE not in home_text.split("<!-- ACSA_PUBLIC_FAQ_START -->")[0]:
     assert anchor in home_text
     home_text=home_text.replace(anchor,anchor+'<div class="disc-actions">'+button(COMPARE,"Compará cursos según tus intereses y horas disponibles")+'</div>',1)
 home_text=home_text.replace("/assets/metrics.js?v=4","/assets/metrics.js?v=5")
+home_text=home_text.replace('<a class="btn outline" href="#contacto">Solicitar información</a>','<a class="btn outline" href="'+esc(consult_url("Paramédico Profesional"))+'">Consultar por WhatsApp</a>',1)
 home.write_text(home_text)
 print(f"Generated {len(courses)} course pages, {len(articles)} guides, {len(public)} public sitemap URLs; {len(HOME_QUESTIONS)} home FAQs.")

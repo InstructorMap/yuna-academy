@@ -52,6 +52,7 @@ for u in urls:
     if '/formaciones/' in u and u.endswith('.html'):
         assert 'application/ld+json' in s and 'Temario publicado' in s and 'aranceles.html?course=' in s,u
         assert any(any(x.get('@type')=='Course' for x in j.get('@graph',[])) for j in p.json)
+        assert 'course-mobile-actions' in s and 'id="como-inscribirme"' in s and 'https://wa.me/5492213642475?text=' in s,u
     if any(x in u for x in ('/formaciones/','/conocimiento/','/beneficios.html','/ecosistema.html','/instituciones.html','/acerca.html','/recursos-de-difusion.html')):
         for l in p.links:
             if l.startswith('/') and not l.startswith('//'):
@@ -68,7 +69,7 @@ for slug in ('cursos-online-virtuales','primeros-auxilios-online'):
     assert any(any(x.get('@type')=='FAQPage' for x in j.get('@graph',[])) for j in page.json)
     assert '/conocimiento/'+slug+'.html' in (root/'index.html').read_text()
     assert url in (root/'llms.txt').read_text()
-assert len(Page((root/'index.html').read_text()).faq_pairs)==16
+assert len(Page((root/'index.html').read_text()).faq_pairs)==17
 assert 'teoría 100% asincrónica' in (root/'llms.txt').read_text()
 for path in ('/acerca.html','/recursos-de-difusion.html','/conocimiento/checklist-elegir-curso.html','/conocimiento/comparador-cursos.html'):
     assert base+path in urls
