@@ -1,9 +1,9 @@
 {
   "internal_id": "ACSA-002",
-  "status": "draft_not_for_deposit",
+  "status": "approved_for_draft_deposit",
   "title": "Apollo: Tutor virtual para razonamiento clínico",
   "title_en": "Apollo: Virtual tutor for clinical reasoning",
-  "version": "0.1",
+  "version": "1.0",
   "resource_type": "technical report",
   "languages": [
     "spa",
@@ -30,5 +30,6 @@
     }
   ],
   "license_scope": "Technical documents only; excludes software and source code.",
-  "author_credentials": "Técnicos en Emergencias Prehospitalarias e Instructores de Emergencias Médicas"
+  "author_credentials": "Técnicos en Emergencias Prehospitalarias e Instructores de Emergencias Médicas",
+  "abstract": "El diseño de tutoría combina selección de materia, preguntas contextualizadas y retroalimentación. La documentación de voz identifica Alex como perfil institucional y Kokoro-82M con ONNX Runtime Web como motor de síntesis. La captura de micrófono es independiente. Las comprobaciones de software descritas no equivalen a validación clínica.\n\nThe tutoring design combines subject selection, contextual questions and feedback. Voice documentation identifies Alex as the institutional profile and Kokoro-82M with ONNX Runtime Web as the synthesis engine. Microphone capture is independent. Reported software checks do not establish clinical validity."
 }
