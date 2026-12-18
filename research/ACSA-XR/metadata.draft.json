@@ -1,9 +1,9 @@
 {
   "internal_id": "ACSA-001",
-  "status": "draft_not_for_deposit",
+  "status": "approved_for_draft_deposit",
   "title": "ACSA XR: Plataforma de simulación clínica inmersiva con arquitectura multiagente",
   "title_en": "ACSA XR: Immersive clinical simulation platform with multi-agent architecture",
-  "version": "0.1",
+  "version": "1.0",
   "resource_type": "technical report",
   "languages": [
     "spa",
@@ -31,5 +31,6 @@
     }
   ],
   "license_scope": "Technical documents only; excludes software and source code.",
-  "author_credentials": "Técnicos en Emergencias Prehospitalarias e Instructores de Emergencias Médicas"
+  "author_credentials": "Técnicos en Emergencias Prehospitalarias e Instructores de Emergencias Médicas",
+  "abstract": "El entorno integra escenarios sintéticos, registro de acciones y diálogo con mentores. El módulo de debriefing registra exploración, monitor, interrogatorio, reevaluación y fundamentos. La auditoría XR documenta temporización por frames visibles y controles de concurrencia. La RA y RV requieren pruebas de dispositivo; no se ha demostrado equivalencia fisiológica ni eficacia educativa.\n\nThe environment combines synthetic scenarios, action logging and mentor dialogue. Debriefing records examination, monitoring, interview, reassessment and rationale. The XR audit documents visible-frame timing and concurrency controls. AR and VR require device testing; physiological equivalence and educational effectiveness have not been established."
 }
