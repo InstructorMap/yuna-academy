@@ -1,0 +1,27 @@
+{
+  "internal_id": "ACSA-004",
+  "status": "draft_not_for_deposit",
+  "title": "Daniel: Paciente virtual interactivo para simulación clínica",
+  "title_en": "Daniel: Interactive virtual patient for clinical simulation",
+  "version": "0.1",
+  "resource_type": "technical report",
+  "languages": [
+    "spa",
+    "eng"
+  ],
+  "affiliation": "ASARI / ACSA",
+  "proposed_creators": [
+    {
+      "name": "Patri, Marcelo Alejandro",
+      "affiliation": "ASARI / ACSA"
+    }
+  ],
+  "authorship_confirmed": false,
+  "license": null,
+  "doi": null,
+  "keywords": [
+    "virtual patient",
+    "clinical simulation"
+  ],
+  "related_website": "https://acsaedu.com.ar"
+}
