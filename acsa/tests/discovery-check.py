@@ -34,7 +34,7 @@ def filefor(url):
     p=urlparse(url).path.lstrip('/')
     return root/(p+'index.html' if not p or p.endswith('/') else p)
 urls=[n.text for n in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==33
+assert len(urls)==len(set(urls))==36
 assert len([u for u in urls if '/formaciones/' in u and u.endswith('.html')])==16
 for u in urls:
     f=filefor(u)
@@ -52,14 +52,14 @@ for u in urls:
     if '/formaciones/' in u and u.endswith('.html'):
         assert 'application/ld+json' in s and 'Temario publicado' in s and 'aranceles.html?course=' in s,u
         assert any(any(x.get('@type')=='Course' for x in j.get('@graph',[])) for j in p.json)
-    if any(x in u for x in ('/formaciones/','/conocimiento/','/beneficios.html','/ecosistema.html','/instituciones.html')):
+    if any(x in u for x in ('/formaciones/','/conocimiento/','/beneficios.html','/ecosistema.html','/instituciones.html','/acerca.html','/recursos-de-difusion.html')):
         for l in p.links:
             if l.startswith('/') and not l.startswith('//'):
                 assert filefor(l).exists(),(u,l)
 for p in ['alumno.html','administracion.html','pagos.html','biblioteca.html','aranceles.html','mentores.html','centro-simulacion.html','partners/index.html','editorial/index.html']:
     assert any('noindex' in r for r in Page((root/p).read_text()).robots),p
 assert (root/'robots.txt').read_text().strip().endswith(base+'/sitemap.xml')
-assert len(ET.parse(root/'feed.xml').findall('.//item'))==6
+assert len(ET.parse(root/'feed.xml').findall('.//item'))==7
 assert 'No emite matrículas oficiales' in (root/'llms.txt').read_text()
 for slug in ('cursos-online-virtuales','primeros-auxilios-online'):
     url=base+'/conocimiento/'+slug+'.html'
@@ -70,4 +70,13 @@ for slug in ('cursos-online-virtuales','primeros-auxilios-online'):
     assert url in (root/'llms.txt').read_text()
 assert len(Page((root/'index.html').read_text()).faq_pairs)==12
 assert 'teoría 100% asincrónica' in (root/'llms.txt').read_text()
-print('PASS — 33 canonical public URLs, 16 Course pages, 6 RSS items, public internal links, private views noindex, valid JSON-LD.')
+for path in ('/acerca.html','/recursos-de-difusion.html','/conocimiento/checklist-elegir-curso.html'):
+    assert base+path in urls
+    assert base+path in (root/'llms.txt').read_text()
+    assert path in (root/'index.html').read_text()
+    assert 'metrics.js?v=4' in filefor(base+path).read_text()
+for name in ('elegir-curso','paramedico-online','primeros-auxilios'):
+    assert (root/'assets/difusion'/f'{name}.jpg').stat().st_size>10000
+    assert '/assets/difusion/'+name+'.jpg' in (root/'recursos-de-difusion.html').read_text()
+assert 'Autoría institucional:' in (root/'conocimiento/checklist-elegir-curso.html').read_text()
+print('PASS — 36 canonical public URLs, 16 Course pages, 7 RSS items, public internal links, private views noindex, valid JSON-LD.')

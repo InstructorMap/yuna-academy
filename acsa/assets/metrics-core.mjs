@@ -27,7 +27,9 @@ export const PAGES=Object.freeze({
  "/conocimiento/primeros-auxilios-online.html":"guide_firstaid",
  "/conocimiento/orientacion.html":"orientation",
  "/ecosistema.html":"ecosystem","/beneficios.html":"benefits","/instituciones.html":"institutions",
- "/programas.html":"programs","/app.html":"app"
+ "/programas.html":"programs","/app.html":"app",
+ "/acerca.html":"about","/recursos-de-difusion.html":"resources",
+ "/conocimiento/checklist-elegir-curso.html":"guide_checklist"
 });
 export const SOURCE_CHANNELS=Object.freeze(["search","ai","social","referral","direct","internal","unknown"]);
 export const pageKey=path=>Object.hasOwn(PAGES,path)?PAGES[path]:null;
