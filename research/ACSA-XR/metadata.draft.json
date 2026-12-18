@@ -1,0 +1,28 @@
+{
+  "internal_id": "ACSA-001",
+  "status": "draft_not_for_deposit",
+  "title": "ACSA XR: Plataforma de simulación clínica inmersiva con arquitectura multiagente",
+  "title_en": "ACSA XR: Immersive clinical simulation platform with multi-agent architecture",
+  "version": "0.1",
+  "resource_type": "technical report",
+  "languages": [
+    "spa",
+    "eng"
+  ],
+  "affiliation": "ASARI / ACSA",
+  "proposed_creators": [
+    {
+      "name": "Patri, Marcelo Alejandro",
+      "affiliation": "ASARI / ACSA"
+    }
+  ],
+  "authorship_confirmed": false,
+  "license": null,
+  "doi": null,
+  "keywords": [
+    "clinical simulation",
+    "extended reality",
+    "prehospital education"
+  ],
+  "related_website": "https://acsaedu.com.ar"
+}
