@@ -10,19 +10,25 @@
     "eng"
   ],
   "affiliation": "ASARI / ACSA",
-  "proposed_creators": [
-    {
-      "name": "Patri, Marcelo Alejandro",
-      "affiliation": "ASARI / ACSA"
-    }
-  ],
-  "authorship_confirmed": false,
-  "license": null,
+  "authorship_confirmed": true,
+  "license": "CC-BY-4.0",
   "doi": null,
   "keywords": [
     "clinical simulation",
     "extended reality",
     "prehospital education"
   ],
-  "related_website": "https://acsaedu.com.ar"
+  "related_website": "https://acsaedu.com.ar",
+  "creators": [
+    {
+      "name": "Patri, Marcelo Alejandro",
+      "affiliation": "ASARI / ACSA"
+    },
+    {
+      "name": "Larrea, Mariana Tiziana Solange",
+      "affiliation": "ASARI / ACSA"
+    }
+  ],
+  "license_scope": "Technical documents only; excludes software and source code.",
+  "author_credentials": "Técnicos en Emergencias Prehospitalarias e Instructores de Emergencias Médicas"
 }
