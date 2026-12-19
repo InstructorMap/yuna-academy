@@ -1,0 +1,364 @@
+[
+  {
+    "id": "11",
+    "title": "Pediatría, geriatría y poblaciones especiales",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 11, Pediatría, geriatría y poblaciones especiales. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Fisiología pediátrica y reservas por edad."
+      ],
+      [
+        "Sophia",
+        "Un niño no es un adulto de menor tamaño. Las proporciones corporales, parámetros fisiológicos, superficie relativa, metabolismo y habilidades de comunicación cambian con el desarrollo. El lactante puede tener menor reserva ante dificultades respiratorias, y los cambios circulatorios pueden progresar sin una caída inicial de presión evidente. Los rangos de referencia dependen de la edad, la situación y el método de medición. El llanto, el miedo y la fiebre pueden modificar signos sin explicar necesariamente todo el cuadro."
+      ],
+      [
+        "Sophia",
+        "Reserva y demanda fisiológica varían con la edad. La evaluación debe comparar el estado funcional actual con referencias apropiadas y con el comportamiento habitual."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un instructor presenta signos de un lactante y los compara con rangos de una persona adulta."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál es el problema?"
+      ],
+      [
+        "Sophia",
+        "Las referencias deben corresponder a edad y contexto. La interpretación según edad y tendencia reduce errores de clasificación; no basta escalar valores de adulto."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Elaborá una tabla conceptual de diferencias anatómicas, metabólicas y de comunicación entre lactante y adulto."
+      ],
+      [
+        "Apollo",
+        "Apariencia, respiración y circulación pediátricas."
+      ],
+      [
+        "Sophia",
+        "La primera observación pediátrica puede integrar apariencia, esfuerzo respiratorio y signos visibles de circulación. El objetivo es detectar compromiso sin depender exclusivamente de dispositivos ni sustituir la evaluación sistemática posterior. La apariencia incluye respuesta al entorno, interacción y consolabilidad según edad. El esfuerzo respiratorio y los cambios de coloración deben interpretarse conjuntamente; tono de piel, iluminación y otros factores afectan la observación. Los datos de quien cuida al niño permiten identificar un cambio respecto del comportamiento habitual."
+      ],
+      [
+        "Sophia",
+        "La alteración de la función de varios sistemas puede manifestarse antes de contar con mediciones completas. La impresión inicial guía prioridad, no confirma causa."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un niño parece poco interactivo, respira con esfuerzo y está diferente de su comportamiento habitual según su cuidadora."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál uso de esas observaciones es correcto?"
+      ],
+      [
+        "Sophia",
+        "Reconocer posible compromiso y proseguir evaluación estructurada. La primera impresión organiza prioridades y debe complementarse con valoración y reevaluación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Describí tres observaciones sin utilizar diagnósticos y formulá una pregunta sobre el estado basal."
+      ],
+      [
+        "Apollo",
+        "Dificultad respiratoria pediátrica y fatiga."
+      ],
+      [
+        "Sophia",
+        "La vía aérea de menor calibre y diferencias de mecánica respiratoria hacen que algunos niños sean vulnerables a aumentos de resistencia. Los signos de mayor esfuerzo incluyen cambios de patrón, retracciones y uso de musculatura accesoria, según edad. El esfuerzo puede disminuir ante agotamiento sin que mejore el intercambio gaseoso. La posibilidad de hablar o alimentarse cambia con desarrollo y estado clínico. Una infección, cuerpo extraño, asma u otras causas pueden producir dificultad respiratoria; la historia y evolución ayudan a orientar."
+      ],
+      [
+        "Sophia",
+        "Aumento de resistencia o menor distensibilidad aumenta carga ventilatoria. Si la capacidad de respuesta cae, el deterioro se refleja en respiración y apariencia."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un niño inicialmente inquieto y con esfuerzo respiratorio se vuelve menos reactivo y hace menos esfuerzo visible."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cómo interpretar el cambio?"
+      ],
+      [
+        "Sophia",
+        "Puede reflejar fatiga y no necesariamente mejoría. La disminución de actividad con alteraciones respiratorias es preocupante; debe evaluarse y comunicar la tendencia."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Compará signos de aumento de trabajo con signos que podrían sugerir agotamiento sin definir una técnica."
+      ],
+      [
+        "Apollo",
+        "Deshidratación pediátrica y datos funcionales."
+      ],
+      [
+        "Sophia",
+        "La pérdida de líquidos por vómitos, diarrea, fiebre o menor ingesta puede comprometer volumen circulante. La velocidad de pérdida y la reserva del niño influyen en la repercusión. La historia de ingesta, diuresis, actividad y duración de síntomas aporta contexto. Hallazgos aislados de mucosas, piel o lágrimas no determinan por sí solos el grado exacto de deshidratación. El estado mental, perfusión y capacidad de tolerar líquidos forman parte de la evaluación. El tratamiento depende de gravedad y protocolo."
+      ],
+      [
+        "Sophia",
+        "Menor aporte y mayores pérdidas modifican equilibrio hídrico; la compensación circulatoria puede preceder a manifestaciones más evidentes."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. La cuidadora refiere varios episodios de diarrea, menos orina y cambio de actividad respecto de ayer."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dato debe conservarse en el informe?"
+      ],
+      [
+        "Sophia",
+        "Tendencia de ingesta, pérdidas, diuresis y comportamiento. El conjunto de datos funcionales y hallazgos actuales mejora reconocimiento de riesgo."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Organizá una cronología de pérdidas y actividad, señalando qué no pudo cuantificarse."
+      ],
+      [
+        "Apollo",
+        "Fiebre pediátrica: contexto y señales de compromiso."
+      ],
+      [
+        "Sophia",
+        "La fiebre es una respuesta regulada vinculada a diversos procesos, y no equivale necesariamente a gravedad proporcional a la cifra. Edad, comorbilidades, estado inmunitario, apariencia y evolución cambian el riesgo. La fiebre en edades tempranas exige especial atención profesional. El cuadro convulsivo en contexto febril debe describirse por duración y recuperación, evitando asumir una causa única. Las estrategias de reducción de temperatura no sustituyen la evaluación de infección grave, alteración mental o compromiso circulatorio y respiratorio."
+      ],
+      [
+        "Sophia",
+        "Activación de respuestas inflamatorias cambia temperatura y otras variables. La evaluación debe buscar repercusión sistémica, no limitarse al termómetro."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un niño con fiebre está menos interactivo y respira de forma diferente. La familia refiere que la temperatura bajó tras su medicación habitual."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué hallazgo conserva importancia?"
+      ],
+      [
+        "Sophia",
+        "La alteración actual de interacción y respiración. La reducción de temperatura no excluye enfermedad significativa; los signos funcionales necesitan valoración."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí inicio, mediciones, medicamentos referidos y cambio de comportamiento con un lenguaje claro."
+      ],
+      [
+        "Apollo",
+        "Protección del niño y entrevista adaptada."
+      ],
+      [
+        "Sophia",
+        "La comunicación con un niño depende de edad, desarrollo, estado clínico y experiencias previas. Explicaciones simples y anticipación de acciones pueden disminuir temor. Siempre que sea posible se integra a quien cuida sin sustituir la voz del niño. Si existen lesiones o relatos discordantes, se documentan objetivamente y se sigue el circuito institucional de protección; no se realizan interrogatorios sugestivos ni investigaciones fuera de competencia. En la urgencia, seguridad, atención y respeto se sostienen de manera simultánea."
+      ],
+      [
+        "Sophia",
+        "La calidad del vínculo facilita observaciones y reduce angustia. Un registro atribuible permite que otros profesionales valoren discrepancias sin contaminar el relato."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un niño dice que le duele el brazo. Un adulto interrumpe y ofrece una explicación que no coincide con otro relato."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué documentación es apropiada?"
+      ],
+      [
+        "Sophia",
+        "Palabras espontáneas, hallazgos observados y fuente de cada versión. La documentación neutral preserva información y activa los canales de protección correspondientes sin prejuzgar."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Practicá una explicación adaptada a un niño y una nota clínica que diferencie fuentes."
+      ],
+      [
+        "Apollo",
+        "Persona mayor: reserva y presentación atípica."
+      ],
+      [
+        "Sophia",
+        "El envejecimiento puede reducir reserva fisiológica y modificar respuestas a enfermedad aguda, pero existe marcada variabilidad individual. Comorbilidades, fragilidad, medicamentos, función renal y capacidad de realizar actividades influyen en el cuadro. Una infección, lesión o problema cardiopulmonar puede presentarse como debilidad, caída, confusión o deterioro funcional sin síntomas clásicos. Un cambio agudo no debe atribuirse automáticamente a la edad. La situación basal y la evolución son datos centrales."
+      ],
+      [
+        "Sophia",
+        "Menor reserva y factores múltiples pueden producir manifestaciones inespecíficas ante una agresión. El cambio funcional puede ser tan informativo como un síntoma focal."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una persona mayor que habitualmente camina sola hoy no puede levantarse y está confusa. No refiere un dolor específico."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dato modifica la evaluación?"
+      ],
+      [
+        "Sophia",
+        "El cambio agudo respecto de su función habitual. Los cambios de funcionalidad pueden reflejar enfermedad aguda; se investigan síndromes y se comunica la tendencia."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Describí estado basal, actividades actuales, antecedentes y medicación sin usar términos estigmatizantes."
+      ],
+      [
+        "Apollo",
+        "Delirium y deterioro cognitivo previo."
+      ],
+      [
+        "Sophia",
+        "El delirium es un síndrome de cambio agudo y fluctuante de atención y conciencia, asociado a múltiples causas médicas o ambientales. La demencia suele seguir otro curso temporal, aunque ambas pueden coexistir. La persona con deterioro cognitivo previo puede desarrollar delirium por infección, hipoxia, dolor, fármacos u otros procesos. El relato de familiares y cuidadores aporta información sobre inicio y fluctuación. La evaluación debe preservar seguridad, evitar atribuciones automáticas y adaptar la comunicación al paciente."
+      ],
+      [
+        "Sophia",
+        "Disfunción cerebral aguda altera atención y capacidad de responder. La comparación con el estado habitual ayuda a distinguir un cambio nuevo de una dificultad crónica."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un familiar cree que una nueva confusión es inevitable por demencia, pero describe atención variable desde esta mañana."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué concepto debe considerarse?"
+      ],
+      [
+        "Sophia",
+        "Cambio agudo y fluctuante compatible con síndrome que requiere evaluación. La alteración nueva tiene numerosas causas potenciales y debe comunicarse sin asumir etiología."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Formular tres preguntas sobre función basal y fluctuación, y redactá un informe sin etiquetas peyorativas."
+      ],
+      [
+        "Apollo",
+        "Caídas, fragilidad y medicación."
+      ],
+      [
+        "Sophia",
+        "Una caída puede ser consecuencia de tropiezo, pérdida de equilibrio, síncope, hipotensión, trastorno neurológico o interacción farmacológica. La lesión aparente no siempre refleja la gravedad, especialmente si existen fragilidad ósea o medicamentos que aumentan riesgo hemorrágico. El tiempo en el suelo puede agregar exposición térmica y problemas por inmovilidad. La reconstrucción del mecanismo y estado previo ayuda a identificar causas potenciales. No corresponde suspender o modificar tratamientos crónicos por inferencia no verificada."
+      ],
+      [
+        "Sophia",
+        "La caída puede representar un evento mecánico o la manifestación de deterioro previo. Consecuencias y desencadenantes deben analizarse por separado."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una persona mayor refiere que se encontró en el suelo, sin recordar cómo cayó. Toma medicación anticoagulante según su cuidador."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué contexto no debería omitirse?"
+      ],
+      [
+        "Sophia",
+        "Incertidumbre del mecanismo y medicación referida. La historia incompleta y el riesgo farmacológico deben acompañar la transferencia para evaluación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Dividí la nota en situación previa, evento, posibles lesiones y factores que modifican riesgo."
+      ],
+      [
+        "Apollo",
+        "Accesibilidad y comunicación con discapacidad."
+      ],
+      [
+        "Sophia",
+        "Una discapacidad motora, sensorial, intelectual o del habla no equivale a incapacidad para participar en decisiones. El equipo debe identificar modos de comunicación preferidos, ayudas técnicas, apoyos y necesidad de adecuaciones. La comparación con el estado habitual evita interpretar como signo agudo una característica conocida. Debe preservarse la privacidad y hablar con la persona, no únicamente con acompañantes. Una adaptación razonable puede mejorar la valoración sin disminuir la prioridad clínica."
+      ],
+      [
+        "Sophia",
+        "Las barreras del entorno pueden limitar información más que la condición de la persona. Adaptar canal, tiempo y lenguaje facilita respuestas válidas."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una paciente utiliza un dispositivo de comunicación. En la simulación, un alumno dirige todas las preguntas a su acompañante."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué ajuste es más respetuoso y clínicamente útil?"
+      ],
+      [
+        "Sophia",
+        "Consultar su modo preferido de comunicación e incluirla directamente. La participación mejora información y autonomía, sin excluir apoyo cuando es necesario."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diseñá dos alternativas de comunicación accesible y una forma de confirmar comprensión."
+      ],
+      [
+        "Apollo",
+        "Crisis conductual y atención no estigmatizante."
+      ],
+      [
+        "Sophia",
+        "La agitación o conducta inusual puede aparecer junto a miedo, dolor, trastornos metabólicos, intoxicación, alteración neurológica o una crisis de salud mental. No existe correspondencia automática entre conducta y causa. El primer objetivo organizativo es seguridad de todos, evaluación de amenazas vitales y comunicación desescalante cuando sea posible. Se evitan confrontación, etiquetas y promesas que el equipo no puede cumplir. Las intervenciones coercitivas se rigen por normativa, indicación y entrenamiento; no se improvisan en material de lectura."
+      ],
+      [
+        "Sophia",
+        "Ambiente, estímulos y comunicación influyen en el nivel de tensión. La valoración de causas médicas y necesidades de apoyo debe mantenerse."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel se muestra ansioso y desconfiado, mientras un compañero insiste en que su conducta confirma enfermedad psiquiátrica."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál respuesta favorece evaluación segura?"
+      ],
+      [
+        "Sophia",
+        "Mantener comunicación calmada, observación objetiva y valoración clínica. La conducta no diagnostica etiología; reducir confrontación facilita cooperación y reconocimiento de problemas."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí una frase de presentación, una pregunta de necesidad inmediata y una forma de solicitar apoyo sin estigmatizar."
+      ],
+      [
+        "Daniel",
+        "Caso integrador. Cambio funcional en dos edades. Una estación compara un niño con menor interacción y una persona mayor con deterioro funcional reciente. Ambos casos son ficticios; se evalúa adaptación de observaciones."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Cuidadora refiere que el niño juega menos y respira diferente."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. La temperatura disminuye, pero no mejora la interacción."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Persona mayor que camina sola no logra levantarse hoy."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Familia refiere confusión fluctuante desde la mañana."
+      ],
+      [
+        "Apollo",
+        "¿Qué tienen en común?"
+      ],
+      [
+        "Sophia",
+        "Los cambios respecto de la función habitual pueden indicar deterioro y deben evaluarse."
+      ],
+      [
+        "Apollo",
+        "¿Qué diferencia la interpretación?"
+      ],
+      [
+        "Sophia",
+        "Edad, desarrollo, comorbilidad, reserva y métodos de comunicación modifican referencias."
+      ],
+      [
+        "Apollo",
+        "¿Qué no debe suponerse?"
+      ],
+      [
+        "Sophia",
+        "Que menor temperatura excluye gravedad o que la edad explica toda confusión."
+      ]
+    ]
+  }
+]
