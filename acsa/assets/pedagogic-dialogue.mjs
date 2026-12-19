@@ -1,6 +1,11 @@
 // Deterministic intent routing and local tutoring. No clinical prescribing or automatic actions.
 const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[¿?¡!.,:;]/g," ").replace(/\s+/g," ").trim();
-export function intentOf(text){const q=norm(text);
+export function substantiveQuestion(text){
+ const raw=String(text||"").trim();
+ const clean=raw.replace(/^[¡¿\s]*(?:(?:hola|buenas|buen d[ií]a)[,.!¿?\s]+)?(?:me escuch[aá]s|me escuchan|me o[ií]s|me oyen|me recib[ií]s|est[aá]s ah[ií]|est[aá]n ah[ií])\b[,.!¿?\s]*/i,"").trim();
+ return clean&&clean!==raw&&!/^(?:ah[ií]|bien|ahora|todav[ií]a|o no)[.!?\s]*$/i.test(clean)?clean:raw;
+}
+export function intentOf(text){const q=norm(substantiveQuestion(text));
  if(/\b(?:me escuchan|me escuchas|me oyen|me ois|me reciben|se escucha|estan ahi|estas ahi)\b/.test(q)||/^(hola|buenas|buen dia|buenas tardes|buenas noches)$/.test(q))return "greeting";
  if(/\b(?:no se (?:que|como|por donde)|no tengo idea|estoy perdido|necesito ayuda|me (?:pueden|podes) ayudar|ayudame|orientame|por donde (?:empiezo|comienzo)|que (?:necesito|tengo que|debo|deberia) hacer)\b/.test(q))return "help";
  if(/\b(?:bibliografia|fuentes|referencias|que dice el protocolo|material de estudio|manual)\b/.test(q))return "sources";

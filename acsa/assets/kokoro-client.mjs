@@ -1,4 +1,4 @@
-import {lineId} from "./case-lines.mjs";
+import {lineId} from "./case-lines.mjs?v=2";
 import {optionsFor,profile} from "./kokoro-core.mjs?v=3";
 export {optionsFor,profile};
 let worker=null,seq=0,pending=new Map(),memory=new Map(),bytes=0;
@@ -13,7 +13,7 @@ function getWorker(){
 let loading=null;
 export function preload(){
  if(!loading)loading=new Promise((resolve,reject)=>{
-  const id=++seq,w=getWorker(),timer=setTimeout(()=>{pending.delete(id);reject(Error("Descarga incompleta"))},120000);
+  const id=++seq,w=getWorker(),timer=setTimeout(()=>{pending.delete(id);retire(w);reject(Error("Descarga incompleta"))},120000);
   pending.set(id,{resolve,reject,timer});
   w.postMessage({id,preload:true});
  }).catch(e=>{loading=null;throw e});

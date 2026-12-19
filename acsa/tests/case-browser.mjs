@@ -20,6 +20,15 @@ async function exercise(){
  window.SpeechRecognition=class{start(){rec=this;this.onstart()}stop(){this.onend()}abort(){}};
  try{
   await wait(()=>el(".ux-primary"));
+  click(".ux-brief-copy .check-sound");
+  await wait(()=>el(".case-check").open);
+  click("[data-preview=apollo]");await wait(()=>received.at(-1)==="apollo");
+  click(".case-check [data-mic]");await wait(()=>el(".case-check [data-stt]").textContent.includes("Escuchando"));
+  rec.onresult({results:[Object.assign([{transcript:"¿Me escuchás, Sofía?"}],{isFinal:true})],resultIndex:0});
+  await wait(()=>received.at(-1)==="sophia");
+  check(el("#phase").textContent==="Preparado","device check changed case");
+  click(".case-check [data-close]");
+  check(!el(".case-check [data-heard]").textContent,"check retained transcript");
   click(".ux-primary");click("[data-actions] button:last-child");
   check(el("[data-notice]").textContent,"missed safety check");
   el("[data-options] select").selectedIndex=2;click(".dispatch-primary");click(".dispatch-primary");
@@ -32,6 +41,14 @@ async function exercise(){
   }
   await wait(()=>el(".ux-mic").dataset.active==="true");
   check(received.slice(-5).join()==="patient,apollo,sophia,apollo,sophia","wrong order "+received.join());
+  rec.onresult({results:[Object.assign([{transcript:"finalizar caso"}],{isFinal:false})],resultIndex:0});rec.onend();
+  await wait(()=>el("#case-dialogue-input").value==="finalizar caso");
+  check(el("#phase").textContent==="En curso","partial command executed");
+  el("#case-dialogue-input").value="";click(".ux-text");click(".ux-mic");
+  await wait(()=>el(".ux-mic").dataset.active==="true");
+  rec.onresult({results:[Object.assign([{transcript:"Hola, Daniel, ¿me escuchás? ¿Dónde te duele?"}],{isFinal:true})],resultIndex:0});rec.onend();
+  await wait(()=>el(".ux-feedback").textContent.includes("en la pierna"));
+  await wait(()=>el(".ux-mic").dataset.active==="true");
   click(".ux-end-voice");
   check(el(".ux-stage").clientHeight>100,"stage too small");
   check(el(".ux-workspace").scrollWidth<=innerWidth+3,"horizontal overflow");
@@ -71,5 +88,5 @@ const profile=mkdtempSync(join(tmpdir(),"acsa-case-"));
 const child=spawn(chrome,["--headless","--no-sandbox","--disable-dev-shm-usage","--use-angle=swiftshader","--enable-unsafe-swiftshader","--no-first-run","--window-size=420,880","--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+"/simulador.html"],{stdio:"ignore"});
 child.on("error",e=>finish(String(e)));child.on("exit",()=>finish("Browser exited"));
 const timer=setTimeout(()=>finish("Browser test timeout"),40000);
-try{const result=await done;if(result!=="passed")throw Error(result);console.log("Mobile-sized Chromium: dispatch, WebGL, simulated mic and actors, debrief OK")}
+try{const result=await done;if(result!=="passed")throw Error(result);console.log("Chromium: preflight, interrupted speech, mixed greeting, dispatch, 3D, 360, actor switching, debrief OK")}
 finally{clearTimeout(timer);child.kill();server.closeAllConnections();server.close();await new Promise(r=>setTimeout(r,400));rmSync(profile,{force:true,recursive:true,maxRetries:4})}

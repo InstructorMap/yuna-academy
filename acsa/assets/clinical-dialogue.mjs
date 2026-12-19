@@ -1,13 +1,17 @@
 // ACSA E7: deterministic, fictional scenario dialogue. Not a medical decision system.
-import {phrase} from "./case-lines.mjs";
+import {phrase} from "./case-lines.mjs?v=2";
 const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 export function patientReply(question,s,v){
  const q=norm(question),stress=Number(s.stress)||0;
  if(s.phase!=="running")return {topic:"inactive",text:"El paciente del caso solo responde mientras la simulación está en curso."};
  if(/^(?:hola|buen dia|buenas|buenas tardes|buenas noches)[ .!?¡¿]*$/.test(q))return {topic:"greeting",text:"Hola. Estoy nervioso y me duele la pierna."};
  if(!s.scenario&&/nombre|como te llamas|identidad/.test(q))return {topic:"identity",text:phrase("identity")};
+ if(!s.scenario&&/desde cuando|hace cuanto|cuando (?:empezo|comenzo|fue)/.test(q))return {topic:"mechanism",text:phrase("timing")};
+ if(!s.scenario&&/donde (?:te )?duele|en que (?:lugar|parte)|donde (?:sentis|tenes) (?:el )?dolor/.test(q)&&s.bleeding)return {topic:"injury",text:phrase("location")};
+ if(!s.scenario&&/testigo|alguien (?:mas|cerca|vio)|quien (?:llamo|pidio ayuda)/.test(q))return {topic:"witness",text:phrase("witness")};
+ if(!s.scenario&&/estoy (?:aca|aqui) (?:para ayudarte|con vos)|te voy a (?:ayudar|acompanar)|quedate tranquilo/.test(q))return {topic:"comfort",text:phrase("reassurance")};
  if(!s.scenario&&/que (?:te )?paso|accidente|ocurr|mecanismo|cuando te|ca[ií]ste|bicicleta|como te (?:hiciste|lastimaste)/.test(q))return {topic:"mechanism",text:phrase("mechanism")};
- if(!s.scenario&&/podes escuchar|me ois|me escucha|me oye/.test(q))return {topic:"awareness",text:phrase("helloPatient")};
+ if(!s.scenario&&/podes escuchar|me ois|me escucha|me oye/.test(q))return {topic:"awareness",text:phrase(stress>.55?"hearing3":"helloPatient")};
  if(!s.scenario&&/dolor|duele|lastim|pierna|herida|sangr/.test(q))return {topic:"injury",text:phrase(s.bleeding?"injury":"pain")};
  if(/nombre|como te llamas|identidad/.test(q))return {topic:"identity",text:"Me llamo Daniel."};
  if(/alerg|medic|antecedent|enfermed|comi|beb|ultima comida|edad|anos tenes|vive|domicilio/.test(q))return {topic:"unknown-history",text:"No tengo ese dato registrado en este escenario. Anotalo como información pendiente."};

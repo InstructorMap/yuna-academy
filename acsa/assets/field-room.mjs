@@ -11,13 +11,14 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  const canvas=renderer.domElement,ray=new T.Raycaster(),v3=()=>new T.Vector3(),plane=new T.Plane(),bg=scene.background,fog=scene.fog;
  let mode="3d",session=0,listener=null,plugin=null,anchored=false,tracked=false,lastFrame=0,anchorCandidate=false;
  let active=null,armed=null,contact=null,ptr=null,orientation=null,base=null,yaw=0,pitch=0,dragLook=null,angle=0,firstPose=null;
- let rectKey="",stream=null,video,vision,raf=0,lastVision=0;
+ let rectKey="",stream=null,video,vision,raf=0,lastVision=0,opening=false,cabinState=null;
  let message="",watchdog=0,disposed=false,latestHand=0,stableSince=0,stale=false;
  const offsets={bag:.17,radio:.12,defib:0,gauze:.045,bandage:.06,tourniquet:.06};
  const handCanvas=document.createElement("canvas"),pen=handCanvas.getContext("2d");
  handCanvas.className="case-skeleton";host.append(handCanvas);
  const aim=document.createElement("div");aim.className="case-aim";aim.hidden=true;host.append(aim);
  const signal=s=>{if(s!==message){message=s;notice(s)}};
+ const resetNotice=()=>{message="";notice("")};
  const spatial=()=>mode==="native"||mode==="camera";
  const running=()=>getState()?.phase==="running"&&!xr()&&(!spatial()||tracked&&anchored&&arRoot.visible);
  const state=()=>({mode,anchored,tracked,anchorCandidate,armed,contact,holding:active?.id||null,vision:!!vision?.ready});
@@ -77,9 +78,29 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   controls.enabled=mode==="3d"&&!xr();highlight(null);report()
  }
  function resetEquipment(){hands.reset();resetInput();restoreMoved();hideSupplies()}
+ // The ambulance and the floor have distinct coordinate systems. Keep a reversible
+ // snapshot of settled positions, never an in-flight drag or an outstanding action.
+ function storeCabin(){
+  if(cabinState||spatial())return;
+  hands.reset();resetInput();
+  cabinState=Object.keys(portable).filter(id=>!isSupply(id)||props[id].visible).map(id=>({
+   id,position:pos(portable[id][0])
+  }));
+  resetEquipment()
+ }
+ function resumeCabin(){
+  const saved=cabinState;cabinState=null;
+  if(!saved||!["running","paused"].includes(getState()?.phase))return;
+  for(const {id,position} of saved){
+   if(isSupply(id))placeSupply(id);
+   const items=snapshotTool(id),offset=position.clone().sub(items[0].world);
+   if(offset.lengthSq()>1e-10)moveTool(items,offset)
+  }
+  scene.updateMatrixWorld(true)
+ }
  function choose(id){
   if(!running()||!Object.hasOwn(names,id))return {ok:false,detail:spatial()?"Colocá a Daniel y reanudá el caso.":"Iniciá o reanudá el caso para mover material."};
-  resetInput();if(isSupply(id))placeSupply(id);
+  resetInput();resetNotice();if(isSupply(id))placeSupply(id);
   armed=id;highlight(id);report();
   const detail=names[id]+" en mano. Tocá el destino para soltar o arrastrá el objeto.";
   signal(detail);return {ok:true,detail}
@@ -102,9 +123,12 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   project(p);const current=ray.ray.intersectPlane(plane,v3());if(!current)return;
   const hand=metric(p);
   let delta=explicit?current.clone().sub(center):current.clone().sub(start);
-  if(measured&&hand&&hand.distanceTo(measured)<1.6)delta=hand.clone().sub(measured);
+  if(measured){
+   if(!hand||hand.distanceTo(measured)>=1.6){resetInput();signal("Se perdió la profundidad de la mano. Volvé a tomar el objeto.");return}
+   delta=hand.clone().sub(measured)
+  }
   const over=ray.intersectObject(markers.leg,false)[0];
-  if(isSupply(id)&&over)delta=pos(markers.leg).sub(origin);
+  if(isSupply(id)&&over&&!measured)delta=pos(markers.leg).sub(origin);
   let dest=origin.clone().add(delta);
   if(spatial()&&!over&&explicit&&!measured){
    const floor=new T.Plane(new T.Vector3(0,1,0),-arRoot.position.y-offsets[id]);
@@ -174,7 +198,11 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  function pointerUp(e){
   if(e.pointerId!==ptr)return;e.stopImmediatePropagation();
   const look=dragLook;ptr=null;dragLook=null;
-  if(active)drop(point(e));else if(look?.id&&!look.moved&&running())onSelect(look.id)
+  if(active){
+   const p=point(e);
+   if(active.explicit||active.moved||Math.hypot(active.p.x-p.x,active.p.y-p.y)>.016)drag(p);
+   drop(p)
+  }else if(look?.id&&!look.moved&&running())onSelect(look.id)
  }
  function abortPointer(e){if(e.pointerId===ptr)resetInput()}
  const listeners={pointerdown:pointerDown,pointermove:pointerMove,pointerup:pointerUp,pointercancel:abortPointer,lostpointercapture:abortPointer};
@@ -239,25 +267,30 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(anchored){resetEquipment();arRoot.visible=false;firstPose=null;stableSince=0;stale=false}
   plugin.place({reset:anchored}).catch(()=>signal("No se pudo colocar al paciente. Reintentá."))
  }
- function exit(){
-  session++;clearTimeout(watchdog);window.removeEventListener("deviceorientation",orient);hands.reset();resetEquipment();
+ function exit(reset=false){
+  session++;opening=false;clearTimeout(watchdog);window.removeEventListener("deviceorientation",orient);hands.reset();resetNotice();
+  if(reset||spatial())resetEquipment();else resetInput();
   cancelAnimationFrame(raf);vision?.stop();vision=null;stream?.getTracks().forEach(t=>t.stop());stream=null;
   if(video){video.srcObject=null;video.remove();video=null}
   listener?.remove().catch(()=>{});listener=null;plugin?.stopClinical().catch(()=>{});plugin=null;
   displayHands([]);document.documentElement.classList.remove("case-native","case-camera","case-360");aim.hidden=true;
   if(spatial()){leave();scene.background=bg;scene.fog=fog}
   mode="3d";firstPose=null;anchored=tracked=stale=anchorCandidate=false;rectKey="";lastFrame=0;stableSince=0;
+  if(reset)cabinState=null;else resumeCabin();
   controls.enabled=true;camera.scale.set(1,1,1);camera.up.set(0,1,0);view("interior");report()
  }
  function arStart(kind){
-  mode=kind;controls.enabled=false;scene.background=null;scene.fog=null;renderer.setClearColor(0x000000,0);
+  storeCabin();mode=kind;controls.enabled=false;scene.background=null;scene.fog=null;renderer.setClearColor(0x000000,0);
   enter();arRoot.visible=false;document.documentElement.classList.add(kind==="native"?"case-native":"case-camera");report()
  }
  async function cameraView(token){
   if(!navigator.mediaDevices?.getUserMedia)throw Error("La cámara no está disponible.");
-  const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:960}}});
-  if(token!==session){media.getTracks().forEach(t=>t.stop());return}
-  stream=media;arStart("camera");video=document.createElement("video");video.muted=true;video.playsInline=true;video.className="case-feed";host.prepend(video);video.srcObject=media;
+  opening=true;signal("Esperando el permiso de cámara…");const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:960}}});
+  if(token!==session||document.hidden||getState()?.phase==="finished"){media.getTracks().forEach(t=>t.stop());if(token===session)exit();return}
+  opening=false;
+  stream=media;
+  for(const track of media.getVideoTracks())track.addEventListener("ended",()=>{if(token===session){exit();signal("Se interrumpió la cámara. Seguís en 3D.")}},{once:true});
+  arStart("camera");video=document.createElement("video");video.muted=true;video.playsInline=true;video.className="case-feed";host.prepend(video);video.srcObject=media;
   await video.play();if(token!==session)return;
   tracked=anchored=true;arRoot.visible=true;
   arRoot.position.set(0,0,0);arRoot.rotation.set(0,Math.PI/2,0);
@@ -287,7 +320,9 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   exit();const token=session;
   if(kind==="3d"){signal("Vista 3D. Tocá a Daniel o arrastrá el equipo.");return}
   if(kind==="vr"||kind==="ar"){
+   storeCabin();
    const ok=await immersive(kind==="vr"?"immersive-vr":"immersive-ar");
+   if(!ok)resumeCabin();
    if(!ok)signal(kind==="vr"?"Visor VR no disponible. Elegí 360° para usar el celular.":"RA web no disponible. Elegí Cámara para usar el fondo real sin anclaje.");return
   }
   if(kind==="360"){
@@ -327,20 +362,20 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
    camera.quaternion.slerp(q,.4);camera.updateMatrixWorld(true)
   }
  }
- function suspend(){if(spatial()||mode==="360"||plugin)exit();else if(!xr())resetInput()}
+ function suspend(){if(spatial()||mode==="360"||plugin||opening)exit();else if(!xr()){resetInput();resetNotice()}}
  const hidden=()=>{if(document.hidden)suspend()};
  document.addEventListener("visibilitychange",hidden);
  function sync(s){
   if(xr())return;
-  if(s.phase==="finished"||s.phase==="ready"){if(mode!=="3d"||plugin)exit();else if(active||armed||contact||Object.values(props).some(p=>p.visible))resetEquipment()}
-  else if(s.phase!=="running"&&(active||armed||contact))resetInput();
-  if(contact&&!s.bleeding){contact=null;report()}
+  if(s.phase==="finished"||s.phase==="ready"){if(mode!=="3d"||plugin||opening)exit(true);else if(active||armed||contact||Object.values(props).some(p=>p.visible)){resetEquipment();resetNotice()}}
+  else if(s.phase!=="running"&&(active||armed||contact)){resetInput();resetNotice()}
+  if(contact&&!s.bleeding){contact=null;resetNotice();report()}
  }
  function dispose(){
   disposed=true;document.removeEventListener("visibilitychange",hidden);
-  if(!xr())exit();handCanvas.remove();aim.remove();
+  if(!xr())exit(true);handCanvas.remove();aim.remove();
   for(const [event,cb] of Object.entries(listeners))canvas.removeEventListener(event,cb,true);
  }
- return {start,tick,choose,center,anchor,confirm,sync,dispose,suspend,reset:resetEquipment,cancel:()=>{resetInput();signal("Movimiento cancelado.")},
-  get active(){return mode!=="3d"},get camera(){return spatial()},get holdClock(){return !!(mode==="native"&&(!tracked||!arRoot.visible))},get state(){return state()}}
+ return {start,tick,choose,center,anchor,confirm,sync,dispose,suspend,storeCabin,resumeCabin,reset:()=>{resetEquipment();resetNotice()},cancel:()=>{resetInput();signal("Movimiento cancelado.")},
+  get active(){return mode!=="3d"},get camera(){return spatial()},get holdClock(){return !!(opening||spatial()&&(!tracked||!arRoot.visible))},get state(){return state()}}
 }

@@ -11,7 +11,7 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
   const mode=webMode||live.mode;
   for(const [id,btn] of Object.entries(group))btn.setAttribute("aria-pressed",String(id===mode||(id==="ar"&&["native","camera"].includes(mode))));
   group.gear.disabled=!!webMode||getSnapshot().phase!=="running";
-  group.gear.textContent=live.armed||live.holding?"Soltar…":"Mover";
+  group.gear.textContent=live.armed||live.holding?"Cambiar":"Mover";
   let label=document.querySelector(".room-overlay span");
   if(label)label.textContent=({"3d":"3D","360":"360°",native:"RA · ARCore",camera:"Cámara · sin anclaje",ar:"RA · WebXR",vr:"VR"})[mode];
   place.hidden=mode!=="native";place.disabled=!live.anchored&&!live.anchorCandidate;place.textContent=live.anchored?"Reubicar":"Colocar a Daniel";
@@ -39,6 +39,7 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
    if(kind==="ar"||kind==="vr"){tell("Escena lista. Volvé a tocar la modalidad para ingresar.");return}
   }
   if(kind==="gear"){
+   if(live.holding){field().cancel();return}
    modalStart("Mover material","Elegí un objeto y tocá el destino. También podés arrastrar los objetos visibles.");
    for(const [id,label] of Object.entries({bag:"Bolso",radio:"Radio",defib:"Desfibrilador",gauze:"Gasas",bandage:"Venda",tourniquet:"Torniquete"})){
     option(label,()=>{const r=field().choose(id);if(!r.ok)tell(r.detail)},"take-"+id)
@@ -46,11 +47,12 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
    option("Devolver todo a su lugar",()=>{field().reset();tell("Material en posición inicial.")},"restore");
    option("Cerrar",()=>{});return
   }
+  if(kind==="vr"&&!navigator.xr?.requestSession){tell("Este dispositivo no ofrece visor VR. Elegí 360° para explorar con el celular.");return}
   if(kind==="ar"){
    const native=window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.getPlatform?.()==="android";
    modalStart("Realidad aumentada","Usa la cámara y procesa las manos en este dispositivo. Elegí una zona despejada. La vista Cámara permite practicar sin anclaje espacial.");
    if(native)option("Colocar a Daniel con ARCore",()=>run("native"),"native");
-   if(!native||navigator.xr)option("RA con WebXR",()=>run("web-ar"),"web-ar");
+   if(navigator.xr?.requestSession)option("RA con WebXR",()=>run("web-ar"),"web-ar");
    option("Cámara sin anclaje",()=>run("camera"),"camera");
    option("Cancelar",()=>{});return
   }
@@ -61,5 +63,5 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
  }
  workspace.insertBefore(toolbar,stage);workspace.insertBefore(status,stage.nextSibling);paint();
  window.addEventListener("acsa:xr-state",e=>{webMode=e.detail.active?e.detail.mode==="immersive-vr"?"vr":"ar":null;paint()});
- return {tell,paint,sync(){const state=field()?.state||{mode:"3d"};if(getSnapshot().phase==="finished"&&modal.open)modal.close();paint(state)}}
+ return {tell,paint,sync(){const state=field()?.state||{mode:"3d"};if(getSnapshot().phase==="finished"||getSnapshot().phase==="ready"){if(modal.open)modal.close();notice.textContent=""}paint(state)}}
 }

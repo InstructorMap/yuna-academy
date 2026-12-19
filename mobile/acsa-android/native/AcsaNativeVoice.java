@@ -70,7 +70,16 @@ public class AcsaNativeVoice extends Plugin {
     private boolean valid(){return recognitionCall==call&&recognizer==current;}
     public void onReadyForSpeech(Bundle params){if(valid())event("recognition",call,"ready",null);}
     public void onBeginningOfSpeech(){if(valid())event("recognition",call,"ready",null);}
-    public void onRmsChanged(float rms){}
+    private long lastLevel;
+    public void onRmsChanged(float rms){
+     long now=android.os.SystemClock.elapsedRealtime();
+     if(valid()&&Boolean.TRUE.equals(call.getBoolean("meter",false))&&Float.isFinite(rms)&&now-lastLevel>=80){
+      lastLevel=now;
+      JSObject out=new JSObject();out.put("id",id(call));out.put("phase","level");
+      out.put("level",Math.round(100f*Math.max(0f,Math.min(1f,(rms+2f)/14f))));
+      notifyListeners("recognition",out);
+     }
+    }
     public void onBufferReceived(byte[] buffer){}
     public void onEndOfSpeech(){}
     public void onError(int error){if(valid())completeRecognition(errorCode(error),null);}

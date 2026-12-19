@@ -1,4 +1,16 @@
 .acsa-arrival{width:min(92vw,510px);max-height:91dvh;overflow:auto;box-sizing:border-box;border:1px solid #9aafbf;border-radius:18px;background:#f8fbfd;color:#10293e;padding:clamp(18px,4vw,30px);box-shadow:0 24px 60px #0006;color-scheme:light}
+.case-check[open]{display:grid;gap:13px}
+.case-check h3{margin:3px 0 0;padding-top:15px;border-top:1px solid #c6d4dc;color:#0f364b;font-size:18px}
+.case-check .check-actors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.case-check .check-actors button{padding:8px 3px;font-size:15px}
+.case-check button[aria-pressed=true]{background:#dff4f4;color:#064e56;border-color:#147079}
+.case-check [data-result],.case-check [data-stt],.case-check [data-heard]{color:#1a5e67;font-size:15px;line-height:1.38}
+.case-check [data-heard]{color:#132b42;font-weight:600}
+.case-check .check-test button,.case-check meter{width:100%}
+.case-check meter{margin-top:9px;height:16px}
+.case-check small{color:#435769;line-height:1.45;font-size:13px}
+.ux-brief-copy .check-sound{background:#0c3146;border:1px solid #598092;color:#f6fcff}
+.ux-brief-copy .ux-disclosure{margin-top:8px}
 .acsa-arrival::backdrop{background:#021320c9;backdrop-filter:blur(3px)}
 .acsa-arrival form{margin:0;display:grid;gap:12px;min-width:0}
 .acsa-arrival header{display:flex;position:static;align-items:center;justify-content:space-between;gap:10px;border:0;color:#195368;background:none;padding:0 0 10px;border-bottom:2px solid #c49e5a;font-weight:750;font-size:14px}

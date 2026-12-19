@@ -22,6 +22,16 @@ export const LINES = {
  reflect:["apollo","¿Qué prioridad elegiste y en qué observación se apoya?"],
  evidence:["sophia","¿Qué evidencia te falta para comprobarlo?"],
  safeA:["apollo","La central confirmó el desvío del tránsito. ¿Qué cambio en el entorno te haría detener la práctica?"],
+ breathing2:["patient","Estoy respirando rápido y me siento agitado."],
+ breathing3:["patient","Me cuesta más respirar y estoy muy cansado."],
+ hearing3:["patient","Te escucho, pero me cuesta concentrarme."],
+ history:["patient","No tengo ese dato registrado en este escenario. Anotalo como información pendiente."],
+ location:["patient","Acá, en la pierna. Es donde más me duele."],
+ timing:["patient","Empezó cuando me caí de la bicicleta, hace unos minutos."],
+ witness:["patient","Había una persona cerca. Creo que fue quien pidió ayuda."],
+ reassurance:["patient","Sí, gracias. Me ayuda que me expliques qué está pasando."],
+ repeatA:["apollo","Te escucho. Elegí una decisión y contame por qué la tomaste."],
+ repeatS:["sophia","Te escucho. ¿Qué observación querés que revisemos?"],
  safeS:["sophia","Recordá la información del testigo y la confirmación de la central. ¿Qué cambió entre esos dos momentos?"]
 };
 export const lineId=(who,text)=>Object.keys(LINES).find(id=>LINES[id][0]===who&&LINES[id][1]===text);
