@@ -1,0 +1,320 @@
+[
+  {
+    "id": "05",
+    "title": "Cardiología, ECG y reanimación",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 5, Cardiología, ECG y reanimación. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Cámaras, válvulas y dirección de flujo."
+      ],
+      [
+        "Sophia",
+        "Las aurículas reciben sangre y los ventrículos la impulsan hacia los circuitos pulmonar y sistémico. Las válvulas se relacionan con diferencias de presión y limitan el retroceso en condiciones apropiadas. El funcionamiento coordinado de cavidades y válvulas es necesario para un flujo efectivo. Una alteración estructural o funcional puede modificar el volumen de sangre movilizado y las presiones de diferentes etapas."
+      ],
+      [
+        "Sophia",
+        "Llenado. Luego: contracción. Luego: eyección. Luego: relajación. El corazón trabaja como sistema de bomba muscular, no como un tubo con flujo constante independiente de presiones."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una maqueta, una válvula permite parte del retorno hacia la cavidad anterior durante la fase simulada de bombeo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué función puede verse alterada?"
+      ],
+      [
+        "Sophia",
+        "La eficacia del flujo en una dirección y el volumen anterógrado. La alteración del control direccional puede reducir flujo útil o modificar presiones."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Describí el circuito derecho e izquierdo y relacioná cada válvula con el sentido de flujo."
+      ],
+      [
+        "Apollo",
+        "Ciclo cardíaco y perfusión coronaria."
+      ],
+      [
+        "Sophia",
+        "El ciclo cardíaco reúne eventos eléctricos y mecánicos de contracción y relajación. Sístole y diástole describen fases del funcionamiento de una cavidad. El llenado ventricular y la eyección dependen de presiones, tiempo y condiciones de contracción. El músculo cardíaco necesita su propio aporte de oxígeno a través de circulación coronaria; los cambios de demanda y disponibilidad pueden modificar su funcionamiento."
+      ],
+      [
+        "Sophia",
+        "Actividad eléctrica. Luego: activación muscular. Luego: cambio de presión. Luego: movimiento sanguíneo. La provisión coronaria sostiene al tejido que genera ese trabajo."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un modelo aumenta frecuencia y reduce el tiempo de llenado por ciclo, a la vez que modifica volumen eyectado."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué relación demuestra?"
+      ],
+      [
+        "Sophia",
+        "El tiempo del ciclo y las condiciones de llenado pueden influir en volumen sistólico. La frecuencia participa en la duración del ciclo y no determina sola el rendimiento mecánico."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Representá llenado y eyección en una secuencia conceptual y anotá qué información aportaría una medición eléctrica."
+      ],
+      [
+        "Apollo",
+        "Sistema de conducción cardíaca."
+      ],
+      [
+        "Sophia",
+        "El sistema de conducción inicia y propaga señales que coordinan la actividad cardíaca. El nodo sinusal, la conducción auricular, el nodo auriculoventricular y vías ventriculares participan en la propagación normal. La sincronización eléctrica ayuda a coordinar activación muscular. Las alteraciones de formación o conducción pueden producir patrones distintos en un electrocardiograma, cuya interpretación requiere una técnica y un contexto."
+      ],
+      [
+        "Sophia",
+        "Inicio de señal. Luego: activación auricular. Luego: conducción hacia ventrículos. Luego: activación ventricular. Es un mapa funcional simplificado, no una representación de cada célula."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una simulación retrasa la conducción entre aurículas y ventrículos mientras conserva el sitio inicial de activación."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué concepto cambia directamente?"
+      ],
+      [
+        "Sophia",
+        "El tiempo de propagación entre etapas. Una modificación de conducción altera la secuencia o intervalo eléctrico; se interpreta con el resto del cuadro."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diferenciá formación del impulso, propagación y contracción mecánica en tres columnas."
+      ],
+      [
+        "Apollo",
+        "Qué registra el electrocardiograma."
+      ],
+      [
+        "Sophia",
+        "El electrocardiograma registra diferencias de potencial eléctrico relacionadas con la activación y recuperación del miocardio. Las derivaciones ofrecen perspectivas eléctricas diferentes. Un registro de monitorización y un electrocardiograma diagnóstico con múltiples derivaciones no tienen el mismo propósito ni cobertura. La interpretación depende de calidad, configuración y contexto. El papel o pantalla no representa directamente el flujo ni confirma por sí solo la estabilidad."
+      ],
+      [
+        "Sophia",
+        "Actividad eléctrica. Luego: señal captada. Luego: representación temporal. Cada derivación es una perspectiva, no una fotografía anatómica del corazón."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una práctica el equipo cambia una derivación y se observa una forma distinta de señal sin variar el modelo de paciente."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué explicación debe considerarse?"
+      ],
+      [
+        "Sophia",
+        "Cambio de perspectiva eléctrica y configuración de registro. La representación depende del punto de observación y requiere interpretación sistemática."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Identificá en una tira de entrenamiento validada qué información ofrece el tiempo y qué una derivación."
+      ],
+      [
+        "Apollo",
+        "Ondas, intervalos y calidad de registro."
+      ],
+      [
+        "Sophia",
+        "De manera introductoria la onda P se relaciona con despolarización auricular, el complejo QRS con despolarización ventricular y la onda T con repolarización ventricular. Los intervalos incluyen información temporal; su medición requiere conocer velocidad y configuración del registro. Artefactos pueden modificar apariencia. Identificar componentes en una tira simple no permite atribuir un diagnóstico sin evaluar ritmo, calidad, contexto y derivaciones pertinentes."
+      ],
+      [
+        "Sophia",
+        "P. Luego: QRS. Luego: T representa eventos eléctricos simplificados. Actividad eléctrica y respuesta mecánica necesitan evaluación independiente."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos tiras didácticas del mismo modelo se visualizan con velocidades distintas. Una parece tener intervalos más largos al medir milímetros sin ajustar."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dato se necesita para comparar?"
+      ],
+      [
+        "Sophia",
+        "Velocidad/configuración de las tiras y escala temporal. Medir distancia sin considerar escala puede producir conclusiones falsas sobre tiempo."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. En un esquema docente, identificá las tres denominaciones sin interpretar patologías."
+      ],
+      [
+        "Apollo",
+        "Ritmo, frecuencia y artefactos."
+      ],
+      [
+        "Sophia",
+        "El ritmo describe la organización temporal de la actividad eléctrica; la frecuencia expresa eventos en un intervalo. Regularidad, repetición y relación entre componentes aportan información. Movimiento, contacto de electrodos, interferencias y configuración pueden generar artefactos o pérdida de señal. La evaluación de arritmias en práctica requiere reconocer trazados válidos, relacionarlos con datos del paciente y utilizar fuentes y protocolos actualizados."
+      ],
+      [
+        "Sophia",
+        "Señal. Luego: comprobación de calidad. Luego: descripción de regularidad y componentes. Luego: interpretación clínica. El análisis no se limita a una cifra."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. El trazado de un simulador cambia al mover el cable. El registro está lleno de oscilaciones que no estaban antes."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe contemplarse?"
+      ],
+      [
+        "Sophia",
+        "Artefacto o problema técnico junto con la evaluación del estado. La calidad del registro puede cambiar por causas técnicas; la evaluación contextual evita conclusiones injustificadas."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí cuatro características que describirías en lugar de nombrar un ritmo ante una tira de práctica dudosa."
+      ],
+      [
+        "Apollo",
+        "Dolor torácico e isquemia: bases de razonamiento."
+      ],
+      [
+        "Sophia",
+        "La isquemia implica un aporte sanguíneo insuficiente respecto a necesidades del tejido. En miocardio, un desequilibrio entre demanda y disponibilidad de oxígeno puede generar consecuencias funcionales. El dolor torácico y otros síntomas pueden provenir de distintos sistemas. Patrón, evolución, antecedentes, síntomas relacionados y estudios ayudan a interpretar el cuadro. La ausencia de una presentación típica no descarta una emergencia."
+      ],
+      [
+        "Sophia",
+        "Demanda de miocardio. Se relaciona con: disponibilidad de oxígeno. Un desequilibrio es una explicación fisiopatológica posible, no un diagnóstico derivado de una descripción."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel refiere malestar torácico y náuseas, pero su descripción no coincide con la imagen típica de una lámina de estudio."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué decisión de razonamiento es válida?"
+      ],
+      [
+        "Sophia",
+        "Conservar síntomas y considerar evaluación profesional sin descartar importancia por atipicidad. La presentación es variable y requiere evaluación clínica apropiada; la ilustración no es un criterio de exclusión."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Redactá un informe de síntomas y tiempos, sin incluir tratamiento ni diagnóstico inventado."
+      ],
+      [
+        "Apollo",
+        "Paro circulatorio versus señal eléctrica."
+      ],
+      [
+        "Sophia",
+        "En paro cardíaco no existe circulación efectiva. Pueden observarse diferentes patrones eléctricos, incluso actividad organizada sin bombeo efectivo. Los ritmos se clasifican clínicamente dentro de protocolos de reanimación vigentes; la indicación de intervenciones depende del contexto y de esa evaluación. El reconocimiento oportuno y la activación del sistema de respuesta son elementos fundamentales; la práctica de soporte vital requiere entrenamiento supervisado."
+      ],
+      [
+        "Sophia",
+        "Señal eléctrica no equivale a contracción efectiva ni flujo tisular. El monitor solo representa una dimensión de la función."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una estación reproduce actividad eléctrica organizada sin confirmar circulación. El compañero piensa que el aspecto de la señal basta."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué afirmación es correcta?"
+      ],
+      [
+        "Sophia",
+        "Actividad organizada no certifica perfusión. El registro eléctrico es útil pero debe integrarse con evaluación clínica conforme al protocolo."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Explicá la diferencia entre ritmo eléctrico, respuesta mecánica y circulación efectiva."
+      ],
+      [
+        "Apollo",
+        "Calidad en reanimación: cómo aprenderla."
+      ],
+      [
+        "Sophia",
+        "La calidad de la reanimación depende de ejecución, continuidad, coordinación del equipo y adecuación a la guía aplicable. Las estaciones con maniquí permiten observar medidas de desempeño, pausas, retroalimentación y cambios de rol. Los parámetros y secuencias específicos varían según población y entrenamiento. La evaluación teórica debe complementarse con práctica repetida y rúbrica objetiva bajo supervisión."
+      ],
+      [
+        "Sophia",
+        "Estándar vigente. Luego: práctica observada. Luego: mediciones. Luego: ajuste y reevaluación. La calidad no se demuestra únicamente diciendo que se conoce un algoritmo."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos grupos obtienen la misma calificación teórica, pero uno presenta interrupciones mucho más frecuentes durante una práctica medida."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dato distingue la competencia?"
+      ],
+      [
+        "Sophia",
+        "Las métricas y observación de desempeño práctico. La evaluación de habilidad exige evidencia de ejecución además de conocimientos."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diseñá una rúbrica no clínica con roles, continuidad, comunicación y cumplimiento de parámetros definidos por el instructor."
+      ],
+      [
+        "Apollo",
+        "Desfibrilación: objetivo fisiológico y seguridad."
+      ],
+      [
+        "Sophia",
+        "La desfibrilación busca interrumpir ciertas actividades eléctricas anormales para permitir que el sistema pueda recuperar un ritmo eficaz. No todos los ritmos de paro son desfibrilables. Un desfibrilador externo automatizado analiza según su diseño y proporciona indicaciones; un equipo manual requiere formación específica. El uso seguro y la integración con reanimación se practican según guías y fabricante. No se indican energías, procedimientos ni configuraciones en este capítulo de revisión."
+      ],
+      [
+        "Sophia",
+        "Ritmo evaluado. Luego: indicación definida por protocolo/dispositivo. Luego: intervención supervisada. Luego: reevaluación. La electricidad no garantiza recuperación de circulación."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En un maniquí el DEA de entrenamiento indica que no corresponde descarga y un alumno considera que eso demuestra recuperación."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué se aprende de esa indicación?"
+      ],
+      [
+        "Sophia",
+        "No recomendar descarga no equivale a confirmar circulación. La indicación del dispositivo se relaciona con el patrón analizado; no decide por sí sola el estado circulatorio completo."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Separá objetivos educativos de desfibrilación, reanimación y comprobación del estado en una tabla."
+      ],
+      [
+        "Apollo",
+        "Continuidad después de una reanimación."
+      ],
+      [
+        "Sophia",
+        "La recuperación de circulación, cuando se confirma en el marco asistencial, cambia las necesidades de evaluación y atención. Puede haber alteraciones persistentes y riesgo de deterioro, por lo que la continuidad y reevaluación son importantes. El informe debe conservar tiempos, hallazgos, intervenciones realizadas y respuesta. El manejo posterior requiere recomendaciones y competencias específicas; la práctica educativa se centra en transición, roles y trazabilidad."
+      ],
+      [
+        "Sophia",
+        "Cambio de fase. Luego: nueva evaluación. Luego: comunicación. Luego: seguimiento. Las mejoras no eliminan por sí solas riesgos posteriores."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En la estación se confirma una modificación favorable. El equipo deja de documentar la respuesta y no realiza el cierre de comunicación."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué competencia quedó incompleta?"
+      ],
+      [
+        "Sophia",
+        "Continuidad y transferencia de información. El resultado inicial no reemplaza seguimiento y comunicación del estado."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Construí una cronología de la estación con marcas observadas y una entrega estructurada."
+      ]
+    ]
+  }
+]

@@ -1,0 +1,320 @@
+[
+  {
+    "id": "03",
+    "title": "Evaluación inicial, semiología y razonamiento",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 3, Evaluación inicial, semiología y razonamiento. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Signo, síntoma, hallazgo y problema prioritario."
+      ],
+      [
+        "Sophia",
+        "El síntoma es una vivencia que la persona comunica; un signo es un hallazgo observado o medido. Ambos necesitan descripción y contexto. Un problema prioritario es una alteración que requiere atención dentro del marco asistencial, aunque su causa no esté definida. El diagnóstico integra evidencia para explicar un cuadro. En atención inicial no es necesario tener una explicación definitiva para reconocer que la persona necesita evaluación y apoyo."
+      ],
+      [
+        "Sophia",
+        "Información subjetiva + evidencia observable. Luego: problema reconocido. Luego: hipótesis revisables. No equivale a diagnóstico confirmado ni a prescripción."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel refiere sensación de falta de aire. Un compañero observa que le resulta difícil terminar frases y otro anota «asma confirmada»."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál registro es más apropiado?"
+      ],
+      [
+        "Sophia",
+        "Falta de aire referida y dificultad para completar frases observada. El dato subjetivo y observable apoyan evaluación de la función respiratoria, pero no establecen una causa específica."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Clasificá cuatro enunciados del caso como síntoma, signo, hipótesis o dato no disponible."
+      ],
+      [
+        "Apollo",
+        "Impresión general sin cierre prematuro."
+      ],
+      [
+        "Sophia",
+        "La impresión general integra aspecto, interacción con el ambiente, respuesta, respiración y condiciones de la escena. Su utilidad es detectar necesidades de valoración temprana, no sustituir la secuencia sistemática. Puede estar afectada por ruido, distancia, iluminación, barreras idiomáticas o prejuicios. Una persona que conversa inicialmente puede tener otros problemas relevantes. La primera impresión se revisa a medida que se obtienen nuevos datos."
+      ],
+      [
+        "Sophia",
+        "Observación inicial. Luego: identificación de prioridades. Luego: comprobación sistemática. El primer contacto genera preguntas; no certifica estabilidad."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un paciente ficticio está sentado y puede conversar. El acompañante aporta un cambio abrupto respecto de cómo estaba antes."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué conclusión permite la impresión inicial?"
+      ],
+      [
+        "Sophia",
+        "Hay una respuesta verbal observable, pero falta evaluar el cambio y el resto del cuadro. La respuesta verbal es una observación parcial; el antecedente temporal puede aportar información importante."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Redactá qué se puede afirmar desde la puerta y qué requiere valoración posterior."
+      ],
+      [
+        "Apollo",
+        "ABCDE y reconocimiento de amenazas."
+      ],
+      [
+        "Sophia",
+        "La evaluación primaria organiza el reconocimiento de problemas relevantes: A, vía aérea; B, respiración; C, circulación; D, función neurológica; E, exposición y entorno. En trauma ciertos protocolos anteponen una hemorragia externa crítica, a veces identificada con X. El orden organiza prioridades y comunicación y no autoriza completar un interrogatorio mientras se ignora una amenaza evidente. La capacitación incluye reconocimiento y manejo según competencias."
+      ],
+      [
+        "Sophia",
+        "Evaluación. Luego: problema identificado. Luego: respuesta autorizada. Luego: reevaluación. Es cíclico: si cambia una variable, la prioridad puede regresar a una dimensión anterior."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En la estación docente se informa un cambio respiratorio mientras el alumno está completando antecedentes de medicación."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál es el objetivo del esquema?"
+      ],
+      [
+        "Sophia",
+        "Revisar la prioridad respiratoria según la dinámica del ejercicio. La valoración primaria es dinámica y está diseñada para identificar problemas prioritarios, no para cumplir una lista lineal."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí la función de cada letra y una pregunta de comprensión, sin proponer un algoritmo terapéutico."
+      ],
+      [
+        "Apollo",
+        "Historia dirigida: SAMPLE."
+      ],
+      [
+        "Sophia",
+        "SAMPLE organiza signos y síntomas, alergias, medicación, antecedentes pertinentes, última ingesta y eventos previos. Es una ayuda de memoria y no un interrogatorio obligatorio de extensión uniforme. Las fuentes pueden incluir la persona, registros disponibles y acompañantes; ciertos campos pueden quedar desconocidos. Los antecedentes se seleccionan según relevancia y se documentan de manera que el receptor distinga información confirmada de datos referidos."
+      ],
+      [
+        "Sophia",
+        "Pregunta. Luego: respuesta con fuente. Luego: relevancia. Luego: registro. La ausencia de información es un estado explícito, no un resultado negativo por defecto."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel desconoce sus alergias. Hay una bolsa con medicación pero no hay certeza de que le pertenezca. Un compañero escribe «sin alergias y toma todos los fármacos de la bolsa»."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debería conservarse?"
+      ],
+      [
+        "Sophia",
+        "Alergias desconocidas y pertenencia/uso de medicación sin confirmar. Las inferencias pueden introducir errores; identificar datos pendientes evita confusión y orienta verificación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Construí un cuadro SAMPLE con estado confirmado, referido o desconocido para cada campo."
+      ],
+      [
+        "Apollo",
+        "Caracterización del dolor y OPQRST."
+      ],
+      [
+        "Sophia",
+        "Las preguntas sobre comienzo, factores que cambian la molestia, cualidad, región o irradiación, intensidad y tiempo ayudan a caracterizar el dolor. La descripción del paciente puede diferir de categorías técnicas enseñadas. La intensidad es subjetiva y no representa necesariamente gravedad ni mecanismo. El dolor se interpreta junto con la evolución, síntomas asociados y evaluación; la localización por sí sola no identifica el órgano causal."
+      ],
+      [
+        "Sophia",
+        "Relato libre. Luego: preguntas aclaratorias. Luego: secuencia temporal. Luego: comunicación. Las categorías mnemotécnicas apoyan la escucha; no deben inducir las respuestas."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel dice «me aprieta» y señala una región; desconoce el comienzo preciso. El alumno registra «dolor típico confirmado» antes de profundizar."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué alternativa conserva mejor la información?"
+      ],
+      [
+        "Sophia",
+        "Registrar descripción literal, localización referida e inicio no precisado. La descripción original y los tiempos ayudan a evaluar; una etiqueta etiológica no equivale a un hallazgo."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Formulá dos preguntas abiertas y cuatro preguntas de precisión sin sugerir una respuesta."
+      ],
+      [
+        "Apollo",
+        "Frecuencia respiratoria, patrón y esfuerzo."
+      ],
+      [
+        "Sophia",
+        "La frecuencia respiratoria expresa ciclos en un intervalo. El patrón describe regularidad, profundidad aparente y pausas; el esfuerzo incluye signos observables de trabajo respiratorio. Estos aspectos no son equivalentes. Ansiedad, habla, dolor, actividad y condiciones de observación pueden influir. La frecuencia debe interpretarse junto con el método y el estado. No se debe declarar función respiratoria suficiente a partir de una sola dimensión."
+      ],
+      [
+        "Sophia",
+        "Ciclos observados dividido por tiempo. Luego: frecuencia estimada. Patrón + esfuerzo + estado general aportan información que no está en el número."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En un video didáctico se observan nueve ciclos en treinta segundos. El movimiento es regular, pero el docente señala que no se evaluaron otras variables."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál cálculo es correcto para ese segmento?"
+      ],
+      [
+        "Sophia",
+        "18 ciclos por minuto como estimación. Nueve ciclos en medio minuto se multiplican por dos. No es una clasificación clínica ni descarta alteraciones."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Compará dos registros con el mismo cálculo y distinto esfuerzo observado. Describí qué información adicional conserva cada uno."
+      ],
+      [
+        "Apollo",
+        "Pulso periférico y frecuencia cardíaca."
+      ],
+      [
+        "Sophia",
+        "La onda de pulso se relaciona con la propagación de cambios de presión en las arterias. Su frecuencia, regularidad, amplitud y localización aportan información, aunque pueden verse afectadas por técnica y estado circulatorio. La frecuencia obtenida por pulso periférico y la actividad eléctrica observada por monitor no son siempre intercambiables. Un pulso difícil de valorar no debe convertirse en una conclusión etiológica automática."
+      ],
+      [
+        "Sophia",
+        "Contracción. Luego: onda arterial. Luego: señal periférica. Cada medición observa una etapa distinta y puede tener limitaciones."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En el maniquí hay actividad eléctrica programada; el canal de pulso de la estación está desactivado por configuración."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe documentarse?"
+      ],
+      [
+        "Sophia",
+        "Actividad eléctrica registrada y pulso no evaluable en esa estación. Cada señal requiere una observación válida y el simulador tiene limitaciones que deben declararse."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Elaborá una tabla que separe frecuencia eléctrica, frecuencia de pulso, regularidad y limitación técnica."
+      ],
+      [
+        "Apollo",
+        "Presión arterial: variable, método y contexto."
+      ],
+      [
+        "Sophia",
+        "La presión arterial es la fuerza por unidad de superficie ejercida sobre la pared vascular. La presión sistólica y diastólica representan diferentes momentos del ciclo. Un manguito estima presión mediante un método que tiene condiciones de uso y fuentes de error, como tamaño, posición, movimiento y dispositivo. No describe directamente perfusión de cada tejido ni volumen sanguíneo total."
+      ],
+      [
+        "Sophia",
+        "Estado circulatorio + método de medición. Luego: lectura. Una diferencia entre lecturas puede reflejar cambio real, error o ambos."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Se realizan dos mediciones en un simulador; la primera tiene movimiento y un elemento no adaptado, la segunda se obtiene con condiciones definidas."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cómo comparar ambas?"
+      ],
+      [
+        "Sophia",
+        "Con sus tiempos, métodos y limitaciones. La confiabilidad de cada medición debe evaluarse antes de interpretar una tendencia."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí un registro con valor, unidad, hora, lugar/método y condición de señal."
+      ],
+      [
+        "Apollo",
+        "Conciencia: componentes y limitaciones de escalas."
+      ],
+      [
+        "Sophia",
+        "La evaluación de respuesta reúne observaciones conductuales y neurológicas. Herramientas como AVDI y Glasgow organizan dimensiones distintas; Glasgow considera respuestas ocular, verbal y motora. La interpretación debe incluir componentes evaluables y limitaciones de idioma, lesiones, dispositivos, estado basal y contexto. Un puntaje resume un conjunto de observaciones, pero no determina por sí mismo la causa de una alteración."
+      ],
+      [
+        "Sophia",
+        "Observación por componente. Luego: registro estructurado. Luego: comparación temporal. Los componentes ausentes por imposibilidad técnica no se inventan."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel entiende las instrucciones pero tiene una barrera lingüística. El alumno inicia una escala verbal sin adaptación y asigna la peor categoría."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué documento resulta más honesto?"
+      ],
+      [
+        "Sophia",
+        "Registrar la limitación y observaciones obtenidas; usar la escala según criterio docente. La limitación de la prueba debe diferenciarse del hallazgo clínico."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Anotá ejemplos de observación ocular, verbal y motora que puedan registrarse, y una limitación para cada una."
+      ],
+      [
+        "Apollo",
+        "Exploración secundaria y coherencia."
+      ],
+      [
+        "Sophia",
+        "Una valoración secundaria amplía información después de abordar prioridades según el estado de la persona y el marco asistencial. Puede combinar historia dirigida, exploración física, revisión de antecedentes y datos complementarios. La búsqueda de coherencia no significa forzar coincidencias: dos hallazgos aparentemente contradictorios pueden indicar una limitación del método o una situación compleja. La exposición debe respetar privacidad y contexto."
+      ],
+      [
+        "Sophia",
+        "Hallazgo. Luego: localización y descripción. Luego: relación con otros datos. Luego: hipótesis abierta. Las observaciones se documentan antes de atribuir una causa."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una ficha se describe dolor de una extremidad, pero el diagrama y el relato indican lados distintos."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe ocurrir antes de cerrar el informe?"
+      ],
+      [
+        "Sophia",
+        "Aclarar lado y fuente con la persona y el equipo. La descripción reproducible necesita una referencia anatómica correcta; la discrepancia es un hallazgo documental que debe resolverse."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Construí una lista de hallazgo, región, método, fuente y aspecto pendiente."
+      ],
+      [
+        "Apollo",
+        "Reevaluación: tendencia y criterio de cambio."
+      ],
+      [
+        "Sophia",
+        "La reevaluación registra qué se mantiene, qué cambió y bajo qué condiciones. El seguimiento permite revisar hipótesis y prioridades, sin sustituir la necesidad de actuar de acuerdo con el estado y las competencias. Es importante relacionar cada intervención efectivamente realizada con el momento y la respuesta observada. La ausencia de un cambio esperado no determina por sí sola una causa ni permite atribuir eficacia o error sin investigar."
+      ],
+      [
+        "Sophia",
+        "Línea basal. Luego: evento. Luego: medición posterior comparable. Luego: interpretación. La temporalidad ayuda a examinar asociación; no demuestra causalidad por sí sola."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Durante una estación se modifica una condición del equipo, luego aparece otro hallazgo. El alumno atribuye toda la diferencia a esa modificación."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué prueba falta para sostener esa conclusión?"
+      ],
+      [
+        "Sophia",
+        "Evaluar otras variables, contexto y calidad de la observación. Una secuencia temporal facilita análisis pero no garantiza la relación causal."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Elaborá una línea de tiempo con tres observaciones, un cambio del entorno y una alternativa causal."
+      ]
+    ]
+  }
+]

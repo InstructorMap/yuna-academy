@@ -1,0 +1,320 @@
+[
+  {
+    "id": "07",
+    "title": "Shock, perfusión y emergencias circulatorias",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 7, Shock, perfusión y emergencias circulatorias. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Perfusión y demanda tisular."
+      ],
+      [
+        "Sophia",
+        "La perfusión tisular representa el aporte de sangre a los tejidos. La suficiencia fisiológica depende del flujo, contenido de oxígeno, distribución microvascular y necesidades metabólicas. La presión arterial es una variable relevante, pero no mide directamente flujo de cada órgano. El cuerpo modifica distribución según demandas y condiciones. Una alteración global o regional puede comprometer la función celular, aun cuando algunos signos se conserven temporalmente."
+      ],
+      [
+        "Sophia",
+        "Flujo por contenido de oxígeno. Luego: entrega; la utilización depende del tejido y su demanda. Es un esquema explicativo, no una herramienta clínica de cálculo."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos modelos reciben el mismo flujo total pero distribuyen de forma diferente hacia un tejido representado. Uno tiene una demanda tisular mayor."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Por qué no basta comparar flujo total?"
+      ],
+      [
+        "Sophia",
+        "Porque distribución, contenido y demanda también importan. La suficiencia depende del aporte real al tejido respecto de su necesidad."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Construí un ejemplo ficticio con igual flujo y distinta demanda. Explicá los límites de esa comparación."
+      ],
+      [
+        "Apollo",
+        "Presión, resistencia y flujo."
+      ],
+      [
+        "Sophia",
+        "El flujo en una vía vascular depende de un gradiente de presión y de la resistencia, dentro de condiciones físicas complejas. Cambios vasculares, geometría y propiedades del fluido modifican la relación. En el organismo existen mecanismos de regulación de la resistencia y distribución. Una presión conservada no demuestra que todos los territorios reciban flujo suficiente; la interpretación clínica requiere otras observaciones."
+      ],
+      [
+        "Sophia",
+        "Modelo simplificado: flujo es igual a diferencia de presión dividido por resistencia. Es una relación didáctica idealizada y no una fórmula para ajustar tratamientos."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En dos tubos de laboratorio con el mismo gradiente, uno tiene mayor resistencia. Se miden flujos comparables en condiciones controladas."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué tubo presenta menor flujo en el modelo?"
+      ],
+      [
+        "Sophia",
+        "El de mayor resistencia. Para el modelo ideal, mayor resistencia frente al mismo gradiente implica menor flujo."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Si el gradiente ficticio es 12 unidades y las resistencias 3 y 6, calculá flujos relativos 4 y 2; explicá por qué no son cifras fisiológicas reales."
+      ],
+      [
+        "Apollo",
+        "Shock: síndrome y mecanismos."
+      ],
+      [
+        "Sophia",
+        "El shock es una alteración grave de la circulación y perfusión que compromete la función celular. Existen mecanismos predominantemente hipovolémicos, cardiogénicos, distributivos u obstructivos. La clasificación ayuda a pensar qué función se altera, pero los mecanismos pueden coexistir. El reconocimiento clínico exige observar el conjunto y los cambios; no se define un diagnóstico de shock únicamente por una presión aislada."
+      ],
+      [
+        "Sophia",
+        "Volumen, bomba, distribución y continuidad del flujo son cuatro dimensiones del sistema. Su interacción puede producir manifestaciones superpuestas."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En cuatro modelos se reduce, respectivamente, el contenido del circuito, la capacidad de bomba, la distribución eficaz y la continuidad del flujo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué valor tiene clasificarlos?"
+      ],
+      [
+        "Sophia",
+        "Permite organizar hipótesis fisiopatológicas sin asegurar causas reales. Las categorías describen mecanismos docentes y orientan preguntas, no sustituyen una valoración individual."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí cuatro cadenas causales cortas, cada una con un mecanismo diferente."
+      ],
+      [
+        "Apollo",
+        "Hipovolemia y retorno venoso."
+      ],
+      [
+        "Sophia",
+        "Un mecanismo hipovolémico se relaciona con volumen circulante insuficiente. La pérdida de sangre o líquidos puede reducir las condiciones de llenado del corazón, afectar volumen sistólico y limitar flujo. Respuestas compensatorias pueden modificar frecuencia y tono vascular. La cantidad visible de pérdida, una sola medición de presión o una apariencia inicial no caracterizan necesariamente todo el problema."
+      ],
+      [
+        "Sophia",
+        "Volumen efectivo reducido. Luego: retorno/llenado alterado. Luego: posible reducción de volumen por latido. Luego: menor entrega a tejidos. La compensación puede intervenir en varios eslabones."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un simulador modela una pérdida de contenido del circuito; la frecuencia de bomba se incrementa y el volumen por latido disminuye."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué se necesita para interpretar el flujo?"
+      ],
+      [
+        "Sophia",
+        "Considerar conjuntamente frecuencia y volumen por latido. El gasto se relaciona con ambos factores; las respuestas compensatorias no permiten inferir un resultado sin evaluación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Esquematizá volumen, llenado y flujo. Indicá qué eslabones podrían cambiar durante una pérdida ficticia."
+      ],
+      [
+        "Apollo",
+        "Disfunción de bomba: mecanismo cardiogénico."
+      ],
+      [
+        "Sophia",
+        "En un mecanismo cardiogénico el rendimiento de la bomba cardíaca resulta insuficiente respecto de las necesidades circulatorias. Puede relacionarse con alteraciones de contractilidad, ritmo, estructura o válvulas. Las condiciones de llenado y presión también interactúan. Manifestaciones respiratorias y circulatorias pueden coexistir; no es posible confirmar el mecanismo por disnea o presión aisladas. El manejo específico depende de evaluación clínica y protocolo."
+      ],
+      [
+        "Sophia",
+        "Alteración de bomba. Luego: menor eyección eficaz. Luego: reducción de entrega. Presiones de llenado y distribución pueden variar de acuerdo con la causa."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos bombas simuladas reciben volumen similar, pero una tiene capacidad de eyección reducida."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué mecanismo explica mejor la diferencia en el modelo?"
+      ],
+      [
+        "Sophia",
+        "Rendimiento de la bomba alterado. Se modificó la función de eyección, no necesariamente el volumen disponible."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Compará este modelo con hipovolemia; explicá qué componentes son iguales y cuáles diferentes."
+      ],
+      [
+        "Apollo",
+        "Distribución del flujo: mecanismo distributivo."
+      ],
+      [
+        "Sophia",
+        "Los vasos regulan resistencia y distribución regional del flujo. En mecanismos distributivos existe una alteración de distribución circulatoria y tono vascular que puede comprometer perfusión efectiva. Procesos sistémicos diversos pueden contribuir, incluso con mecanismos adicionales de volumen y bomba. Las manifestaciones periféricas pueden variar en el tiempo. El aspecto de la piel no identifica por sí mismo una categoría ni la causa."
+      ],
+      [
+        "Sophia",
+        "Alteración de distribución. Luego: aporte inadecuado a ciertos tejidos. Luego: disfunción posible. El flujo total no necesariamente representa reparto útil."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una red hidráulica, el volumen total se conserva, pero se redistribuye entre ramas y disminuye el aporte a una región representada."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué principio ilustra?"
+      ],
+      [
+        "Sophia",
+        "Distribución inadecuada puede limitar perfusión regional. La regulación vascular influye en cuánto flujo recibe cada territorio."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diseñá una red con tres ramas y discutí cómo cambian los flujos relativos si varía la resistencia de una rama."
+      ],
+      [
+        "Apollo",
+        "Obstáculo al flujo: mecanismo obstructivo."
+      ],
+      [
+        "Sophia",
+        "Un mecanismo obstructivo aparece cuando una limitación mecánica al llenado, flujo o salida de sangre impide una circulación eficaz. No equivale simplemente a una bomba débil ni a falta de volumen total, aunque sus efectos pueden superponerse. Las condiciones del tórax y del sistema vascular pueden alterar el flujo. La sospecha de causas específicas requiere evaluación y recursos correspondientes; las intervenciones no se deducen de un esquema."
+      ],
+      [
+        "Sophia",
+        "Obstrucción funcional. Luego: limitación de llenado o flujo. Luego: posible reducción de gasto y perfusión. Los hallazgos no son exclusivos de una categoría."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. El modelo contiene una bomba con capacidad conservada, pero una barrera en el circuito limita el flujo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué componente fue modificado?"
+      ],
+      [
+        "Sophia",
+        "La continuidad/resistencia al flujo en el circuito. El problema del modelo es el obstáculo, que limita el rendimiento circulatorio aunque la bomba pueda generar fuerza."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Contrasta las cuatro categorías de mecanismo en una matriz de causa funcional, efecto y dato no conocido."
+      ],
+      [
+        "Apollo",
+        "Microcirculación: intercambio y disfunción."
+      ],
+      [
+        "Sophia",
+        "Arteriolas, capilares y vénulas participan en distribución e intercambio entre sangre y tejidos. En el lecho capilar se intercambian gases, nutrientes, agua y sustancias según gradientes y propiedades de la barrera. Las condiciones locales influyen en el aporte a células. Una alteración microcirculatoria puede impedir una entrega adecuada aunque una variable macroscópica se mantenga. La medición periférica es una aproximación parcial."
+      ],
+      [
+        "Sophia",
+        "Conducción de sangre. Luego: distribución capilar. Luego: intercambio. Luego: utilización celular. La presión medida en un sitio no demuestra el funcionamiento de todas las regiones."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una maqueta conserva la presión de entrada, pero varios canales pequeños están cerrados."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué diferencia muestra?"
+      ],
+      [
+        "Sophia",
+        "La variable macroscópica puede conservarse con intercambio local reducido. El modelo separa presión de entrada y disponibilidad efectiva de intercambio en territorios."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Explicá con una red de canales por qué un dato global no representa necesariamente toda la microcirculación."
+      ],
+      [
+        "Apollo",
+        "Piel, relleno capilar y limitaciones."
+      ],
+      [
+        "Sophia",
+        "Coloración, temperatura, estado periférico y tiempo de recuperación de color tras compresión pueden aportar indicios sobre perfusión en una evaluación clínica. El ambiente, características de piel, método de observación y otros factores influyen. No son pruebas directas del flujo de un órgano ni clasifican un mecanismo por sí mismas. La documentación requiere describir el sitio, método y condiciones, junto con otros hallazgos y evolución."
+      ],
+      [
+        "Sophia",
+        "Flujo periférico + ambiente + técnica. Luego: signo observado. Las condiciones de observación pueden limitar las comparaciones entre personas o momentos."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. La estación compara dos observaciones en distintos ambientes térmicos y con métodos no uniformes."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué limita la comparación?"
+      ],
+      [
+        "Sophia",
+        "Diferencias ambientales y de técnica. El contexto modifica la observación y debe quedar explícito antes de inferir diferencias fisiológicas."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Redactá un registro de observación periférica que preserve condiciones del ambiente y limitaciones."
+      ],
+      [
+        "Apollo",
+        "Tendencias, respuesta y desenlaces docentes."
+      ],
+      [
+        "Sophia",
+        "El seguimiento de un problema circulatorio combina observaciones en el tiempo, calidad de las mediciones y contexto. La evolución puede incluir variables que cambian de manera desigual. Relacionar un evento con un cambio posterior permite plantear hipótesis, no probar causalidad por sí solo. El resultado de la simulación depende también del guion y las funciones disponibles; se evalúan decisiones y documentación además del desenlace programado."
+      ],
+      [
+        "Sophia",
+        "Estado inicial. Luego: eventos y observaciones. Luego: comparación. Luego: ajuste de hipótesis. El dato perdido no se completa de memoria como si fuera medido."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En un ejercicio aparece mejoría de una medición, pero otra variable sigue alterada y faltan registros intermedios."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué interpretación es adecuada?"
+      ],
+      [
+        "Sophia",
+        "Mejoró una dimensión; falta integrar otras y la secuencia. Un cambio favorable en un indicador no demuestra resolución global."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Describí una evolución en tres momentos, identificá variables con información comparable y cuáles quedaron sin evaluar."
+      ],
+      [
+        "Apollo",
+        "Caso integrador: aporte y demanda."
+      ],
+      [
+        "Sophia",
+        "Comprender shock exige relacionar la circulación con tejidos y metabolismo. El volumen y la bomba influyen en el flujo; la distribución y continuidad del circuito afectan dónde llega. La hemoglobina y la oxigenación participan del transporte; el tejido necesita utilizar el aporte. El cuadro clínico puede incluir cambios de respuesta, patrón respiratorio y circulación. El reconocimiento exige evaluación oportuna y no debe condicionarse a disponer de una explicación etiológica completa."
+      ],
+      [
+        "Sophia",
+        "Volumen + bomba + vasos + intercambio y transporte. Luego: perfusión. Luego: función tisular. La pérdida de un eslabón puede afectar otros."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel está en simulación de trauma: el mecanismo es conocido parcialmente, se registra cambio de respuesta y una lectura circulatoria anterior permanece sin actualizar. No existe todavía causa confirmada."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál razonamiento integra mejor la información?"
+      ],
+      [
+        "Sophia",
+        "Reconocer cambio y límites, reevaluar según estación y mantener hipótesis abiertas. La evaluación temporal y global es necesaria; varios mecanismos pueden coexistir y las mediciones previas no certifican estado actual."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Explicá oralmente a Sophia tres eslabones de la cadena, un dato que los apoyaría y uno que modificaría tu interpretación."
+      ]
+    ]
+  }
+]

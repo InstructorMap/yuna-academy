@@ -1,0 +1,320 @@
+[
+  {
+    "id": "04",
+    "title": "Vía aérea, ventilación y oxigenación",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 4, Vía aérea, ventilación y oxigenación. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Anatomía funcional de la vía aérea."
+      ],
+      [
+        "Sophia",
+        "El aire recorre estructuras superiores y pasa por faringe y laringe hacia tráquea y bronquios. En el árbol bronquial se divide en vías progresivamente más pequeñas hasta regiones de intercambio. La laringe participa en fonación y protección; las vías conductoras permiten el desplazamiento del aire. La permeabilidad no es idéntica al intercambio gaseoso, y el paso de aire puede variar si cambian las condiciones anatómicas o funcionales."
+      ],
+      [
+        "Sophia",
+        "Vías conductoras. Luego: región respiratoria. Luego: intercambio alveolocapilar. Un problema en cualquiera de las etapas puede producir alteraciones, pero no todos tienen el mismo mecanismo."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un modelo anatómico permite observar estrechamiento en la vía conductora y una membrana alveolar sin modificaciones."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dimensión se altera primero en ese modelo?"
+      ],
+      [
+        "Sophia",
+        "La capacidad de conducir aire. El estrechamiento condiciona el flujo; sus repercusiones dependen de la ventilación, reserva y otros factores."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Señalá las etapas de conducción e intercambio en una representación funcional no anatómica."
+      ],
+      [
+        "Apollo",
+        "Presiones y trabajo ventilatorio."
+      ],
+      [
+        "Sophia",
+        "La ventilación espontánea se produce mediante gradientes de presión generados por la acción muscular y propiedades elásticas del sistema respiratorio. La contracción del diafragma y otros músculos cambia dimensiones torácicas; el aire fluye desde mayor hacia menor presión. La resistencia de las vías y la distensibilidad pulmonar influyen en el trabajo requerido. Un aumento de esfuerzo puede tener múltiples explicaciones mecánicas o fisiológicas."
+      ],
+      [
+        "Sophia",
+        "Músculos. Luego: cambio de volumen torácico. Luego: gradiente de presión. Luego: flujo. La resistencia y la distensibilidad modifican cuánto trabajo es necesario para mover aire."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos modelos necesitan movilizar el mismo volumen. En uno se incrementa la resistencia al flujo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué puede cambiar para sostener el mismo volumen?"
+      ],
+      [
+        "Sophia",
+        "El trabajo o gradiente requerido para mover aire. Mantener flujo frente a resistencia mayor requiere condiciones mecánicas distintas."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Representá una vía de baja resistencia y otra de mayor resistencia; explicá la diferencia conceptual sin aplicar parámetros terapéuticos."
+      ],
+      [
+        "Apollo",
+        "Volumen minuto y ventilación alveolar."
+      ],
+      [
+        "Sophia",
+        "El volumen minuto respiratorio es el producto de frecuencia por volumen corriente. Parte del aire movilizado ocupa regiones donde no ocurre intercambio gaseoso eficaz, relacionadas con el espacio muerto. La ventilación alveolar efectiva depende de cuánto aire por ciclo participa en el intercambio y de la frecuencia. Una respiración superficial y rápida puede movilizar un volumen minuto similar al de otro patrón con diferente ventilación alveolar."
+      ],
+      [
+        "Sophia",
+        "Volumen minuto es igual a volumen corriente por frecuencia; modelo simplificado alveolar es igual a (volumen corriente menos espacio muerto) por frecuencia."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Modelo A: 0,50 L por ciclo, 12 ciclos por minuto, espacio muerto 0,15 L. Modelo B: 0,25 L por ciclo, 24 ciclos por minuto, mismo espacio muerto. Son valores ficticios de aprendizaje."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué resultado muestra el modelo?"
+      ],
+      [
+        "Sophia",
+        "Ambos mueven 6 litros por minuto, pero A aporta 4,2 y B 2,4 litros por minuto alveolares. Al restar espacio muerto antes de multiplicar, se aprecia por qué el volumen total no representa toda la ventilación eficaz."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Inventá otro par de modelos de volumen minuto igual y compará el componente alveolar."
+      ],
+      [
+        "Apollo",
+        "Ventilación, oxigenación y perfusión: tres variables."
+      ],
+      [
+        "Sophia",
+        "Ventilar es movilizar aire; oxigenar implica incorporar oxígeno a la sangre; perfundir es llevar sangre a tejidos. El intercambio requiere condiciones de superficie, gradiente y flujo capilar. Una persona puede presentar problemas en una o más dimensiones. El aprendizaje de esta distinción previene conclusiones como asumir ventilación adecuada porque una medición de oxigenación es aparentemente favorable."
+      ],
+      [
+        "Sophia",
+        "Ventilación. Luego: intercambio. Luego: transporte. Luego: perfusión. Son funciones vinculadas, con mediciones diferentes."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Se comparan tres estaciones: una cambia el aire que llega al alvéolo; otra reduce el flujo sanguíneo; otra limita la entrega a tejidos."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué describe correctamente las estaciones?"
+      ],
+      [
+        "Sophia",
+        "Alteran eslabones distintos de una cadena fisiológica. La fisiología integra el movimiento de gas, intercambio, transporte y circulación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Ubicá oximetría, observación de patrón respiratorio y signos circulatorios como información indirecta de eslabones diferentes."
+      ],
+      [
+        "Apollo",
+        "Relación ventilación/perfusión."
+      ],
+      [
+        "Sophia",
+        "Las regiones pulmonares no reciben necesariamente el mismo flujo de aire y de sangre. El intercambio depende de la relación entre ambos. Si la ventilación es muy reducida en una región con flujo, hay un desajuste; si llega aire a una región con poco flujo, se desaprovecha parte de la ventilación. El modelo permite comprender que aire en el pulmón y aporte a la sangre no son sinónimos."
+      ],
+      [
+        "Sophia",
+        "V baja dividido por Q conservada y V conservada dividido por Q baja representan desequilibrios distintos. El cuadro de una persona real puede combinar regiones y mecanismos."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una maqueta, la región 1 recibe flujo pero casi no recibe aire; la 2 recibe aire pero casi no recibe flujo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué comparación es pertinente?"
+      ],
+      [
+        "Sophia",
+        "Las dos regiones tienen desajuste de ventilación y perfusión por causas diferentes. La maqueta muestra dos patrones extremos del desequilibrio funcional; no permite diagnosticar un paciente."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Representá cada región con dos flechas, aire y sangre, de distinto grosor; explicá los límites del modelo."
+      ],
+      [
+        "Apollo",
+        "Vía aérea comprometida: información y competencias."
+      ],
+      [
+        "Sophia",
+        "La obstrucción puede ser parcial o completa y sus manifestaciones dependen del mecanismo, edad y estado. Cambios de voz, tos, esfuerzo o respuesta pueden orientar la evaluación pero no son pruebas aisladas suficientes de permeabilidad futura. Una dificultad de vía aérea real exige evaluación y respuesta oportuna por personal preparado. Los algoritmos para cuerpo extraño y maniobras de apertura tienen recomendaciones específicas de edad y contexto."
+      ],
+      [
+        "Sophia",
+        "Alteración del flujo. Luego: esfuerzo o ventilación ineficaz. Luego: riesgo funcional. El propósito de este apartado es reconocer la cadena, no instruir maniobras."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. El instructor de una estación reproduce cambios de voz y luego modifica el patrón de respuesta del maniquí."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe distinguir el alumno?"
+      ],
+      [
+        "Sophia",
+        "Observaciones cambiantes y limitación de una evaluación anterior. La vía aérea es una condición dinámica y los signos deben integrarse con evaluación y protocolo."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Identificá qué maniobras requieren estación supervisada y referencia de guía actual, sin ejecutarlas fuera del entrenamiento."
+      ],
+      [
+        "Apollo",
+        "Ruidos respiratorios y vocabulario."
+      ],
+      [
+        "Sophia",
+        "El movimiento del aire y la interacción con estructuras de las vías respiratorias generan sonidos. La percepción por oído directo o estetoscopio depende del ambiente, técnica y experiencia. Términos como sibilancia, estridor o estertores describen fenómenos acústicos con asociaciones clínicas, no diagnósticos definitivos. La asimetría y los cambios en el tiempo aportan contexto para la evaluación."
+      ],
+      [
+        "Sophia",
+        "Sonido. Luego: descripción (localización, fase, calidad). Luego: hipótesis. Luego: correlación. No se debe producir un diagnóstico automático mediante la etiqueta acústica."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una grabación docente se escucha un sonido agudo. Dos alumnos lo nombran de forma diferente; ninguno indica fase o sitio de observación."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué mejora la descripción?"
+      ],
+      [
+        "Sophia",
+        "Registrar características, localización y limitaciones del audio. Las descripciones verificables ayudan a contrastar interpretaciones y fuentes de error."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escuchá con tu instructor grabaciones de biblioteca validadas y completá una tabla de características observables."
+      ],
+      [
+        "Apollo",
+        "Oximetría de pulso y fuentes de error."
+      ],
+      [
+        "Sophia",
+        "La oximetría de pulso estima saturación periférica mediante propiedades ópticas de la sangre y la señal pulsátil. La calidad de señal, circulación periférica, movimiento, temperatura, características de piel y otros factores pueden influir en precisión. Las limitaciones pueden afectar a distintas personas de forma desigual. La cifra no mide directamente ventilación, dióxido de carbono ni capacidad total de transporte de oxígeno."
+      ],
+      [
+        "Sophia",
+        "Señal óptica + pulsatilidad + algoritmo. Luego: estimación. Interpretación requiere método, calidad y contexto de síntomas; no es una medición completa de respiración."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una estación, la lectura cambia con movimiento de la extremidad y no concuerda con otras observaciones."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué interpretación corresponde?"
+      ],
+      [
+        "Sophia",
+        "Existe una discordancia que requiere evaluar método, señal y cuadro. La variación puede reflejar error o cambio; el número requiere contexto y una evaluación apropiada."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí cinco fuentes de incertidumbre de la estimación y explicá qué no mide el dispositivo."
+      ],
+      [
+        "Apollo",
+        "Capnografía: concepto y lectura de señal."
+      ],
+      [
+        "Sophia",
+        "La capnografía registra dióxido de carbono en gas respiratorio a lo largo del ciclo. La cifra al final de la espiración y la forma de onda aportan información relacionada con ventilación, producción y transporte de dióxido de carbono, además de posibles limitaciones técnicas. El contexto del paciente, conexiones, fugas y condiciones de medición modifican interpretación. No se interpreta como equivalente de saturación de oxígeno o de una prueba aislada de perfusión."
+      ],
+      [
+        "Sophia",
+        "Producción celular. Luego: transporte sanguíneo. Luego: ventilación. Luego: señal espirada. Variaciones en cualquiera de estas etapas pueden modificar el registro."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En el simulador se desconecta el sensor de capnografía y desaparece la señal. Un estudiante anuncia paro circulatorio como diagnóstico."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe verificarse en esa interpretación?"
+      ],
+      [
+        "Sophia",
+        "El estado técnico, la evaluación clínica y otros datos. Una señal ausente puede tener causas técnicas o fisiológicas; debe interpretarse apropiadamente."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Dibujá un esquema de la cadena de dióxido de carbono con un posible fallo técnico al final."
+      ],
+      [
+        "Apollo",
+        "Dispositivos de oxigenación y ventilación."
+      ],
+      [
+        "Sophia",
+        "Los dispositivos de oxigenación buscan modificar la disponibilidad de oxígeno inspirado; los de asistencia ventilatoria apoyan el movimiento de gas. Algunos sistemas combinan funciones. La selección depende de indicaciones, capacidad del paciente, compatibilidad, entrenamiento y recomendaciones. Nombrar una mascarilla, cánula o bolsa no demuestra la habilidad para utilizarla. El uso inadecuado puede causar riesgos; los parámetros se revisan en la formación habilitante."
+      ],
+      [
+        "Sophia",
+        "Objetivo funcional. Luego: dispositivo adecuado. Luego: técnica supervisada. Luego: comprobación de desempeño. Una foto no valida competencia."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. El instructor presenta dos dispositivos de simulación: uno modifica la concentración de gas y otro está destinado a apoyar ventilación. Ambos tienen aspecto similar."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál criterio los distingue?"
+      ],
+      [
+        "Sophia",
+        "Función e indicación, no semejanza visual. Oxigenación y ventilación son funciones relacionadas pero no equivalentes, y los dispositivos tienen requisitos específicos."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Prepará una tabla de objetivo, tipo de dispositivo, requisitos docentes y verificación de competencia."
+      ],
+      [
+        "Apollo",
+        "Integración respiratoria y deterioro."
+      ],
+      [
+        "Sophia",
+        "El deterioro respiratorio puede involucrar vía aérea, control neurológico, mecánica, intercambio, transporte y demanda metabólica. El aumento de trabajo, la variación del estado de respuesta y los cambios de medición merecen integración y reevaluación. Los signos no siempre cambian al mismo tiempo. Una apariencia inicial favorable no reemplaza el seguimiento. La práctica enseña cuándo escalar la atención dentro del protocolo habilitado."
+      ],
+      [
+        "Sophia",
+        "Hallazgo. Luego: eslabón funcional posible. Luego: evidencia adicional. Luego: revisión. La fisiopatología organiza hipótesis y evita deducir tratamientos solo a partir de una cifra."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel hablaba con fluidez al inicio. Ahora responde con frases breves, y el monitor presenta una señal inestable."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué principio integra los datos?"
+      ],
+      [
+        "Sophia",
+        "Reevaluar el cuadro y la calidad de señal, comparando con el estado anterior. La evolución y el contexto pueden cambiar prioridades; una lectura inestable no permite una explicación definitiva."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Separá tres observaciones, dos hipótesis funcionales y una necesidad de supervisión o consulta en el ejercicio."
+      ]
+    ]
+  }
+]

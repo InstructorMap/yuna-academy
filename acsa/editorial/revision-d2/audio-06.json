@@ -1,0 +1,320 @@
+[
+  {
+    "id": "06",
+    "title": "Trauma y control de hemorragias",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 6, Trauma y control de hemorragias. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Energía, transferencia y mecanismo."
+      ],
+      [
+        "Sophia",
+        "El trauma puede ocurrir por transferencia de energía mecánica, térmica u otros agentes capaces de alterar tejidos. La energía cinética se relaciona con masa y velocidad al cuadrado; la deformación y distribución de fuerzas también importan. El mecanismo orienta preguntas sobre posibles lesiones pero no permite predecir con certeza qué estructuras resultaron afectadas. Variables como impacto, posición, protección y condiciones previas son relevantes."
+      ],
+      [
+        "Sophia",
+        "Evento. Luego: transferencia de energía. Luego: deformación/estrés del tejido. Luego: hallazgos. El problema observado puede no corresponder exactamente al relato del mecanismo."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un modelo didáctico usa dos objetos de igual masa a velocidades diferentes. El grupo afirma que duplicar la velocidad aumenta la energía solo al doble."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué ocurre con energía cinética en el modelo?"
+      ],
+      [
+        "Sophia",
+        "Se multiplica por cuatro si la masa se mantiene. La relación es E es igual a un medio m velocidad al cuadrado; esto no calcula la lesión ni la energía transferida a un cuerpo real."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Compará mecánicamente dos eventos ficticios sin estimar lesiones individuales."
+      ],
+      [
+        "Apollo",
+        "Trauma contuso y penetrante: distribución de lesión."
+      ],
+      [
+        "Sophia",
+        "En trauma contuso las fuerzas se transmiten mediante compresión, desaceleración u otros mecanismos sin que necesariamente se produzca una apertura externa. En trauma penetrante existe una lesión que atraviesa superficie y puede alcanzar estructuras profundas. La extensión visible no caracteriza siempre la interna. En ambos casos, el mecanismo y las observaciones orientan evaluación, coordinación y comunicación del riesgo sin presumir una lesión específica."
+      ],
+      [
+        "Sophia",
+        "Energía aplicada + propiedades anatómicas + dirección y distribución. Luego: patrón posible. Hallazgos externos y cambios sistémicos pueden ser discordantes."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una maqueta se muestran dos representaciones de lesión externa pequeña; sus estructuras internas simuladas son diferentes."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué permite concluir la apariencia externa por sí sola?"
+      ],
+      [
+        "Sophia",
+        "No permite conocer toda la extensión interna. La extensión observable es información parcial; la evaluación contextual necesita otros datos."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Elaborá una descripción diferenciando tipo de mecanismo informado y hallazgo directamente visible."
+      ],
+      [
+        "Apollo",
+        "Hemostasia: fisiología del control del sangrado."
+      ],
+      [
+        "Sophia",
+        "La hemostasia reúne respuestas que limitan la pérdida sanguínea, incluyendo cambios locales vasculares, agregación plaquetaria y procesos de coagulación. Estos mecanismos interactúan y dependen de condiciones fisiológicas. Un traumatismo puede comprometer vasos y tejidos; alteraciones sistémicas, antecedentes y medicación pueden influir en la respuesta. El control clínico de hemorragias requiere reconocer la amenaza y entrenar técnicas y evaluación de resultados."
+      ],
+      [
+        "Sophia",
+        "Lesión vascular. Luego: respuesta vascular y plaquetas. Luego: estabilización de coagulación. Es una descripción de mecanismos, no de una técnica de control externa."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos modelos de lesión tienen apariencia similar; uno representa alteración de la coagulación. No hay datos para comparar clínicamente."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué factor puede modificar la evolución?"
+      ],
+      [
+        "Sophia",
+        "Las condiciones que afectan la hemostasia. Los mecanismos hemostáticos influyen en duración y magnitud del sangrado; un antecedente relevante debe registrarse."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Explicá la función de vaso, plaquetas y coagulación sin indicar productos o tratamientos."
+      ],
+      [
+        "Apollo",
+        "Sangrado visible y pérdida no evidente."
+      ],
+      [
+        "Sophia",
+        "Una pérdida de sangre puede reducir volumen circulante y afectar la entrega de oxígeno. Sangrado externo e interno representan ubicaciones distintas del problema; no toda pérdida puede cuantificarse a simple vista. El estado hemodinámico, mecanismo, evolución y otros hallazgos aportan información. La presión arterial aislada no descarta un proceso de deterioro, especialmente en presencia de mecanismos compensatorios."
+      ],
+      [
+        "Sophia",
+        "Pérdida. Luego: modificación de llenado circulatorio. Luego: posible reducción de flujo y aporte. La compensación puede sostener algunas variables de modo temporal."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel presenta una lesión externa pequeña tras un impacto. El alumno afirma que esa observación demuestra pérdida total mínima."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dato limita la afirmación?"
+      ],
+      [
+        "Sophia",
+        "La imposibilidad de estimar toda pérdida a partir de la apariencia externa. El sangrado visible es solo una dimensión; la evolución y evaluación global se deben considerar."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diferenciá qué observaciones permiten describir pérdida visible y qué información permanece desconocida."
+      ],
+      [
+        "Apollo",
+        "Herramientas de control de hemorragia: formación."
+      ],
+      [
+        "Sophia",
+        "Compresión, apósitos, agentes hemostáticos y dispositivos de oclusión tienen objetivos y limitaciones diferentes. Su elección y empleo corresponden a criterios de entrenamiento y protocolo vigentes. Un dispositivo mal aplicado puede no cumplir su objetivo o introducir complicaciones; requiere evaluación de resultado y comunicación. El estudiante debe aprender a diferenciar disponibilidad de competencia práctica, y a documentar acciones de la estación sin inferir eficacia por apariencia."
+      ],
+      [
+        "Sophia",
+        "Reconocer necesidad. Luego: selección autorizada. Luego: técnica supervisada. Luego: verificación del resultado. Los esquemas de colocación y criterios clínicos se abordan en práctica específica."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Se entrega un dispositivo de entrenamiento y un maniquí. El alumno lo coloca según una imagen, pero no se evaluó el efecto en la estación."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué falta para validar la habilidad?"
+      ],
+      [
+        "Sophia",
+        "Observación supervisada de técnica y resultado con rúbrica. El equipo y la velocidad no demuestran eficacia o seguridad por sí mismos."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Prepará una hoja de evaluación para instructor: selección, técnica, desempeño, documentación y aspectos de seguridad definidos por el curso."
+      ],
+      [
+        "Apollo",
+        "Traumatismo craneal y función neurológica."
+      ],
+      [
+        "Sophia",
+        "El encéfalo se encuentra protegido dentro del cráneo, pero puede lesionarse mediante fuerzas directas, aceleración y desaceleración u otros mecanismos. El daño primario se relaciona con el evento; procesos posteriores que comprometen oxigenación, perfusión y funciones cerebrales pueden contribuir a daño secundario. La observación del estado neurológico y su evolución es información relevante. Los procedimientos y criterios de traslado requieren entrenamiento y protocolos."
+      ],
+      [
+        "Sophia",
+        "Evento inicial. Luego: alteración tisular posible. Luego: efectos secundarios y evolución. El estado de respuesta debe relacionarse con antecedentes y tiempos, no solo con apariencia."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En un caso docente se informa cambio de respuesta después de un golpe. No hay datos sobre estado previo ni registro temporal claro."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué antecedente resulta importante para el análisis?"
+      ],
+      [
+        "Sophia",
+        "La comparación con el estado basal y la cronología del cambio. La evolución neurológica aporta contexto y puede modificar prioridades; no establece diagnóstico anatómico por sí sola."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Documentá estado basal referido, hallazgo actual, hora y datos no evaluables."
+      ],
+      [
+        "Apollo",
+        "Trauma de tórax: relación mecánica y circulación."
+      ],
+      [
+        "Sophia",
+        "El tórax contiene estructuras necesarias para ventilación y circulación. Lesiones de pared, pulmón, pleura, vasos o corazón pueden afectar diferentes funciones. Alteraciones de integridad y presión pueden comprometer expansión pulmonar; lesiones vasculares o cardíacas pueden modificar circulación. Dolor y restricción de movimiento también pueden influir en mecánica ventilatoria. El cuadro puede cambiar y no todas las lesiones son visibles."
+      ],
+      [
+        "Sophia",
+        "Lesión regional. Luego: alteración de mecánica, intercambio o flujo. Luego: manifestaciones. Varias funciones pueden afectarse simultáneamente."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Tras un evento ficticio de trauma torácico, dos regiones del modelo pulmonar muestran movimiento desigual. El compañero intenta establecer causa definitiva."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué enseñanza corresponde?"
+      ],
+      [
+        "Sophia",
+        "Describir asimetría y relacionarla con evaluación respiratoria y circulatoria. La asimetría aporta un hallazgo, pero varias causas y limitaciones son posibles."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Relacioná pared torácica, pleura, pulmón y circulación con sus funciones, sin describir maniobras invasivas."
+      ],
+      [
+        "Apollo",
+        "Trauma abdominal y pelvis: lo no observable."
+      ],
+      [
+        "Sophia",
+        "Abdomen y pelvis contienen órganos, vasos y estructuras que pueden lesionarse por transferencia de energía. Distensión, dolor, alteraciones de respuesta o cambios circulatorios pueden orientar evaluación, pero ninguno confirma o descarta por sí solo una lesión interna. El mecanismo y la evolución son elementos relevantes. La valoración y movilización de estas regiones requieren métodos supervisados, contexto y competencias."
+      ],
+      [
+        "Sophia",
+        "Lesión interna posible. Luego: cambios locales o sistémicos. Luego: necesidad de evaluación. La ubicación del dolor orienta, no establece una anatomía lesionada."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una persona simulada presenta dolor abdominal tras impacto y no hay una lesión externa evidente."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué conclusión permite el hallazgo?"
+      ],
+      [
+        "Sophia",
+        "Existe dolor referido tras un mecanismo, con lesión interna no confirmada. La apariencia externa no permite establecer toda la extensión del daño."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Elaborá una transferencia que incluya mecanismo, localización, observación y evolución, diferenciando incertidumbre."
+      ],
+      [
+        "Apollo",
+        "Extremidades: estructuras y estado distal."
+      ],
+      [
+        "Sophia",
+        "Las extremidades integran huesos, articulaciones, músculos, nervios y vasos. Una lesión puede modificar alineación, función, sensibilidad o circulación distal. El aspecto externo, el dolor y la capacidad de mover la región no representan siempre la totalidad del daño. La documentación de hallazgos y cambios antes y después de acciones supervisadas aporta información importante para continuidad. Las maniobras de inmovilización dependen de evaluación, indicaciones y protocolo."
+      ],
+      [
+        "Sophia",
+        "Lesión. Luego: posible cambio estructural o funcional. Luego: observaciones distales. Las tres dimensiones circulación, sensibilidad y función son conceptualmente distintas."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una maqueta se registra una extremidad con dolor y se omite cualquier descripción distal. El alumno afirma que la función está conservada sin comprobar."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué problema tiene ese registro?"
+      ],
+      [
+        "Sophia",
+        "Confunde dato no evaluado con hallazgo normal. La ausencia de registro no demuestra normalidad; debe quedar clara la evaluación y sus límites."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diseñá una tabla de localización, observaciones circulatorias, sensitivas y funcionales sin ejecutar maniobras."
+      ],
+      [
+        "Apollo",
+        "Quemaduras: profundidad, extensión y contexto."
+      ],
+      [
+        "Sophia",
+        "Las quemaduras pueden alterar tejidos a diferentes profundidades y afectar la función de barrera cutánea. El contexto, la localización, la extensión y el agente influyen en la valoración. Las estimaciones de superficie corporal afectada dependen de herramientas y población; un esquema de adulto no se aplica automáticamente a niños. La exposición a humo o sustancias puede añadir riesgos diferentes. El tratamiento específico exige guías, evaluación y formación."
+      ],
+      [
+        "Sophia",
+        "Agente. Luego: transferencia de energía/daño. Luego: alteración de barrera y otras funciones. Extensión y profundidad son dimensiones diferentes."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos imágenes educativas representan lesiones cutáneas de extensión parecida y distinta profundidad simulada. Una corresponde a un niño."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué criterio debe diferenciarse?"
+      ],
+      [
+        "Sophia",
+        "Profundidad, extensión, población y contexto del agente. Las estimaciones dependen de características y herramientas apropiadas; las imágenes no son una valoración clínicamente válida."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Compará en una matriz profundidad y extensión como conceptos separados y señalá cuándo se necesita un recurso docente validado."
+      ],
+      [
+        "Apollo",
+        "Movimiento, restricción espinal y traslado."
+      ],
+      [
+        "Sophia",
+        "Movilizar a una persona implica considerar su estado, posibles lesiones, entorno, equipos disponibles y riesgos para el equipo. La restricción de movimiento espinal es una estrategia que depende de criterios de valoración y guías, no una técnica universal para todo mecanismo. Los dispositivos tienen limitaciones y uso supervisado. Planificar una transferencia incluye comunicación, roles, reevaluación y documentación de cambios."
+      ],
+      [
+        "Sophia",
+        "Necesidad de movimiento. Luego: evaluación y plan autorizado. Luego: coordinación. Luego: seguimiento. Trasladar no equivale a completar el cuidado."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una estación se propone mover un maniquí por un recorrido no preparado, sin asignar responsabilidad ni comprobar equipo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué falta en la preparación?"
+      ],
+      [
+        "Sophia",
+        "Plan, accesibilidad, recursos y roles verificados por instructor. La movilización segura exige coordinación y condiciones verificadas, además de técnica supervisada."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Dibujá un plano de estación, identifica obstáculos y establece responsabilidades sin ejecutar maniobras clínicas."
+      ]
+    ]
+  }
+]

@@ -1,0 +1,320 @@
+[
+  {
+    "id": "02",
+    "title": "Anatomía, fisiología y fisiopatología",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 2, Anatomía, fisiología y fisiopatología. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Niveles de organización y homeostasis."
+      ],
+      [
+        "Sophia",
+        "Una célula contiene estructuras que cumplen funciones específicas; grupos celulares forman tejidos, tejidos forman órganos y los órganos integran sistemas. La homeostasis es una regulación dinámica de condiciones internas, no un estado fijo. Los cambios exterior e interior se detectan por sensores, se integran en centros reguladores y generan respuestas. Una compensación puede mantener una variable dentro de cierto rango mientras cambia el esfuerzo necesario para sostenerla."
+      ],
+      [
+        "Sophia",
+        "Estímulo. Luego: sensor. Luego: integración. Luego: respuesta. La retroalimentación negativa tiende a contrarrestar una desviación; no garantiza que la capacidad reguladora sea ilimitada."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En un modelo fisiológico de ejercicio, la demanda muscular aumenta y el sistema circulatorio modifica su flujo. El alumno supone que todo cambio de frecuencia es una enfermedad."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué concepto falta?"
+      ],
+      [
+        "Sophia",
+        "Las variables fisiológicas pueden responder a demandas normales. La homeostasis se sostiene mediante ajustes; el contexto permite interpretar si una respuesta es compatible con una demanda o merece investigación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Dibujá un circuito simple de regulación de temperatura e identificá sensor, centro y efector."
+      ],
+      [
+        "Apollo",
+        "Compartimentos corporales y agua."
+      ],
+      [
+        "Sophia",
+        "El agua corporal se distribuye principalmente dentro de las células y fuera de ellas. El espacio extracelular incluye el plasma intravascular y líquido intersticial. Las membranas y concentraciones de solutos influyen en el movimiento de agua. Volumen intravascular, volumen total y presencia de edema son dimensiones relacionadas pero no idénticas. Pueden existir variaciones entre compartimentos sin que una observación externa describa toda la distribución."
+      ],
+      [
+        "Sophia",
+        "Gradientes y permeabilidad. Luego: desplazamiento de agua. Luego: cambio de compartimento. El equilibrio no implica que todas las sustancias tengan la misma concentración en cada espacio."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un modelo de laboratorio representa dos compartimentos separados por membrana permeable al agua. Aumenta la concentración efectiva de solutos de un lado."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dirección conceptual tendría el movimiento neto de agua?"
+      ],
+      [
+        "Sophia",
+        "Hacia el lado de mayor concentración efectiva de solutos. La ósmosis responde al gradiente de potencial del agua; los detalles dependen de permeabilidad y solutos efectivos."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Explicá con un esquema por qué «líquido en el tejido» no equivale directamente a «volumen circulante suficiente»."
+      ],
+      [
+        "Apollo",
+        "Tejidos y barreras."
+      ],
+      [
+        "Sophia",
+        "El tejido epitelial recubre superficies y forma barreras; el conjuntivo proporciona soporte, el muscular genera fuerza y el nervioso comunica e integra señales. Una estructura especializada puede combinar estos tejidos. La barrera alveolocapilar, por ejemplo, es delgada y permite intercambio gaseoso. Una alteración de espesor o superficie funcional puede disminuir la eficiencia del intercambio sin que el aire deje necesariamente de entrar a los pulmones."
+      ],
+      [
+        "Sophia",
+        "Estructura microscópica. Luego: propiedad física. Luego: función de órgano. Daño o remodelación pueden modificar la función antes de que el estudiante pueda observar la estructura afectada."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Comparás dos membranas de laboratorio con la misma diferencia de concentración; una es mucho más gruesa."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué variable cambia directamente en el modelo?"
+      ],
+      [
+        "Sophia",
+        "La distancia de difusión. La distancia es un determinante de la difusión; una membrana más gruesa tiende a reducir la velocidad para iguales condiciones."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Relacioná un ejemplo de cada uno de los cuatro tejidos con un sistema implicado en la atención prehospitalaria."
+      ],
+      [
+        "Apollo",
+        "Planos, regiones y orientación."
+      ],
+      [
+        "Sophia",
+        "La referencia anatómica permite describir la ubicación de una estructura aun si las personas que conversan miran desde ángulos distintos. Superior e inferior, anterior y posterior, medial y lateral, proximal y distal indican relaciones. Un plano sagital divide en regiones derecha e izquierda; frontal en anterior y posterior; transversal en superior e inferior. La descripción no sustituye la valoración del tejido ni identifica por sí sola una lesión."
+      ],
+      [
+        "Sophia",
+        "Referencia común. Luego: descripción reproducible. Luego: registro y transferencia. Proximal y distal se relacionan con el origen de una estructura o extremidad, no con el punto de vista del observador."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una foto de entrenamiento una lesión del antebrazo está más cerca de la muñeca que del codo. Dos observadores están frente a frente."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué término describe esa relación?"
+      ],
+      [
+        "Sophia",
+        "Distal respecto del codo. La proximidad al origen de la extremidad, y no el ángulo del observador, define proximal y distal."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Describí una localización ficticia usando lado, región y relación anatómica sin atribuir diagnóstico."
+      ],
+      [
+        "Apollo",
+        "Organización del sistema nervioso."
+      ],
+      [
+        "Sophia",
+        "El sistema nervioso central comprende encéfalo y médula espinal; el periférico incluye estructuras que conectan esas regiones con el resto del cuerpo. Las vías aferentes facilitan la llegada de información sensorial y las eferentes transmiten respuestas hacia efectores. El sistema autónomo participa en funciones involuntarias como regulación cardiovascular. Manifestaciones de conciencia, coordinación o respuesta pueden originarse en procesos locales o sistémicos."
+      ],
+      [
+        "Sophia",
+        "Estímulo. Luego: señal aferente. Luego: integración. Luego: salida eferente. El modelo permite distinguir la recepción de un estímulo de la generación de una respuesta."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel escucha una pregunta, dice comprenderla y tiene una limitación motora conocida en una mano. La estación pretendía evaluar respuesta al comando."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe distinguir el alumno?"
+      ],
+      [
+        "Sophia",
+        "Comprensión, vía de respuesta y limitación previa. La ejecución motora no representa por sí sola la totalidad de la conciencia ni explica su causa."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Dibujá una vía sensorial y otra motora; anotá una limitación que podría dificultar una prueba."
+      ],
+      [
+        "Apollo",
+        "Intercambio gaseoso y difusión."
+      ],
+      [
+        "Sophia",
+        "El intercambio de oxígeno y dióxido de carbono ocurre por diferencias de presión parcial a través de superficies especializadas. En pulmones, los alvéolos se relacionan con capilares. La gran superficie y pequeña distancia de difusión favorecen el intercambio. El gas inspirado, la ventilación y el flujo de sangre influyen en las condiciones del intercambio. Las alteraciones de cada componente pueden producir manifestaciones semejantes por mecanismos diferentes."
+      ],
+      [
+        "Sophia",
+        "Aire alveolar. Se relaciona con: barrera. Se relaciona con: sangre capilar. La ventilación lleva gas a la superficie; el flujo capilar permite transportar productos del intercambio."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. El simulador presenta una zona bien ventilada pero con circulación capilar modelada como muy baja."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué función está limitada en esa zona?"
+      ],
+      [
+        "Sophia",
+        "La perfusión y la capacidad de transportar gas intercambiado. El aire presente no garantiza que exista sangre suficiente para transportar oxígeno desde esa región."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Explicá por separado dos mecanismos: poco aire con flujo conservado y poco flujo con aire conservado."
+      ],
+      [
+        "Apollo",
+        "Recorrido de la sangre y circulación doble."
+      ],
+      [
+        "Sophia",
+        "La sangre venosa sistémica retorna a las cavidades derechas del corazón y se dirige a la circulación pulmonar. Tras el intercambio en pulmones, la sangre retorna a las cavidades izquierdas y se impulsa al circuito sistémico. Las válvulas favorecen el flujo en una dirección mediante diferencias de presión. Las arterias conducen sangre desde el corazón y las venas la devuelven; la definición no depende de su contenido de oxígeno."
+      ],
+      [
+        "Sophia",
+        "Corazón derecho. Luego: pulmones. Luego: corazón izquierdo. Luego: tejidos. Luego: retorno. Son circuitos conectados en serie; la alteración de uno repercute sobre el otro."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un alumno dibuja una arteria pulmonar de color azul y concluye que no puede ser arteria por transportar sangre relativamente menos oxigenada."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué determina la clasificación de un vaso como arteria?"
+      ],
+      [
+        "Sophia",
+        "La dirección de salida desde el corazón. Las arterias pulmonares son excepciones a la asociación simplista entre arteria y alta oxigenación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Trazá el recorrido esquemático de la sangre desde vena cava hasta aorta, sin representar proporciones anatómicas."
+      ],
+      [
+        "Apollo",
+        "Gasto cardíaco: frecuencia y volumen sistólico."
+      ],
+      [
+        "Sophia",
+        "El gasto cardíaco representa el volumen que un ventrículo moviliza por unidad de tiempo. Se obtiene conceptualmente multiplicando frecuencia por volumen sistólico. El volumen por latido depende de las condiciones de llenado, contractilidad y cargas contra las que funciona el corazón. Una frecuencia elevada puede coexistir con un volumen pequeño; por eso la frecuencia no indica sola el caudal."
+      ],
+      [
+        "Sophia",
+        "Gasto cardíaco (litros por minuto) es igual a frecuencia (latidos por minuto) por volumen sistólico (litros por latido). Las unidades de latido se cancelan. Los números de este ejercicio son de laboratorio, no metas clínicas."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Modelo A: 80 latidos por minuto y 0,070 L por latido. Modelo B: 100 latidos por minuto y 0,040 L por latido."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál modelo tiene mayor gasto?"
+      ],
+      [
+        "Sophia",
+        "A: 5,6 litros por minuto frente a 4,0 litros por minuto. La multiplicación de las dos variables muestra que una frecuencia mayor no garantiza flujo mayor."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Inventá dos combinaciones ficticias con gasto idéntico y explicá qué presupone el modelo."
+      ],
+      [
+        "Apollo",
+        "Hemoglobina, saturación y entrega de oxígeno."
+      ],
+      [
+        "Sophia",
+        "La hemoglobina contribuye a transportar oxígeno en sangre. La saturación representa una proporción de sitios de unión ocupados, no la cantidad total de hemoglobina. El contenido de oxígeno depende de más variables que la saturación; además el flujo sanguíneo influye en cuánto llega a los tejidos. Dos personas con la misma saturación pueden tener diferente contenido de oxígeno o flujo."
+      ],
+      [
+        "Sophia",
+        "Saturación por capacidad de transporte por flujo. Luego: entrega aproximada. Es una relación conceptual, no una fórmula de cálculo terapéutico."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos modelos poseen saturaciones iguales; uno tiene la mitad de cantidad de hemoglobina con otras condiciones similares."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué puede diferir entre modelos?"
+      ],
+      [
+        "Sophia",
+        "El contenido transportado de oxígeno. El porcentaje de ocupación puede ser igual y la cantidad de sitios disponibles distinta."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Explicá el modelo usando vehículos de transporte llenos al mismo porcentaje pero en diferente número."
+      ],
+      [
+        "Apollo",
+        "Metabolismo celular y regulación ácido-base."
+      ],
+      [
+        "Sophia",
+        "Las células producen energía mediante vías metabólicas que utilizan sustratos y, para muchas funciones, dependen de un aporte adecuado de oxígeno. El dióxido de carbono y otros productos del metabolismo se relacionan con el equilibrio ácido-base. La respiración participa en la eliminación de dióxido de carbono; el riñón y otros sistemas intervienen en la regulación a diferentes escalas temporales. Un trastorno ácido-base necesita interpretación de variables específicas."
+      ],
+      [
+        "Sophia",
+        "Metabolismo. Luego: producción de sustancias. Luego: transporte. Luego: eliminación/regulación. Una variación del patrón respiratorio puede ser respuesta compensatoria, mecanismo primario o parte de un cuadro complejo."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En un ejercicio teórico aumentan productos metabólicos ácidos. El alumno decide que toda modificación respiratoria es una lesión pulmonar."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál alternativa conceptual debe considerar?"
+      ],
+      [
+        "Sophia",
+        "La respiración puede cambiar como parte de la compensación. Los sistemas respiratorio y renal interactúan con el metabolismo y los sistemas de control."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Separá en tres columnas producción, transporte y eliminación; asigná un ejemplo a cada función."
+      ],
+      [
+        "Apollo",
+        "Compensación, reserva y descompensación."
+      ],
+      [
+        "Sophia",
+        "La reserva fisiológica describe capacidad de sostener una función ante mayor demanda o una perturbación. Los mecanismos compensatorios pueden modificar frecuencia, distribución del flujo o ventilación. Una compensación eficaz en un momento no implica estabilidad permanente. Si el problema progresa o la reserva es limitada, pueden aparecer cambios de estado. La edad, antecedentes y condiciones previas influyen en la respuesta."
+      ],
+      [
+        "Sophia",
+        "Perturbación. Luego: compensación. Luego: nuevo equilibrio temporal o deterioro. La tendencia ofrece información sobre la relación entre demanda y capacidad, pero no identifica sola la causa."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En un modelo, el flujo de una bomba se conserva temporalmente mediante un aumento de frecuencia; más tarde el modelo pierde capacidad de mantenerlo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué aprendizaje surge?"
+      ],
+      [
+        "Sophia",
+        "Una variable conservada no prueba ausencia de perturbación. La regulación puede enmascarar una alteración hasta que la demanda supera la reserva."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí tres variables que podrían cambiar en momentos distintos dentro de un ejercicio de compensación."
+      ]
+    ]
+  }
+]

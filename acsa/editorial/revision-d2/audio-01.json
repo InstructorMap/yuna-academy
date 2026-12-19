@@ -1,0 +1,320 @@
+[
+  {
+    "id": "01",
+    "title": "Fundamentos y seguridad del equipo",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 1, Fundamentos y seguridad del equipo. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "El sistema prehospitalario como continuidad."
+      ],
+      [
+        "Sophia",
+        "En prehospitalaria, la respuesta comienza antes del contacto y continúa después de la entrega. Central recibe datos, estima necesidades y moviliza recursos; el equipo de campo aporta observaciones y actualiza la situación; los servicios receptores preparan la continuidad de atención. La información clínica y logística cambia en cada transición. Una demora de comunicación puede dejar recursos mal distribuidos incluso cuando la valoración técnica fue adecuada."
+      ],
+      [
+        "Sophia",
+        "Despacho. Luego: evaluación de campo. Luego: comunicación al destino. Luego: transferencia. Cada transición transforma información; por eso debe conservarse la fuente, el momento y el estado de confirmación. Una solicitud no es una asignación y una asignación no es una llegada."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Central registra una persona afectada. Al llegar al lugar en el ejercicio hay dos personas y una zona todavía no evaluada. La unidad receptora recibió solo el despacho inicial."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál información debe actualizarse?"
+      ],
+      [
+        "Sophia",
+        "Cantidad observada, condición de acceso y necesidades pendientes. La observación de campo reemplaza la estimación operativa anterior como información actual, sin borrar el registro de origen."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Dibujá cuatro transiciones del caso. En cada una anotá responsable, dato recibido y dato que falta confirmar."
+      ],
+      [
+        "Apollo",
+        "Peligro, exposición y riesgo."
+      ],
+      [
+        "Sophia",
+        "Un peligro es una fuente potencial de daño; la exposición describe cómo alguien podría entrar en contacto con él. El riesgo combina probabilidad y consecuencias bajo condiciones particulares. El mismo ambiente puede representar riesgos diferentes antes y después de una modificación técnica. La percepción de urgencia no modifica por sí sola el peligro físico. El personal sanitario debe reconocer los límites de su competencia operacional y la necesidad de servicios especializados."
+      ],
+      [
+        "Sophia",
+        "Fuente peligrosa. Luego: posible contacto. Luego: consecuencia. Luego: control verificable. Un control declarado debe tener responsable y alcance; la ausencia de una señal visible no confirma que el riesgo esté resuelto."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una estación simulada, hay un depósito con humo y un testigo que asegura que todo está controlado, sin identificar quién hizo la verificación."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dato permite diferenciar una suposición de una habilitación de acceso?"
+      ],
+      [
+        "Sophia",
+        "Confirmación del servicio competente sobre el acceso. La verificación técnica y la autoridad responsable son diferentes del relato de un tercero."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Identificá un peligro, dos vías de exposición y un dato que sería necesario obtener. No plantees ingreso a un entorno peligroso no evaluado."
+      ],
+      [
+        "Apollo",
+        "Bioseguridad y cadena de contaminación."
+      ],
+      [
+        "Sophia",
+        "La contaminación puede propagarse por contacto directo o indirecto mediante manos, superficies, dispositivos y otros elementos. La transmisión depende del agente y de condiciones que cambian según contexto. Las precauciones estándar se aplican de forma universal y se complementan según evaluación del riesgo. El equipo necesita procedimientos para higiene de manos, protección, limpieza de dispositivos y manejo de residuos. El uso de guantes no elimina la necesidad de higiene."
+      ],
+      [
+        "Sophia",
+        "Fuente. Luego: manos/superficie. Luego: otro objeto/persona. Romper una vía requiere un control apropiado; no supone que todas las vías de transmisión sean idénticas."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. La camilla se prepara para otro ejercicio; un alumno toca el bolso de insumos limpios con protección usada durante el caso anterior. La actividad está bajo supervisión."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué problema de seguridad representa?"
+      ],
+      [
+        "Sophia",
+        "Posible transferencia indirecta de contaminación. El contacto puede transferir contaminantes; el evento requiere evaluación y procedimiento de descontaminación, no un diagnóstico de infección."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Señalá zonas limpias y usadas en un plano de la estación. Identificá dónde colocar los controles institucionales."
+      ],
+      [
+        "Apollo",
+        "Equipo de protección y limitaciones."
+      ],
+      [
+        "Sophia",
+        "La protección personal se selecciona según exposición prevista y vía potencial de contacto. Los equipos tienen requerimientos de ajuste, integridad y uso seguro propios. Una barrera física dañada o mal utilizada puede reducir protección, aun cuando tenga apariencia correcta. La disponibilidad de protección no sustituye controles ambientales, entrenamiento ni evaluación de las condiciones de trabajo."
+      ],
+      [
+        "Sophia",
+        "Riesgo identificado. Luego: selección según procedimiento. Luego: comprobación. Luego: uso y retirada supervisados. La protección es una barrera del sistema, no una propiedad permanente de quien la lleva."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Se presenta una estación con elementos de protección de distintos tamaños. Uno está dañado y otro pertenece a una categoría que el estudiante no conoce."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cómo se valida la preparación?"
+      ],
+      [
+        "Sophia",
+        "Verificando disponibilidad, integridad y adecuación con el instructor. La adecuación depende de la exposición y de condiciones específicas que deben verificarse."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Creá una ficha de inventario con categoría, condición, cantidad, responsable y observaciones; sin definir combinaciones clínicas no autorizadas."
+      ],
+      [
+        "Apollo",
+        "Atribución de información y derechos del paciente."
+      ],
+      [
+        "Sophia",
+        "Una entrevista clínica reúne información de varias fuentes. La persona es la interlocutora principal cuando puede participar. Los acompañantes pueden aportar antecedentes, pero no sustituyen automáticamente su perspectiva. Consentimiento, capacidad y rechazo dependen de evaluación y marco jurisdiccional. Una discapacidad o una dificultad de comunicación no prueba incapacidad. La documentación debe mantener el respeto y reducir datos personales innecesarios."
+      ],
+      [
+        "Sophia",
+        "Observación propia, relato de la persona y relato de terceros son categorías diferentes. Atribuir la fuente permite revisar contradicciones sin convertir un juicio en un hecho."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel dice que no recuerda su medicación. El acompañante afirma que nunca toma medicamentos, pero no vive con él."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cómo se registra el dato?"
+      ],
+      [
+        "Sophia",
+        "Medicación desconocida según la persona; tercero refiere que no toma. La incertidumbre y la fuente se conservan; no es correcto dar por verificada una afirmación que no lo está."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Redactá un registro breve sin inferencias sobre intención, capacidad o conducta."
+      ],
+      [
+        "Apollo",
+        "Liderazgo situacional y modelo mental compartido."
+      ],
+      [
+        "Sophia",
+        "La coordinación efectiva necesita un objetivo común y distribución explícita de roles. La autoridad técnica no se mide por cantidad de órdenes, sino por claridad y seguimiento. El líder operativo debe escuchar datos críticos, revisar recursos, redistribuir tareas cuando cambia el contexto y confirmar información que puede afectar la seguridad. Una función sin responsable asignado puede quedar sin hacer aunque todo el equipo suponga lo contrario."
+      ],
+      [
+        "Sophia",
+        "Información común. Luego: objetivo. Luego: responsabilidad. Luego: confirmación. Luego: reevaluación. Un modelo mental compartido se actualiza, no es un briefing inmutable."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Tres estudiantes interpretan que otro está registrando. Al finalizar, no hay constancia de la evolución."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué falla explica el vacío?"
+      ],
+      [
+        "Sophia",
+        "Distribución implícita de responsabilidad y falta de confirmación. El diseño del trabajo dejó una función esencial sin responsable verificable."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Repartí roles de registro, comunicación y evaluación para un simulacro; acordá un mecanismo de relevo."
+      ],
+      [
+        "Apollo",
+        "Comunicación cerrada: emitir no equivale a recibir."
+      ],
+      [
+        "Sophia",
+        "Los mensajes críticos pueden perder significado por ruido, estrés, palabras parecidas o suposiciones. La estrategia de circuito cerrado funciona cuando el emisor nombra al receptor, expresa el mensaje, el receptor confirma lo comprendido y el emisor verifica si coincide. La repetición útil no consiste en decir sí, sino en reproducir el contenido importante. Es importante admitir que una orden puede ser incompleta o requerir aclaración."
+      ],
+      [
+        "Sophia",
+        "Mensaje. Luego: repetición de contenido. Luego: verificación. Si el contenido difiere, el ciclo vuelve a abrirse. El estado final debe ser claro para quienes dependen de él."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un alumno informa que pidió un segundo móvil. Su compañero repite que el móvil ya llegó. Nadie aclara la diferencia."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué paso faltó?"
+      ],
+      [
+        "Sophia",
+        "Verificar y corregir la interpretación. La diferencia entre solicitado y presente puede modificar el plan operativo."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí un diálogo de tres intervenciones que cierre el mensaje sin añadir información inventada."
+      ],
+      [
+        "Apollo",
+        "Errores cognitivos en una escena."
+      ],
+      [
+        "Sophia",
+        "El anclaje aparece cuando la explicación inicial sigue dominando a pesar de nueva información. El sesgo de confirmación favorece datos que coinciden con esa explicación. El cierre prematuro deja de investigar alternativas demasiado pronto. Estos mecanismos no garantizan un error pero pueden limitar la evaluación. La formación usa explicaciones alternativas, revisiones de equipo y preguntas sobre evidencia contraria para hacer visible el razonamiento."
+      ],
+      [
+        "Sophia",
+        "Primera hipótesis. Luego: búsqueda selectiva. Luego: posible omisión. Preguntar qué dato no encaja permite reabrir el análisis y separar la evidencia de la interpretación."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. El aviso inicial dice «caída». Daniel refiere malestar previo. Un estudiante descarta el relato porque ya anotó trauma como causa."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué conducta evidencia anclaje?"
+      ],
+      [
+        "Sophia",
+        "Ignorar el malestar previo para conservar la explicación inicial. El relato nuevo no confirma una etiología, pero puede cambiar las hipótesis y no debe descartarse por conveniencia."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí dos explicaciones compatibles y un dato que ayudaría a distinguirlas."
+      ],
+      [
+        "Apollo",
+        "Cronología útil del evento."
+      ],
+      [
+        "Sophia",
+        "Una línea de tiempo permite apreciar secuencia y evolución, especialmente cuando intervienen distintas personas. Es útil distinguir hora de llamada, momento referido del evento, hora de primera observación, cambios registrados y hora de entrega. No siempre se conocen todos los tiempos. Estimar y confirmar son operaciones diferentes; la incertidumbre puede consignarse sin inventar precisión."
+      ],
+      [
+        "Sophia",
+        "Tiempo del evento no es igual a tiempo en que fue descubierto no es igual a tiempo de registro. El intervalo es interpretable solo si sus extremos se conocen y tienen la fuente indicada."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un testigo vio a Daniel por última vez conversando normalmente a las 10:10 y lo encontró con dificultad a las 10:35. El alumno redacta «inicio exacto 10:35»."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál corrección es más rigurosa?"
+      ],
+      [
+        "Sophia",
+        "Última observación habitual 10:10; cambio detectado 10:35; inicio no confirmado. El intervalo ofrece información útil, pero el comienzo exacto es desconocido."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Prepará una tabla con hora, evento, fuente y nivel de certidumbre."
+      ],
+      [
+        "Apollo",
+        "Transferencia estructurada y responsabilidad."
+      ],
+      [
+        "Sophia",
+        "En la entrega de un paciente, el formato estructurado ayuda a reunir situación, antecedentes, evaluación y necesidades pendientes. También debe incluir cambios, acciones efectivamente realizadas y respuesta observada. La recepción de la información debe ser verificable. Una buena transferencia es concisa y conserva las incertidumbres relevantes, en lugar de convertir el informe en una lista extensa de datos sin contexto."
+      ],
+      [
+        "Sophia",
+        "Contexto. Luego: hallazgos actuales. Luego: evolución. Luego: pendientes. La transferencia no consiste en una etiqueta diagnóstica; el receptor debe poder continuar el razonamiento."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. La hoja simulada contiene una acción que fue solicitada pero no realizada. El receptor interpreta que fue efectuada."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe comunicar el informe?"
+      ],
+      [
+        "Sophia",
+        "Acción solicitada y pendiente, con estado real. El estado de una tarea es información clínica y operativa; modificarlo puede provocar duplicación u omisión."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Redactá una transferencia con cuatro campos y una confirmación final."
+      ],
+      [
+        "Apollo",
+        "Autocuidado y rendimiento del equipo."
+      ],
+      [
+        "Sophia",
+        "El rendimiento depende de condiciones físicas, cognitivas y organizacionales. La fatiga, el ruido, el tiempo de trabajo y la carga simultánea pueden reducir atención y comunicación. Un sistema seguro permite reportar limitaciones, solicitar apoyo y ajustar tareas sin ocultar dificultades. El debriefing distingue lo ocurrido de la culpa individual y busca barreras que reduzcan la repetición de incidentes."
+      ],
+      [
+        "Sophia",
+        "Carga elevada. Luego: disminución de capacidad disponible. Luego: aumento de oportunidades de error. La respuesta es organizacional y supervisada, no depender exclusivamente de voluntad."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una práctica extensa, dos alumnos notifican que ya no distinguen con claridad los mensajes de radio y un registro comienza a quedar incompleto."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué intervención del instructor resulta pertinente?"
+      ],
+      [
+        "Sophia",
+        "Reconocer la limitación, reorganizar y revisar el diseño de la práctica. La seguridad del equipo forma parte del ejercicio; reconocer una limitación mejora el aprendizaje."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Prepará un debriefing con un hecho observable, una barrera fallida y una mejora medible."
+      ]
+    ]
+  }
+]
