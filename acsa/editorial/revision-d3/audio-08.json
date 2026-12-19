@@ -1,0 +1,364 @@
+[
+  {
+    "id": "08",
+    "title": "Emergencias respiratorias, neurológicas y metabólicas",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 8, Emergencias respiratorias, neurológicas y metabólicas. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Asma: obstrucción variable de las vías aéreas."
+      ],
+      [
+        "Sophia",
+        "El asma combina inflamación, hiperreactividad bronquial y limitación variable del flujo aéreo. Una vía aérea estrecha aumenta la resistencia, especialmente durante la espiración; el paciente puede prolongar la salida del aire y aumentar el trabajo respiratorio. La intensidad de las sibilancias no representa por sí misma la gravedad. Un tórax poco audible con dificultad pronunciada puede reflejar flujo muy reducido. La historia de exacerbaciones graves y la respuesta a la medicación habitual aportan contexto sin sustituir la evaluación actual."
+      ],
+      [
+        "Sophia",
+        "Estrechamiento bronquial, atrapamiento de aire y aumento del esfuerzo pueden coexistir. La fatiga reduce la capacidad de sostener ventilación; la evolución de la conciencia y del habla ayuda a detectar deterioro."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel refiere asma. Al inicio hablaba frases completas y ahora solo pronuncia pocas palabras; las sibilancias se oyen menos que antes."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué interpretación es más prudente?"
+      ],
+      [
+        "Sophia",
+        "Puede existir deterioro ventilatorio a pesar del menor ruido. Disminución del habla y cambio del esfuerzo obligan a reevaluar y escalar según protocolo; el silencio no es garantía de mejoría."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Contrastá ventilación, oxigenación y trabajo respiratorio; anotá qué observarías y qué incertidumbre transmitirías al equipo."
+      ],
+      [
+        "Apollo",
+        "EPOC: reserva respiratoria y cambios agudos."
+      ],
+      [
+        "Sophia",
+        "En la enfermedad pulmonar obstructiva crónica se alteran el flujo espiratorio y, en muchos pacientes, la superficie de intercambio gaseoso. El nivel funcional basal puede ser diferente del de una persona sin enfermedad respiratoria. Una exacerbación modifica la disnea, las secreciones o la capacidad de realizar actividades. La hipercapnia no puede determinarse exclusivamente con oximetría. Una cifra de saturación debe interpretarse junto con tendencia, señal, estado mental, respiración y tratamiento habitual; las decisiones de oxigenoterapia pertenecen al protocolo y al equipo habilitado."
+      ],
+      [
+        "Sophia",
+        "La ventilación alveolar regula en parte el dióxido de carbono, mientras la oxigenación depende de múltiples mecanismos. El oxímetro estima saturación periférica, no mide ventilación ni dióxido de carbono."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una persona con epoc presenta disnea nueva y somnolencia. Un compañero afirma que basta con una lectura de saturación."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál es el principal límite de ese razonamiento?"
+      ],
+      [
+        "Sophia",
+        "La saturación no expresa por sí sola la ventilación. Debe valorarse el cambio clínico respecto del estado basal y comunicar los hallazgos que el dispositivo no mide."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Redactá un informe que diferencie dato objetivo, estado basal referido y alteración clínica actual."
+      ],
+      [
+        "Apollo",
+        "Edema pulmonar: líquido y difusión."
+      ],
+      [
+        "Sophia",
+        "Cuando aumenta la presión hidrostática pulmonar o se altera la permeabilidad capilar, el líquido puede acumularse en el intersticio y los espacios alveolares. El intercambio gaseoso se compromete y el trabajo respiratorio aumenta. En una persona con disnea de instauración aguda, antecedentes cardíacos, ortopnea o estertores pueden orientar una hipótesis, pero ninguno confirma por sí solo edema cardiogénico. También existen otras causas de disnea e infiltración pulmonar. El valor del razonamiento prehospitalario está en reconocer el síndrome, el deterioro y la necesidad de ayuda."
+      ],
+      [
+        "Sophia",
+        "Acumulación de líquido, disminución de aireación y alteración de la relación ventilación-perfusión explican hipoxemia y esfuerzo. La causa hemodinámica exige evaluación ulterior."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel describe disnea brusca y dificultad para permanecer acostado. Se registran antecedentes de insuficiencia cardíaca referidos por un familiar."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué formulación es apropiada?"
+      ],
+      [
+        "Sophia",
+        "Disnea aguda con posible mecanismo cardiopulmonar y etiología no confirmada. Una hipótesis debe distinguirse de los datos observables; no se debe retrasar la atención esperando una etiqueta definitiva."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Compará el mecanismo de obstrucción bronquial con el de ocupación de alvéolos, identificando qué hallazgos podrían superponerse."
+      ],
+      [
+        "Apollo",
+        "Tromboembolismo pulmonar: perfusión alterada."
+      ],
+      [
+        "Sophia",
+        "Una obstrucción vascular pulmonar puede dejar alvéolos ventilados con perfusión insuficiente y elevar la resistencia que enfrenta el ventrículo derecho. El cuadro es variable: disnea, dolor torácico, síncope o signos circulatorios pueden aparecer en distintas combinaciones. Inmovilización reciente, cirugía, embarazo o antecedentes trombóticos modifican la sospecha, pero su ausencia no excluye la enfermedad. Los síntomas pueden solaparse con problemas cardíacos, infecciosos y respiratorios. La confirmación requiere recursos diagnósticos que exceden la valoración de campo."
+      ],
+      [
+        "Sophia",
+        "Ventilación conservada en parte del pulmón con perfusión disminuida produce ineficiencia del intercambio. Si la repercusión hemodinámica es importante, cae el aporte sistémico de oxígeno."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una persona con disnea súbita luego de una inmovilización prolongada tiene dolor torácico. El compañero propone cerrar el diagnóstico antes del traslado."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dato debe comunicarse sin convertirlo en certeza?"
+      ],
+      [
+        "Sophia",
+        "Inicio, síntomas, antecedentes y evolución objetiva. El contexto orienta una hipótesis tiempo-dependiente, pero la prioridad es reconocer compromiso y transferir información útil."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí una hipótesis alternativa cardíaca y otra respiratoria; indicá qué información falta para distinguirlas."
+      ],
+      [
+        "Apollo",
+        "Anafilaxia: reacción sistémica con riesgo vital."
+      ],
+      [
+        "Sophia",
+        "La anafilaxia es una reacción de hipersensibilidad sistémica de inicio habitualmente rápido. Puede comprometer la vía aérea por edema, la respiración por broncoconstricción y la circulación por vasodilatación y aumento de permeabilidad vascular. Las manifestaciones cutáneas son frecuentes pero no imprescindibles. La sospecha basada en exposición probable y compromiso respiratorio o circulatorio exige respuesta urgente según el rol. Los planes de medicación prescrita y las intervenciones del equipo habilitado requieren conocimiento del producto, vía, protocolo y reevaluación."
+      ],
+      [
+        "Sophia",
+        "Mediadores inflamatorios actúan sobre varios sistemas; el volumen intravascular efectivo y la resistencia vascular pueden disminuir al mismo tiempo que aumenta la dificultad respiratoria."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Tras ingerir un alimento, Daniel refiere opresión faríngea y mareo. No se observan lesiones cutáneas en el escenario simulado."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué afirmación evita un error de reconocimiento?"
+      ],
+      [
+        "Sophia",
+        "La ausencia de urticaria no descarta anafilaxia. El compromiso de vía aérea o circulación puede ser grave aun sin signos en piel; corresponde activar y seguir la respuesta asistencial autorizada."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Enumerá manifestaciones por sistemas y separá exposición referida de hallazgo actual."
+      ],
+      [
+        "Apollo",
+        "ACV: reconocer déficit focal y tiempo clínico."
+      ],
+      [
+        "Sophia",
+        "La lesión cerebral vascular aguda puede resultar de isquemia o hemorragia. Ambas pueden producir déficit focal, y ninguna se distingue con certeza por la observación aislada de la escena. Debilidad de un lado, alteración del habla, asimetría facial, cambios visuales o coordinación alterada orientan la sospecha. El último momento conocido sin síntomas es diferente del momento en que alguien descubrió el déficit. Las escalas de reconocimiento ayudan a organizar datos pero no descartan todos los cuadros."
+      ],
+      [
+        "Sophia",
+        "Un flujo cerebral regional alterado o una hemorragia modifica la función neurológica localizada. La oportunidad de evaluación especializada depende del tiempo y del circuito asistencial, no de una certeza diagnóstica en campo."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Los familiares encontraron a Daniel con habla alterada al despertar. La última conversación normal fue la noche anterior."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál es el dato temporal correcto para el informe?"
+      ],
+      [
+        "Sophia",
+        "Última vez conocido sin síntomas y hora de hallazgo por separado. Cuando el comienzo no se observa, la precisión consiste en declarar el intervalo y no inventar una hora."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Prepará un informe que incluya signos observados, tiempo conocido, fuente y factores que pueden simular un déficit."
+      ],
+      [
+        "Apollo",
+        "Crisis convulsiva y recuperación posictal."
+      ],
+      [
+        "Sophia",
+        "Una crisis puede acompañarse de actividad motora, alteración de conciencia o fenómenos focales sin movimientos generalizados. El período posterior puede presentar confusión y somnolencia; sin embargo, atribuir toda alteración persistente a la recuperación puede demorar el reconocimiento de otras causas. La observación temporal, las lesiones asociadas y la recuperación entre episodios permiten describir la evolución. La valoración de respiración y seguridad sigue siendo prioritaria. No corresponde inmovilizar por la fuerza ni introducir objetos en la boca."
+      ],
+      [
+        "Sophia",
+        "Actividad neuronal anormal, finalización de la crisis y recuperación tienen tiempos variables. La persistencia o repetición sin recuperación cambia el nivel de preocupación."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un testigo describe movimientos anormales. Estos cesaron y Daniel no volvió a su estado habitual; el tiempo fue estimado por terceros."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué información aporta mayor valor?"
+      ],
+      [
+        "Sophia",
+        "Duración aproximada, recuperación, respiración y fuente del relato. La finalización del movimiento no demuestra recuperación plena; los cambios persistentes requieren evaluación urgente."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diseñá una línea temporal sin inventar datos, con inicio referido, cese observado y reevaluación."
+      ],
+      [
+        "Apollo",
+        "Hipoglucemia y disfunción cerebral."
+      ],
+      [
+        "Sophia",
+        "El sistema nervioso depende de un suministro energético continuo. La glucemia disminuida puede generar síntomas autonómicos como sudoración y temblor, y alteraciones neuroglucopénicas como confusión, conducta inusual, déficit aparente o convulsiones. Los síntomas son inespecíficos. La medición capilar, si el equipo está autorizado y entrenado, es un elemento del conjunto clínico; mala perfusión o problemas técnicos pueden afectar su interpretación. La posibilidad de deglución segura condiciona cualquier intervención oral. No debe administrarse nada por boca a quien no pueda tragar."
+      ],
+      [
+        "Sophia",
+        "Menor disponibilidad de glucosa puede alterar la función cerebral. La respuesta a una intervención es un dato nuevo, no prueba de que se resolvieron todas las causas posibles."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel tiene diabetes y confusión. Un testigo ofrece una bebida sin saber si puede deglutir con seguridad."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué consideración es indispensable?"
+      ],
+      [
+        "Sophia",
+        "Estado de conciencia y capacidad de deglución, además de evaluación clínica. La alteración de conciencia modifica la seguridad de la vía oral; la respuesta se ajusta al protocolo y a la supervisión."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Señalá tres causas de alteración mental que podrían coexistir y qué dato ayudaría a valorar cada una."
+      ],
+      [
+        "Apollo",
+        "Hiperglucemia y descompensación metabólica."
+      ],
+      [
+        "Sophia",
+        "La falta relativa o absoluta de acción de insulina puede elevar la glucemia y favorecer pérdida urinaria de agua y electrolitos. En determinadas descompensaciones, la producción de cuerpos cetónicos genera acidosis. En otras predomina la hiperosmolalidad y la deshidratación. La respiración profunda, la sed, los vómitos o la alteración mental pueden orientar, pero no permiten clasificar con seguridad el cuadro. La determinación de electrolitos, pH y otros marcadores requiere evaluación especializada. Una glucemia elevada aislada no define el tratamiento."
+      ],
+      [
+        "Sophia",
+        "Alteración del metabolismo, pérdida de agua y cambios ácido-base modifican perfusión y respiración. La hiperventilación puede ser una respuesta compensatoria, no necesariamente ansiedad."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel presenta sed, debilidad y respiración profunda. Existe un valor elevado de glucemia comunicado por personal habilitado."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál conclusión conserva la incertidumbre?"
+      ],
+      [
+        "Sophia",
+        "Posible descompensación metabólica que requiere evaluación urgente. Se necesitan datos adicionales para diferenciar causas; la prioridad es identificar cambios sistémicos y comunicar la tendencia."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Explicá por qué la alteración ácido-base puede modificar la respiración y el estado circulatorio."
+      ],
+      [
+        "Apollo",
+        "Estado mental alterado: evaluación transversal."
+      ],
+      [
+        "Sophia",
+        "La alteración del estado mental es un síndrome, no una enfermedad. Puede originarse en hipoxia, hipoperfusión, trastornos metabólicos, intoxicación, infección, lesiones neurológicas o múltiples procesos simultáneos. El estado basal referido por familiares ayuda a reconocer un cambio agudo. La conducta, orientación, respuestas a estímulos y evolución deben documentarse con términos observables. Atribuir el cuadro a consumo, edad o diagnóstico psiquiátrico sin considerar otras causas introduce sesgo y puede retrasar atención."
+      ],
+      [
+        "Sophia",
+        "Diferentes fallas sistémicas convergen en disfunción cerebral. El razonamiento debe mantener prioridades vitales y actualizar hipótesis con cada observación."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel, con antecedente psiquiátrico referido, está desorientado y respira de manera anormal. Un integrante atribuye todo al diagnóstico histórico."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué enfoque mejora la seguridad?"
+      ],
+      [
+        "Sophia",
+        "Describir el cambio y evaluar causas orgánicas y contexto sin prejuicio. El antecedente no explica automáticamente un cambio agudo; las amenazas vitales conservan prioridad."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Prepará una lista de observaciones no estigmatizantes y dos preguntas que ayuden a establecer el estado basal."
+      ],
+      [
+        "Apollo",
+        "Revaluación sindrómica y deterioro en traslado."
+      ],
+      [
+        "Sophia",
+        "Las evaluaciones aisladas son fotografías de un proceso dinámico. Una persona puede tener respiración dificultosa, alteración mental y cambios circulatorios por la misma causa o por varias causas simultáneas. Una reevaluación útil repite comparaciones de forma consistente, señala cambios relevantes y registra las circunstancias de cada medición. La decisión de escalar atención o modificar el destino corresponde a la coordinación y al protocolo del servicio. Comunicar tempranamente un deterioro permite anticipar recursos sin esperar certeza etiológica."
+      ],
+      [
+        "Sophia",
+        "Dato basal, dato actualizado y respuesta observada forman una tendencia. Una mejoría aparente de una variable no neutraliza deterioro de otra."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Durante un traslado simulado, Daniel refiere menos disnea pero responde con más lentitud y presenta un cambio de patrón respiratorio."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe sostener la conclusión?"
+      ],
+      [
+        "Sophia",
+        "La tendencia conjunta de conciencia, respiración y circulación. Los signos discordantes obligan a reevaluar; la comunicación debe informar cambio y urgencia, no solo la etiqueta inicial."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Construí una transferencia breve con dos momentos, cambios observados y una solicitud concreta al equipo receptor."
+      ],
+      [
+        "Daniel",
+        "Caso integrador. Disnea y alteración mental en evolución. Daniel participa en un caso de mesa con dificultad respiratoria de origen todavía no confirmado. Los alumnos deben detectar cambios y sostener hipótesis alternativas, sin decidir una intervención farmacológica."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Daniel habla en frases completas y refiere disnea súbita."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Familiar refiere enfermedad pulmonar previa, sin documentación."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Daniel responde más lento; el ruido respiratorio disminuye."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Un compañero dice que el sonido menor demuestra mejoría."
+      ],
+      [
+        "Apollo",
+        "¿Qué cambio modifica la preocupación?"
+      ],
+      [
+        "Sophia",
+        "La disminución de respuesta junto con cambio respiratorio; el menor ruido no demuestra mejor ventilación."
+      ],
+      [
+        "Apollo",
+        "¿Qué hipótesis no se puede cerrar?"
+      ],
+      [
+        "Sophia",
+        "Obstrucción, alteración del intercambio, mecanismo circulatorio y causas metabólicas pueden superponerse."
+      ],
+      [
+        "Apollo",
+        "¿Qué se transfiere?"
+      ],
+      [
+        "Sophia",
+        "Inicio, fuente del antecedente, patrón inicial, cambio observado y solicitud de reevaluación urgente conforme al circuito."
+      ]
+    ]
+  }
+]
