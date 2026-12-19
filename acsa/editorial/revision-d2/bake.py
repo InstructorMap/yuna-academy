@@ -2,6 +2,7 @@ import os
 os.environ['OMP_NUM_THREADS']='2'
 import sys,json,pathlib,re,subprocess,tempfile,wave
 import numpy as np
+import imageio_ffmpeg
 from kokoro_onnx import Kokoro
 root=pathlib.Path(__file__).parent
 model=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);out.mkdir(exist_ok=True,parents=True)
@@ -32,7 +33,7 @@ for ch in json.loads((root/'capsulas.json').read_text()):
   with wave.open(str(q),'wb') as w:
    w.setparams((1,2,24000,0,'NONE','not compressed'));w.writeframes((data.clip(-1,1)*32767).astype('<i2').tobytes())
   dst=out/('ACSA_Audio_'+ch['id']+'.mp3')
-  subprocess.run(['ffmpeg','-v','error','-y','-i',str(q),'-c:a','libmp3lame','-b:a','80k',str(dst)],check=True)
+  subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-y','-i',str(q),'-c:a','libmp3lame','-b:a','80k',str(dst)],check=True)
  manifest.append({'id':ch['id'],'title':ch['title'],'file':dst.name,'seconds':round(len(data)/24000,2),'turns':turns,'review_status':'pending'})
  print('Completed',ch['id'],manifest[-1]['seconds'],flush=True)
  (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
