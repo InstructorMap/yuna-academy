@@ -1,0 +1,364 @@
+[
+  {
+    "id": "10",
+    "title": "Obstetricia y atención neonatal",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 10, Obstetricia y atención neonatal. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Fisiología materna y reserva durante el embarazo."
+      ],
+      [
+        "Sophia",
+        "Durante el embarazo ocurren cambios cardiovasculares, hematológicos y respiratorios que sostienen la demanda maternofetal. Aumentan volumen plasmático y gasto cardíaco, mientras el útero modifica la mecánica abdominal y respiratoria. Los valores habituales pueden diferir de los de una persona no gestante. Esto no convierte síntomas nuevos en fenómenos fisiológicos: disnea intensa, síncope, sangrado o alteración mental requieren valoración. La edad gestacional y el estado basal ayudan a interpretar hallazgos, pero no reemplazan la evaluación materna."
+      ],
+      [
+        "Sophia",
+        "Demanda metabólica, circulación uteroplacentaria y cambios mecánicos interactúan. El deterioro de ventilación o perfusión materna puede comprometer también el bienestar fetal."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una gestante con disnea nueva refiere que le dijeron que durante el embarazo es habitual sentirse agitada. Hoy el patrón es distinto."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué interpretación evita normalizar un deterioro?"
+      ],
+      [
+        "Sophia",
+        "Comparar con estado basal y evaluar signos actuales. Los cambios fisiológicos no excluyen enfermedad; el bienestar materno y fetal están relacionados."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Identificá qué variables fisiológicas se modifican y qué síntomas nuevos deberían motivar consulta urgente."
+      ],
+      [
+        "Apollo",
+        "Historia obstétrica enfocada y respetuosa."
+      ],
+      [
+        "Sophia",
+        "Una historia obstétrica útil reúne edad gestacional referida, antecedentes de embarazos y partos, controles, complicaciones, sangrado, dolor, pérdida de líquido y movimientos fetales cuando corresponda. No todos los datos estarán disponibles. La privacidad, el consentimiento y las preferencias de la persona atendida importan, incluso en urgencia. La información de terceros debe atribuirse; no se realizan exámenes invasivos únicamente para completar una ficha. El equipo debe comunicar hallazgos relevantes y la necesidad de recursos adecuados sin retrasar la atención por datos secundarios."
+      ],
+      [
+        "Sophia",
+        "Historia orienta el contexto y las posibles complicaciones; la evaluación actual determina compromiso. La ausencia de registros prenatales no debe convertirse en motivo de discriminación."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. La paciente desconoce la fecha exacta de última menstruación y un familiar quiere responder todas las preguntas por ella."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cómo se preserva la calidad de la información?"
+      ],
+      [
+        "Sophia",
+        "Preguntar directamente con respeto, registrar incertidumbres y atribuir fuentes. La autonomía y trazabilidad de datos mejoran seguridad y comunicación clínica."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Prepará seis preguntas breves y señalá cuáles pueden diferirse si existe deterioro."
+      ],
+      [
+        "Apollo",
+        "Sangrado durante el embarazo."
+      ],
+      [
+        "Sophia",
+        "El sangrado durante la gestación tiene diversas causas cuya distribución cambia con la etapa del embarazo. Dolor, síncope, contracciones, antecedentes y pérdida visible orientan la evaluación, pero no permiten confirmar localización ni mecanismo. El sangrado externo no representa necesariamente toda la pérdida sanguínea. Una persona gestante puede mostrar compensación circulatoria antes de que ciertos signos se alteren. La combinación de dolor y cambios circulatorios exige especial preocupación. La evaluación y el traslado se coordinan con el servicio obstétrico según la situación y las competencias."
+      ],
+      [
+        "Sophia",
+        "Pérdida sanguínea visible y no visible puede disminuir volumen circulante. Los cambios maternos pueden repercutir sobre la perfusión uteroplacentaria."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una mujer gestante presenta dolor abdominal intenso y mareo, con escaso sangrado visible."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué razonamiento es seguro?"
+      ],
+      [
+        "Sophia",
+        "El volumen visible no permite excluir compromiso hemorrágico. La valoración de perfusión, síntomas y tendencia es más útil que una estimación visual aislada."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Separá síntomas maternos, antecedentes y observaciones; formulá una solicitud de evaluación obstétrica sin afirmar causa."
+      ],
+      [
+        "Apollo",
+        "Hipertensión gestacional y señales de alarma."
+      ],
+      [
+        "Sophia",
+        "Los trastornos hipertensivos del embarazo abarcan condiciones diferentes, entre ellas preeclampsia, que puede asociarse a disfunción orgánica. Cefalea intensa, manifestaciones visuales, dolor epigástrico, disnea, alteración del estado mental o convulsiones aumentan la preocupación. La presión arterial requiere metodología correcta y contexto clínico. Una única medición no define por sí sola una clasificación obstétrica ni autoriza medicación fuera del protocolo. Los cuadros pueden aparecer durante la gestación o después del nacimiento."
+      ],
+      [
+        "Sophia",
+        "Disfunción vascular y de órganos puede modificar perfusión, estado neurológico y respiración. El riesgo no se resume en una cifra."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una paciente en período posparto refiere cefalea intensa y visión borrosa. Un compañero considera que los riesgos obstétricos terminaron con el nacimiento."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dato corrige esa suposición?"
+      ],
+      [
+        "Sophia",
+        "Las complicaciones hipertensivas también pueden presentarse en el posparto. Los síntomas deben valorarse en contexto materno y requieren comunicación urgente según hallazgos."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Redactá un reporte con período posparto, signos observados y síntomas referidos; evitá inferir un diagnóstico definitivo."
+      ],
+      [
+        "Apollo",
+        "Trabajo de parto y anticipación de recursos."
+      ],
+      [
+        "Sophia",
+        "El trabajo de parto comprende cambios progresivos que no pueden definirse exclusivamente por la frecuencia de contracciones referida. Edad gestacional, antecedentes, pérdida de líquido, sangrado, sensación de pujo y evolución influyen en la coordinación asistencial. El parto extrahospitalario requiere preparación, privacidad, prevención de pérdida térmica, material adecuado y personal con competencia específica. Se deben anticipar las necesidades de dos pacientes potenciales y prever comunicación con obstetricia y neonatología. Un escenario simulado no autoriza técnicas sobre pacientes reales."
+      ],
+      [
+        "Sophia",
+        "Progresión obstétrica y disponibilidad de recursos cambian simultáneamente. La anticipación reduce demoras en tareas incompatibles o no asignadas."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Durante un traslado simulado se informa cambio rápido de síntomas y posible nacimiento próximo. Hay personal reducido y no se planificó atención neonatal."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué decisión organizativa corresponde discutir?"
+      ],
+      [
+        "Sophia",
+        "Asignar roles materno y neonatal y pedir apoyo al sistema. La anticipación permite organizar competencias y recursos sin improvisar maniobras fuera del rol."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diseñá un briefing de simulación con roles, material, comunicación y contingencias para madre y recién nacido."
+      ],
+      [
+        "Apollo",
+        "Hemorragia posparto: reconocimiento temprano."
+      ],
+      [
+        "Sophia",
+        "La hemorragia posparto puede relacionarse con falta de contracción uterina, traumatismos, tejido retenido o alteraciones de coagulación. Estos mecanismos pueden coexistir y necesitan evaluación especializada. La cuantificación objetiva del sangrado es preferible a la estimación visual cuando existe posibilidad técnica y personal capacitado. Los signos de perfusión y la evolución permiten detectar deterioro, incluso si la pérdida no se ha cuantificado con precisión. La guía consolidada de OMS, FIGO e ICM organiza prevención, diagnóstico y tratamiento; la aplicación depende del protocolo local y el rol."
+      ],
+      [
+        "Sophia",
+        "Sangrado persistente reduce volumen efectivo y puede comprometer aporte tisular. Reconocer temprano el cambio permite preparar una respuesta interdisciplinaria."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Tras un nacimiento simulado se observa sangrado creciente, palidez y debilidad. Un observador propone esperar una cantidad estimada exacta."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe orientar la escalada?"
+      ],
+      [
+        "Sophia",
+        "Sangrado en evolución y cambios de perfusión sin esperar certeza volumétrica. La demora por incertidumbre volumétrica puede ser riesgosa; el equipo necesita datos actuales y respuesta coordinada."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Clasificá datos en sangrado, función circulatoria y contexto obstétrico; indicá cómo comunicarías el deterioro."
+      ],
+      [
+        "Apollo",
+        "Parto inesperado: organización y límites."
+      ],
+      [
+        "Sophia",
+        "En un nacimiento fuera de una instalación, las condiciones de espacio, temperatura, iluminación, bioseguridad y apoyo cambian la capacidad del equipo. La planificación debe considerar la atención simultánea de la persona que da a luz y del recién nacido, observación y eventual deterioro de ambos. El personal no debe efectuar maniobras invasivas ni tracciones sin competencia y protocolo. El registro temporal de nacimiento, respiración, respuesta y comunicación facilita continuidad. Las habilidades psicomotoras se practican con maniquíes y supervisión."
+      ],
+      [
+        "Sophia",
+        "Dos evaluaciones diferenciadas, comunicación compartida y material preparado reducen interferencias. La falta de acuerdo sobre roles puede retrasar la identificación de deterioro."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una estación de simulación se produce un nacimiento inesperado. Dos alumnos intentan ocupar la misma posición y nadie registra observaciones."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué ajuste de equipo aporta valor?"
+      ],
+      [
+        "Sophia",
+        "Distribuir funciones, confirmar tareas y registrar madre y recién nacido. La coordinación protege simultáneamente a ambos pacientes y evita omitir datos esenciales."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Bocetá un mapa de equipo para simulación con responsabilidades y puntos de reevaluación."
+      ],
+      [
+        "Apollo",
+        "Transición neonatal: de placenta a pulmones."
+      ],
+      [
+        "Sophia",
+        "Antes del nacimiento, la placenta participa en el intercambio gaseoso. Después, la expansión pulmonar y los cambios circulatorios permiten que los pulmones asuman esa función. La transición puede alterarse por prematuridad, circunstancias perinatales y otros factores. La respiración, respuesta y tono son observaciones centrales; no se espera completar una puntuación antes de iniciar una respuesta indicada por un equipo capacitado. La reanimación en el nacimiento tiene particularidades distintas de la reanimación de lactantes y adultos."
+      ],
+      [
+        "Sophia",
+        "Expansión pulmonar y disminución de resistencia vascular pulmonar favorecen la perfusión del pulmón. Cuando la ventilación es insuficiente, puede comprometerse la función cardiovascular."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En el maniquí neonatal el instructor representa respiración ineficaz y respuesta disminuida inmediatamente después del nacimiento."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál concepto fisiológico es prioritario?"
+      ],
+      [
+        "Sophia",
+        "La ventilación efectiva es central en la transición neonatal. El mecanismo dominante del deterioro neonatal puede ser respiratorio; la actuación técnica requiere capacitación neonatal específica."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Explicá la diferencia entre circulación fetal y adaptación pulmonar sin describir una técnica de reanimación."
+      ],
+      [
+        "Apollo",
+        "Termorregulación neonatal y vulnerabilidad."
+      ],
+      [
+        "Sophia",
+        "Los recién nacidos tienen relación superficie-masa elevada y una capacidad distinta para conservar y producir calor. Evaporación, contacto con superficies frías y corrientes de aire favorecen pérdida térmica. El frío aumenta demandas metabólicas y puede agravar dificultades de adaptación. El mantenimiento térmico debe formar parte de la preparación del ambiente, en coordinación con la situación clínica materna y neonatal. La prematuridad aumenta vulnerabilidad y puede requerir medidas especializadas. La prevención no debe confundirse con una temperatura medida por métodos no adecuados."
+      ],
+      [
+        "Sophia",
+        "Mayor pérdida térmica puede aumentar consumo energético y de oxígeno. La vigilancia del ambiente y del estado neonatal se complementa con la evaluación profesional."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. El recién nacido simulado está cerca de una puerta abierta y con material húmedo alrededor. El equipo se concentra solo en el registro administrativo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dimensión olvidó el equipo?"
+      ],
+      [
+        "Sophia",
+        "El riesgo de pérdida térmica durante la transición. La temperatura y el estado respiratorio neonatal son aspectos de la preparación y vigilancia clínica, no tareas secundarias."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Identificá vías de pérdida de calor y prepará un control de ambiente para la estación simulada."
+      ],
+      [
+        "Apollo",
+        "Recién nacido: alertas tras la transición."
+      ],
+      [
+        "Sophia",
+        "En el período neonatal temprano, dificultad respiratoria, alimentación ineficaz, temperatura anormal, convulsiones o ausencia de movimientos espontáneos requieren valoración. El riesgo puede evolucionar después de un nacimiento aparentemente no complicado. El relato familiar sobre cambios en alimentación, respuesta, respiración y coloración ayuda a establecer cronología, pero debe contrastarse con hallazgos actuales. Los parámetros de un adulto no sirven como referencia universal neonatal; la evaluación se ajusta a edad, circunstancias del nacimiento y protocolo."
+      ],
+      [
+        "Sophia",
+        "Inmadurez y reserva fisiológica diferente pueden limitar la compensación. Los cambios de alimentación, actividad y respiración son señales funcionales relevantes."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una familia refiere que el recién nacido comía bien, pero ahora no se alimenta y está menos reactivo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál conclusión es adecuada?"
+      ],
+      [
+        "Sophia",
+        "El cambio funcional requiere evaluación, aunque el nacimiento fuera tranquilo. Un cambio nuevo en conducta o alimentación neonatal puede ser una señal de alarma y requiere valoración."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Prepará preguntas de cronología, edad posnatal y antecedentes perinatales para comunicar al servicio."
+      ],
+      [
+        "Apollo",
+        "Transferencia obstétrica y neonatal sin pérdida de datos."
+      ],
+      [
+        "Sophia",
+        "La transferencia de un binomio requiere información diferenciada de ambos pacientes, además de tiempos y relación entre eventos. En la madre pueden importar antecedentes, sangrado, dolor, signos, estado mental y evolución; en el recién nacido, contexto perinatal, respiración, respuesta, temperatura disponible y cambios observados. El registro debe evitar atribuir al niño un dato materno o viceversa. La confidencialidad se conserva incluso ante un equipo numeroso. La entrega finaliza con confirmación de recepción y responsabilidad."
+      ],
+      [
+        "Sophia",
+        "Una historia compartida no significa una sola evaluación. La estructura separada facilita preparación de los equipos correspondientes y disminuye omisiones."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una transferencia simulada se dice que ambos pacientes están estables, sin distinguir quién presentó un cambio respiratorio."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué modificación mejora la seguridad?"
+      ],
+      [
+        "Sophia",
+        "Informar por separado a madre y recién nacido con tiempos y tendencias. La diferenciación permite reconocer cambios y preparar atención específica de cada paciente."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Redactá una entrega en dos bloques, incluyendo qué datos están pendientes de corroboración y quién recibe."
+      ],
+      [
+        "Daniel",
+        "Caso integrador. Dos pacientes, dos registros. Escenario de mesa de posparto inmediato. El equipo debe organizar la vigilancia materna y neonatal con recursos y roles diferenciados. No se realizan maniobras."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Nacimiento simulado y registro de hora."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. La madre refiere mareo y aumenta el sangrado observado."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. El recién nacido presenta cambio de respuesta y respiración."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Central solicita una actualización de ambos."
+      ],
+      [
+        "Apollo",
+        "¿Qué error genera decir que el binomio está estable?"
+      ],
+      [
+        "Sophia",
+        "Oculta dos estados distintos y los cambios recientes; se necesitan reportes separados."
+      ],
+      [
+        "Apollo",
+        "¿Qué datos maternos preocupan?"
+      ],
+      [
+        "Sophia",
+        "Evolución del sangrado y mareo; valorar perfusión y comunicar urgencia."
+      ],
+      [
+        "Apollo",
+        "¿Qué datos neonatales interesan?"
+      ],
+      [
+        "Sophia",
+        "Respiración, respuesta, transición y condiciones térmicas según evaluación habilitada."
+      ]
+    ]
+  }
+]
