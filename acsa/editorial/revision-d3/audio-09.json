@@ -1,0 +1,364 @@
+[
+  {
+    "id": "09",
+    "title": "Urgencias clínicas, toxicología y ambiente",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 9, Urgencias clínicas, toxicología y ambiente. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Infección grave y respuesta sistémica."
+      ],
+      [
+        "Sophia",
+        "La sepsis implica disfunción orgánica asociada a una respuesta desregulada frente a infección. La presentación puede incluir cambios mentales, respiratorios y circulatorios, aunque el cuadro inicial no sea llamativo. Fiebre aislada no diagnostica sepsis y su ausencia no la descarta. El riesgo y la presentación dependen de antecedentes, edad, inmunidad y evolución. En la valoración prehospitalaria interesa identificar el deterioro, documentar una posible fuente infecciosa y comunicar la sospecha de compromiso orgánico, no adjudicar una clasificación definitiva a partir de una cifra."
+      ],
+      [
+        "Sophia",
+        "Infección y respuesta del huésped pueden alterar perfusión, intercambio gaseoso y función cerebral. La evaluación conjunta permite reconocer gravedad antes de confirmar el agente."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel refiere síntomas urinarios de días de evolución. Hoy está confuso y respira diferente de su estado habitual."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál formulación refleja mejor el cuadro?"
+      ],
+      [
+        "Sophia",
+        "Posible infección con cambios sistémicos que requieren atención urgente. El cambio mental y respiratorio aumenta la preocupación sin determinar por sí solo la etiología."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Explicá qué observaciones reflejan función de órganos y qué datos pertenecen a la historia."
+      ],
+      [
+        "Apollo",
+        "Dolor abdominal: síntomas, perfusión y evolución."
+      ],
+      [
+        "Sophia",
+        "El dolor abdominal puede originarse en vísceras, pared, estructuras vasculares o procesos extraabdominales. La intensidad narrada no siempre coincide con la gravedad; inicio, migración, localización, síntomas acompañantes, embarazo posible y comorbilidad modifican la interpretación. Una presentación con síncope, deterioro circulatorio, sangrado o dolor brusco exige particular preocupación. Las personas mayores o inmunodeprimidas pueden mostrar síntomas atípicos. La exploración de campo no permite excluir procesos quirúrgicos ni reemplaza estudios complementarios."
+      ],
+      [
+        "Sophia",
+        "Dolor somático y visceral se producen por mecanismos diferentes; los signos sistémicos reflejan repercusión general, no localizan por sí solos la causa."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una persona refiere molestia abdominal leve pero tuvo un desvanecimiento y se muestra pálida. El relato inicial minimiza el síntoma."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué elemento debe impedir una clasificación tranquilizadora?"
+      ],
+      [
+        "Sophia",
+        "La asociación de síncope y cambios circulatorios. La repercusión sistémica puede representar gravedad aunque el dolor sea moderado."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Organizá preguntas sobre el comienzo y evolución, antecedentes y signos acompañantes sin diagnosticar una causa específica."
+      ],
+      [
+        "Apollo",
+        "Sangrado digestivo y pérdida de volumen."
+      ],
+      [
+        "Sophia",
+        "La hemorragia gastrointestinal se manifiesta de formas diversas. El aspecto de vómitos o deposiciones puede orientar el sitio de origen, pero no confirma la cantidad perdida ni el ritmo de sangrado. Algunos fármacos y alimentos cambian el color de las heces; otros medicamentos modifican el riesgo hemorrágico. La palidez, debilidad, síncope y perfusión alterada aportan información relevante. Una presión conservada al inicio no excluye pérdidas importantes, porque existen respuestas compensatorias."
+      ],
+      [
+        "Sophia",
+        "Pérdida de volumen intravascular y compensación circulatoria pueden coexistir. La tendencia de signos y síntomas es más informativa que una estimación visual imprecisa."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel informa deposiciones oscuras y un episodio de mareo. Tiene antecedentes de medicación anticoagulante según un familiar."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debería incluirse en la transferencia?"
+      ],
+      [
+        "Sophia",
+        "Características del sangrado referido, medicación y evolución de perfusión. El contexto farmacológico y los cambios sistémicos ayudan a priorizar evaluación sin transformar inferencias en certezas."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diferenciá pérdida observada, pérdida referida y repercusión circulatoria; registrá la fuente de cada dato."
+      ],
+      [
+        "Apollo",
+        "Síncope y recuperación aparente."
+      ],
+      [
+        "Sophia",
+        "El síncope es una pérdida transitoria de conciencia relacionada con hipoperfusión cerebral global, habitualmente con recuperación espontánea. Sin embargo, un episodio de pérdida de conciencia puede no ser síncope, y la recuperación no determina su causa. La situación previa, postura, esfuerzo, pródromos, palpitaciones, lesiones y antecedentes cardíacos orientan el análisis. Una alteración mental persistente, dolor torácico o déficit focal obliga a pensar en alternativas. La descripción de testigos es útil si se registra como relato y no como observación propia."
+      ],
+      [
+        "Sophia",
+        "Reducción temporal de aporte cerebral puede provocar pérdida de conciencia; el retorno de la perfusión permite recuperación, aunque el mecanismo desencadenante siga presente."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel cayó durante esfuerzo y luego recuperó el habla normal. Un acompañante afirma que ya no existe riesgo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué interpretación es prudente?"
+      ],
+      [
+        "Sophia",
+        "Recuperación no descarta una causa relevante, especialmente durante esfuerzo. La relación temporal y el contexto permiten reconocer señales de preocupación y comunicar necesidad de evaluación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Construí una cronología antes, durante y después; destacá los datos que serían importantes para el equipo receptor."
+      ],
+      [
+        "Apollo",
+        "Toxicología: exposición, vía y tiempo."
+      ],
+      [
+        "Sophia",
+        "Una sustancia produce efectos según dosis absorbida, vía, duración, propiedades físico-químicas y vulnerabilidad del paciente. El producto comercial puede contener varios componentes. La identificación por nombre, etiqueta o fotografía obtenida sin riesgo ayuda al asesoramiento especializado. No toda exposición es intoxicación clínica y la ausencia inicial de síntomas no garantiza seguridad. En incidentes con sustancias desconocidas, la seguridad de escena, descontaminación coordinada y asesoramiento toxicológico tienen prioridad sobre improvisaciones."
+      ],
+      [
+        "Sophia",
+        "Exposición, absorción, distribución y efecto son etapas diferentes. Algunos efectos son inmediatos y otros se demoran; una historia incompleta puede ocultar coexposiciones."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Se informa contacto con un producto de limpieza no identificado. El envase está dentro de un área todavía no evaluada."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué es lo más valioso y seguro?"
+      ],
+      [
+        "Sophia",
+        "Identificar el producto por medios seguros y consultar al servicio competente. El objetivo de identificar la sustancia no justifica una nueva exposición; la información se obtiene sin comprometer la escena."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Elaborá una ficha toxicológica de información mínima con vía, hora, producto, cantidad referida y síntomas."
+      ],
+      [
+        "Apollo",
+        "Monóxido de carbono: oxigenación engañosa."
+      ],
+      [
+        "Sophia",
+        "El monóxido de carbono se genera por combustión incompleta, no tiene color ni olor perceptible y puede acumularse en espacios cerrados. Forma carboxihemoglobina y altera el transporte de oxígeno y su disponibilidad tisular. Cefalea, náuseas, mareos, confusión y alteraciones graves pueden aparecer en personas expuestas. Un oxímetro convencional no distingue adecuadamente la carboxihemoglobina de la oxihemoglobina; por eso una cifra aparentemente normal no excluye intoxicación. Un ambiente sospechoso requiere intervención de personal competente para impedir nuevas víctimas."
+      ],
+      [
+        "Sophia",
+        "Alteración del transporte de oxígeno puede coexistir con lectura periférica aparentemente tranquilizadora. El patrón grupal de síntomas y la fuente de exposición son relevantes."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos personas del mismo domicilio presentan cefalea y mareo con calefacción en uso. Una lectura de saturación parece normal."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué error debe evitarse?"
+      ],
+      [
+        "Sophia",
+        "Descartar exposición por la oximetría convencional. La lectura convencional no mide específicamente carboxihemoglobina y no resuelve el riesgo ambiental."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Identificá la exposición posible y explicá cómo informar la incertidumbre sin ingresar a un lugar no habilitado."
+      ],
+      [
+        "Apollo",
+        "Intoxicación por depresores y ventilación."
+      ],
+      [
+        "Sophia",
+        "Distintas sustancias pueden deprimir conciencia y ventilación. En los opioides, la acción sobre receptores centrales puede reducir el impulso respiratorio; alcohol y otros sedantes pueden coexistir y modificar la presentación. La miosis puede orientar, pero no es un criterio universal ni suficiente para confirmar sustancia. La prioridad sigue siendo la función vital, con activación del sistema y atención según entrenamiento y protocolo. Los antídotos poseen indicaciones y límites; su respuesta no sustituye vigilancia ni descarta otras sustancias."
+      ],
+      [
+        "Sophia",
+        "Menor impulso ventilatorio reduce intercambio de gases y puede causar hipoxia progresiva. La recuperación transitoria no certifica eliminación del tóxico."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel está poco reactivo y respira de modo anormal. Un tercero menciona consumo de una sustancia sin identificarla."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe guiar el razonamiento inicial?"
+      ],
+      [
+        "Sophia",
+        "El compromiso ventilatorio y el nivel de respuesta. El síndrome respiratorio y neurológico exige una respuesta inmediata conforme al rol; la etiología puede investigarse en paralelo."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Separá signos, relato de exposición e hipótesis; señalá qué comunicarías sobre la necesidad de apoyo."
+      ],
+      [
+        "Apollo",
+        "Golpe de calor y agotamiento térmico."
+      ],
+      [
+        "Sophia",
+        "El organismo intercambia calor mediante radiación, conducción, convección y evaporación. En condiciones extremas, producción y ganancia térmica pueden superar la disipación. El calor puede generar deshidratación y agotamiento; la disfunción neurológica asociada a hipertermia sugiere enfermedad grave y requiere respuesta urgente. El ejercicio, la humedad, la ventilación y características individuales modifican el riesgo. La presencia o ausencia de sudoración no basta para distinguir cuadros. Las mediciones de temperatura tienen limitaciones según método y sitio."
+      ],
+      [
+        "Sophia",
+        "La sobrecarga térmica afecta múltiples órganos; la capacidad de disipar calor depende del entorno y de la función fisiológica. Confusión es un hallazgo sistémico relevante."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Después de actividad intensa en ambiente caluroso, Daniel está confuso y muy caliente al tacto. Un compañero atribuye todo al cansancio."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué obliga a aumentar la preocupación?"
+      ],
+      [
+        "Sophia",
+        "Alteración mental asociada a exposición térmica. La disfunción neurológica en contexto térmico es una señal de alarma; la respuesta debe seguir recursos y protocolos del servicio."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Describí factores ambientales, actividad y cambios observados; compará el cuadro con una alteración metabólica."
+      ],
+      [
+        "Apollo",
+        "Hipotermia: producción y pérdida de calor."
+      ],
+      [
+        "Sophia",
+        "La hipotermia ocurre cuando la temperatura central desciende por debajo del rango fisiológico. Agua, viento, inmovilidad, ropa mojada, exposición prolongada y enfermedades pueden acelerar la pérdida térmica. El frío modifica metabolismo, coordinación y función cardiovascular; los temblores pueden disminuir cuando aumenta la gravedad. Los dispositivos de medición no son igualmente adecuados para temperaturas bajas. Una persona fría, confusa o con respuesta reducida requiere evaluación cuidadosa, protección ambiental y atención según protocolo."
+      ],
+      [
+        "Sophia",
+        "Pérdida de calor mayor que producción reduce actividad metabólica y puede comprometer funciones vitales. La ausencia de temblor no indica necesariamente calentamiento."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel estuvo expuesto a lluvia y frío. Primero temblaba mucho y ahora parece somnoliento y tiembla menos."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué cambio merece preocupación?"
+      ],
+      [
+        "Sophia",
+        "Disminución de respuesta junto con menor temblor. La evolución de conciencia y contexto térmico puede indicar deterioro; se necesita valoración, no una inferencia optimista."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Identificá cuatro mecanismos de pérdida de calor y anotá qué condiciones del ambiente modificarían cada uno."
+      ],
+      [
+        "Apollo",
+        "Ahogamiento y riesgo de hipoxia."
+      ],
+      [
+        "Sophia",
+        "El ahogamiento es un proceso de deterioro respiratorio por inmersión o sumersión. La hipoxia resulta del compromiso respiratorio y puede evolucionar a alteración neurológica y circulatoria. El rescate acuático exige entrenamiento específico; una acción improvisada dentro del agua puede convertir al rescatador en otra víctima. La mejoría inicial no descarta complicaciones, especialmente ante síntomas respiratorios o alteración de conciencia. No se deben utilizar términos que presupongan evolución clínica solo por la cantidad de agua referida."
+      ],
+      [
+        "Sophia",
+        "Compromiso respiratorio por sumersión puede producir hipoxemia y disfunción de otros órganos. La evaluación se realiza en una zona segura con asistencia coordinada."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Se informa a una persona rescatada del agua con tos y respiración dificultosa. Un testigo afirma que ya expulsó toda el agua."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dato tiene prioridad?"
+      ],
+      [
+        "Sophia",
+        "Estado respiratorio actual, evolución y seguridad. La función respiratoria determina preocupación clínica; el relato no permite excluir compromiso."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Redactá una transferencia que incluya evento, tiempo referido, respuesta observada y cambios respiratorios."
+      ],
+      [
+        "Apollo",
+        "Emergencias relacionadas con electricidad."
+      ],
+      [
+        "Sophia",
+        "La corriente eléctrica puede dañar tejidos, alterar la excitabilidad cardíaca y muscular y provocar traumatismos por caídas. La gravedad depende de múltiples condiciones, incluidas características de corriente y trayectoria, tiempo de contacto y resistencia de tejidos. Las marcas cutáneas pueden ser pequeñas a pesar de lesiones internas. La seguridad del rescatista exige que la fuente eléctrica esté controlada por personal competente; la observación de una persona inmóvil no confirma que el circuito esté desenergizado."
+      ],
+      [
+        "Sophia",
+        "Paso de corriente y efectos térmicos o eléctricos pueden coexistir con lesiones mecánicas. El aspecto externo es un indicador incompleto del daño."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En un taller se informa un accidente eléctrico con caída. La documentación de aislamiento de energía todavía no fue confirmada."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué condición es imprescindible antes del acceso?"
+      ],
+      [
+        "Sophia",
+        "Confirmación de control del riesgo eléctrico por autoridad competente. La asistencia no puede comenzar con exposición no controlada; después corresponde evaluación del conjunto de lesiones."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Prepará un informe que distinga seguridad de escena, mecanismo referido y hallazgos comprobados tras habilitación."
+      ],
+      [
+        "Daniel",
+        "Caso integrador. Síntomas compartidos en ambiente cerrado. Un ejercicio de despacho informa a dos personas con cefalea y mareos en el mismo domicilio. El entorno todavía no está habilitado para un equipo sanitario."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. El testigo refiere calefacción encendida."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Una persona está desorientada y la otra presenta náuseas."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. El servicio competente aún no confirma seguridad del acceso."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Un valor de oximetría convencional referido parece normal."
+      ],
+      [
+        "Apollo",
+        "¿Qué condiciona el acceso?"
+      ],
+      [
+        "Sophia",
+        "La evaluación y habilitación efectiva del entorno por personal competente."
+      ],
+      [
+        "Apollo",
+        "¿Por qué el oxímetro no resuelve la sospecha?"
+      ],
+      [
+        "Sophia",
+        "No distingue adecuadamente carboxihemoglobina; el contexto y la clínica conservan valor."
+      ],
+      [
+        "Apollo",
+        "¿Qué información debe llegar al apoyo?"
+      ],
+      [
+        "Sophia",
+        "Número de personas, síntomas, exposición posible, fuente y estado del acceso."
+      ]
+    ]
+  }
+]
