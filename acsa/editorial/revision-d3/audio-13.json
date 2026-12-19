@@ -1,0 +1,364 @@
+[
+  {
+    "id": "13",
+    "title": "Operaciones, incidentes múltiples y comunicación",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 13, Operaciones, incidentes múltiples y comunicación. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Coordinación prehospitalaria como sistema."
+      ],
+      [
+        "Sophia",
+        "La atención prehospitalaria forma parte de una red que incluye acceso al sistema, despacho, respuesta, atención, destino, transferencia y retorno a disponibilidad. Cada fase depende de información o recursos de otras. Un estado operacional debe tener significado definido y verificable. La central coordina recursos y supervisa el flujo de información; los equipos de campo actualizan la situación y registran eventos. Las decisiones clínicas y de destino deben ajustarse a roles, normas y capacidades de la red."
+      ],
+      [
+        "Sophia",
+        "Un recurso disponible no equivale a recurso asignado; asignación no equivale a arribo; arribo no equivale a transferencia completa. La representación de estados debe preservar diferencias."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Central muestra una unidad en destino, pero el equipo informa que todavía está esperando aceptación de la transferencia."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué dato permitiría cerrar el estado correctamente?"
+      ],
+      [
+        "Sophia",
+        "Confirmación de entrega y recepción según circuito. La continuidad no termina con la posición del vehículo; el estado asistencial debe confirmarse."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Dibujá un circuito desde llamado hasta disponibilidad e identificá quién valida cada transición."
+      ],
+      [
+        "Apollo",
+        "Recepción de llamados: información y prioridad."
+      ],
+      [
+        "Sophia",
+        "La toma de llamadas debe identificar localización, contacto, motivo, riesgos relevantes y condición observada según las preguntas autorizadas. La persona que llama puede tener percepción limitada o estar bajo estrés. El operador necesita distinguir lo escuchado de lo inferido y adaptar comunicación sin perder información esencial. Clasificar una solicitud es una decisión operacional, no un diagnóstico médico definitivo. Los sistemas deben prever incertidumbre, interrupción de comunicación, accesibilidad y actualización cuando aparecen nuevos datos."
+      ],
+      [
+        "Sophia",
+        "Datos de localización y contacto habilitan respuesta; los datos de condición y riesgo orientan recursos. La incertidumbre se registra, no se oculta."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una llamada se corta después de mencionar una caída. Hay una dirección parcial y ningún teléfono de retorno confirmado."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál necesidad operacional es central?"
+      ],
+      [
+        "Sophia",
+        "Completar datos de localización y contacto mediante el circuito autorizado. La respuesta depende de información localizable; se conservan los datos obtenidos y se activa el procedimiento de recuperación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Armá una ficha de llamado con campos confirmados, incompletos y motivo de actualización."
+      ],
+      [
+        "Apollo",
+        "Despacho y selección de recursos."
+      ],
+      [
+        "Sophia",
+        "El despacho busca asignar recursos compatibles con las necesidades estimadas, disponibilidad, alcance, condiciones de acceso y distribución del sistema. El móvil más próximo puede no tener la competencia o equipamiento adecuado. La prioridad debe actualizarse cuando se reciben datos confiables de campo. Las decisiones de cobertura consideran tanto el incidente actual como la seguridad y capacidad de la red, sin reducir al paciente a un indicador administrativo. Los sistemas de apoyo no reemplazan la autoridad operacional definida."
+      ],
+      [
+        "Sophia",
+        "Necesidad estimada se compara con capacidad y posición de recursos. La asignación es revisable cuando cambia la información."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Hay una unidad próxima sin capacidad específica y otra con recursos pertinentes, más alejada. El tipo de necesidad todavía debe confirmarse."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué criterio evita una asignación automática inadecuada?"
+      ],
+      [
+        "Sophia",
+        "Comparar necesidad, competencias, disponibilidad y coordinación. La distancia importa, pero no sustituye la compatibilidad de recursos ni la decisión de central."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Elaborá una matriz de tres recursos ficticios y sus capacidades sin definir una asignación real."
+      ],
+      [
+        "Apollo",
+        "Seguridad dinámica y delimitación de responsabilidades."
+      ],
+      [
+        "Sophia",
+        "Una escena puede cambiar por tránsito, clima, electricidad, sustancias, estructuras, animales o interacción de personas. La percepción inicial no representa garantía permanente de seguridad. El equipo sanitario necesita saber qué servicio es competente para evaluar y controlar cada peligro, cómo se informa una modificación y qué restricciones conserva. La delimitación de áreas debe responder al mando y al riesgo, no a una improvisación basada en dibujos genéricos. La coordinación protege a pacientes, rescatistas y comunidad."
+      ],
+      [
+        "Sophia",
+        "Identificación de peligro y control confirmado son diferentes. Si cambia el entorno, también puede cambiar la habilitación de acceso."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una escena de entrenamiento fue habilitada inicialmente. Aparece una condición nueva que el equipo no puede evaluar con su formación."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué conducta operacional debe ensayarse?"
+      ],
+      [
+        "Sophia",
+        "Detener el avance inseguro e informar el cambio a la autoridad responsable. La seguridad es dinámica; un cambio relevante requiere comunicación y reevaluación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Definí un registro de peligro, responsable, restricción, estado y actualización para una escena simulada."
+      ],
+      [
+        "Apollo",
+        "Incidente de múltiples víctimas: capacidad y demanda."
+      ],
+      [
+        "Sophia",
+        "Un incidente de múltiples víctimas se caracteriza por presión significativa de demanda sobre recursos disponibles, no solo por una cifra fija de personas. La gestión requiere reconocer desbalance, activar planes, solicitar coordinación y organizar distribución de recursos. Inicialmente la información puede ser incompleta o cambiante. La identificación de pacientes, la documentación y el flujo de comunicaciones evitan duplicaciones o pérdidas de seguimiento. No se improvisan sistemas de clasificación sin entrenamiento, ni se toman decisiones excluyentes sobre personas a partir de una etiqueta aislada."
+      ],
+      [
+        "Sophia",
+        "Capacidad efectiva depende de personal, transporte, equipos y destinos. Cuando la demanda supera la capacidad, la coordinación modifica prioridades y distribución."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una mesa de ejercicio llegan varias solicitudes simultáneas y los destinos receptores informan capacidad limitada."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué indica necesidad de activar coordinación especial?"
+      ],
+      [
+        "Sophia",
+        "El desbalance entre demandas y capacidad efectiva. La capacidad es multidimensional; el plan coordina respuesta y distribución conforme al sistema."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Construí un inventario de recursos abstractos y tres necesidades ficticias; describí qué información falta para decidir."
+      ],
+      [
+        "Apollo",
+        "Triage: prioridad dinámica y alcance de la herramienta."
+      ],
+      [
+        "Sophia",
+        "El triage organiza prioridad de evaluación y asistencia en condiciones determinadas. La herramienta debe corresponder al entorno y población para los que fue diseñada. El instrumento interagencial de OMS consultado está orientado a servicios de urgencias de establecimientos; no debe trasplantarse sin validación a un escenario extrahospitalario. Los sistemas de múltiples víctimas y triage habitual pueden usar criterios distintos. Una categoría inicial no sustituye reevaluación, documentación ni respeto. La institución debe definir capacitación, algoritmo, autoridad y mecanismo para cambiar prioridad."
+      ],
+      [
+        "Sophia",
+        "Clasificación inicial y reevaluación forman un ciclo. Cambios clínicos, capacidad o entorno pueden requerir actualización según herramienta adoptada."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un estudiante pretende aplicar en una escena de campo una tabla creada para ingreso hospitalario, sin comprobar su alcance."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe verificarse primero?"
+      ],
+      [
+        "Sophia",
+        "Validación para entorno, población y protocolo del servicio. El significado y validez de un instrumento dependen de contexto; la coincidencia visual no garantiza aplicación correcta."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Compará objetivos conceptuales de triage rutinario y en incidente múltiple; no asignes categorías clínicas sin algoritmo validado."
+      ],
+      [
+        "Apollo",
+        "Identificación y seguimiento de pacientes."
+      ],
+      [
+        "Sophia",
+        "En operaciones complejas, el sistema necesita vincular a cada paciente con observaciones, decisiones, destino y entrega. Cuando la identidad civil es desconocida, se utiliza un identificador temporal según protocolo, sin inventar información. Las transferencias deben conservar equivalencia entre registros y evitar duplicados. El personal autorizado debe tener acceso a los datos necesarios sin divulgar información sensible a canales no autorizados. Los cambios de sistema por falla tecnológica requieren procedimientos alternos documentados."
+      ],
+      [
+        "Sophia",
+        "Identificador operativo, registro y destino deben mantener una relación verificable. Cada actualización conserva responsable y fuente."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos registros se parecen y se asigna el mismo identificador provisional a dos maniquíes del ejercicio."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál es el riesgo principal?"
+      ],
+      [
+        "Sophia",
+        "Vincular datos o destinos a la persona equivocada. La unicidad y verificación del identificador protegen continuidad y trazabilidad."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Proponé una reconciliación de registros ficticios indicando quién confirma y cómo se preserva el historial."
+      ],
+      [
+        "Apollo",
+        "Comunicación radial: brevedad y circuito cerrado."
+      ],
+      [
+        "Sophia",
+        "La comunicación operativa eficaz transmite información relevante de modo comprensible, sin saturar el canal. Identificación de emisor y destinatario, mensaje organizado y confirmación de recepción son componentes básicos. Datos sensibles se comunican por medios autorizados y con mínima exposición necesaria. Un mensaje crítico debe distinguir una solicitud de una instrucción y una recepción de una ejecución. Cuando se pierde una comunicación, el procedimiento de contingencia del servicio determina el modo alternativo y el registro posterior."
+      ],
+      [
+        "Sophia",
+        "Emisión, recepción, confirmación y resultado son etapas distintas. Suponer ejecución por falta de respuesta es un error operacional."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una práctica se escucha la solicitud de apoyo, pero no se recibe confirmación. Dos integrantes creen que ya fue asignado."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cómo se registra el estado?"
+      ],
+      [
+        "Sophia",
+        "Apoyo solicitado, confirmación pendiente. El estado debe reflejar la evidencia de comunicación, sin transformar una solicitud en resultado."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí un intercambio breve con emisor, receptor, solicitud y confirmación, usando códigos definidos por tu institución."
+      ],
+      [
+        "Apollo",
+        "Distribución y capacidad de destinos."
+      ],
+      [
+        "Sophia",
+        "La decisión de destino considera condición clínica, capacidad asistencial, distancia, disponibilidad, rutas y protocolos regionales. La instalación más próxima no necesariamente posee los recursos necesarios en todos los casos. La prealerta permite anticipar recepción y preparación dentro del circuito autorizado. La disponibilidad declarada puede cambiar y un destino no debe suponerse confirmado por una comunicación incompleta. Las decisiones corresponden a la coordinación y al equipo según la normativa del sistema."
+      ],
+      [
+        "Sophia",
+        "Necesidades del paciente y capacidad del destino se comparan con restricciones de tiempo y transporte. La confirmación debe ser actualizable."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. El destino inicialmente previsto informa que un recurso especializado está temporalmente indisponible."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué respuesta organizativa corresponde?"
+      ],
+      [
+        "Sophia",
+        "Actualizar la coordinación con la información nueva y seguir el plan regional. La información de capacidad debe influir en la decisión autorizada y quedar documentada."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Elaborá un listado ficticio de capacidades de destino, condiciones y fuentes; declaralo no utilizable en despacho real."
+      ],
+      [
+        "Apollo",
+        "Continuidad operativa ante fallas tecnológicas."
+      ],
+      [
+        "Sophia",
+        "La tecnología puede facilitar comunicación, localización y registro, pero introduce dependencias de energía, red, equipos y servicios. La pérdida de conectividad no debe confundirse automáticamente con falta de actividad clínica. El plan de continuidad necesita canales alternativos autorizados, roles, registro de eventos y reconciliación posterior. La seguridad requiere evitar enviar duplicados o presentar como entregado un dato que quedó pendiente. Los simulacros deben probar fallas realistas y procedimientos de recuperación."
+      ],
+      [
+        "Sophia",
+        "Evento ocurre, se registra y se sincroniza en momentos distintos. El modo offline conserva evidencia, pero no garantiza recepción remota."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En un ejercicio, el sistema muestra una anotación guardada localmente y el receptor no la ha recibido."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué estado corresponde?"
+      ],
+      [
+        "Sophia",
+        "Registro local pendiente de transferencia o confirmación. Guardar localmente y entregar al receptor son transiciones distintas y deben distinguirse."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diseñá un flujo de contingencia con identificación única, medio alternativo y reconciliación al recuperar conexión."
+      ],
+      [
+        "Apollo",
+        "Revisión posterior e indicadores operacionales."
+      ],
+      [
+        "Sophia",
+        "La evaluación de un incidente analiza objetivos, tiempos, calidad de comunicación, seguridad, utilización de recursos y continuidad, con énfasis en oportunidades de mejora. Un indicador necesita definición, fuente, denominador y período comparables. Los tiempos por sí solos no describen todos los aspectos de atención. Una revisión sin culpabilización facilita identificar condiciones que favorecieron errores y fortalezas que conviene conservar. Las acciones correctivas deben tener responsable, plazo y evidencia de verificación, sin divulgar datos clínicos identificables."
+      ],
+      [
+        "Sophia",
+        "Evento, dato, interpretación, acción correctiva y nueva medición constituyen un ciclo de mejora. Los indicadores requieren contexto."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un reporte de ejercicio declara fracaso total por demora de un vehículo, sin analizar una restricción de seguridad confirmada."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué mejora la validez de la revisión?"
+      ],
+      [
+        "Sophia",
+        "Relacionar la demora con causa, contexto y otras métricas. Los indicadores deben interpretarse junto con seguridad y decisiones operacionales."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Definí tres indicadores para una simulación, incluyendo fórmula, fuente y una limitación de cada uno."
+      ],
+      [
+        "Daniel",
+        "Caso integrador. Capacidad cambiante y registro operacional. Simulación de mesa de un incidente múltiple no vinculado a ataques reales. Se evalúan coordinación de solicitudes, información de destinos y datos de trazabilidad."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Central registra tres solicitudes ficticias sobre recursos."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Una unidad solicita apoyo; no se confirma asignación."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Un destino informa capacidad modificada."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. La red falla y un registro queda localmente guardado."
+      ],
+      [
+        "Apollo",
+        "¿Qué estado tiene el apoyo?"
+      ],
+      [
+        "Sophia",
+        "Solicitado y pendiente de confirmación, no presente."
+      ],
+      [
+        "Apollo",
+        "¿Cómo se usa la capacidad nueva?"
+      ],
+      [
+        "Sophia",
+        "Se transmite al mando y se actualiza la planificación conforme al plan adoptado."
+      ],
+      [
+        "Apollo",
+        "¿Qué ocurre con el registro local?"
+      ],
+      [
+        "Sophia",
+        "Debe transferirse y conciliarse por circuito alternativo autorizado, sin asumir recepción."
+      ]
+    ]
+  }
+]
