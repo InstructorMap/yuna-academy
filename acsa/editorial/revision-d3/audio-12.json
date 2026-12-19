@@ -1,0 +1,364 @@
+[
+  {
+    "id": "12",
+    "title": "Farmacología, seguridad y cálculos",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 12, Farmacología, seguridad y cálculos. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Farmacocinética: del ingreso a la eliminación."
+      ],
+      [
+        "Sophia",
+        "La farmacocinética describe el devenir de un fármaco en el organismo: absorción, distribución, metabolismo y eliminación. La vía y formulación influyen en biodisponibilidad y tiempo de aparición del efecto. La distribución depende de propiedades de la sustancia, perfusión y composición corporal. Hígado y riñones participan en eliminación de numerosos medicamentos, aunque no son las únicas vías. Edad, enfermedad, interacciones y cambios hemodinámicos pueden modificar estas etapas; por eso una dosis que fue habitual no necesariamente representa una elección segura en otro contexto."
+      ],
+      [
+        "Sophia",
+        "La concentración en el sitio de acción cambia con el tiempo. Dosis administrada, concentración plasmática y respuesta clínica son conceptos relacionados pero distintos."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En un ejercicio, dos formulaciones teóricas tienen la misma masa de principio activo, pero se absorben a velocidades diferentes."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué conclusión corresponde?"
+      ],
+      [
+        "Sophia",
+        "La misma masa no garantiza igual inicio ni duración del efecto. La absorción y distribución dependen de la formulación, vía y organismo; no se deben intercambiar productos sin verificación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Dibujá una curva conceptual de concentración y señalá inicio, fase de eliminación y factores que podrían modificarla."
+      ],
+      [
+        "Apollo",
+        "Farmacodinamia, receptores y efectos."
+      ],
+      [
+        "Sophia",
+        "La farmacodinamia estudia cómo una sustancia altera funciones biológicas. Algunos fármacos interactúan con receptores y modifican señales celulares; otros actúan por mecanismos físicos o químicos. Un agonista puede activar una respuesta, mientras un antagonista bloquea o reduce determinados efectos. La selectividad no es absoluta y puede variar con concentración y tejidos. Un efecto deseado puede coexistir con reacciones no deseadas, de modo que valorar respuesta implica observar beneficio, efectos adversos y cambios inesperados."
+      ],
+      [
+        "Sophia",
+        "Interacción molecular, cambio funcional y respuesta clínica son niveles diferentes. Una modificación de un signo no demuestra que la causa quedó resuelta."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En el laboratorio se representan dos sustancias que interactúan con el mismo receptor de manera diferente. Un alumno cree que ambas producen idéntico efecto."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué diferencia conceptual resulta relevante?"
+      ],
+      [
+        "Sophia",
+        "Una interacción puede activar o bloquear una respuesta. El mecanismo importa para prever efectos, límites y posibles cambios, sin inferir una prescripción."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Explicá con un ejemplo abstracto agonismo y antagonismo, diferenciando efecto esperado y observación clínica."
+      ],
+      [
+        "Apollo",
+        "Indicación, contraindicación y ámbito profesional."
+      ],
+      [
+        "Sophia",
+        "Una indicación expresa el contexto en el que un medicamento puede aportar beneficio según evidencia y evaluación. Una contraindicación identifica una condición en la que el riesgo impide o desaconseja su utilización; las precauciones requieren valoración adicional. La elección de producto, dosis, vía y momento depende de prescripción o protocolo habilitante, condición clínica y competencia profesional. Conocer el mecanismo de acción no autoriza administrar una sustancia. La documentación debe incluir incertidumbres como alergias no corroboradas y medicación previa referida."
+      ],
+      [
+        "Sophia",
+        "Beneficio esperado y riesgo individual se comparan en un marco autorizado. La decisión se diferencia del acto físico de preparación o administración."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un alumno reconoce el nombre de un fármaco pero desconoce si está autorizado para su rol y si existe antecedente alérgico."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué debe ocurrir antes de una decisión?"
+      ],
+      [
+        "Sophia",
+        "Verificar indicación, contraindicación, autorización y datos relevantes. Las barreras de seguridad protegen incluso cuando el producto es conocido; una incertidumbre implica verificar."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Construí una lista de verificación conceptual separando indicación, seguridad y alcance de rol."
+      ],
+      [
+        "Apollo",
+        "Unidades, equivalencias y análisis dimensional."
+      ],
+      [
+        "Sophia",
+        "La masa y el volumen son dimensiones distintas. Gramos, miligramos y microgramos expresan masa; litros y mililitros expresan volumen. Las equivalencias del sistema métrico permiten transformar unidades conservando cantidad: un gramo equivale a mil miligramos, y un miligramo equivale a mil microgramos. Para convertir masa en volumen se necesita una concentración expresada con ambas dimensiones. Un error de prefijo puede multiplicar o dividir el resultado por mil. En formación se trabaja con sustancias ficticias, sin órdenes farmacológicas reales."
+      ],
+      [
+        "Sophia",
+        "La cancelación de unidades verifica coherencia dimensional. Una igualdad numérica sin unidad puede ocultar un error de escala."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. En una práctica de papel se pide convertir 0,25 gramos de una sustancia de laboratorio ficticia a miligramos."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál es la equivalencia matemática?"
+      ],
+      [
+        "Sophia",
+        "250 miligramos. Multiplicar por mil transforma gramos en miligramos preservando masa. No es una dosis clínica."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Convertí 0,08 gramos a miligramos y 1,2 miligramos a microgramos; justificá unidades: 80 miligramos y 1.200 microgramos."
+      ],
+      [
+        "Apollo",
+        "Concentración: masa por volumen."
+      ],
+      [
+        "Sophia",
+        "La concentración expresa cantidad de soluto por unidad de volumen de solución. Una etiqueta con masa total y volumen total permite deducir concentración al dividir ambos valores, siempre usando las mismas unidades. Dos recipientes pueden tener igual volumen y distinta concentración, o igual concentración y distinta cantidad total. El análisis dimensional evita confundir contenido del envase con contenido por mililitro. La etiqueta real, dilución autorizada y verificación independiente son condiciones de seguridad; los cálculos de práctica no representan una prescripción."
+      ],
+      [
+        "Sophia",
+        "Concentración igual a masa dividida por volumen. Para recuperar masa, se multiplica concentración por volumen, conservando unidades."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un recipiente ficticio contiene 40 miligramos de colorante de simulación en 20 mililitros de solución."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál es su concentración?"
+      ],
+      [
+        "Sophia",
+        "2 miligramos por mililitro. Dividir 40 miligramos entre 20 mililitros resulta en 2 miligramos por mililitro. Es un ejercicio matemático no asistencial."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Calculá la concentración de 18 miligramos en 6 mililitros; explicá por qué 3 miligramos por mililitro no es la masa total."
+      ],
+      [
+        "Apollo",
+        "Volumen calculado frente a cantidad objetivo."
+      ],
+      [
+        "Sophia",
+        "Si se conoce una cantidad objetivo de soluto y la concentración de una solución, el cociente permite obtener un volumen teórico. Esta relación es matemática y no establece indicaciones, dosis o vías de administración. La revisión debe comenzar por la unidad de cada dato, seguida de la operación y estimación de orden de magnitud. La disponibilidad de una jeringa, vial o dispositivo no autoriza usarlo. En actividades de simulación se emplean materiales sin principio activo, separados del inventario clínico."
+      ],
+      [
+        "Sophia",
+        "Volumen igual a cantidad dividida por concentración. Miligramos divididos por miligramos por mililitro dejan mililitros como unidad final."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Para una prueba de mesa se requieren 6 unidades de masa de un marcador ficticio cuya concentración es 3 unidades por mililitro."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál es el volumen aritmético?"
+      ],
+      [
+        "Sophia",
+        "2 mililitros. La división conserva las unidades: 6 dividido por 3 equivale a 2. No es una orden médica."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Resolvé 15 unidades de marcador a 5 unidades/mililitros, verificando el resultado por multiplicación inversa."
+      ],
+      [
+        "Apollo",
+        "Proporcionalidad por masa corporal: simulación."
+      ],
+      [
+        "Sophia",
+        "La proporcionalidad por masa corporal aparece en múltiples cálculos biomédicos. Para ejercicios puramente matemáticos, un factor por kilogramo multiplicado por la masa en kilogramos proporciona una cantidad total. En pacientes reales, no todos los fármacos se calculan según peso y algunos requieren límites, ajustes o referencias diferentes. Peso medido, estimado y referido no son equivalentes. El cálculo aislado no puede definir una dosis terapéutica ni sustituir la revisión de prescripción, concentración, edad y protocolo."
+      ],
+      [
+        "Sophia",
+        "Factor por unidad de masa multiplicado por masa cancela el kilogramo. Una estimación errónea del dato de entrada se transmite al resultado."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un simulador asigna 2 fichas de entrenamiento por kilogramo ficticio a un maniquí de 12 kilogramos."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuántas fichas corresponden por aritmética?"
+      ],
+      [
+        "Sophia",
+        "24 fichas. Dos fichas por kilogramo multiplicadas por doce kilogramos dan veinticuatro fichas. No representa dosificación."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Repetí con 3 fichas/kilogramos y 8 kilogramos; explicá por qué la fuente del peso debe verificarse en una situación clínica."
+      ],
+      [
+        "Apollo",
+        "Velocidad, tiempo y volumen en un modelo."
+      ],
+      [
+        "Sophia",
+        "Cuando un recipiente de entrenamiento entrega un volumen constante durante un intervalo, la velocidad media se calcula dividiendo volumen por tiempo. Si se usa una unidad temporal diferente, se debe convertir antes de comparar velocidades. Una velocidad de volumen no equivale a una velocidad de masa sin conocer concentración. Los dispositivos reales, alarmas, líneas y condiciones de flujo requieren entrenamiento; la operación matemática no autoriza configurar equipos clínicos ni infusiones. En el laboratorio se utilizan líquidos inocuos y sistemas sin conexión a personas."
+      ],
+      [
+        "Sophia",
+        "Velocidad media igual a volumen dividido por tiempo. El producto de velocidad por tiempo recupera el volumen si el flujo es constante."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Una bomba de demostración mueve 60 mililitros de agua a un recipiente durante dos horas."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cuál es la velocidad media del modelo?"
+      ],
+      [
+        "Sophia",
+        "30 mililitros por hora. 60 dividido por 2 es 30 mililitros por hora. Es una práctica de unidades, no una velocidad de tratamiento."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Calculá 45 mililitros en 90 minutos expresados en mililitros por hora; verificá que 90 min equivalen a 1,5 h y el resultado es 30 mililitros por hora."
+      ],
+      [
+        "Apollo",
+        "Errores de medicación y barreras del sistema."
+      ],
+      [
+        "Sophia",
+        "Los errores de medicación pueden surgir de productos con nombres o envases similares, información incompleta, interrupciones, órdenes ambiguas, almacenamiento y fallas de comunicación. El enfoque de seguridad no se limita a responsabilizar a una persona: analiza qué condiciones permitieron el error y qué barreras podrían interceptarlo. La doble verificación, cuando corresponde, debe ser independiente y basada en información verificable, no una confirmación automática. Registrar un casi incidente ayuda a prevenir daño antes de que alcance al paciente."
+      ],
+      [
+        "Sophia",
+        "Una discrepancia atraviesa etapas de selección, preparación, verificación y registro. Barreras independientes ofrecen oportunidades de detección antes de exposición."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos productos de simulación tienen etiquetas casi idénticas. Un alumno lee solo el color del envase y otro confirma sin mirar el nombre."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué barrera falló?"
+      ],
+      [
+        "Sophia",
+        "La comprobación independiente de identidad y presentación. La segunda verificación debe comparar datos originales, no repetir la suposición de la primera persona."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diseñá un proceso de almacenamiento y lectura de etiquetas que reduzca confusiones."
+      ],
+      [
+        "Apollo",
+        "Conciliación y transferencia farmacológica."
+      ],
+      [
+        "Sophia",
+        "La conciliación busca identificar discrepancias entre medicamentos utilizados, prescritos y registrados en los distintos puntos de atención. En emergencias, puede existir información incompleta y prioridades vitales; se registra lo disponible sin retrasar atención. Nombre, formulación, última administración referida, alergias y productos no prescritos pueden ser relevantes. La diferencia entre omisión documental y ausencia comprobada debe mantenerse. La información obtenida de envases, recetas o familiares se atribuye a su fuente."
+      ],
+      [
+        "Sophia",
+        "Lista habitual, historia actual y registro del episodio son conjuntos distintos. Compararlos permite detectar duplicación, omisiones e incertidumbres relevantes."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel trae una lista antigua, mientras un familiar refiere un medicamento nuevo que no figura en ella."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cómo comunicar la discrepancia?"
+      ],
+      [
+        "Sophia",
+        "Identificar ambas fuentes y declarar que el dato requiere corroboración. La precisión de la transferencia exige distinguir verificación de relato, especialmente en cambios recientes."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí un registro de tres columnas: dato disponible, fuente y estado de comprobación."
+      ],
+      [
+        "Apollo",
+        "Reacciones adversas, alergias y farmacovigilancia."
+      ],
+      [
+        "Sophia",
+        "Una reacción adversa es un efecto perjudicial e involuntario relacionado con el uso de un medicamento. Una alergia implica un mecanismo de hipersensibilidad; no toda intolerancia o síntoma posterior demuestra alergia. La secuencia temporal, síntomas, exposición y acciones realizadas aportan información para evaluar causalidad. Los cuadros graves requieren atención urgente y notificación conforme a mecanismos institucionales. Un reporte de sospecha no equivale a una relación causal confirmada, pero puede contribuir a detectar señales de seguridad."
+      ],
+      [
+        "Sophia",
+        "Administración, aparición del evento y evolución forman una cronología. La relación temporal orienta, pero otros factores pueden explicar o contribuir al evento."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel refiere náuseas tras un medicamento en el pasado y su registro dice alergia grave sin descripción adicional."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué información mejora la calidad del registro?"
+      ],
+      [
+        "Sophia",
+        "Sustancia referida, manifestación, tiempo y fuente, sin eliminar precauciones. Es importante aclarar el evento sin reclasificar arbitrariamente ni ignorar una alerta existente."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diseñá un ejemplo de reporte de sospecha con cronología y campos desconocidos, sin datos personales reales."
+      ],
+      [
+        "Daniel",
+        "Caso integrador. Doble verificación en un laboratorio ficticio. Se usa exclusivamente marcador inocuo en un ejercicio de cálculo y seguridad. No hay medicamentos ni pacientes. Un recipiente contiene 30 unidades de marcador en 10 mililitros."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Se solicitan 9 unidades para una prueba de papel."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Un alumno calcula 3 unidades por mililitro."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Otro anota 27 mililitros por multiplicación."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Se realiza una comprobación independiente."
+      ],
+      [
+        "Apollo",
+        "¿Cuál es la concentración?"
+      ],
+      [
+        "Sophia",
+        "30 dividido por 10 equivale a 3 unidades de marcador por mililitro."
+      ],
+      [
+        "Apollo",
+        "¿Cuál es el volumen matemático?"
+      ],
+      [
+        "Sophia",
+        "9 unidades divididas por 3 unidades por mililitro equivale a 3 mililitros; no es una dosis."
+      ],
+      [
+        "Apollo",
+        "¿Qué comprueba el segundo alumno?"
+      ],
+      [
+        "Sophia",
+        "Etiqueta, objetivo, unidades, operación y resultado inverso de manera independiente."
+      ]
+    ]
+  }
+]
