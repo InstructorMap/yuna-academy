@@ -1,0 +1,364 @@
+[
+  {
+    "id": "14",
+    "title": "Simulación, práctica supervisada y evaluación",
+    "turns": [
+      [
+        "Apollo",
+        "ACSA Editorial. Profundización académica. Capítulo 14, Simulación, práctica supervisada y evaluación. Borrador de formación. No es un protocolo asistencial."
+      ],
+      [
+        "Apollo",
+        "Objetivos de aprendizaje observables."
+      ],
+      [
+        "Sophia",
+        "Un objetivo de simulación debe expresar una conducta que pueda observarse y valorarse, además de la condición bajo la que aparece. Conocer el concepto de seguridad no equivale a reconocer riesgos en un escenario. Los objetivos cognitivos, técnicos y de equipo necesitan métodos de evaluación diferentes. La actividad debe ajustarse al nivel previo del alumno, a los recursos y a la posibilidad de retroalimentación. Los criterios se informan con anticipación, salvo aspectos específicos de una evaluación sumativa definidos por la institución."
+      ],
+      [
+        "Sophia",
+        "Objetivo, escenario, conducta observable e instrumento de evaluación deben corresponder. Si una actividad no permite observar el objetivo, la puntuación pierde significado."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. La meta del ejercicio dice aprender emergencias, sin indicar qué comportamiento se espera del participante."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué reformulación permite evaluar mejor?"
+      ],
+      [
+        "Sophia",
+        "Describir riesgos, comunicar cambios y justificar prioridades en un caso simulado. Un objetivo verificable especifica conductas y condiciones; la rapidez no reemplaza la calidad del razonamiento."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí dos objetivos observables con criterio de logro para una práctica de evaluación inicial."
+      ],
+      [
+        "Apollo",
+        "Prebriefing, seguridad psicológica y reglas."
+      ],
+      [
+        "Sophia",
+        "El prebriefing permite orientar al participante sobre objetivos, entorno, limitaciones del simulador, roles, recursos, confidencialidad y reglas de participación. La seguridad psicológica favorece preguntar, expresar incertidumbre y reconocer errores sin humillación. No elimina la exigencia de desempeño ni la obligación de proteger a quienes practican. La institución debe definir cómo detener la actividad ante malestar, falla técnica o riesgo real. Las limitaciones de los maniquíes y de las voces sintéticas necesitan explicitarse antes de valorar una conducta."
+      ],
+      [
+        "Sophia",
+        "Preparación reduce carga extrínseca y permite centrar atención en el objetivo educativo. La fidelidad del entorno nunca reemplaza una orientación clara."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un alumno desconoce qué objetos son interactivos y el evaluador penaliza que no utilice uno que el sistema no ofrece."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué problema de diseño aparece?"
+      ],
+      [
+        "Sophia",
+        "Se evalúa una acción sin haber garantizado la capacidad del entorno. La evaluación requiere coherencia entre objetivos, posibilidades técnicas y criterios."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Redactá un prebriefing de cinco puntos para un caso de Daniel e incluí una regla clara de pausa."
+      ],
+      [
+        "Apollo",
+        "Narrativa clínica y evolución del escenario."
+      ],
+      [
+        "Sophia",
+        "Un escenario educativo necesita un contexto inicial suficiente, datos disponibles y cambios coherentes con los objetivos. La narrativa debe distinguir aquello que el personaje cuenta de lo observado por el alumno. Una respuesta del paciente simulado depende de datos previamente establecidos y de la evolución prevista; no debe inventar resultados clínicos incompatibles para aumentar dificultad. Se preparan transiciones, criterios de progresión y condiciones de finalización. La incertidumbre del caso es una decisión pedagógica, no una falla de comunicación o de interfaz."
+      ],
+      [
+        "Sophia",
+        "Contexto, situación inicial, evolución y resultado esperado forman una secuencia verificable. Las transiciones deben corresponder a objetivos y estados, no a azar no controlado."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel responde con datos contradictorios sobre el inicio de síntomas y el cambio no está previsto en el escenario."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Cómo se protege la validez educativa?"
+      ],
+      [
+        "Sophia",
+        "Corregir el guion o etiquetar claramente nuevas fuentes y estados. El escenario necesita coherencia auditable para que el razonamiento del participante pueda evaluarse."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diseñá un caso ficticio con datos iniciales, dos cambios predefinidos y criterio de finalización."
+      ],
+      [
+        "Apollo",
+        "Aprendizaje guiado por preguntas socráticas."
+      ],
+      [
+        "Sophia",
+        "La pregunta guiada permite explorar cómo el alumno conecta observaciones con hipótesis y decisiones. Una buena pregunta no obliga a adivinar una respuesta oculta ni reemplaza las explicaciones fundamentales. Puede solicitar evidencia, comparación de alternativas o identificación de incertidumbre. La retroalimentación debe corregir conceptos peligrosos y distinguir hipótesis aceptables de conclusiones sin sustento. Apollo puede plantear desafíos y Sophia explicar razones; ambos necesitan usar contenido validado y reconocer límites."
+      ],
+      [
+        "Sophia",
+        "Observación, hipótesis, contraste con evidencia y revisión constituyen un proceso de razonamiento. La calidad depende de justificación, no solamente de acertar."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un estudiante elige una opción correcta por azar y no logra explicar por qué descartó las alternativas."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué intervención docente aporta más información?"
+      ],
+      [
+        "Sophia",
+        "Pedir que conecte hallazgos con su respuesta y considere alternativas. Explicar el razonamiento permite identificar lagunas y evitar confianza injustificada."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Escribí una pregunta de evidencia, una de hipótesis alternativa y una de incertidumbre sobre un caso previo."
+      ],
+      [
+        "Apollo",
+        "Lista de cotejo y rúbrica de razonamiento."
+      ],
+      [
+        "Sophia",
+        "Una lista de cotejo registra presencia o ausencia de conductas definidas. Una rúbrica describe niveles de calidad de una competencia, por ejemplo manejo de incertidumbre o comunicación. Los instrumentos se diseñan según objetivos y deben distinguir errores críticos de aspectos mejorables. La puntuación requiere observación confiable, criterios comunes y revisión del instrumento. Una lista completa no garantiza competencia clínica general; deben considerarse contexto, calidad, repetición y desempeño supervisado."
+      ],
+      [
+        "Sophia",
+        "Conducta observada se vincula con criterio y evidencia registrada. Un puntaje sin evidencia ni criterio dificulta explicar resultados."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Dos instructores observan el mismo caso, pero califican comunicación con escalas no definidas."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué falta para mejorar consistencia?"
+      ],
+      [
+        "Sophia",
+        "Descriptores operativos y acuerdo sobre evidencia observable. Los anclajes permiten interpretar puntuaciones de forma comparable y comunicar cómo mejorar."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Construí una rúbrica de tres niveles para actualización de información durante una escena simulada."
+      ],
+      [
+        "Apollo",
+        "Práctica deliberada y repetición con propósito."
+      ],
+      [
+        "Sophia",
+        "La repetición mecánica puede consolidar hábitos correctos o errores. La práctica deliberada establece un objetivo específico, observa desempeño, proporciona retroalimentación y permite nuevos intentos con dificultad ajustada. Los ejercicios técnicos requieren entrenador adecuado, insumos de simulación y supervisión; leer una ficha no demuestra ejecución segura. La práctica debe registrar qué variable cambió en el siguiente intento. La progresión depende de desempeño y estándares institucionales, no del número de veces que se abrió una actividad."
+      ],
+      [
+        "Sophia",
+        "Objetivo específico, intento, evidencia, devolución y nuevo intento constituyen un ciclo de mejora. La dificultad se ajusta al aprendizaje."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un alumno repite una estación varias veces pero no recibe información sobre el error que está cometiendo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué cambio convierte repetición en aprendizaje dirigido?"
+      ],
+      [
+        "Sophia",
+        "Definir un aspecto a mejorar y proporcionar devolución verificable antes del próximo intento. La práctica dirigida requiere información sobre la diferencia entre desempeño actual y objetivo."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Elegí una competencia de comunicación y planificá tres intentos con criterio de mejora."
+      ],
+      [
+        "Apollo",
+        "Debriefing: descripción, análisis y aplicación."
+      ],
+      [
+        "Sophia",
+        "El debriefing es un proceso planificado de reflexión posterior. Puede incluir descripción de lo ocurrido, exploración de razonamiento, análisis de condiciones y aplicación a futuras situaciones. No consiste en una lista de reproches ni en elogios genéricos. El facilitador necesita un ambiente respetuoso, objetivos y evidencias del caso. Las discrepancias se investigan con preguntas abiertas; los errores de seguridad se abordan explícitamente. La reflexión de equipo puede descubrir problemas de comunicación, recursos o diseño además de conductas individuales."
+      ],
+      [
+        "Sophia",
+        "Evidencia del ejercicio se interpreta con los participantes, se relaciona con el objetivo y se transforma en una acción concreta para un próximo caso."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un docente finaliza una simulación diciendo que estuvo mal, sin describir hechos ni abrir un análisis del equipo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué mejoraría la utilidad del debriefing?"
+      ],
+      [
+        "Sophia",
+        "Revisar conductas observadas y explorar razones y acciones alternativas. La reflexión estructurada conecta evidencia con aprendizaje y seguridad psicológica."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Prepará tres preguntas para describir, analizar y transferir una experiencia de simulación."
+      ],
+      [
+        "Apollo",
+        "Evaluación formativa frente a sumativa."
+      ],
+      [
+        "Sophia",
+        "La evaluación formativa orienta aprendizaje durante el proceso: identifica fortalezas, lagunas y acciones de mejora. La sumativa busca establecer el grado de logro al cierre de una etapa según criterios declarados. Ambas requieren instrumentos y condiciones apropiados. Un cuestionario de lectura puede medir conocimiento conceptual, pero no acredita por sí mismo desempeño clínico, trabajo en equipo o técnica. La evaluación de alto impacto requiere controles adicionales de validez, consistencia, equidad y revisión de resultados."
+      ],
+      [
+        "Sophia",
+        "Objetivo determina método de evaluación; método produce evidencia limitada a lo que mide. La decisión académica debe mantenerse dentro de ese alcance."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Daniel responde correctamente a todas las preguntas escritas y el sistema le asigna una habilitación para técnicas invasivas."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué error académico existe?"
+      ],
+      [
+        "Sophia",
+        "Confundir conocimiento teórico con competencia clínica demostrada. La competencia práctica requiere observación supervisada y un circuito habilitante; el examen escrito cubre otra dimensión."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Diseñá una estrategia de evaluación que combine teoría, comunicación y estación supervisada sin afirmar certificación automática."
+      ],
+      [
+        "Apollo",
+        "Sesgos cognitivos y razonamiento bajo presión."
+      ],
+      [
+        "Sophia",
+        "El razonamiento en condiciones de presión puede verse afectado por anclaje en la primera explicación, cierre prematuro, confirmación selectiva, disponibilidad de recuerdos recientes y presión de autoridad. Estas tendencias no se corrigen solo con memorizar sus nombres. La reevaluación, búsqueda explícita de datos discordantes, comunicación abierta y revisión de hipótesis permiten reconocer errores. El equipo debe considerar que la fatiga y carga cognitiva afectan desempeño, mientras los controles del sistema ayudan a detener conclusiones precipitadas."
+      ],
+      [
+        "Sophia",
+        "Hipótesis inicial orienta búsqueda de datos; si se ignoran discrepancias, se fortalece una certeza injustificada. La revisión activa permite modificar el modelo."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un grupo interpreta todos los cambios de Daniel como ansiedad porque esa fue la primera explicación de un testigo."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué acción mejora el razonamiento?"
+      ],
+      [
+        "Sophia",
+        "Solicitar datos que cuestionen la hipótesis y reevaluar funciones vitales. La revisión de datos discordantes reduce cierre prematuro y conserva prioridad de seguridad."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Identificá la hipótesis inicial, dos datos incompatibles y una alternativa que deba evaluarse."
+      ],
+      [
+        "Apollo",
+        "Tutores digitales y control de conocimiento."
+      ],
+      [
+        "Sophia",
+        "Un tutor digital puede recuperar material, generar preguntas y explicar conceptos de forma interactiva. Sus respuestas pueden contener errores, pérdida de contexto o citas incorrectas; por eso necesita un corpus revisado, trazabilidad, versiones y límites de alcance. La simulación formativa no debe confundirse con consejo clínico personalizado. Si faltan datos o evidencia aprobada, el tutor debe reconocerlo y derivar a un docente. La privacidad exige evitar registros identificables de pacientes reales en ejercicios o demostraciones."
+      ],
+      [
+        "Sophia",
+        "Pregunta, recuperación de contenido aprobado, respuesta explicada y referencia verificable forman una cadena. El contenido pendiente no se habilita hasta revisión."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Sophia encuentra una ficha pendiente de aprobación y un alumno solicita usarla como referencia de tratamiento."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué conducta debe tener el tutor?"
+      ],
+      [
+        "Sophia",
+        "Informar que no está aprobada y limitarse a contenido validado o derivar al docente. El estatus documental y el alcance formativo protegen al estudiante de información no validada."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Redactá reglas de respuesta para preguntas fuera de alcance, evidencia insuficiente y corrección de errores."
+      ],
+      [
+        "Apollo",
+        "Portfolio y plan de desarrollo académico."
+      ],
+      [
+        "Sophia",
+        "Un portfolio registra evidencias de aprendizaje: prácticas, reflexiones, resultados, devoluciones y metas posteriores. El número de recursos completados es un indicador de actividad, no de competencia automática. Los instructores deben acordar qué evidencias se aceptan, quién las valida y cómo se protege la información. La mejora individual combina estudio, práctica observada, revisión de lagunas y verificación de progreso. Es importante distinguir un reconocimiento de participación de una acreditación formal con requisitos propios."
+      ],
+      [
+        "Sophia",
+        "Evidencia, criterio de logro, devolución y plan próximo permiten seguimiento longitudinal. La transparencia de requisitos favorece autonomía."
+      ],
+      [
+        "Apollo",
+        "Caso de aprendizaje. Un estudiante completó las fichas y pide que se considere aprobada toda la práctica profesional."
+      ],
+      [
+        "Apollo",
+        "Pensá antes de contestar. ¿Qué evaluación complementaria corresponde?"
+      ],
+      [
+        "Sophia",
+        "Contrastar evidencias con criterios y realizar actividades supervisadas requeridas. El avance teórico merece reconocimiento, pero no reemplaza otros requisitos de competencia."
+      ],
+      [
+        "Apollo",
+        "Desafío para tu práctica. Creá una plantilla de portfolio con objetivo, evidencia, devolución, fecha de revisión y próxima meta."
+      ],
+      [
+        "Daniel",
+        "Caso integrador. Evaluar criterio y no solo aciertos. Un estudiante acierta una respuesta sobre un deterioro de Daniel, pero no explica su fundamento. El simulador falló al mostrar un elemento y el docente debe distinguir desempeño de limitación técnica."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Se informa objetivo de razonamiento y comunicación."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. El alumno detecta un cambio, pero no actualiza la hipótesis."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Una interacción técnica no está disponible."
+      ],
+      [
+        "Daniel",
+        "En el siguiente momento. Se inicia debriefing con datos registrados."
+      ],
+      [
+        "Apollo",
+        "¿Qué evidencia se puede valorar?"
+      ],
+      [
+        "Sophia",
+        "Conductas observables que correspondan al objetivo y que el escenario permitió realizar."
+      ],
+      [
+        "Apollo",
+        "¿Cómo se aborda el error de hipótesis?"
+      ],
+      [
+        "Sophia",
+        "Explorar datos discordantes, proporcionar explicación y definir un nuevo intento."
+      ],
+      [
+        "Apollo",
+        "¿Qué valor tiene el puntaje?"
+      ],
+      [
+        "Sophia",
+        "Mide dimensiones limitadas; no certifica competencia práctica por sí solo."
+      ]
+    ]
+  }
+]
