@@ -1,4 +1,4 @@
-import {loginReturn} from "./private-navigation.mjs?v=5";
+import {loginReturn} from "./private-navigation.mjs?v=6";
 // Narrow, same-site navigation for the public course -> verified account -> quotation flow.
 // This module never creates enrollment, contracts, orders or payments.
 export function safeCourse(value){

@@ -1,8 +1,8 @@
 import {disablePush} from "./campus-push.mjs?v=1";
 import {capturePartnerRef,enrollWithPartner} from "./partners/referral.mjs?v=2";
 import {mountStudentShell,resetStudentShell,restoreProspectPanels,refreshStudentShell,updateCampusDetails,courseImage,readingStats,orderedUnits} from "./student-shell.mjs?v=12";
-import {loginReturn} from "./private-navigation.mjs?v=5";
-import {quoteReturn,accountEmailRedirect,safeCourse} from "./quote-navigation.mjs?v=2";
+import {loginReturn} from "./private-navigation.mjs?v=6";
+import {quoteReturn,accountEmailRedirect,safeCourse} from "./quote-navigation.mjs?v=3";
 import {publicCourseLabel} from "./public-course-labels.mjs?v=1";
 import {db,verifiedUser,portalURL} from "./student-client.mjs?v=1";
 import {mountStudent} from "./learning-management.mjs?v=3";
@@ -10,6 +10,7 @@ import {mountScenarioCatalog} from "./xr-scenario-editor.mjs?v=1";
 capturePartnerRef(db);
 const quoteDestination=quoteReturn(location.search);
 if(quoteDestination){const label=publicCourseLabel(safeCourse(new URLSearchParams(location.search).get("course")));const note=document.getElementById("quote-intent-note");if(note){note.textContent=(label?"Formación elegida: "+label+". ":"")+"Después de verificar tu correo, volverás directamente a consultar el arancel. No se creará una inscripción ni un cobro.";note.hidden=false;}}
+const editorialDestination=loginReturn(new URLSearchParams(location.search).get("return"));if(editorialDestination?.startsWith("./editorial/")){const note=document.getElementById("quote-intent-note");if(note){note.textContent="Tu cuenta te permite acceder a ACSA Editorial sin inscribirte en una formación. Volverás al material o producto elegido; no se realizará ningún cobro automático.";note.hidden=false;}}
 const $=id=>document.getElementById(id);let user=null,profile=null,programs=[],courses=[],enrollments=[],progress=[],attempts=[],liveUnits=[],materials=[],events=[],financial=[],busy=false,recovering=false,epoch=0;
 const status=t=>{$("status").textContent=t};
 function el(tag,t,cls){const n=document.createElement(tag);if(t)n.textContent=t;if(cls)n.className=cls;return n}

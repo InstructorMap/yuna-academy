@@ -9,7 +9,7 @@ export function privateTarget(page,search=""){
  const scenario=source.get("scenario");if(scenario&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(scenario))out.set("scenario",scenario);
  return "./"+page+(out.size?"?"+out.toString():"");
 }
-export function loginReturn(raw){if(typeof raw!=="string"||raw.length>400)return null;const match=/^\.\/([a-z0-9-]+\.html)(\?[^#]*)?$/.exec(raw);return match?privateTarget(match[1],match[2]||""):null}
+export function loginReturn(raw){if(typeof raw!=="string"||raw.length>400)return null;const editorial=/^\.\/editorial\/([a-z-]+\.html)(\?[^#]*)?$/.exec(raw);if(editorial)return editorialTarget(editorial[1],editorial[2]||"");const match=/^\.\/([a-z0-9-]+\.html)(\?[^#]*)?$/.exec(raw);return match?privateTarget(match[1],match[2]||""):null}
 export function gateMessage(stage,code){
  if(stage==="access"&&code==="signin")return "No hay una sesión verificada en este navegador. Ingresá a Mi campus y volverás a esta pantalla.";
  if(stage==="membership")return "Tu cuenta no tiene acceso al curso correspondiente. Si sos personal académico, verificá el cargo y el curso asignado.";
@@ -19,3 +19,29 @@ export function gateMessage(stage,code){
  return "No se pudo verificar el acceso en este momento. Revisá la conexión y reintentá.";
 }
 
+
+// Editorial destinations are fixed, with typed parameters only. No arbitrary redirects.
+const editorialPages=new Set(["index.html","biblioteca.html","revision.html","cierre.html","casos.html"]);
+const editorialSkus=new Set(["mini","pocket","manual","premium"]);
+const editorialUuid=v=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+export function editorialOrder(search=""){
+ const p=new URLSearchParams(search),a=p.get("order"),raw=p.get("external_reference");
+ const b=raw?.startsWith("acsa-editorial-")?raw.slice(15):null;
+ if((a&&!editorialUuid(a))||(raw&&!editorialUuid(b)))return null;
+ if(a&&b&&a.toLowerCase()!==b.toLowerCase())return null;
+ return editorialUuid(a||b)?(a||b).toLowerCase():null;
+}
+export function editorialTarget(page,search=""){
+ if(!editorialPages.has(page))return null;
+ const p=new URLSearchParams(search),out=new URLSearchParams();
+ if(page==="index.html"&&editorialSkus.has(p.get("sku")))out.set("sku",p.get("sku"));
+ if(page==="revision.html"){const f=p.get("fragment");if(f&&/^[A-Za-z0-9.-]{1,40}$/.test(f))out.set("fragment",f)}
+ if(page==="biblioteca.html"){
+  const state=p.get("payment_return"),id=editorialOrder(p);
+  if(["success","pending","failure"].includes(state)){out.set("payment_return",state);if(id)out.set("order",id)}
+ }
+ return "./editorial/"+page+(out.size?"?"+out.toString():"");
+}
+export function editorialLoginHref(page,search=""){
+ const target=editorialTarget(page,search);return "../alumno.html"+(target?"?"+new URLSearchParams({return:target}):"");
+}
