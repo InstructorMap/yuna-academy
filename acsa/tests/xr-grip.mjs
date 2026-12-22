@@ -1,3 +1,4 @@
+import {KIT} from "../assets/field-kit.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as hands from "../assets/hand-input.mjs";
@@ -6,7 +7,7 @@ import vm from "node:vm";
 // Exercise the shipped handlers with synthetic projection, without requesting sensors.
 const code=readFileSync(new URL("../assets/field-room.mjs",import.meta.url),"utf8").replace(/^import .*$/gm,"").replace("export function","function");
 const events={},noop=()=>{},dom={addEventListener:(k,fn)=>events[k]=fn,createElement:()=>({getContext:noop}),querySelector:()=>null};
-const create=vm.runInNewContext(code+"\ncreateFieldRoom",{...hands,...clinical,document:dom,window:dom});
+const create=vm.runInNewContext(code+"\ncreateFieldRoom",{KIT,...hands,...clinical,document:dom,window:dom});
 class V{
  constructor(x=0,y=0,z=0){Object.assign(this,{x,y,z})}
  clone(){return new V(this.x,this.y,this.z)}
@@ -51,3 +52,14 @@ assert.deepEqual([holds,cancels,releases],[100,50,50]);
 console.log("PASS 100 synthetic pinches, 50 lost hands, 50 releases");
 sample(.6,10000);sample(.2,10020);sample(.2,10040);sample(.6,11000);
 assert.equal(cancels,51);assert.equal(releases,50);
+import {buildKit} from "../assets/field-kit.mjs";
+assert.equal(Object.keys(KIT).length,6);
+for(const id of Object.keys(KIT)){
+ let parts=0;
+ const primitive=()=>{parts++;return {scale:{},rotation:{}}};
+ buildKit(id,{},primitive,primitive,()=>({}));
+ assert.ok(parts>=3);
+ assert.equal(clinical.eligibleContact(id,leg.position,leg.position),false);
+ assert.ok(hands.boundedDrop(new V(...KIT[id].position),true))
+}
+console.log("PASS six training props, placement bounds and separation from bleeding actions")

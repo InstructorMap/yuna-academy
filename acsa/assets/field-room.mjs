@@ -1,9 +1,10 @@
+import {KIT} from "./field-kit.mjs?v=1";
 import {pinchInput,validMatrix,boundedDrop} from "./hand-input.mjs";
 import {projectDepthPoint} from "./spatial-integration.mjs?v=1";
 import {CLINICAL_TOOLS,canConfirmContact,eligibleContact} from "./clinical-interaction.mjs?v=1";
 import {createVisionEngine,HAND_EDGES} from "./vision-engine.mjs?v=1";
-const names={bag:"Bolso",radio:"Radio",defib:"Desfibrilador",gauze:"Gasas",bandage:"Venda",tourniquet:"Torniquete"};
-const isSupply=id=>Object.hasOwn(CLINICAL_TOOLS,id);
+const names={...Object.fromEntries(Object.entries(KIT).map(([id,t])=>[id,t.name])),bag:"Bolso",radio:"Radio",defib:"Desfibrilador",gauze:"Gasas",bandage:"Venda",tourniquet:"Torniquete"};
+const isSupply=id=>Object.hasOwn(CLINICAL_TOOLS,id)||Object.hasOwn(KIT,id);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,enter,leave,markers,portable,pickers,props,
@@ -14,7 +15,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  let active=null,armed=null,contact=null,ptr=null,orientation=null,base=null,yaw=0,pitch=0,dragLook=null,angle=0,firstPose=null;
  let rectKey="",stream=null,video,vision,raf=0,lastVision=0,opening=false,cabinState=null;
  let message="",watchdog=0,disposed=false,latestHand=0,stableSince=0,stale=false;
- const offsets={bag:.17,radio:.12,defib:0,gauze:.045,bandage:.06,tourniquet:.06};
+ const offsets={...Object.fromEntries(Object.entries(KIT).map(([id,t])=>[id,t.position[1]])),bag:.17,radio:.12,defib:0,gauze:.045,bandage:.06,tourniquet:.06};
  const handCanvas=document.createElement("canvas"),pen=handCanvas.getContext("2d");
  handCanvas.className="case-skeleton";host.append(handCanvas);
  const aim=document.createElement("div");aim.className="case-aim";aim.hidden=true;host.append(aim);
@@ -62,7 +63,8 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  function placeSupply(id){
   const o=props[id];if(!o||o.visible)return;
   const parent=spatial()?arRoot:scene;parent.add(o);o.visible=true;
-  if(spatial())o.position.set(...CLINICAL_TOOLS[id].position);
+  if(spatial())o.position.set(...(KIT[id]||CLINICAL_TOOLS[id]).position);
+  else if(KIT[id])o.position.set(.58,.96,KIT[id].position[2]);
   else o.position.set(-.18,.96,.16+Object.keys(props).indexOf(id)*.19);
   if(!pickers.includes(markers[id]))pickers.push(markers[id]);
  }
@@ -136,7 +138,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
    delta=hand.clone().sub(measured)
   }
   const over=ray.intersectObject(markers.leg,false)[0];
-  if(isSupply(id)&&over&&!measured)delta=pos(markers.leg).sub(origin);
+  if(Object.hasOwn(CLINICAL_TOOLS,id)&&over&&!measured)delta=pos(markers.leg).sub(origin);
   let dest=origin.clone().add(delta);
   if(spatial()&&!over&&explicit&&!measured){
    const floor=new T.Plane(new T.Vector3(0,1,0),-arRoot.position.y-offsets[id]);
@@ -147,8 +149,8 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!boundedDrop(local,spatial()))return reject("Fuera de la escena");
   const placed=spatial()?arRoot.localToWorld(local):local;
   // A portable case cannot be dropped inside the patient's body or another case.
-  const collision=!isSupply(id)&&(["head","chest","leg"].some(k=>pos(markers[k]).distanceTo(placed)<.27)||
-   ["bag","radio","defib"].some(k=>k!==id&&pos(portable[k][0]).distanceTo(placed)<.18));
+  const collision=(!isSupply(id)||KIT[id])&&(["head","chest","leg"].some(k=>pos(markers[k]).distanceTo(placed)<.27)||
+   ["bag","radio","defib",...Object.keys(KIT)].some(k=>k!==id&&portable[k]?.[0]?.visible!==false&&portable[k]&&pos(portable[k][0]).distanceTo(placed)<.18));
   if(collision)return reject("Espacio ocupado");
   active.invalid=false;active.moved=true;moveTool(items,placed.sub(origin));scene.updateMatrixWorld(true);
   signal(names[id]+(isSupply(id)&&touching(id)&&getState().bleeding?" · Sobre la lesión. Soltá para revisar el contacto.":" · Destino libre. Soltá para colocar."))
@@ -161,7 +163,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!moved&&!explicit&&!isSupply(id)){onSelect(id);report();return}
   if(isSupply(id)&&touching(id)&&getState().bleeding){
    pending=items;contact=id;signal(names[id]+" junto a la lesión. ¿Registrás el contacto simulado?")
-  }else signal(names[id]+" colocado.");
+  }else signal(names[id]+(KIT[id]?" en posición. Práctica de manipulación sin efecto clínico.":" colocado."));
   report()
  }
  function touching(id){return eligibleContact(id,pos(props[id]),pos(markers.leg))}

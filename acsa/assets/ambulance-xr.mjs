@@ -1,4 +1,5 @@
-import {createFieldRoom} from "./field-room.mjs?v=3";
+import {KIT,buildKit} from "./field-kit.mjs?v=1";
+import {createFieldRoom} from "./field-room.mjs?v=4";
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
@@ -235,9 +236,9 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  function arCanMove(){return xrMode==="immersive-ar"&&xrPlaced&&trackingState==="tracked"&&arRoot.visible&&xrSession?.visibilityState==="visible"}
  const clinicalProps={},requestedTools=new Set();let contactTool=null,completedTool=null;
  const arRequestTool=document.getElementById("ar-request-tool"),arConfirmTool=document.getElementById("ar-confirm-tool"),arContactState=document.getElementById("ar-contact-state");
- for(const [id,t] of Object.entries(CLINICAL_TOOLS)){
+ for(const [id,t] of Object.entries({...CLINICAL_TOOLS,...KIT})){
   const g=new THREE.Group();g.name=t.name;g.position.set(...t.position);g.visible=false;arRoot.add(g);clinicalProps[id]=g;
-  if(id==="tourniquet"){box(g,.16,.028,.055,0,.012,0,mat(0x161c23,.85));box(g,.055,.028,.07,-.04,.035,0,mat(0x303741,.65));box(g,.10,.018,.023,.015,.052,0,mat(0x161c23,.55))}
+  if(KIT[id])buildKit(id,g,box,cyl,mat);else if(id==="tourniquet"){box(g,.16,.028,.055,0,.012,0,mat(0x161c23,.85));box(g,.055,.028,.07,-.04,.035,0,mat(0x303741,.65));box(g,.10,.018,.023,.015,.052,0,mat(0x161c23,.55))}
   else if(id==="gauze"){for(let i=0;i<3;i++)box(g,.11,.009,.085,0,.006+i*.01,0,mat(0xe8e5d9,.95))}
   else{const roll=cyl(g,.045,.095,0,.047,0,mat(0xe3d9bf,.9));roll.rotation.z=Math.PI/2;}
   const m=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:0x72e5bb,transparent:true,opacity:.10,depthWrite:false}));m.userData.zone=id;g.add(m);m.position.y=.03;markers[id]=m;

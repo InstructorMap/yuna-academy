@@ -1,9 +1,10 @@
+import {KIT} from "./field-kit.mjs?v=1";
 import {modeState} from "./xr-health.mjs?v=1";
-export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
+export function mountFieldControls({getRoom,close,load,getSnapshot,notify,navigate,inspect}){
  const toolbar=document.createElement("div"),status=document.createElement("div");
  toolbar.className="field-modes";toolbar.setAttribute("role","group");toolbar.setAttribute("aria-label","Vista y material");
  const workspace=document.querySelector(".ux-workspace"),stage=workspace.querySelector(".ux-stage");
- const modal=document.createElement("dialog");modal.className="acsa-arrival field-modal";document.body.append(modal);
+ const modal=document.createElement("dialog");modal.style.maxHeight="85dvh";modal.style.overflowY="auto";modal.className="acsa-arrival field-modal";document.body.append(modal);
  const b=(label,fn,key)=>{const item=document.createElement("button");item.textContent=label;item.type="button";item.onclick=fn;if(key)item.dataset.field=key;return item};
  let health="idle",vr=!!navigator.xr?.requestSession;const group={};let live={mode:"3d"},webMode=null;
  const field=()=>getRoom()?.field;
@@ -43,12 +44,26 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
   }
   if(kind==="gear"){
    if(live.holding){field().cancel();return}
-   modalStart("Mover material","Elegí un objeto y tocá el destino. También podés arrastrar los objetos visibles.");
-   for(const [id,label] of Object.entries({bag:"Bolso",radio:"Radio",defib:"Desfibrilador",gauze:"Gasas",bandage:"Venda",tourniquet:"Torniquete"})){
+   modalStart("Mover material","Elegí un objeto y tocá un espacio libre. Los instrumentos de práctica no modifican los signos vitales.");
+   if(live.mode==="3d"&&navigate){
+    for(const [id,label] of [["interior","Cabina"],["patient","Paciente"],["monitor","Monitor"],["exterior","Exterior"]]){
+     option("Vista · "+label,()=>{field().cancel();navigate(id);tell("Vista · "+label)},"view-"+id)
+    }
+   }
+   if(inspect&&live.mode==="3d"){
+    for(const [id,label] of [["head","Cabeza"],["chest","Tórax"],["leg","Pierna"]]){
+     option("Explorar · "+label,()=>{field().cancel();navigate(id==="leg"?"leg":"patient");inspect(id);tell("Zona seleccionada · "+label)},"zone-"+id)
+    }
+   }
+   for(const [id,label] of Object.entries({bag:"Bolso",radio:"Radio",defib:"Desfibrilador",gauze:"Gasas",bandage:"Venda",tourniquet:"Torniquete",...Object.fromEntries(Object.entries(KIT).map(([k,v])=>[k,v.name]))})){
     option(label,()=>{const r=field().choose(id);if(!r.ok)tell(r.detail)},"take-"+id)
    }
    option("Devolver todo a su lugar",()=>{field().reset();tell("Material en posición inicial.")},"restore");
-   option("Cerrar",()=>{});return
+   option("Cerrar",()=>{});
+   const grid=document.createElement("div");
+   grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:8px;width:100%";
+   for(const button of modal.querySelectorAll("button")){button.style.minHeight="46px";grid.append(button)}
+   modal.append(grid);grid.querySelector("button")?.focus();modal.scrollTop=0;return
   }
   if(kind==="vr"&&!navigator.xr?.requestSession){tell("Este dispositivo no ofrece visor VR. Elegí 360° para explorar con el celular.");return}
   if(kind==="ar"){
