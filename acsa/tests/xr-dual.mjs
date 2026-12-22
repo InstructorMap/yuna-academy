@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {retain,rollback,traySlot,motionAllowed} from "../assets/xr-grips.mjs";
+const obj=x=>({position:{x,clone(){return {x:this.x}},copy(v){this.x=v.x}}});
+const a=obj(1),b=obj(2),left=retain([{o:a}]),right=retain([{o:b}]);
+a.position.x=8;b.position.x=9;rollback(left);
+assert.equal(a.position.x,1);assert.equal(b.position.x,9);
+rollback(right);assert.equal(b.position.x,2);
+assert.equal(new Set(Array.from({length:9},(_,i)=>traySlot(i).join())).size,9);
+for(const x of [NaN,Infinity,-1.6,1.6])assert.equal(motionAllowed({x,y:0,z:0},1.5),false);
+assert.ok(motionAllowed({x:.3,y:.4,z:.1},1.5));
+console.log("PASS independent rollback, shelf slots and motion bounds");
