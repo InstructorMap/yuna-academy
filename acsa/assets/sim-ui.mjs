@@ -3,7 +3,7 @@ let reportXR=()=>{};
 export function attachDiagnostics(fn){reportXR=fn;if(document.querySelector(".ux-brief-copy")?.dataset.graphics==="off")fn("fallback")}
 import {reviewed} from "./xr-replies.mjs?v=1";
 import {probeGraphics,clockHold,timedStage} from "./xr-health.mjs?v=1";
-import {mountFieldControls} from "./field-controls.mjs?v=5";
+import {mountFieldControls} from "./field-controls.mjs?v=6";
 import {phrase} from "./case-lines.mjs?v=2";
 import {mountCameraDiagnostic} from "./vision-ui.mjs?v=2";
 import {createEngine} from "./sim-engine.mjs?v=11";

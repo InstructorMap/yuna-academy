@@ -22,6 +22,11 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify,naviga
   center.hidden=mode!=="360";
   confirm.hidden=!live.contact;cancel.hidden=!(live.contact||live.armed||live.holding);
   document.querySelectorAll(".ux-scene-quick").forEach(el=>el.hidden=mode!=="3d");
+  const fallback="Visor VR no disponible. Podés usar 3D o 360°.";
+  const hint=ready&&!vr&&mode==="3d"&&!live.contact&&!live.armed&&!live.holding&&getSnapshot().phase==="running";
+  if(!hint&&notice.textContent===fallback)notice.textContent="";
+  if(hint&&!notice.textContent)notice.textContent=fallback;
+  if(!vr)group.vr.title=fallback;else group.vr.removeAttribute("title");
   status.hidden=!(live.contact||live.armed||live.holding||["native","camera","360"].includes(mode)||notice.textContent);
  };
  const notice=document.createElement("span");notice.setAttribute("role","status");
@@ -82,6 +87,6 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify,naviga
  workspace.insertBefore(toolbar,stage);workspace.insertBefore(status,stage.nextSibling);paint();
  window.addEventListener("acsa:xr-state",e=>{webMode=e.detail.active?e.detail.mode==="immersive-vr"?"vr":"ar":null;paint()});
  if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported("immersive-vr").then(ok=>{vr=ok;paint()}).catch(()=>{vr=false;paint()});
- return {tell,paint,availability(next){health=next;if(next==="ready"&&!vr)notice.textContent="Visor VR no disponible. Podés usar 3D o 360°.";if(next!=="ready"){webMode=null;live={mode:"3d"};notice.textContent=""}paint()},sync(){const state=health==="ready"&&field()?.state||{mode:"3d"};if(getSnapshot().phase==="finished"||getSnapshot().phase==="ready"){if(modal.open)modal.close();notice.textContent=""}paint(state)}}
+ return {tell,paint,availability(next){health=next;if(next!=="ready"){webMode=null;live={mode:"3d"};notice.textContent=""}paint()},sync(){const state=health==="ready"&&field()?.state||{mode:"3d"};if(getSnapshot().phase==="finished"||getSnapshot().phase==="ready"){if(modal.open)modal.close();notice.textContent=""}paint(state)}}
 }
 

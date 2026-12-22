@@ -58,7 +58,8 @@ async function exercise(){
   mode("gear");mode("take-gauze");
   check(!el('[data-field="cancel"]').hidden,"supply not available");
   mode("cancel");mode("gear");mode("take-radio");mode("cancel");
-  mode("vr");await wait(()=>el(".field-status span").textContent.includes("360"));
+  await wait(()=>el('[data-field="vr"]').disabled&&!el(".field-status").hidden&&el(".field-status span").textContent.includes("360"));
+  check(!el('[data-field="360"]').disabled,"fallback unavailable after using equipment");
   mode("ar");check(el(".field-modal").open,"missing AR selection");el(".field-modal").close();
   check(el("#phase").textContent==="En curso","mode switch reset case");
   check(el("#events").textContent.includes("DANIEL")||el("#events").textContent.includes("PATIENT"),"lost interview");
