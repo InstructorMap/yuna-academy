@@ -78,7 +78,7 @@ export function mountExperience({startCase,scenario,refresh,selectZone,isXR,paus
  panels.settings.prepend(checkButton());
  const graphics=probeGraphics();
  const diagnosis=make("p","ux-note",graphics?"WebGL 2 disponible · "+(navigator.xr?.requestSession?"XR sujeto al dispositivo y permisos.":"Sin WebXR. Podés usar la vista 3D."):"Modo ilustrativo · WebGL 2 no disponible. El caso, el monitor y la bitácora siguen disponibles sin 3D.");
- copy.append(diagnosis);
+ copy.dataset.graphics=graphics?"on":"off";copy.append(diagnosis);
  const primary=button("Recibir despacho",()=>openPractice(graphics),"ux-primary"),fallback=button("Practicar sin 3D",()=>openPractice(false),"ux-secondary");
  const warm=button("Preparar voces dinámicas",async()=>{
   warm.disabled=true;warm.textContent="Preparando voces… Podés iniciar el caso.";
@@ -106,3 +106,4 @@ export function mountExperience({startCase,scenario,refresh,selectZone,isXR,paus
  }
  actors.hidden=!allowed;const prompt=mode==="guided"?guidePrompt(s):null;guidance.hidden=!prompt;if(prompt){const msg=prompt.who+" · "+prompt.text;if(guidance.textContent!==msg)guidance.textContent=msg}formative.hidden=s.phase!=="finished";if(!formative.hidden&&lastPhase!=="finished"){evidenceList.replaceChildren();for(const e of learningEvidence(s))evidenceList.append(make("li",e.recorded?"ux-recorded":"",e.label+" · "+(e.recorded?"Registrado":"Sin registro")))}$("start").hidden=!u.start;$("pause").hidden=!u.pause;$("finish").hidden=!u.finish;$("start").textContent=u.label;if(hint.textContent!==u.hint)hint.textContent=u.hint;primary.textContent=s.phase==="paused"?"Volver al caso 3D":"Recibir despacho";fallback.textContent=s.phase==="paused"?"Volver sin 3D":"Practicar sin 3D";if(s.phase!==lastPhase){const prev=lastPhase;if(s.phase==="ready"){presence.clear();closePanel();feedback.hidden=true;confirmBox.hidden=true;composer.hidden=true;micPermission.hidden=true;}if(s.phase==="finished"){voiceControl()?.stop();micPermission.hidden=true;}lastPhase=s.phase;if(entered&&s.phase==="finished")show("record");else if(entered&&s.phase==="ready"&&prev==="finished")show("patient")}},isMonitorVisible:()=>entered&&panelState(panelOpen,active).monitorVisible&&monitorPresentation(preferredMonitor,monitorControl().ready).basic,onZone(id){const panel=zonePanel(id);lastZone[panel]=id;if(entered&&!isXR()&&(!panelOpen||active!==panel))show(panel,true)},show};
 }
+
