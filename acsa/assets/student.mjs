@@ -6,7 +6,7 @@ import {quoteReturn,accountEmailRedirect,safeCourse} from "./quote-navigation.mj
 import {publicCourseLabel} from "./public-course-labels.mjs?v=1";
 import {db,verifiedUser,portalURL} from "./student-client.mjs?v=1";
 import {mountStudent} from "./learning-management.mjs?v=3";
-import {mountScenarioCatalog} from "./xr-scenario-editor.mjs?v=1";
+import {mountScenarioCatalog} from "./xr-scenario-editor.mjs?v=4";
 capturePartnerRef(db);
 const quoteDestination=quoteReturn(location.search);
 if(quoteDestination){const label=publicCourseLabel(safeCourse(new URLSearchParams(location.search).get("course")));const note=document.getElementById("quote-intent-note");if(note){note.textContent=(label?"Formación elegida: "+label+". ":"")+"Después de verificar tu correo, volverás directamente a consultar el arancel. No se creará una inscripción ni un cobro.";note.hidden=false;}}
@@ -81,3 +81,4 @@ $("profile").onsubmit=e=>{e.preventDefault();run(async()=>{const name=$("display
 db.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){recovering=true;epoch++;reset();$("auth").hidden=true;$("recovery").hidden=false;status("Definí una nueva contraseña.");return}if(event==="SIGNED_OUT"){epoch++;reset();$("auth").hidden=false;return}if(event==="SIGNED_IN"&&!recovering)setTimeout(()=>{if(!busy)run(load)},0)});
 $("dashboard").addEventListener("sc-learning-changed",()=>{if(user)updateCampusDetails(db)});
 try{const r=await fetch("./assets/curriculum-v1.json");if(r.ok)programs=(await r.json()).programs}catch{}if(!recovering)await run(load);
+

@@ -12,7 +12,7 @@ window.addEventListener("acsa:voice-output-error",()=>report("voice"));
 window.addEventListener("error",()=>report("runtime"));
 window.addEventListener("unhandledrejection",()=>report("runtime"));
 try{
- const ui=await import("./sim-ui.mjs?v=70");
+ const ui=await import("./sim-ui.mjs?v=71");
  ui.attachDiagnostics(report);
  const root=document.querySelector(".ux-brief-copy");
  if(root){report("interface",performance.now());if(a.admin)panel(db,root)}
@@ -22,4 +22,5 @@ else if(page==="avatar-3d.html")await import("./avatar-lab.mjs?v=2");
 else if(page==="knowledge.html"){const {mountKnowledge}=await import("./knowledge.mjs?v=18");mountKnowledge(document.getElementById("mentor-knowledge"))}
 db.auth.onAuthStateChange(e=>{if(e==="SIGNED_OUT")location.replace("./alumno.html")})
 }catch(e){if(e?.message!=="role")fail(gateMessage(stage,e?.message));console.warn("ACSA private gate:",stage)}
+
 

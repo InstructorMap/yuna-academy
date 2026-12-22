@@ -1,7 +1,7 @@
 import {FORMATS as formats,validateFile,validateLink,materialKind,uploadMaterial} from "./material-upload.mjs?v=1";
 import {db,verifiedUser} from "./student-client.mjs?v=1";
 import {mountStaff} from "./learning-management.mjs?v=4";
-import {mountScenarioEditor} from "./xr-scenario-editor.mjs?v=3";
+import {mountScenarioEditor} from "./xr-scenario-editor.mjs?v=4";
 import {decorateLearning} from "./management-workspace.mjs?v=1";
 import {mountManagement,resetManagement,updateManagementMetrics} from "./management-shell.mjs?v=10";
 import {mountPersonnel,clearPersonnel} from "./personnel-center.mjs?v=3";
@@ -36,3 +36,4 @@ $("role-form").onsubmit=e=>{e.preventDefault();run(async()=>{const uid=$("role-u
 async function listAudit(){const rows=check(await db.from("acsa_management_audit").select("actor_id,operation,entity,occurred_at").order("occurred_at",{ascending:false}).limit(50));$("audit-list").replaceChildren(...rows.map(x=>el("p",new Date(x.occurred_at).toLocaleString("es-AR")+" · "+x.operation+" · "+x.entity+" · "+(x.actor_id?.slice(0,8)||"Operación de base de datos"))))}
 $("refresh-audit").onclick=()=>run(listAudit);
 db.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){epoch++;$("staff").hidden=true;resetManagement();clearPersonnel();$("denied").hidden=false;for(const id of ["metrics","enrollments","tracking","students","assignments","materials","events"])$(id).replaceChildren();$("finance-link").hidden=true;$("super-panel").hidden=true;$("roles-list").replaceChildren();$("audit-list").replaceChildren(); $("learning-staff")?.remove();$("xr-editor-panel")?.remove();status("Sesión cerrada.")}});await run(load);
+
