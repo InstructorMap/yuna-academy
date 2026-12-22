@@ -116,16 +116,21 @@ function configureCloud(){
 function setKokoroStatus(text){if(kokoroStatus)kokoroStatus.textContent=text}
 function speakKokoro(text,who){return new Promise(resolve=>{
  const controller=new AbortController();let done=false,started=false;
- const deadline=setTimeout(()=>{if(!done&&!started)finish("fallback")},4500);
+ const deadline=setTimeout(()=>{if(!done&&!started){setKokoroStatus("La voz tardó en iniciar. Intentando con la voz del dispositivo.");finish("fallback")}},4500);
  const job={finish,cancel:()=>controller.abort()};currentSpeech=job;
  function finish(result){if(done)return;done=true;clearTimeout(deadline);controller.abort();if(currentSpeech===job)currentSpeech=null;voiceEvent(who,started?"end":"prepare-end",{result});resolve(result)}
  voiceEvent(who,"prepare");setKokoroStatus("Preparando voz Kokoro…");
  (async()=>{try{
  const m=await getKokoro();if(done)return;
+ // Keep shared preparation alive beyond a single turn. Native bundled clips still play first.
+ if(!nativeVoice&&document.getElementById("case-dialogue-input")&&m.preload){
+  await m.preload();
+  if(done)return;
+ }
  const pref=preference(who);const selected=kokoroChoices(who).some(x=>x.voiceURI===pref)?pref:undefined;
  await m.play(text,who,{selected,signal:controller.signal,onProgress:phase=>{if(!done)setKokoroStatus(phase==="preparing"?"Preparando modelo Kokoro…":"Generando audio en tu dispositivo…")},onStart:duration=>{if(done)return;started=true;clearTimeout(deadline);setKokoroStatus("Kokoro · voz institucional");voiceEvent(who,"start",{text,provider:"kokoro",rate:1,duration})},onTime:(position,duration)=>{if(!done)voiceEvent(who,"progress",{position,duration})}});
  finish("spoken");
- }catch{if(!done){setKokoroStatus("Kokoro no disponible · voz local de respaldo.");finish(started?"error":"fallback")}}})();
+ }catch{if(!done){setKokoroStatus("Kokoro no disponible · voz local de respaldo.");if(started)window.dispatchEvent(new CustomEvent("acsa:voice-output-error",{detail:{result:"interrupted"}}));finish(started?"error":"fallback")}}})();
 })}
 async function speakMentor(message,who="apollo"){
  const text=String(message||"");cancelSpeech();const token=speechEpoch;if(!text.trim())return "unavailable";

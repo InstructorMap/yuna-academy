@@ -2,9 +2,23 @@
 import {phrase} from "./case-lines.mjs?v=2";
 const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 export function patientReply(question,s,v){
+ if(s.phase!=="running")return single(question,s,v);
+ const pieces=norm(question).split(/(?:\s+y\s+|[?,;]+\s*)[¿ ]*(?=(?:como|donde|cuando|cuanto|que|desde|tenes|te|podes|sentis|respiras|del|de|en una escala)\b)/).filter(Boolean).slice(0,4);
+ const replies=pieces.map(part=>single(part,s,v));
+ const scale=/\b(?:intensidad|cuanto (?:te )?duele|(?:del? )?(?:cero|uno|0|1) (?:al?|hasta) (?:diez|10))\b/.test(norm(question));
+ const known=replies.filter(x=>x.topic!=="unspecified");
+ if(scale){
+  if(!/duele|dolor|donde/.test(norm(question))&&known.length===1&&known[0].topic==="general")known.length=0;
+  known.push({topic:"injury",text:"No sabría darte un número."});
+ }
+ if(!known.length)return single(question,s,v);
+ return {topic:known[0].topic,text:[...new Set(known.map(x=>x.text))].join(" ")};
+}
+function single(question,s,v){
  const q=norm(question),stress=Number(s.stress)||0;
  if(s.phase!=="running")return {topic:"inactive",text:"El paciente del caso solo responde mientras la simulación está en curso."};
- if(/^(?:hola|buen dia|buenas|buenas tardes|buenas noches)[ .!?¡¿]*$/.test(q))return {topic:"greeting",text:"Hola. Estoy nervioso y me duele la pierna."};
+ if(s.scenario&&/pierna|dolor|duele|lastim|herida|donde|que paso|que te paso|accidente|mecanismo|bicicleta/.test(q))return {topic:"unknown-history",text:"No tengo ese dato en este escenario."};
+ if(/^(?:hola|buen dia|buenas|buenas tardes|buenas noches)[ .!?¡¿]*$/.test(q))return {topic:"greeting",text:s.scenario?"Hola. Te escucho.":"Hola. Estoy nervioso y me duele la pierna."};
  if(!s.scenario&&/nombre|como te llamas|identidad/.test(q))return {topic:"identity",text:phrase("identity")};
  if(!s.scenario&&/desde cuando|hace cuanto|cuando (?:empezo|comenzo|fue)/.test(q))return {topic:"mechanism",text:phrase("timing")};
  if(!s.scenario&&/donde (?:te )?duele|en que (?:lugar|parte)|donde (?:sentis|tenes) (?:el )?dolor/.test(q)&&s.bleeding)return {topic:"injury",text:phrase("location")};
@@ -16,7 +30,7 @@ export function patientReply(question,s,v){
  if(/nombre|como te llamas|identidad/.test(q))return {topic:"identity",text:"Me llamo Daniel."};
  if(/alerg|medic|antecedent|enfermed|comi|beb|ultima comida|edad|anos tenes|vive|domicilio/.test(q))return {topic:"unknown-history",text:"No tengo ese dato registrado en este escenario. Anotalo como información pendiente."};
  if(/respir|aire|ahog|falta de aire/.test(q))return {topic:"breathing",text:stress>.55?"Me cuesta más respirar y estoy muy cansado.":stress>.2?"Estoy respirando rápido y me siento agitado.":"Estoy agitado, pero puedo hablar."};
- if(/mare|desmay|debil|siento|sentis|sentir|como estas|como te va/.test(q))return {topic:"general",text:stress>.55?"Estoy muy débil y mareado, me cuesta concentrarme.":stress>.2?"Estoy mareado y preocupado.":"Estoy consciente, nervioso y me duele la pierna."};
+ if(/mare|desmay|debil|siento|sentis|sentir|como estas|como te va/.test(q))return {topic:"general",text:stress>.55?"Estoy muy débil y mareado, me cuesta concentrarme.":stress>.2?"Estoy mareado y preocupado.":s.scenario?"Estoy consciente y nervioso.":"Estoy consciente, nervioso y me duele la pierna."};
  if(/dolor|duele|lastim|pierna|herida|sangr/.test(q))return {topic:"injury",text:s.bleeding?"Me duele la pierna y veo que sigue sangrando.":"Me sigue doliendo la pierna; parece que el sangrado externo ya no continúa."};
  if(/paso|accidente|ocurr|mecanismo|cuando/.test(q))return {topic:"mechanism",text:"Me lastimé la pierna. El mecanismo exacto y el momento previo al caso no están definidos."};
  if(/conciencia|escucha|responde|orienta/.test(q))return {topic:"awareness",text:stress>.55?"Te escucho, pero me cuesta concentrarme.":"Sí, te escucho."};
@@ -37,3 +51,4 @@ export function mentorReply(question,s,v,who,history=[]){
  const ask=repeated%2?who==="apollo"?"Concretá un criterio observable que podría cambiar tu decisión.":"Compará tu argumento anterior con lo que observás ahora: ¿qué cambió?":t[who==="apollo"?3:4];
  return {topic:t[1],text:t[2]+" "+ask};
 }
+
