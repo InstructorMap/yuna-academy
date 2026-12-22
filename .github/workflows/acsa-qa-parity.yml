@@ -1,0 +1,31 @@
+name: ACSA QA public release parity
+on:
+  push:
+    branches: [acsa-qa-042-parity]
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 10
+      - name: Offline restore rehearsal for web files
+        run: |
+          set -eu
+          base=6fac1b628def8401feceb71607ebef3c51300a23
+          git archive "$base" acsa/assets/sim-ui.mjs acsa/assets/field-controls.mjs acsa/assets/sim-engine.mjs acsa/assets/private-gate.mjs acsa/simulador.html > "$RUNNER_TEMP/base.tar"
+          mkdir "$RUNNER_TEMP/restore"
+          tar -xf "$RUNNER_TEMP/base.tar" -C "$RUNNER_TEMP/restore"
+          for file in $(tar tf "$RUNNER_TEMP/base.tar" | grep -v '/$'); do git show "$base:$file" | cmp - "$RUNNER_TEMP/restore/$file"; done
+      - name: Verify public assets by content without login
+        run: |
+          set -u
+          failed=0
+          for file in simulador.html assets/private-gate.mjs assets/sim-ui.mjs assets/field-controls.mjs assets/sim-engine.mjs assets/xr-studio.mjs assets/xr-replies.mjs assets/xr-scenario-editor.mjs assets/student.mjs assets/voice.js; do
+            if curl --proto '=https' --compressed --fail --silent --show-error --max-time 12 "https://acsaedu.com.ar/$file" -o "$RUNNER_TEMP/check" && cmp -s "acsa/$file" "$RUNNER_TEMP/check"; then echo "PASS $file"; else echo "MISMATCH $file"; failed=1; fi
+          done
+          exit "$failed"
