@@ -1,19 +1,22 @@
+import {modeState} from "./xr-health.mjs?v=1";
 export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
  const toolbar=document.createElement("div"),status=document.createElement("div");
  toolbar.className="field-modes";toolbar.setAttribute("role","group");toolbar.setAttribute("aria-label","Vista y material");
  const workspace=document.querySelector(".ux-workspace"),stage=workspace.querySelector(".ux-stage");
  const modal=document.createElement("dialog");modal.className="acsa-arrival field-modal";document.body.append(modal);
  const b=(label,fn,key)=>{const item=document.createElement("button");item.textContent=label;item.type="button";item.onclick=fn;if(key)item.dataset.field=key;return item};
- const group={};let live={mode:"3d"},webMode=null;
+ let health="idle",vr=!!navigator.xr?.requestSession;const group={};let live={mode:"3d"},webMode=null;
  const field=()=>getRoom()?.field;
  const paint=state=>{
   if(state)live=state;
-  const mode=webMode||live.mode;
-  for(const [id,btn] of Object.entries(group))btn.setAttribute("aria-pressed",String(id===mode||(id==="ar"&&["native","camera"].includes(mode))));
-  group.gear.disabled=!!webMode||getSnapshot().phase!=="running";
+  const ready=health==="ready"&&!!field(),mode=ready?(webMode||live.mode):"illustration";
+  for(const [id,btn] of Object.entries(group)){
+   const state=modeState(id,mode,ready,["loading","lost","failed"].includes(health),getSnapshot().phase==="running",!!webMode,vr);
+   btn.setAttribute("aria-pressed",String(state.pressed));btn.disabled=state.disabled;
+  }
   group.gear.textContent=live.armed||live.holding?"Cambiar":"Mover";
   let label=document.querySelector(".room-overlay span");
-  if(label)label.textContent=({"3d":"3D","360":"360°",native:"RA · ARCore",camera:"Cámara · sin anclaje",ar:"RA · WebXR",vr:"VR"})[mode];
+  if(label)label.textContent=({illustration:"Sin 3D","3d":"3D","360":"360°",native:"RA · ARCore",camera:"Cámara · sin anclaje",ar:"RA · WebXR",vr:"VR"})[mode];
   place.hidden=mode!=="native";place.disabled=!live.anchored&&!live.anchorCandidate;place.textContent=live.anchored?"Reubicar":"Colocar a Daniel";
   center.hidden=mode!=="360";
   confirm.hidden=!live.contact;cancel.hidden=!(live.contact||live.armed||live.holding);
@@ -59,9 +62,10 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
   await field().start(kind==="web-ar"?"ar":kind);paint(field()?.state)
  }
  for(const [id,title] of [["3d","3D"],["360","360°"],["ar","RA"],["vr","Visor VR"],["gear","Mover"]]){
-  const btn=group[id]=b(title,()=>run(id),id);toolbar.append(btn)
+  const btn=group[id]=b(title,()=>run(id).catch(()=>tell("La vista no pudo iniciarse. Volvé a 3D o continuá con Paciente.")),id);toolbar.append(btn)
  }
  workspace.insertBefore(toolbar,stage);workspace.insertBefore(status,stage.nextSibling);paint();
  window.addEventListener("acsa:xr-state",e=>{webMode=e.detail.active?e.detail.mode==="immersive-vr"?"vr":"ar":null;paint()});
- return {tell,paint,sync(){const state=field()?.state||{mode:"3d"};if(getSnapshot().phase==="finished"||getSnapshot().phase==="ready"){if(modal.open)modal.close();notice.textContent=""}paint(state)}}
+ if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported("immersive-vr").then(ok=>{vr=ok;paint()}).catch(()=>{vr=false;paint()});
+ return {tell,paint,availability(next){health=next;if(next==="ready"&&!vr)notice.textContent="Visor VR no disponible. Podés usar 3D o 360°.";if(next!=="ready"){webMode=null;live={mode:"3d"};notice.textContent=""}paint()},sync(){const state=health==="ready"&&field()?.state||{mode:"3d"};if(getSnapshot().phase==="finished"||getSnapshot().phase==="ready"){if(modal.open)modal.close();notice.textContent=""}paint(state)}}
 }
