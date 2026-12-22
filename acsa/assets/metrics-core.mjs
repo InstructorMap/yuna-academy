@@ -1,5 +1,5 @@
 // Public, allowlisted analytics taxonomy. Never transmit raw URLs, query strings, or form fields.
-export const PAGES=Object.freeze({
+export const PAGES=Object.freeze({"/editorial/":"editorial","/editorial/index.html":"editorial","/editorial/piloto.html":"challenge",
  "/":"home","/index.html":"home","/paramedico.html":"paramedico","/creditos.html":"creditos",
  "/formaciones/":"catalog","/formaciones/index.html":"catalog",
  "/formaciones/paramedico-profesional.html":"course_paramedico",
@@ -59,7 +59,11 @@ export function classifyLink(href,base){
   const u=new URL(href,base),own=new URL(base);
   if(u.protocol==="mailto:"||u.protocol==="tel:"||u.protocol==="whatsapp:"||["wa.me","api.whatsapp.com","web.whatsapp.com"].includes(u.hostname))return "contact_click";
   if(u.origin!==own.origin)return null;
-  if(u.hash==="#contacto")return "contact_click";
+  if(u.pathname==="/partners/")return "partner_click";
+ if(u.pathname==="/rewards.html")return "rewards_click";
+ if(pageKey(u.pathname)==="editorial")return "store_click";
+ if(pageKey(u.pathname)==="challenge"&&pageKey(own.pathname)!=="challenge")return "challenge_click";
+ if(u.hash==="#contacto")return "contact_click";
   if(u.pathname==="/aranceles.html")return "tariff_click";
   if(u.pathname==="/conocimiento/orientacion.html")return "orientation_click";
   if(u.pathname==="/paramedico.html"||u.pathname==="/programas.html"||u.pathname.startsWith("/formaciones/")&&pageKey(u.pathname)?.startsWith("course_"))return "program_click";

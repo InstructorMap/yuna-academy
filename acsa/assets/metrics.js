@@ -1,4 +1,4 @@
-import {pageKey,classifySource,classifyLink,SOURCE_CHANNELS} from "./metrics-core.mjs?v=3";
+import {pageKey,classifySource,classifyLink,SOURCE_CHANNELS} from "./metrics-core.mjs?v=4";
 const ENDPOINT="https://udvpgthitdxtkicenits.supabase.co/rest/v1/academic_site_events";
 const PUBLIC_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkdnBndGhpdGR4dGtpY2VuaXRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5OTYxMzAsImV4cCI6MjEwNDU3MjEzMH0.M6sokWDtgis7wPydD-y9OoMYWQSy1DQaQ08LmNQnbtc';
 const page=pageKey(location.pathname);
@@ -28,6 +28,7 @@ function install(){
   const key=document.querySelector(".season-strip")?.dataset.campaignKey||"";
   if(key!==lastCampaign&&/^[a-z0-9-]{2,70}$/.test(key)){lastCampaign=key;record("campaign_view","campaign",key)}
  }
+ document.addEventListener("acsa-challenge-complete",()=>{if(consent&&page==="challenge")record("challenge_complete","page")});
  function start(){record("view","page");campaign()}
  const wrap=document.createElement("div");wrap.className="acsa-metric-panel";
  const b=document.createElement("button");b.type="button";b.className="acsa-metric-consent";
