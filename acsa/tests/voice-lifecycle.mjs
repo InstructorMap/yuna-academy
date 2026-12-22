@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 const code=readFileSync(new URL("../assets/voice.js",import.meta.url),"utf8");
 const events=[],statuses=[],calls=[];let current,utterance,fail=false,fetchCount=0;
 const section={append(...items){statuses.push(...items)}},root={querySelector:()=>section};
-const document={querySelector:()=>root,createElement:()=>({setAttribute(){},textContent:""})};
+const document={getElementById:()=>null,querySelector:()=>root,createElement:()=>({setAttribute(){},textContent:""})};
 const synth={getVoices:()=>[{name:"Local",voiceURI:"es",lang:"es-AR",localService:true}],cancel(){},speak(u){utterance=u;u.onstart()}};
 const window={speechSynthesis:synth,dispatchEvent:e=>events.push(e.detail),ACSAKokoroClient:{play:async(text,who,opts)=>{
  calls.push({text,who,opts});if(fail)throw Error("download");
@@ -20,3 +20,4 @@ let p=api.speakMentor("Hola","apollo");await turn();assert.equal(calls.at(-1).wh
 p=api.speakMentor("Hola","sophia");await turn();api.cancelSpeech();assert.equal(await p,"cancelled");assert.equal(events.at(-1).result,"cancelled");
 fail=true;p=api.speakMentor("Respaldo","patient");await turn();assert.equal(events.at(-1).provider,"local");utterance.onend();assert.equal(await p,"spoken");
 assert.equal(fetchCount,0);console.log("Kokoro: perfiles, reproducción, progreso, cancelación, respaldo local sin API OK");
+

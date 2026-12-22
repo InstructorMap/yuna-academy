@@ -8,6 +8,7 @@ class Element{
  constructor(){this.value="";this.hidden=true;this.children=[];this.textContent="";this.href="";}
  append(...els){this.children.push(...els);}
  replaceChildren(...els){this.children=els;this.value="";}
+ remove(){}
  addEventListener(){}
  querySelector(){return new Element()}
 }
@@ -49,3 +50,4 @@ try{
 }finally{
  globalThis.document=saved.document;globalThis.fetch=saved.fetch;globalThis.location=saved.location;delete globalThis.__quoteFixture;
 }
+
