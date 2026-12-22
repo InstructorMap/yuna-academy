@@ -12,9 +12,10 @@ async function exercise(){
  const received=[],errors=[];
  const check=(ok,msg)=>{if(!ok)throw Error(msg)};
  const el=s=>document.querySelector(s),click=s=>{check(el(s),"missing "+s);el(s).click()};
- const wait=async test=>{for(let i=0;i<250;i++){if(test())return;await new Promise(r=>setTimeout(r,60))}throw Error("timeout "+test+" / "+(el("#room-status")?.textContent||"")+" / "+errors.join(" "))};
+ const wait=async test=>{for(let i=0;i<250;i++){if(test())return;await new Promise(r=>setTimeout(r,60))}throw Error("timeout "+test+" / "+(el("#room-status")?.textContent||"")+" / "+JSON.stringify([el(".field-status")?.innerText,el("[data-field=vr]")?.disabled,el("#phase")?.textContent])+" / "+errors.join(" "))};
  window.addEventListener("error",e=>errors.push(e.message));
  window.addEventListener("unhandledrejection",e=>errors.push(String(e.reason)));
+ Object.defineProperty(navigator,"xr",{configurable:true,value:undefined});
  window.ACSAKokoroClient={play:async(t,w,o)=>{received.push(w);o.onStart(1)}};
  let rec;
  window.SpeechRecognition=class{start(){rec=this;this.onstart()}stop(){this.onend()}abort(){}};
@@ -58,7 +59,7 @@ async function exercise(){
   mode("gear");mode("take-gauze");
   check(!el('[data-field="cancel"]').hidden,"supply not available");
   mode("cancel");mode("gear");mode("take-radio");mode("cancel");
-  await wait(()=>el('[data-field="vr"]').disabled&&!el(".field-status").hidden&&el(".field-status span").textContent.includes("360"));
+  await wait(()=>el('[data-field="vr"]').disabled&&!el(".field-status").hidden&&!el("[data-vr-fallback]").hidden&&el("[data-vr-fallback]").textContent.includes("360"));
   check(!el('[data-field="360"]').disabled,"fallback unavailable after using equipment");
   mode("ar");check(el(".field-modal").open,"missing AR selection");el(".field-modal").close();
   check(el("#phase").textContent==="En curso","mode switch reset case");

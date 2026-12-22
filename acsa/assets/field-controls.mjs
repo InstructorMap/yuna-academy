@@ -23,16 +23,15 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify,naviga
   confirm.hidden=!live.contact;cancel.hidden=!(live.contact||live.armed||live.holding);
   document.querySelectorAll(".ux-scene-quick").forEach(el=>el.hidden=mode!=="3d");
   const fallback="Visor VR no disponible. Podés usar 3D o 360°.";
-  const hint=ready&&!vr&&mode==="3d"&&!live.contact&&!live.armed&&!live.holding&&getSnapshot().phase==="running";
-  if(!hint&&notice.textContent===fallback)notice.textContent="";
-  if(hint&&!notice.textContent)notice.textContent=fallback;
+  guidance.hidden=!(ready&&!vr&&getSnapshot().phase==="running"&&!live.contact&&!live.holding&&!live.armed&&mode==="3d");
+  guidance.textContent=guidance.hidden?"":fallback;
   if(!vr)group.vr.title=fallback;else group.vr.removeAttribute("title");
-  status.hidden=!(live.contact||live.armed||live.holding||["native","camera","360"].includes(mode)||notice.textContent);
+  status.hidden=guidance.hidden&&!(live.contact||live.armed||live.holding||["native","camera","360"].includes(mode)||notice.textContent);
  };
  const notice=document.createElement("span");notice.setAttribute("role","status");
  const tell=text=>{notice.textContent=text;notice.style.borderLeft="4px solid "+(/ocupado|Fuera|cancel|interrumpido/i.test(text)?"#ffac63":/lesión|contacto/i.test(text)?"#ffd46a":"#42dbba");notice.style.paddingLeft="8px";paint()};
  const place=b("Colocar a Daniel",()=>field()?.anchor(),"place"),center=b("Centrar",()=>field()?.center(),"center"),confirm=b("Confirmar contacto",()=>field()?.confirm(),"confirm"),cancel=b("Cancelar",()=>field()?.cancel(),"cancel");
- status.className="field-status";status.append(notice,place,center,confirm,cancel);
+ status.className="field-status";const guidance=document.createElement("span");guidance.dataset.vrFallback="";status.append(notice,guidance,place,center,confirm,cancel);
  function modalStart(title,note){
   const heading=document.createElement("h2");heading.textContent=title;heading.id="field-title";
   const text=document.createElement("p");text.textContent=note;
