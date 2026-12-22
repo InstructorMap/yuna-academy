@@ -1,0 +1,36 @@
+name: ACSA isolated browser evidence
+on:
+  push:
+    branches: [acsa-qa-042-video]
+permissions:
+  contents: read
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg xvfb
+      - run: |
+          set -eu
+          export DISPLAY=:93
+          Xvfb :93 -screen 0 480x900x24 -ac -nolisten tcp &
+          sleep 2
+          ffmpeg -hide_banner -loglevel error -f x11grab -draw_mouse 0 -framerate 12 -video_size 480x900 -i :93 -an -vcodec libx264 -preset ultrafast -crf 20 -pix_fmt yuv420p -movflags +faststart ACSA-XR-QA.mp4 &
+          pid=$!
+          node acsa/tests/case-browser.mjs
+          kill -INT "$pid"
+          wait "$pid" || true
+          ffprobe -v error -show_entries format=duration ACSA-XR-QA.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acsa-qa-video
+          path: ACSA-XR-QA.mp4
+          retention-days: 7
