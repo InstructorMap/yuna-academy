@@ -10,7 +10,7 @@ const trigger=async ms=>{
  await new Promise(r=>setImmediate(r))
 };
 const controls=Object.fromEntries(["consent","status","spoken","listen","stop","auto","local","typed","submit"].map(key=>[key,{checked:false,textContent:"",value:"",addEventListener(){}}]));
-const document={querySelector:()=>({dataset:{},querySelector:s=>controls[s.match(/"([^"]+)"/)[1]]}),addEventListener(){},hidden:false};
+const document={getElementById:()=>null,querySelector:()=>({dataset:{},querySelector:s=>controls[s.match(/"([^"]+)"/)[1]]}),addEventListener(){},hidden:false};
 let rec,local;
 class MockRecognition{start(){rec=this;this.onstart()}abort(){}stop(){this.onend()}}
 const window={SpeechRecognition:MockRecognition,SpeechSynthesisUtterance:class{},speechSynthesis:{cancel(){},getVoices:()=>[{voiceURI:"es",lang:"es-AR",name:"local",localService:true}],speak(u){local=u;u.onstart()}},ACSAKokoroClient:{play:(t,w,o)=>new Promise(()=>o.signal.addEventListener("abort",()=>aborted++))},addEventListener(n,f){listeners[n]=f},dispatchEvent(e){listeners[e.type]?.(e)}};
