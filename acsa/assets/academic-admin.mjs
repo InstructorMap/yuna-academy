@@ -1,7 +1,7 @@
 import {FORMATS as formats,validateFile,validateLink,materialKind,uploadMaterial} from "./material-upload.mjs?v=1";
 import {db,verifiedUser} from "./student-client.mjs?v=1";
 import {mountStaff} from "./learning-management.mjs?v=4";
-import {mountScenarioEditor} from "./xr-scenario-editor.mjs?v=2";
+import {mountScenarioEditor} from "./xr-scenario-editor.mjs?v=3";
 import {decorateLearning} from "./management-workspace.mjs?v=1";
 import {mountManagement,resetManagement,updateManagementMetrics} from "./management-shell.mjs?v=10";
 import {mountPersonnel,clearPersonnel} from "./personnel-center.mjs?v=3";

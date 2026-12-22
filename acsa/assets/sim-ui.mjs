@@ -1,5 +1,6 @@
 let reportXR=()=>{};
 export function attachDiagnostics(fn){reportXR=fn;if(document.querySelector(".ux-brief-copy")?.dataset.graphics==="off")fn("fallback")}
+import {reviewed} from "./xr-replies.mjs?v=1";
 import {probeGraphics,clockHold,timedStage} from "./xr-health.mjs?v=1";
 import {mountFieldControls} from "./field-controls.mjs?v=5";
 import {phrase} from "./case-lines.mjs?v=2";
@@ -9,7 +10,7 @@ import {db} from "./student-client.mjs?v=1";
 import {derivedVitals} from "./physiology.mjs?v=1";
 import {PME_SHA,monitorFrame,targets,frameDocument} from "./pme-bridge.mjs?v=2";
 import {summarizeCase} from "./debrief.mjs?v=1";
-import {patientReply,mentorReply} from "./clinical-dialogue.mjs?v=5";
+import {patientReply,mentorReply} from "./clinical-dialogue.mjs?v=6";
 import {contextReply,suggestIntent,INTENTS,enableLocalAI,disableLocalAI} from "./context-dialogue.mjs?v=3";
 import {mountCaseMemory} from "./case-memory.mjs?v=4";
 import {createXRClock} from "./sim-clock.mjs?v=1";
@@ -99,13 +100,15 @@ async function converse(t,target,context={source:"text",isCurrent:()=>true}){
  if(s.phase==="finished"&&who==="patient")return "El caso terminó. Consultá a Apollo o Sophia.";
  if(route.intent==="greeting"){
   const repeated=s.dialogue?.at(-1)?.who===who&&s.dialogue?.at(-1)?.topic==="greeting";
-  const answer=s.phase==="paused"?"Sí, te escucho. El caso está en pausa.":phrase(({patient:s.stress>.55?"hearing3":"helloPatient",apollo:repeated?"repeatA":"helloApollo",sophia:repeated?"repeatS":"helloSophia"})[who]);
-  if(s.phase==="running")eng.recordDialogue(who,"greeting",question,answer);
+  let answer=s.phase==="paused"?"Sí, te escucho. El caso está en pausa.":phrase(({patient:s.stress>.55?"hearing3":"helloPatient",apollo:repeated?"repeatA":"helloApollo",sophia:repeated?"repeatS":"helloSophia"})[who]);
+  answer=await reviewed(db,who,"greeting",question,answer,s);
+  if(!valid()||eng.snapshot().phase!==s.phase)return "Conversación interrumpida.";
+  if(s.phase==="running"&&!eng.recordDialogue(who,"greeting",question,answer))return "Límite de registros del caso alcanzado.";
   return sayIt(answer)
  }
  if(!["running","finished"].includes(s.phase)){if(who!=="patient"&&mentorsAvailable()&&route.intent==="help")return sayIt(studyReply("help","general",clinicalContext(s,eng.vitals()),who,caseMemory?.profile()));return sayIt("Iniciá o reanudá el caso para continuar.");}
  if(s.phase==="finished"&&who==="patient")return "El caso terminó. Consultá a Apollo o Sophia.";
- const v=eng.vitals(),r=contextReply(question,s,v,who,patientReply,mentorReply),before=clinicalContext(s,v);let answer=r.text;
+ const v=eng.vitals(),r=contextReply(question,s,v,who,patientReply,mentorReply),before=clinicalContext(s,v);let answer=r.text,remote=false;
  if(who!=="patient"){
   const educational=(!scenario&&s.scene&&/escena|tr[aá]nsito|testigo|riesgo de acceso/i.test(question))?phrase(who==="apollo"?"safeA":"safeS"):
     (route.intent==="help"&&s.phase==="running"&&before.count===0)?phrase(who==="apollo"?"coach":"coach2"):
@@ -118,11 +121,20 @@ async function converse(t,target,context={source:"text",isCurrent:()=>true}){
   try{reply=await mentorQuestion({who,question,topic:r.topic,history:[...s.dialogue,...sharedHistory],mode:s.phase==="finished"?"reflection":learningMode,consent:!scenario&&$("acsa-ai-consent").checked,signal:controller.signal,clinical:before})}finally{clearTimeout(timer)}
   if(!valid()||eng.snapshot().phase!==s.phase)return "Conversación interrumpida.";
   const now=eng.snapshot(),after=clinicalContext(now,eng.vitals()),local=groundedMentor(r.topic,after,who,r.text),changed=contextChanged(before,after);
-  const useAI=reply.state==="ok"&&!changed; $("acsa-ai-state").textContent=changed?"El escenario cambió: respuesta actualizada con el motor local.":providerLabel(reply.state,reply.sourceCount);
+  const useAI=reply.state==="ok"&&!changed;remote=useAI; $("acsa-ai-state").textContent=changed?"El escenario cambió: respuesta actualizada con el motor local.":providerLabel(reply.state,reply.sourceCount);
   answer=r.topic==="general"&&!useAI&&!before.count?phrase(who==="apollo"?"reflect":"evidence"):local.fact+" "+(useAI?reply.question:local.question);
   }
  }
- if(!valid()||eng.snapshot().phase!==s.phase)return "Conversación interrumpida.";if(s.phase==="running"&&!eng.recordDialogue(who,r.topic,question,answer))return "Límite de registros del caso alcanzado.";if(s.phase==="finished"){sharedHistory.push({who,question,answer});sharedHistory=sharedHistory.slice(-12)}
+ if(who!=="patient"&&!remote&&s.phase==="running"&&route.intent!=="sources"){
+  const prior=s.dialogue.findLast(x=>x.who===who&&x.topic===r.topic);
+  if(prior&&prior.answer===answer){
+   const change=s.events.slice(s.events.findLastIndex(e=>e.action==="dialogo"&&e.detail.startsWith(who.toUpperCase()+": "+prior.question+" — "))+1).filter(e=>!["inicio","dialogo","fin"].includes(e.action)).at(-1);
+   answer=(change?"Registro del caso: "+change.detail+" ":"Retomemos tu pregunta anterior. ")+(who==="apollo"?"¿Qué observación usarías para elegir tu próxima acción?":"¿Qué evidencia podría contradecir tu interpretación anterior?");
+  }
+ }
+ const pending=eng.snapshot();
+ answer=await reviewed(db,who,r.topic,question,answer,s,remote);
+ if(!valid()||eng.snapshot().phase!==s.phase||contextChanged(clinicalContext(pending,{}),clinicalContext(eng.snapshot(),{})))return "Conversación interrumpida.";if(s.phase==="running"&&!eng.recordDialogue(who,r.topic,question,answer))return "Límite de registros del caso alcanzado.";if(s.phase==="finished"){sharedHistory.push({who,question,answer});sharedHistory=sharedHistory.slice(-12)}
  if(who!=="patient"){$(who).textContent=answer;mentorPose(who,"explicando")}experience?.mentorTurn(who,route.intent);update();const labeled=({patient:"Daniel",apollo:"Apollo",sophia:"Sophia"}[who])+": "+answer;experience?.notify(labeled);$("case-dialogue-status").textContent=labeled;
  if($("case-spoken-replies").checked)await window.ACSAVoice.speakMentor(answer,who);return valid()?labeled:"Conversación interrumpida.";
 }

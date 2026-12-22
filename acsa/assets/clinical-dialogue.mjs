@@ -1,9 +1,10 @@
+import {caseFact} from "./xr-replies.mjs?v=1";
 // ACSA E7: deterministic, fictional scenario dialogue. Not a medical decision system.
 import {phrase} from "./case-lines.mjs?v=2";
 const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 export function patientReply(question,s,v){
  if(s.phase!=="running")return single(question,s,v);
- const pieces=norm(question).split(/(?:\s+y\s+|[?,;]+\s*)[¿ ]*(?=(?:como|donde|cuando|cuanto|que|desde|tenes|te|podes|sentis|respiras|del|de|en una escala)\b)/).filter(Boolean).slice(0,4);
+ const pieces=norm(question).split(/(?:\s+y\s+|[?,;]+\s*)[¿ ]*(?=(?:como|donde|cuando|cuanto|que|desde|tenes|te|alergias|medicacion|antecedentes|podes|sentis|respiras|del|de|en una escala)\b)/).filter(Boolean).slice(0,4);
  const replies=pieces.map(part=>single(part,s,v));
  const scale=/\b(?:intensidad|cuanto (?:te )?duele|(?:del? )?(?:cero|uno|0|1) (?:al?|hasta) (?:diez|10))\b/.test(norm(question));
  const known=replies.filter(x=>x.topic!=="unspecified");
@@ -17,7 +18,8 @@ export function patientReply(question,s,v){
 function single(question,s,v){
  const q=norm(question),stress=Number(s.stress)||0;
  if(s.phase!=="running")return {topic:"inactive",text:"El paciente del caso solo responde mientras la simulación está en curso."};
- if(s.scenario&&/pierna|dolor|duele|lastim|herida|donde|que paso|que te paso|accidente|mecanismo|bicicleta/.test(q))return {topic:"unknown-history",text:"No tengo ese dato en este escenario."};
+ const fact=caseFact(q,s);if(fact)return fact;
+ if(s.scenario&&/sangr|ocurr|pierna|dolor|duele|lastim|herida|donde|que paso|que te paso|accidente|mecanismo|bicicleta/.test(q))return {topic:"unknown-history",text:"No tengo ese dato en este escenario."};
  if(/^(?:hola|buen dia|buenas|buenas tardes|buenas noches)[ .!?¡¿]*$/.test(q))return {topic:"greeting",text:s.scenario?"Hola. Te escucho.":"Hola. Estoy nervioso y me duele la pierna."};
  if(!s.scenario&&/nombre|como te llamas|identidad/.test(q))return {topic:"identity",text:phrase("identity")};
  if(!s.scenario&&/desde cuando|hace cuanto|cuando (?:empezo|comenzo|fue)/.test(q))return {topic:"mechanism",text:phrase("timing")};

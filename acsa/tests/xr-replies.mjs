@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import {reviewed} from "../assets/xr-replies.mjs";
+import {patientReply} from "../assets/clinical-dialogue.mjs";
+import {createEngine} from "../assets/sim-engine.mjs";
+const eng=createEngine();eng.start();
+const ask=(q,s=eng.snapshot())=>patientReply(q,s,{}).text;
+const custom={...eng.snapshot(),scenario:{patient_history:{allergies:"No recuerdo.",medication:"No tomo nada."}}};
+assert.equal(ask("¿Tenés alergias y medicación?",custom),"No recuerdo. No tomo nada.");
+assert.doesNotMatch(ask("¿Qué ocurrió?",custom),/pierna/);
+assert.doesNotMatch(ask("¿Tenés alergias?"),/No recuerdo/);
+eng.recordDialogue("patient","injury","¿Te duele?",ask("¿Te duele?"));
+assert.ok(eng.act("control").ok);
+assert.match(ask("¿Y ahora?"),/sangre/);
+eng.act("oxygen_on");
+eng.recordDialogue("patient","general","Hola","Hola");
+eng.act("oxygen_off");eng.act("oxygen_on");
+assert.match(ask("¿Y ahora?"),/oxígeno/);
+eng.reset();eng.start();assert.doesNotMatch(ask("¿Y ahora?"),/oxígeno|sangre/);
+let data="Variante",args,calls=0;
+const db={rpc(name,p){calls++;args=p;return {abortSignal:async()=>({data})}}};
+const run=(state=eng.snapshot(),remote=false)=>reviewed(db,"patient","general"," Hola ","Original",state,remote);
+assert.equal(await run(),"Variante");assert.equal(args.p_agent,"daniel");
+assert.equal(args.p_answer_hash.length,64);assert.ok(!JSON.stringify(args).includes("Hola"));
+assert.equal(await run(custom),"Original");assert.equal(await run(undefined,true),"Original");assert.equal(calls,1);
+data=null;assert.equal(await run(),"Original");
+db.rpc=()=>{throw Error()};assert.equal(await run(),"Original");
+db.rpc=()=>({abortSignal:()=>new Promise(()=>{})});assert.equal(await run(),"Original");
+console.log("PASS historia, intervenciones, reinicio, selección y descarte de variantes")
