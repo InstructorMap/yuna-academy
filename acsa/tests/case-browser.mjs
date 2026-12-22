@@ -87,7 +87,7 @@ const server=createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const profile=mkdtempSync(join(tmpdir(),"acsa-case-"));
-const child=spawn(chrome,["--kiosk","--disable-infobars","--no-sandbox","--disable-dev-shm-usage","--use-angle=swiftshader","--enable-unsafe-swiftshader","--no-first-run","--window-size=420,880","--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+"/simulador.html"],{stdio:"ignore"});
+const child=spawn(chrome,["--kiosk","--disable-features=Translate,TranslateUI","--lang=es-AR","--disable-infobars","--no-sandbox","--disable-dev-shm-usage","--use-angle=swiftshader","--enable-unsafe-swiftshader","--no-first-run","--window-size=640,960","--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+"/simulador.html"],{stdio:"ignore"});
 child.on("error",e=>finish(String(e)));child.on("exit",()=>finish("Browser exited"));
 const timer=setTimeout(()=>finish("Browser test timeout"),110000);
 try{const result=await done;if(result!=="passed")throw Error(result);console.log("Chromium: preflight, interrupted speech, mixed greeting, dispatch, 3D, 360, actor switching, debrief OK")}

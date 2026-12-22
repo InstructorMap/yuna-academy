@@ -16,14 +16,13 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg xvfb
+          if ! command -v ffmpeg || ! command -v Xvfb; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg xvfb; fi
       - run: |
           set -eu
           export DISPLAY=:93
-          Xvfb :93 -screen 0 480x900x24 -ac -nolisten tcp &
+          Xvfb :93 -screen 0 640x960x24 -ac -nolisten tcp &
           sleep 2
-          ffmpeg -hide_banner -loglevel error -f x11grab -draw_mouse 0 -framerate 12 -video_size 480x900 -i :93 -an -vcodec libx264 -preset ultrafast -crf 20 -pix_fmt yuv420p -movflags +faststart ACSA-XR-QA.mp4 &
+          ffmpeg -hide_banner -loglevel error -f x11grab -draw_mouse 0 -framerate 12 -video_size 640x960 -i :93 -an -vcodec libx264 -preset ultrafast -crf 20 -pix_fmt yuv420p -movflags +faststart ACSA-XR-QA.mp4 &
           pid=$!
           node acsa/tests/case-browser.mjs
           kill -INT "$pid"
