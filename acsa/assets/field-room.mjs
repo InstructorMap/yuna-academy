@@ -10,6 +10,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  snapshotTool,moveTool,restoreMoved,highlight,onSelect,onXRAction,getState,view,xr,immersive,stopXR,change,notice}){
  const canvas=renderer.domElement,ray=new T.Raycaster(),v3=()=>new T.Vector3(),plane=new T.Plane(),bg=scene.background,fog=scene.fog;
  let mode="3d",session=0,listener=null,plugin=null,anchored=false,tracked=false,lastFrame=0,anchorCandidate=false;
+ let pending=null;
  let active=null,armed=null,contact=null,ptr=null,orientation=null,base=null,yaw=0,pitch=0,dragLook=null,angle=0,firstPose=null;
  let rectKey="",stream=null,video,vision,raf=0,lastVision=0,opening=false,cabinState=null;
  let message="",watchdog=0,disposed=false,latestHand=0,stableSince=0,stale=false;
@@ -72,7 +73,12 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
    const i=pickers.indexOf(markers[id]);if(i>=0)pickers.splice(i,1)
   }
  }
+ function revertPending(){
+  if(pending){for(const item of pending)item.o.position.copy(item.local);scene.updateMatrixWorld(true)}
+  pending=null;contact=null
+ }
  function resetInput(){
+  revertPending();
   if(active){for(const item of active.items)item.o.position.copy(item.local)}
   active=null;armed=null;ptr=null;dragLook=null;contact=null;
   controls.enabled=mode==="3d"&&!xr();highlight(null);report()
@@ -106,7 +112,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   signal(detail);return {ok:true,detail}
  }
  function grab(id,p,source){
-  if(!running()||active||!Object.hasOwn(names,id))return false;
+  if(!running()||active||contact||!Object.hasOwn(names,id))return false;
   if(isSupply(id)&&!props[id].visible)return false;
   project(p);const origin=pos(portable[id][0]),center=pos(markers[id]);
   plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(v3()),center);
@@ -120,7 +126,9 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!active)return;
   if(!running()){resetInput();return}
   const {origin,center,start,items,id,explicit,measured}=active;
-  project(p);const current=ray.ray.intersectPlane(plane,v3());if(!current)return;
+  const reject=reason=>{active.invalid=true;signal(names[id]+" · "+reason+" · Soltá para cancelar.")};
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.y<0||p.x>1||p.y>1)return reject("Fuera de la pantalla");
+  project(p);const current=ray.ray.intersectPlane(plane,v3());if(!current)return reject("Sin superficie");
   const hand=metric(p);
   let delta=explicit?current.clone().sub(center):current.clone().sub(start);
   if(measured){
@@ -136,37 +144,42 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   }
   const local=spatial()?arRoot.worldToLocal(dest.clone()):dest.clone();
   if(spatial())local.y=clamp(local.y,offsets[id],1.8);
-  if(!boundedDrop(local,spatial())){active.invalid=true;return}
+  if(!boundedDrop(local,spatial()))return reject("Fuera de la escena");
   const placed=spatial()?arRoot.localToWorld(local):local;
   // A portable case cannot be dropped inside the patient's body or another case.
   const collision=!isSupply(id)&&(["head","chest","leg"].some(k=>pos(markers[k]).distanceTo(placed)<.27)||
    ["bag","radio","defib"].some(k=>k!==id&&pos(portable[k][0]).distanceTo(placed)<.18));
-  if(collision){active.invalid=true;return}
-  active.invalid=false;active.moved=true;moveTool(items,placed.sub(origin));scene.updateMatrixWorld(true)
+  if(collision)return reject("Espacio ocupado");
+  active.invalid=false;active.moved=true;moveTool(items,placed.sub(origin));scene.updateMatrixWorld(true);
+  signal(names[id]+(isSupply(id)&&touching(id)&&getState().bleeding?" · Sobre la lesión. Soltá para revisar el contacto.":" · Destino libre. Soltá para colocar."))
  }
  function drop(p){
   if(!active)return;
-  const {id,moved,explicit}=active;
+  const {id,moved,explicit,items}=active;
   if(!running()||active.invalid){resetInput();signal("Movimiento cancelado. Elegí un espacio libre dentro de la escena.");return}
   active=null;controls.enabled=mode==="3d";ptr=null;
   if(!moved&&!explicit&&!isSupply(id)){onSelect(id);report();return}
   if(isSupply(id)&&touching(id)&&getState().bleeding){
-   contact=id;signal(names[id]+" junto a la lesión. ¿Registrás el contacto simulado?")
+   pending=items;contact=id;signal(names[id]+" junto a la lesión. ¿Registrás el contacto simulado?")
   }else signal(names[id]+" colocado.");
   report()
  }
  function touching(id){return eligibleContact(id,pos(props[id]),pos(markers.leg))}
  function confirm(){
-  const id=contact;contact=null;report();
-  if(!id||!canConfirmContact(getState(),id,touching(id),running())){signal("Contacto vencido. Volvé a colocar el material.");return}
-  const r=onXRAction("control",{tool:id,source:spatial()?"ar-contact":"screen-contact"});signal(r.detail);
+  const id=contact;if(!id)return;
+  if(!id||!canConfirmContact(getState(),id,touching(id),running())){resetInput();signal("Contacto vencido. Volvé a colocar el material.");return}
+  const backup=pending;pending=null;contact=null;report();
+  let r;
+  try{r=onXRAction("control",{tool:id,source:spatial()?"ar-contact":"screen-contact"})}catch{r={ok:false,detail:"No se pudo registrar el contacto."}}
+  if(!r?.ok){pending=backup;resetInput()}
+  signal(r?.detail||"No se confirmó el contacto.");
  }
  const hands=pinchInput(p=>{
-  if(ptr!==null||!running())return;
+  if(ptr!==null||contact||!running())return;
   const id=armed||pick(p);
   if(id&&Object.hasOwn(names,id)){if(grab(id,p,"hand"))signal(names[id]+" · Mové la pinza y abrí los dedos para soltar.")}
   else if(id){highlight(id);onSelect(id)}
- },p=>{if(active?.source==="hand")drag(p)},p=>{if(active?.source==="hand"){if(active.explicit)drag(p);drop(p)}},()=>{
+ },p=>{if(active?.source==="hand")drag(p)},p=>{if(active?.source==="hand"){if(active.explicit||active.moved)drag(p);drop(p)}},()=>{
   if(active?.source==="hand"){resetInput();signal("Mano fuera de vista. Se canceló el agarre.")}
  });
  function observe(list,sample){
@@ -175,6 +188,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   hands.track(list,sample);latestHand=performance.now()
  }
  function pointerDown(e){
+  if(contact){signal("Confirmá o cancelá el contacto antes de mover otro objeto.");return}
   if(xr()||!e.isPrimary||ptr!==null||active||!running())return;
   const p=point(e),id=armed||pick(p);
   if(id&&Object.hasOwn(names,id)&&grab(id,p,"touch")){
@@ -183,7 +197,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   }else if(mode==="360"||spatial()){
    dragLook={p,id,yaw,pitch,moved:false};ptr=e.pointerId;
   }else return;
-  e.stopImmediatePropagation();e.preventDefault();canvas.setPointerCapture?.(e.pointerId)
+  e.stopImmediatePropagation();e.preventDefault();try{canvas.setPointerCapture?.(e.pointerId)}catch{abortPointer(e)}
  }
  function pointerMove(e){
   if(e.pointerId!==ptr)return;e.stopImmediatePropagation();
@@ -204,7 +218,10 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
    drop(p)
   }else if(look?.id&&!look.moved&&running())onSelect(look.id)
  }
- function abortPointer(e){if(e.pointerId===ptr)resetInput()}
+ function abortPointer(e){if(e.pointerId===ptr){resetInput();signal("Agarre interrumpido. Se restauró la posición anterior.")}}
+ const interrupt=()=>{if(active||contact||armed||dragLook){hands.reset();resetInput();signal("Interacción interrumpida. Se restauró la posición anterior.")}};
+ const escape=e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))interrupt()};
+ window.addEventListener("blur",interrupt);window.addEventListener("keydown",escape);
  const listeners={pointerdown:pointerDown,pointermove:pointerMove,pointerup:pointerUp,pointercancel:abortPointer,lostpointercapture:abortPointer};
  for(const [event,cb] of Object.entries(listeners))canvas.addEventListener(event,cb,true);
  function orient(e){
@@ -369,13 +386,14 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(xr())return;
   if(s.phase==="finished"||s.phase==="ready"){if(mode!=="3d"||plugin||opening)exit(true);else if(active||armed||contact||Object.values(props).some(p=>p.visible)){resetEquipment();resetNotice()}}
   else if(s.phase!=="running"&&(active||armed||contact)){resetInput();resetNotice()}
-  if(contact&&!s.bleeding){contact=null;resetNotice();report()}
+  if(contact&&!s.bleeding){resetInput();signal("El estado cambió. Contacto cancelado.")}
  }
  function dispose(){
-  disposed=true;document.removeEventListener("visibilitychange",hidden);
+  disposed=true;window.removeEventListener("blur",interrupt);window.removeEventListener("keydown",escape);document.removeEventListener("visibilitychange",hidden);
   if(!xr())exit(true);handCanvas.remove();aim.remove();
   for(const [event,cb] of Object.entries(listeners))canvas.removeEventListener(event,cb,true);
  }
  return {start,tick,choose,center,anchor,confirm,sync,dispose,suspend,storeCabin,resumeCabin,reset:()=>{resetEquipment();resetNotice()},cancel:()=>{resetInput();signal("Movimiento cancelado.")},
   get active(){return mode!=="3d"},get camera(){return spatial()},get holdClock(){return !!(opening||spatial()&&(!tracked||!arRoot.visible))},get state(){return state()}}
 }
+

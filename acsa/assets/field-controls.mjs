@@ -12,7 +12,7 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
   const ready=health==="ready"&&!!field(),mode=ready?(webMode||live.mode):"illustration";
   for(const [id,btn] of Object.entries(group)){
    const state=modeState(id,mode,ready,["loading","lost","failed"].includes(health),getSnapshot().phase==="running",!!webMode,vr);
-   btn.setAttribute("aria-pressed",String(state.pressed));btn.disabled=state.disabled;
+   btn.setAttribute("aria-pressed",String(state.pressed));btn.disabled=state.disabled||!!live.contact;
   }
   group.gear.textContent=live.armed||live.holding?"Cambiar":"Mover";
   let label=document.querySelector(".room-overlay span");
@@ -24,7 +24,7 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
   status.hidden=!(live.contact||live.armed||live.holding||["native","camera","360"].includes(mode)||notice.textContent);
  };
  const notice=document.createElement("span");notice.setAttribute("role","status");
- const tell=text=>{notice.textContent=text;paint()};
+ const tell=text=>{notice.textContent=text;notice.style.borderLeft="4px solid "+(/ocupado|Fuera|cancel|interrumpido/i.test(text)?"#ffac63":/lesión|contacto/i.test(text)?"#ffd46a":"#42dbba");notice.style.paddingLeft="8px";paint()};
  const place=b("Colocar a Daniel",()=>field()?.anchor(),"place"),center=b("Centrar",()=>field()?.center(),"center"),confirm=b("Confirmar contacto",()=>field()?.confirm(),"confirm"),cancel=b("Cancelar",()=>field()?.cancel(),"cancel");
  status.className="field-status";status.append(notice,place,center,confirm,cancel);
  function modalStart(title,note){
@@ -69,3 +69,4 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify}){
  if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported("immersive-vr").then(ok=>{vr=ok;paint()}).catch(()=>{vr=false;paint()});
  return {tell,paint,availability(next){health=next;if(next==="ready"&&!vr)notice.textContent="Visor VR no disponible. Podés usar 3D o 360°.";if(next!=="ready"){webMode=null;live={mode:"3d"};notice.textContent=""}paint()},sync(){const state=health==="ready"&&field()?.state||{mode:"3d"};if(getSnapshot().phase==="finished"||getSnapshot().phase==="ready"){if(modal.open)modal.close();notice.textContent=""}paint(state)}}
 }
+
