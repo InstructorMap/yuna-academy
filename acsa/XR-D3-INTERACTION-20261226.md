@@ -13,7 +13,7 @@ withdrawal remain in place.
   Deterioration voice is queued without aborting ongoing dictation or a reply.
 * Neural Lab can train the library cases via the existing trainer authorization,
   consent, feedback, and released-variant system. Library training sessions have
-  explicit case identity and xr-d3-v1 revision; the original trauma stays
+  explicit case identity and xr-d3-v1 revision, visible to reviewers and in A/B comparisons; the original trauma stays
   neural-e3-v1. Exact-match runtime lookup uses approved active local variants
   scoped to case, revision, agent, topic and SHA-256 question/answer hashes.
   Provider remains opt-in, uses the same entitlement, quotas, approved academic
@@ -36,8 +36,8 @@ withdrawal remain in place.
 1. PostgreSQL apply in authorized staging, after verifying the production versions
    of existing Neural Lab schema/view/trigger and academic roles. Apply
    acsa/database/acsa-xr-d3-neural.sql and acsa/database/acsa-xr-d3-team.sql only
-   after testing with isolated accounts. Deploy existing acsa-intelligence and
-   acsa-neural-training functions **with** new compatibility changes and same
+   after testing with isolated accounts. Deploy existing acsa-intelligence, acsa-neural-training and
+   acsa-neural-evolution functions **with** new compatibility changes and same
    secrets; never replace keys, provider or agents.
 2. Test real mobile/desktop microphone and Kokoro, consent on/off, online/offline,
    all agents, case variant training, approved/withdrawn exact matching, and
