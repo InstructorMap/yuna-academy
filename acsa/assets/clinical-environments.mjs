@@ -1,11 +1,11 @@
 // ACSA XR: original practice environments. Geometry and camera routes share the
 // existing cabin clinical coordinate system; changing scenery never changes a case.
 const zones={
- ambulance:{label:"Ambulancia",stations:[[-.20,1.67,1.76],[-.28,1.67,.68],[-.25,1.67,-.40],[.80,1.67,-1.30]]},
+ ambulance:{label:"Ambulancia",stations:[[-.25,1.67,1.42],[-.46,1.67,.35],[-.32,1.67,-1.12],[.87,1.67,-.27]]},
  street:{label:"Vía pública",stations:[[-1.42,1.67,2.10],[-1.52,1.67,.05],[1.45,1.67,-1.30],[1.50,1.67,1.70]]},
  home:{label:"Domicilio",stations:[[-1.43,1.67,2.05],[-1.54,1.67,.10],[1.46,1.67,-1.30],[1.45,1.67,1.70]]},
  hospital:{label:"Shock room",stations:[[-1.42,1.67,2.06],[-1.48,1.67,.05],[1.45,1.67,-1.30],[1.45,1.67,1.70]]},
- helicopter:{label:"Helicóptero",stations:[[-.20,1.67,1.76],[-.28,1.67,.68],[-.25,1.67,-.40],[.80,1.67,-1.30]]}
+ helicopter:{label:"Helicóptero",stations:[[-.25,1.67,1.42],[-.46,1.67,.35],[-.32,1.67,-1.12],[.87,1.67,-.27]]}
 };
 export const ENVIRONMENTS=Object.freeze(Object.fromEntries(Object.entries(zones).map(([id,c])=>[id,Object.freeze({label:c.label,stations:Object.freeze(c.stations.map(p=>Object.freeze(p)))})])));
 export const environmentId=id=>Object.hasOwn(ENVIRONMENTS,id)?id:"ambulance";

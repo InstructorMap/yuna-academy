@@ -168,8 +168,12 @@ final class ClinicalSurface extends GLSurfaceView implements GLSurfaceView.Rende
   if(!running||width<1||height<1)return;
   try{
    session.setCameraTextureName(texture);session.setDisplayGeometry(activity.getWindowManager().getDefaultDisplay().getRotation(),width,height);
-   Frame f=session.update();if(f.getTimestamp()==0||f.getTimestamp()==lastFrame)return;
-   lastFrame=f.getTimestamp();drawCamera(f);
+   Frame f=session.update();if(f.getTimestamp()==0)return;
+   // GLSurfaceView swaps buffers even when ARCore reuses the last camera frame.
+   drawCamera(f);
+   if(GLES20.glGetError()!=GLES20.GL_NO_ERROR){running=false;listener.failed("camera_draw_failed");return;}
+   if(f.getTimestamp()==lastFrame)return;
+   lastFrame=f.getTimestamp();
    long now=SystemClock.uptimeMillis();
    Camera camera=f.getCamera();boolean valid=camera.getTrackingState()==TrackingState.TRACKING;
    if(resetting){resetting=false;clearAnchor();}

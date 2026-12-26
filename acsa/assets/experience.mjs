@@ -2,7 +2,7 @@ import {mountClinicalPathway,mountPracticePicker} from "./clinical-pathway-ui.mj
 import {probeGraphics} from "./xr-health.mjs?v=1";
 import {mountCaseCheck} from "./case-check.mjs";
 import {mountBrief,dispatchFor} from "./scene-brief.mjs";
-import {mountMentorPresence} from "./mentor-presence.mjs?v=2";
+import {mountMentorPresence} from "./mentor-presence.mjs?v=3";
 import {MODES,canChangeMode,mentorAllowed,guidePrompt,learningEvidence} from "./learning-mode.mjs?v=1";
 // Student-first presentation; all existing clinical controls and IDs are reused.
 export function zonePanel(zone){return ["head","chest","leg","arm","hand"].includes(zone)?"patient":"equipment"}

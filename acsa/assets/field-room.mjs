@@ -238,11 +238,11 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  function positionStation(index=stationIndex){
   const pose=station?.(index);base=null;orientation=null;
   if(!pose){pitch=-.43;yaw=.25;camera.position.set(.69,1.54,1.35);return}
-  stationIndex=pose.index;camera.position.set(...pose.position);pitch=pose.pitch;yaw=pose.yaw;
+  stationIndex=pose.index;camera.zoom=1;camera.updateProjectionMatrix();camera.position.set(...pose.position);pitch=pose.pitch;yaw=pose.yaw;
   camera.quaternion.setFromEuler(new T.Euler(pitch,yaw,0,"YXZ"));camera.updateMatrixWorld(true)
  }
  function center(){positionStation()}
- function stepStation(delta){if(mode!=="360"||active||armed||contact||ptr!==null||!Number.isFinite(delta))return false;positionStation(stationIndex+Math.sign(delta));report();signal("Puesto "+(stationIndex+1)+" de "+(station?.(stationIndex)?.count||4)+" · Mirá alrededor o seleccioná un objeto.");return true}
+ function stepStation(delta){if(mode!=="360"||active||armed||contact||ptr!==null||!Number.isFinite(delta))return false;positionStation(stationIndex+Math.sign(delta));report();signal(["Vista general","Lateral","Cabecera","Lado opuesto"][stationIndex]+" · Puesto "+(stationIndex+1)+" de "+(station?.(stationIndex)?.count||4)+" · Mirá alrededor o seleccioná un objeto.");return true}
  function viewport(){
   const {top,left,width,height}=host.getBoundingClientRect();return {left,top,width,height,viewport:innerWidth}
  }
@@ -253,7 +253,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  }
  function nativeFrame(d){
   if(mode!=="native")return;
-  if(d.error){exit();signal("Seguimiento interrumpido. Seguís en 3D.");return}
+  if(d.error){exit();signal(String(d.error).startsWith("camera_")?"Falló el video de RA. Volviste a 3D. Podés elegir RA y Cámara sin anclaje.":"Seguimiento interrumpido. Seguís en 3D.");return}
   lastFrame=performance.now();clearTimeout(watchdog);
   const was=tracked,placed=anchored,can=anchorCandidate;
   tracked=!!(d.tracked&&validMatrix(d.view)&&validMatrix(d.projection));
@@ -354,7 +354,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   }
   if(kind==="360"){
    mode=kind;controls.enabled=false;stationIndex=0;center();
-   document.documentElement.classList.add("case-360");report();signal("Arrastrá para mirar alrededor. Centrar restablece la vista.");
+   document.documentElement.classList.add("case-360");report();signal("Puesto 1 de 4 · Arrastrá para mirar alrededor.");
    try{const D=window.DeviceOrientationEvent;
     if(typeof D?.requestPermission==="function"&&await D.requestPermission()!=="granted")return;
     if(token===session)window.addEventListener("deviceorientation",orient)

@@ -70,3 +70,18 @@ body.ux-active main.ux-ready{padding:0!important;max-width:none!important}
 #ux-workspace.xr-live .ux-nav button{min-height:42px;font-size:11px}
 .xr-live>button[data-field=gear]{bottom:var(--base)}
 }
+/* Native GL camera is below the WebView. Keep every layer in its path clear. */
+html.case-native body.ux-active #ux-workspace.xr-live:not([hidden]),html.case-native body.ux-active #ux-workspace.xr-live :is(.ux-stage,#case-scene,#room-body,#room-viewport,#room-canvas,canvas){background:transparent!important}
+#ux-workspace.xr-live header.xr-head{background:none!important;padding:0!important;border:none!important;box-shadow:none!important;min-height:0!important;width:auto!important}
+#ux-workspace.xr-live .ux-mentor-presence:not([hidden]){overflow:visible;max-height:none;bottom:calc(var(--base) + 116px);right:12px;width:clamp(98px,18vw,172px)}
+#ux-workspace.xr-live .ux-mentor-presence img{max-height:23dvh;object-fit:contain;object-position:bottom}
+.xr-live .ux-mentor-presence[data-phase=speaking] img{filter:drop-shadow(0 0 6px #f6cb8099)}
+#ux-workspace.xr-live .ux-mentor-presence small{display:none}
+.xr-live .xr-sheet .ux-voice-status{max-height:7em}
+@media(orientation:portrait){
+ #ux-workspace.xr-live:has(.ux-side:not([hidden])) .ux-mentor-presence{bottom:calc(39dvh + 78px)}
+}
+@media(max-height:500px){
+ #ux-workspace.xr-live .ux-mentor-presence:not([hidden]){bottom:68px;right:8px}
+ #ux-workspace.xr-live .ux-events{max-height:25%;width:40vw}
+}

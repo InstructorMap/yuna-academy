@@ -1,9 +1,9 @@
 import {createRenderBudget} from "./render-budget.mjs?v=1";
 import {rhythmPhase} from "./profile-physiology.mjs?v=1";
-import {ENVIRONMENTS,environmentId,stationPose,buildEnvironment} from "./clinical-environments.mjs?v=1";
+import {ENVIRONMENTS,environmentId,stationPose,buildEnvironment} from "./clinical-environments.mjs?v=2";
 import {retain,rollback,traySlot,motionAllowed} from "./xr-grips.mjs?v=1";
 import {KIT,buildKit} from "./field-kit.mjs?v=2";
-import {createFieldRoom} from "./field-room.mjs?v=6";
+import {createFieldRoom} from "./field-room.mjs?v=7";
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
@@ -14,10 +14,10 @@ import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js"
 import {limitTextures} from "./xr-textures.mjs?v=1";
 import {ASSETS,readAsset} from "./clinical-assets.mjs?v=5";
 import {createPatientAnimation,characterCapabilities} from "./character-rig.mjs?v=1";
-import {createRuntimePatientRig} from "./patient-runtime-rig.mjs?v=1";
+import {createRuntimePatientRig} from "./patient-runtime-rig.mjs?v=2";
 import {PATIENT_FLOOR_OFFSET,PATIENT_LENGTH_METRES,AR_LAYOUT,AR_HOTSPOTS,estimateStablePlacement,patientDistance,anchorPose} from "./ar-clinical.mjs?v=4";
 import {GRABBABLE,menuRow,dwellStep,pinchState,nearestPortable,floorRayPoint} from "./xr-interaction.mjs?v=4";
-import {cameraPreset,cameraLimits,cameraFov} from "./clinical-camera.mjs?v=5";
+import {cameraPreset,cameraLimits,cameraFov} from "./clinical-camera.mjs?v=6";
 import {CONTACTS,orientedContact,contactHeight,leadRoute,trunkRoute,oxygenRoute} from "./accessory-layout.mjs?v=1";
 import {CLINICAL_TOOLS,contactZone,contactAction,eligibleContact,canConfirmContact} from "./clinical-interaction.mjs?v=2";
 import {createARVision} from "./vision-ui.mjs?v=2";
@@ -83,12 +83,12 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  const bed=new THREE.Group();bed.position.set(.26,0,.12);cabin.add(bed);contact(bed,0,.775,0,.69,1.85,.36);box(bed,.78,.12,2.02,0,.60,0,orange);box(bed,.76,.12,1.94,0,.71,0,black);box(bed,.32,.085,.34,0,.81,-.79,white);for(const x of [-.25,.25]){limb(bed,[x,.14,-.72],[x,.60,.63],.035,steel);limb(bed,[x,.14,.72],[x,.60,-.63],.035,steel);for(const z of [-.73,.73]){const w=cyl(bed,.095,.055,x,.095,z,black);w.rotation.z=Math.PI/2;}}for(const x of [-.34,.34])limb(bed,[x,.77,-.65],[x,.77,.45],.026,steel);
  const patient=new THREE.Group();bed.add(patient);const fallbackHead=ell(patient,0,.91,-.73,.103,.105,.14,skin);ell(patient,0,.90,-.57,.075,.07,.09,skin);const chest=ell(patient,0,.91,-.32,.223,.14,.28,cloth);ell(patient,0,.88,.02,.19,.105,.19,pants);
  for(const side of [-1,1]){limb(patient,[side*.18,.92,-.43],[side*.23,.85,-.14],.065,cloth);limb(patient,[side*.23,.85,-.14],[side*.21,.85,.06],.047,skin);ell(patient,side*.21,.85,.10,.042,.036,.06,skin);limb(patient,[side*.095,.88,.13],[side*.105,.84,.49],.085,pants);limb(patient,[side*.105,.84,.49],[side*.11,.82,.82],.065,pants);ell(patient,side*.11,.82,.91,.075,.075,.13,black);}
- const marker=ell(bed,.12,.94,.51,.060,.015,.065,red);marker.visible=true;const detailHuman=new THREE.Group();bed.add(detailHuman);let humanVisual=null,patientAnimation=null,runtimeRig=null,lastPatientTurns=0,breathMeshes=[],skinMaterials=[],headSign=1,breathPhase=0,headCue=0,displayStress=0,lastMotion=0,lastMotionSample=0,motionSpeed=1;const belt=mat(0x252a30,.9);for(const z of [-.40,.36]){box(bed,.76,.025,.035,0,.77,z,belt);box(bed,.06,.033,.05,.26,.795,z,steel)}for(const x of [-.34,.34])limb(bed,[x,.43,-.83],[x,.43,.83],.024,steel);
+ const marker=ell(bed,.12,.94,.51,.060,.015,.065,mat(0x782c32,.98));marker.visible=true;const detailHuman=new THREE.Group();bed.add(detailHuman);let humanVisual=null,patientAnimation=null,runtimeRig=null,lastPatientTurns=0,breathMeshes=[],skinMaterials=[],headSign=1,breathPhase=0,headCue=0,displayStress=0,lastMotion=0,lastMotionSample=0,motionSpeed=1;const belt=mat(0x252a30,.9);for(const z of [-.40,.36]){box(bed,.76,.025,.035,0,.77,z,belt);box(bed,.06,.033,.05,.26,.795,z,steel)}for(const x of [-.34,.34])limb(bed,[x,.43,-.83],[x,.43,.83],.024,steel);
  const bag=new THREE.Group();bag.position.set(-.88,.78,-1.33);cabin.add(bag);box(bag,.38,.32,.53,0,0,0,red);box(bag,.4,.055,.55,0,.18,0,black);limb(bag,[-.10,.19,0],[.10,.19,0],.025,black);box(bag,.018,.035,.48,.20,.035,0,white);
  const radio=new THREE.Group();radio.position.set(-.89,.69,-.81);cabin.add(radio);box(radio,.15,.21,.14,0,0,0,black);box(radio,.10,.05,.009,0,.035,.075,blue);cyl(radio,.012,.18,.05,.17,0,black);
  const oxygen=new THREE.Group();oxygen.position.set(-.88,0,1.72);cabin.add(oxygen);cyl(oxygen,.13,.64,0,.38,0,white);ell(oxygen,0,.7,0,.13,.09,.13,white);cyl(oxygen,.035,.09,0,.79,0,steel);cyl(oxygen,.065,.045,0,.055,0,black);cyl(oxygen,.13,.045,0,.11,0,mat(0x397b76,.55));box(oxygen,.10,.055,.065,0,.855,0,steel);cyl(oxygen,.038,.025,0,.90,0,black);for(let i=0;i<6;i++){const a=i*Math.PI/3;ell(oxygen,Math.cos(a)*.037,.90,Math.sin(a)*.037,.008,.018,.008,black)}const gauge=new THREE.Mesh(new THREE.CylinderGeometry(.041,.041,.018,24),steel);gauge.rotation.x=Math.PI/2;gauge.position.set(0,.825,.063);oxygen.add(gauge);const dial=new THREE.Mesh(new THREE.CircleGeometry(.034,24),new THREE.MeshBasicMaterial({color:0xe7e9e4}));dial.position.set(0,.825,.074);oxygen.add(dial);box(oxygen,.004,.024,.003,-.006,.829,.076,black).rotation.z=-.55;const outlet=cyl(oxygen,.013,.045,.065,.825,0,steel);outlet.rotation.z=Math.PI/2;
  const defib=new THREE.Group();defib.position.set(-.70,.98,-1.56);cabin.add(defib);const defibFallback=new THREE.Group();defib.add(defibFallback);box(defibFallback,.32,.23,.23,0,.115,0,orange);box(defibFallback,.27,.12,.015,0,.15,.125,black);for(let i=0;i<3;i++)ell(defibFallback,-.075+i*.075,.055,.13,.016,.016,.008,steel);limb(defibFallback,[-.1,.25,0],[.1,.25,0],.016,black);const oxygenDetailed=new THREE.Group();oxygenDetailed.position.set(-.88,0,1.72);cabin.add(oxygenDetailed);for(const z of [-.20,.20]){box(bag,.405,.028,.045,0,.17,z,black);box(bag,.02,.29,.045,.20,0,z,black)}for(let i=0;i<5;i++)box(radio,.085,.006,.01,0,-.012-i*.011,.077,steel);for(let i=0;i<3;i++)ell(radio,-.027+i*.027,-.082,.079,.009,.009,.004,orange);
- const mon=new THREE.Group();mon.position.set(-.55,1.22,-2.05);cabin.add(mon);box(mon,.70,.45,.15,0,0,0,black);
+ const mon=new THREE.Group();mon.position.set(.65,1.30,-1.98);cabin.add(mon);box(mon,.70,.45,.15,0,0,0,black);
  const canvas=document.createElement("canvas");canvas.width=512;canvas.height=300;const cx=canvas.getContext("2d");const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const screen=new THREE.Mesh(new THREE.PlaneGeometry(.62,.35),new THREE.MeshBasicMaterial({map:tex}));screen.position.z=.081;mon.add(screen);for(let i=0;i<4;i++)ell(mon,-.24+i*.16,-.20,.08,.018,.012,.012,orange);
  // E5: lightweight original procedural training accessories, independent of optional GLBs.
  const training=new THREE.Group();cabin.add(training);
@@ -120,7 +120,7 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  sensors.visible=o2Mask.visible=inventory.visible=defibIndicator.visible=monIndicator.visible=false;
  const hit=new THREE.Group();cabin.add(hit);const markers={};const pickers=[];
  function hotspot(id,position,r){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshBasicMaterial({color:0x6bdcff,transparent:true,opacity:.065,depthWrite:false}));o.position.set(...position);o.userData.zone=id;hit.add(o);markers[id]=o;pickers.push(o)}
- hotspot("head",[.26,1.06,-.61],.12);hotspot("chest",[.26,1.08,-.20],.16);hotspot("leg",[.38,1.01,.63],.14);hotspot("hand",[.47,.90,.22],.065);hotspot("arm",[.03,.91,-.12],.075);hotspot("monitor",[-.55,1.25,-1.84],.17);hotspot("bag",[-.88,.96,-1.33],.16);hotspot("radio",[-.89,.88,-.81],.10);hotspot("oxygen",[-.88,.83,1.70],.15);hotspot("defib",[-.70,1.12,-1.43],.15);
+ hotspot("head",[.26,1.06,-.61],.12);hotspot("chest",[.26,1.08,-.20],.16);hotspot("leg",[.38,1.01,.63],.14);hotspot("hand",[.47,.90,.22],.065);hotspot("arm",[.03,.91,-.12],.075);hotspot("monitor",[.65,1.30,-1.87],.22);hotspot("bag",[-.88,.96,-1.33],.16);hotspot("radio",[-.89,.88,-.81],.10);hotspot("oxygen",[-.88,.83,1.70],.15);hotspot("defib",[-.70,1.12,-1.43],.15);
  // Recessed wall panel, transport storage and oxygen service panel.
  const navy=mat(0x183247,.52),rubberTrim=mat(0x202a32,.86),brass=mat(0xb08c48,.35,.55);
  for(const z of [-1.62,-.81,0,.81,1.62]){
@@ -141,6 +141,33 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
   box(shell,1.24,.014,.012,0,2.042,z,gasket);
   for(const x of [-.52,.52])box(shell,.055,.02,.92,x,2.03,z,lightmat);
  }
+ // Fittings stay with the instruments and the cabin respectively.
+ box(shell,.54,.045,.36,.65,1.025,-2.01,steel);
+ for(const x of [-.31,.31])box(mon,.068,.505,.177,x,0,-.008,rubberTrim);
+ for(const x of [-.21,.21])box(mon,.04,.095,.052,x,.274,0,black);
+ box(mon,.45,.042,.052,0,.315,0,rubberTrim);
+ for(let i=0;i<5;i++)box(mon,.041,.022,.015,-.20+i*.077,-.201,.084,i===4?teal:pad);
+ // Insulated lead sockets and carry handle.
+ for(let i=0;i<3;i++){
+  const x=.30,y=.12-i*.075;
+  const jack=cyl(mon,.021,.036,x,y,.096,leadColors[i]);jack.rotation.x=Math.PI/2;
+  const pin=cyl(mon,.011,.04,x,y,.099,black);pin.rotation.x=Math.PI/2;
+ }
+ box(bag,.245,.12,.048,0,-.02,.279,red);
+ box(bag,.09,.025,.012,0,-.02,.308,white);box(bag,.025,.09,.012,0,-.02,.309,white);
+ for(const x of [-.13,.13]){box(bag,.023,.30,.014,x,0,.272,black);box(bag,.035,.047,.02,x,.06,.28,steel)}
+ // Rear partition with gasketed privacy glazing, lower storage, door seams and latch.
+ const frost=mat(0x82a4b6,.32,.18);frost.emissive.setHex(0x203646);
+ box(shell,.99,.68,.055,-.29,1.40,-2.163,rubberTrim);
+ box(shell,.935,.628,.036,-.29,1.40,-2.125,frost);
+ for(let i=0;i<5;i++)box(shell,.92,.009,.009,-.29,1.28+i*.035,-2.103,white);
+ for(const x of [-.85,.255])box(shell,.019,1.94,.023,x,1,-2.169,gasket);
+ box(shell,.15,.055,.044,.116,.94,-2.14,steel);
+ for(const y of [.23,.56,.89]){box(shell,.73,.305,.08,.68,y,-2.125,white);box(shell,.22,.03,.032,.68,y+.058,-2.07,steel)}
+ // Soft stitched mattress and raised pillow around the existing patient.
+ box(bed,.68,.037,1.9,0,.765,0,mat(0xc5d5db,.94));
+ box(bed,.58,.087,.36,0,.815,-.77,mat(0xe0e8ee,.96));
+ for(const side of [-1,1])for(const z of [-.6,.39])box(bed,.04,.086,.08,.344*side,.734,z,orange);
  const clinicalCore=new Set([bed,bag,radio,oxygen,oxygenDetailed,defib,mon,training,hit]);
  const architecture=new Map(cabin.children.filter(o=>!clinicalCore.has(o)).map(o=>[o,o.visible]));
  const environmentMeshes=new Map();let activeEnvironment="ambulance";
@@ -177,8 +204,9 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  function animatePatient(t){const dt=lastMotion?Math.min(.1,Math.max(0,(t-lastMotion)/1000)):0;lastMotion=t;const running=lastState?.phase==="running"&&!reduced.matches;
  if(running){const simDt=dt*motionSpeed;breathPhase=(breathPhase+simDt*(lastVitals?.rr||24)/60*Math.PI*2)%(Math.PI*2);headCue=Math.max(0,headCue-simDt);displayStress+=(THREE.MathUtils.clamp(lastState?.stress||0,0,1)-displayStress)*Math.min(1,simDt*2.5)}
  // Freeze during pause; reset explicitly at the beginning of each case.
+ if(lastState?.clinical?.consciousness==="unresponsive")headCue=0;
  const inhale=(1-Math.cos(breathPhase))*.5,amp=reduced.matches?0:inhale*(1-.42*displayStress);
- const turn=reduced.matches||headCue<=0?0:Math.sin(Math.PI*THREE.MathUtils.clamp(headCue/1.8,0,1));
+ const turn=reduced.matches||lastState?.clinical?.consciousness==="unresponsive"||headCue<=0?0:Math.sin(Math.PI*THREE.MathUtils.clamp(headCue/1.8,0,1));
  chest.scale.y=.14*(1+.10*amp);fallbackHead.rotation.y=.065*turn;fallbackHead.position.x=.012*turn;
  patientAnimation?.update({dt:dt*motionSpeed,phase:breathPhase,cue:headCue,running,reduced:reduced.matches,stress:displayStress});runtimeRig?.update({phase:breathPhase,cue:headCue,stress:displayStress,reduced:reduced.matches});if(t-lastMotionSample<65)return;lastMotionSample=t;
  for(const m of breathMeshes){const a=m.p.array;for(let n=0;n<a.length;n++)a[n]=m.original[n]+m.delta[n]*amp+m.head[n]*turn;m.p.needsUpdate=true}
@@ -212,11 +240,22 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  }
  view("interior");
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
- function pd(e){if(xrSession||field?.active)return;down={x:e.clientX,y:e.clientY}}function pu(e){if(xrSession||field?.active)return;if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>9||currentView==="exterior"){down=null;return}down=null;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);const found=ray.intersectObjects(pickers,false)[0];if(found)onSelect(found.object.userData.zone)}
+ function pd(e){if(xrSession||field?.active)return;down={x:e.clientX,y:e.clientY}}function pu(e){if(xrSession||field?.active)return;if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>9||currentView==="exterior"){down=null;return}down=null;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);const found=ray.intersectObjects(pickers,false)[0];
+ const instruments={monitor:mon,oxygen:oxygen.visible?oxygen:oxygenDetailed,defib,bag,radio};
+ const precise=ray.intersectObjects(Object.values(instruments),true).find(h=>{
+  for(let n=h.object;n;n=n.parent)if(!n.visible)return false;
+  return true
+ });
+ let zone=found?.object.userData.zone;
+ if(precise&&(!found||precise.distance<found.distance+.09)){
+  let n=precise.object;while(n&&n.parent!==cabin)n=n.parent;
+  zone=Object.keys(instruments).find(k=>instruments[k]===n)||zone;
+ }
+ if(zone)onSelect(zone)}
  renderer.domElement.addEventListener("pointerdown",pd);renderer.domElement.addEventListener("pointerup",pu);renderer.domElement.addEventListener("pointercancel",()=>down=null);
  function highlight(id){selected=id;if(id==="head"&&lastState?.phase==="running"&&!reduced.matches)headCue=1.8;for(const [k,o] of Object.entries(markers)){o.material.color.set(k===id?0xf8cb67:0x6bdcff);o.material.opacity=k===id?.25:.065}}
  let lastState=null,lastVitals=null;
- function sync(s,v,speed=1){if(s.phase==="ready"||lastState&&s.t<lastState.t){if(lastState&&(lastState.phase!=="ready"||s.t<lastState.t)){restoreMoved();hideClinicalTools()}breathPhase=0;headCue=0;displayStress=0;patientAnimation?.reset();runtimeRig?.reset();lastPatientTurns=0}const turns=(s.dialogue||[]).filter(d=>d.who==="patient").length;if(s.phase==="running"&&turns>lastPatientTurns&&!reduced.matches)headCue=1.8;lastPatientTurns=turns;motionSpeed=THREE.MathUtils.clamp(Number(speed)||1,1,4);lastState=s;lastVitals=v;if(s.phase!=="running"&&xrSession){releaseAllVR();cancelARInput();clearContact()}field?.sync(s);marker.visible=s.bleeding;const eq=s.equipment||{};if(accessoriesDirty&&(eq.monitor||eq.oxygen))rebuildAccessories();sensors.visible=monIndicator.visible=!!eq.monitor;o2Mask.visible=!!eq.oxygen;defibIndicator.visible=!!eq.defib;inventory.visible=!!eq.bag;document.getElementById("room-state").textContent=""+(s.phase==="running"?"Caso activo · "+s.t+" s · FR "+v.rr+" rpm":s.phase==="finished"?"Caso finalizado":"Caso en pausa / preparado");cx.fillStyle="#020a0d";cx.fillRect(0,0,512,300);cx.font="bold 18px Arial";cx.fillStyle="#dce9ee";cx.fillText(eq.monitor?"ACSA SIM · CONECTADO":"ACSA SIM · TELEMETRÍA DOCENTE",16,26);const rows=[["FC",v.hr,"#62f8a1"],["SpO₂",v.spo2,"#6bd9ff"],["EtCO₂",v.etco2,"#f1ce72"],["PA",v.sbp+"/"+v.dbp,"#ffffff"]];rows.forEach(([label,val,color],i)=>{const y=65+i*59;cx.fillStyle=color;cx.font="18px Arial";cx.fillText(label,18,y);cx.font="bold 36px monospace";cx.fillText(String(val),365,y+10);cx.strokeStyle=color;cx.beginPath();for(let x=0;x<280;x++){const time=s.t+x/280*6,p=i===2?(time*v.rr/60)%1:rhythmPhase(time,v.hr,s.clinical?.rhythm);const amp=i===0?(Math.exp(-Math.pow((p-.30)/.045,2))*24-Math.exp(-Math.pow((p-.38)/.05,2))*9):i===1?Math.sin(p*Math.PI)**2*20:i===2?(p>.2&&p<.8?19:0):3;const yy=y+13-amp;x?cx.lineTo(x+75,yy):cx.moveTo(x+75,yy)}cx.stroke()});tex.needsUpdate=true}
+ function sync(s,v,speed=1){if(s.phase==="ready"||lastState&&s.t<lastState.t){if(lastState&&(lastState.phase!=="ready"||s.t<lastState.t)){restoreMoved();hideClinicalTools()}breathPhase=0;headCue=0;displayStress=0;patientAnimation?.reset();runtimeRig?.reset();lastPatientTurns=0}const turns=(s.dialogue||[]).filter(d=>d.who==="patient").length;if(s.phase==="running"&&turns>lastPatientTurns&&!reduced.matches)headCue=1.8;lastPatientTurns=turns;motionSpeed=THREE.MathUtils.clamp(Number(speed)||1,1,4);lastState=s;lastVitals=v;if(s.phase!=="running"&&xrSession){releaseAllVR();cancelARInput();clearContact()}field?.sync(s);marker.visible=s.bleeding;marker.scale.set(.041+.017*displayStress,.006,.046+.018*displayStress);const eq=s.equipment||{};if(accessoriesDirty&&(eq.monitor||eq.oxygen))rebuildAccessories();sensors.visible=monIndicator.visible=!!eq.monitor;o2Mask.visible=!!eq.oxygen;defibIndicator.visible=!!eq.defib;inventory.visible=!!eq.bag;document.getElementById("room-state").textContent=""+(s.phase==="running"?"Caso activo · "+s.t+" s · FR "+v.rr+" rpm":s.phase==="finished"?"Caso finalizado":"Caso en pausa / preparado");cx.fillStyle="#020a0d";cx.fillRect(0,0,512,300);cx.font="bold 18px Arial";cx.fillStyle="#dce9ee";cx.fillText(eq.monitor?"ACSA SIM · CONECTADO":"ACSA SIM · TELEMETRÍA DOCENTE",16,26);const rows=[["FC",v.hr,"#62f8a1"],["SpO₂",v.spo2,"#6bd9ff"],["EtCO₂",v.etco2,"#f1ce72"],["PA",v.sbp+"/"+v.dbp,"#ffffff"]];rows.forEach(([label,val,color],i)=>{const y=65+i*59;cx.fillStyle=color;cx.font="18px Arial";cx.fillText(label,18,y);cx.font="bold 36px monospace";cx.fillText(String(val),365,y+10);cx.strokeStyle=color;cx.beginPath();for(let x=0;x<280;x++){const time=s.t+x/280*6,p=i===2?(time*v.rr/60)%1:rhythmPhase(time,v.hr,s.clinical?.rhythm);const amp=i===0?(Math.exp(-Math.pow((p-.30)/.045,2))*24-Math.exp(-Math.pow((p-.38)/.05,2))*9):i===1?Math.sin(p*Math.PI)**2*20:i===2?(p>.2&&p<.8?19:0):3;const yy=y+13-amp;x?cx.lineTo(x+75,yy):cx.moveTo(x+75,yy)}cx.stroke()});tex.needsUpdate=true}
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  // Existing mentor artwork on spatial display panels. These are 2D portraits in the 3D scene, not new human meshes.
  const mentorBodies=createMentorBodies(THREE,cabin,{autoLoad:!lowPower,onReady:()=>{if(!disposed)setMentorState(mentorFrame,mentorPermit)}});let mentorFrame=null,mentorPermit=false,lastMentorTick=0;const mentorPanels=new THREE.Group();cabin.add(mentorPanels);mentorPanels.position.set(.40,1.57,-2.145);mentorPanels.visible=false;
@@ -386,7 +425,7 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
   spatialStatus(t,lastViewer,prev!==trackingState);return true
  }
  function placeAR(frame,t){if(arCalCapture)arCalCapture.disabled=true;if(!frame)return;const ref=renderer.xr.getReferenceSpace();if(!ref)return;if(!updateSpatial(frame,ref,t)||xrPlaced||!hitSource)return;let pose;try{pose=frame.getHitTestResults(hitSource).map(h=>h.getPose(ref)).find(p=>p&&new THREE.Vector3(0,1,0).transformDirection(new THREE.Matrix4().fromArray(p.transform.matrix)).y>.55)}catch{}const wasReady=arReady;arReady=false;if(pose){arReticle.matrix.fromArray(pose.transform.matrix);const up=new THREE.Vector3(0,1,0).transformDirection(arReticle.matrix);if(up.y>.55){arReady=true;arReticle.matrixWorldNeedsUpdate=true;const viewer=frame.getViewerPose(ref)?.transform;if(viewer){const o=viewer.orientation,q=new THREE.Quaternion(o.x,o.y,o.z,o.w),f=new THREE.Vector3(0,0,-1).applyQuaternion(q);arYaw=Math.atan2(-f.x,-f.z)}}}arReticle.visible=arReady;if(arCalCapture)arCalCapture.disabled=!arReady;if(arPlace)arPlace.disabled=!arReady;if(wasReady!==arReady)arMessage(arReady?"Superficie detectada. Tocá Colocar paciente o la pantalla.":"Buscando una superficie horizontal…")}
- function draw(t,frame){if(disposed)return;const md=lastMentorTick?Math.min(.1,(t-lastMentorTick)/1000):0;lastMentorTick=t;if(xrSession?xrSession.visibilityState==="visible":!document.hidden)mentorBodies.tick(md,reduced.matches);if(accessoriesDirty&&(sensors.visible||o2Mask.visible))rebuildAccessories();if(xrSession){onXRFrame(t,xrSession.visibilityState==="visible");if(xrMode==="immersive-ar")placeAR(frame,t);updateXRInput(t,frame);animatePatient(t);renderer.render(scene,camera);return}if(document.hidden||host.clientWidth<2||host.clientHeight<2){lastMotion=0;lastRender=0;frameStart=0;frameCount=0;budget.suspend();return}if(quality==="low"&&t-lastRender<32)return;lastRender=t;animatePatient(t);field?.tick(t);if(!field?.active)controls.update();else if(camera.zoom!==1){camera.zoom=1;if(field.state.mode!=="native")camera.updateProjectionMatrix()}leftWall.visible=activeEnvironment==="ambulance"&&camera.position.x> -1.12;rearWall.visible=activeEnvironment==="ambulance"&&camera.position.z> -2.16;renderer.render(scene,camera);if(quality==="auto"){if(!frameStart)frameStart=t;frameCount++;if(t-frameStart>=1800){const fps=frameCount*1000/Math.max(1,t-frameStart);const next=budget.sample(fps,t);if(Math.abs(next-ratio)>.005){ratio=next;renderer.setPixelRatio(ratio)}frameStart=t;frameCount=0}}}
+ function draw(t,frame){if(disposed)return;const md=lastMentorTick?Math.min(.1,(t-lastMentorTick)/1000):0;lastMentorTick=t;if(xrSession?xrSession.visibilityState==="visible":!document.hidden)mentorBodies.tick(md,reduced.matches);if(accessoriesDirty&&(sensors.visible||o2Mask.visible))rebuildAccessories();if(xrSession){onXRFrame(t,xrSession.visibilityState==="visible");if(xrMode==="immersive-ar")placeAR(frame,t);updateXRInput(t,frame);animatePatient(t);renderer.render(scene,camera);return}if(document.hidden||host.clientWidth<2||host.clientHeight<2){lastMotion=0;lastRender=0;frameStart=0;frameCount=0;budget.suspend();return}if(quality==="low"&&t-lastRender<32)return;lastRender=t;animatePatient(t);field?.tick(t);if(!field?.active)controls.update();else if(camera.zoom!==1){camera.zoom=1;if(field.state.mode!=="native")camera.updateProjectionMatrix()}leftWall.visible=activeEnvironment==="ambulance"&&camera.position.x> -1.12;rearWall.visible=activeEnvironment==="ambulance"&&camera.position.z> -2.16;renderer.render(scene,camera);if(humanVisual&&renderer.domElement.dataset.rendered!=="patient")renderer.domElement.dataset.rendered="patient";if(quality==="auto"){if(!frameStart)frameStart=t;frameCount++;if(t-frameStart>=1800){const fps=frameCount*1000/Math.max(1,t-frameStart);const next=budget.sample(fps,t);if(Math.abs(next-ratio)>.005){ratio=next;renderer.setPixelRatio(ratio)}frameStart=t;frameCount=0}}}
  field=createFieldRoom({T:THREE,host,renderer,camera,controls,scene,arRoot,enter:enterClinicalAR,leave:leaveClinicalAR,markers,portable,pickers,props:clinicalProps,
   snapshotTool,moveTool,restoreMoved,highlight,onSelect,onXRAction,getState:()=>lastState,view,station:(index)=>stationPose(activeEnvironment,index),xr:()=>!!xrSession,immersive:startXR,stopXR,change:fieldChange,notice:fieldNotice});
  renderer.setAnimationLoop(draw);

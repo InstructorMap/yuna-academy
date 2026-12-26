@@ -55,7 +55,26 @@ try{
    const bounds=async()=>{const b=await canvas.boundingBox();assert.ok(b&&b.width>=viewport.width*.96&&b.height>=viewport.height*.94,JSON.stringify({viewport,b}));return b};
    const menu=()=>page.locator(".xr-menu summary").click(),chat=()=>page.locator(".xr-chat summary").click();
    await page.locator('#asset-patient[data-state="ready"]').waitFor({state:"attached",timeout:35000});
+   await page.waitForSelector('#room-canvas canvas[data-rendered="patient"]');
    const initial=await bounds();
+   async function checkScene(){
+    // Examine actual composited pixels in the central scene, away from HUD bars.
+    for(let attempt=0;attempt<5;attempt++){
+     const frame=await page.screenshot({scale:"css",type:"jpeg",quality:65});
+     const spread=await page.evaluate(async b=>{
+      const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:"image/jpeg"}));
+      const ctx=new OffscreenCanvas(64,48).getContext("2d");
+      ctx.drawImage(bitmap,bitmap.width*.22,bitmap.height*.26,bitmap.width*.56,bitmap.height*.44,0,0,64,48);bitmap.close();
+      const pixels=ctx.getImageData(0,0,64,48).data;
+      let low=255,high=0;for(let k=0;k<pixels.length;k+=4){const v=(pixels[k]+pixels[k+1]+pixels[k+2])/3;low=Math.min(low,v);high=Math.max(high,v)}
+      return high-low
+     },frame.toString("base64"));
+     if(spread>85)return;
+     await page.waitForTimeout(450)
+    }
+    throw Error("No visible contrast in clinical scene "+label)
+   }
+   await checkScene();
    async function evidence(name){
     await page.screenshot({path:resolve(out,label+"-"+name+".png")});
     if(name==="3d"||name==="equipment"){
@@ -71,11 +90,15 @@ try{
    const drawer=await page.locator(".ux-side").boundingBox();
    assert.ok(drawer.width*drawer.height<viewport.width*viewport.height*.44);
    await evidence("equipment");
+   await page.locator('#ux-pane-equipment [data-zone="monitor"]').click();
+   await page.locator('#room-actions [data-room-action="monitor_on"]').click();
+   assert.ok(await page.locator('#room-actions [data-room-action="monitor_off"]').isEnabled());
    await page.locator(".ux-drawer-close").click();
    await menu();
    await page.locator('[data-field="360"]').click();
    await page.locator('[data-field="station-next"]').click();
    assert.equal(await page.locator('[data-field="360"]').getAttribute("aria-pressed"),"true");
+   await checkScene();
    await page.screenshot({path:resolve(out,label+"-360.png")});
    await menu();
    await page.locator('[data-field="3d"]').click();
@@ -101,6 +124,12 @@ try{
    await waitText(page,"#case-dialogue-log",/Daniel/i);
    assert.equal(await page.locator("#case-dialogue-target").inputValue(),"patient");
    assert.equal(await page.locator('[data-field="vr"]').isDisabled(),true);
+   const clear=await page.evaluate(()=>{
+    document.documentElement.classList.add("case-native");
+    try{return ["#ux-workspace",".ux-stage","#case-scene","#room-body","#room-viewport","#room-canvas"].every(sel=>{const css=getComputedStyle(document.querySelector(sel));return css.backgroundColor==="rgba(0, 0, 0, 0)"&&css.backgroundImage==="none"})}
+    finally{document.documentElement.classList.remove("case-native")}
+   });
+   assert.ok(clear,"Native camera web layers must be transparent");
    assert.equal(errors.length,0,errors.join("\n"));
    checks.push(label+": despacho, escena, cambio de ambiente sin reinicio, 360, pantalla, valoración, Daniel y fallback VR");
   }catch(e){console.error(label,errors,await page.locator("#room-status, #asset-patient").allTextContents());await page.screenshot({path:resolve(out,label+"-failure.png")}).catch(()=>{});throw e}
