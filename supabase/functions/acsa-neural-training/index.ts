@@ -1,5 +1,5 @@
 const base=Deno.env.get("SUPABASE_URL")!,key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,anon=Deno.env.get("SUPABASE_ANON_KEY")!;
-const origins=new Set(["https://acsaedu.com.ar","https://www.acsaedu.com.ar","https://instructormap.github.io","https://yuna-academy.vercel.app"]);
+const origins=new Set(["https://localhost","https://acsaedu.com.ar","https://www.acsaedu.com.ar","https://instructormap.github.io","https://yuna-academy.vercel.app"]);
 const uuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const str=(v:unknown,min:number,max:number)=>typeof v==="string"&&v.trim().length>=min&&v.length<=max;
 async function rest(path:string,body?:unknown,method?:string){const r=await fetch(base+"/rest/v1/"+path,{method:method||(body===undefined?"GET":"POST"),headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("database");const t=await r.text();return t?JSON.parse(t):null}
