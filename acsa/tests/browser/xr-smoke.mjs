@@ -50,7 +50,7 @@ try{
    await page.locator("#ux-workspace").waitFor({state:"visible"});
    await waitText(page,"#room-status",/3\/3 · Escena 3D activa/);
    await waitText(page,"#phase",/En curso/);
-   const canvas=page.locator("#room-canvas canvas");assert.ok(await canvas.evaluate(c=>c.width>0&&c.height>0));
+   const canvas=page.locator("#room-canvas canvas[data-engine]");assert.ok(await canvas.evaluate(c=>c.width>0&&c.height>0));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"Horizontal overflow at "+label);
    await page.screenshot({path:resolve(out,label+"-3d.png")});
    await page.locator('[data-field="360"]').click();
