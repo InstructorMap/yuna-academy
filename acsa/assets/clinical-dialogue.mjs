@@ -1,4 +1,4 @@
-import {caseFact} from "./xr-replies.mjs?v=1";
+import {caseFact} from "./xr-replies.mjs?v=2";
 // ACSA E7: deterministic, fictional scenario dialogue. Not a medical decision system.
 import {phrase} from "./case-lines.mjs?v=2";
 const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
@@ -22,6 +22,8 @@ function single(question,s,v){
  if(s.scenario?.library){
   if(s.clinical?.consciousness==="unresponsive")return {topic:"silent",text:"El paciente no responde verbalmente."};
   const h=s.scenario.patient_history||{};
+  if(/estoy (?:aca|aqui) (?:para ayudarte|con vos)|te voy a (?:ayudar|acompanar)|quedate tranquilo/.test(q))return {topic:"comfort",text:stress>.55?"Gracias... me cuesta concentrarme.":"Gracias, estoy preocupado, pero te escucho."};
+  if(/^(?:[¿ ]*)?(?:y ahora|como sigue|como te sentis ahora|que cambio|sigue igual)[?.! ]*$/.test(q))return {topic:"symptoms",text:s.clinical?.consciousness==="confused"?"Me cuesta concentrarme.":(s.bleeding?"Sigo viendo sangre.":h.symptoms||"Todavía tengo malestar.")+" "+(stress>.55?"Me siento más agotado.":"No sé decirte si cambió mucho.")};
   if(/sangr|hemorrag/.test(q))return {topic:"injury",text:s.bleeding?"Veo que sigue sangrando.":s.scenario.bleeding?"Ya no veo el sangrado externo.":"No veo sangre."};
   if(/sintoma|que sentis|que te pasa|que te duele|como te sentis|como estas|dolor|falta de aire|dificultad.*respir|respir.*dificultad/.test(q)&&!/(donde|desde cuando|cuanto|intensidad|irradia|empeora|mejora|tipo|como es.*dolor)/.test(q))return {topic:"symptoms",text:(h.symptoms||"Tengo malestar.")+(stress>.55?" Me cuesta concentrarme cada vez más.":"")};
   for(const [key,re] of [["onset",/cuando.*empezo|inicio.*molestia|desde cuando/],["duration",/cuanto.*dura|constante|intermitente/],["severity",/cuanto.*duele|intensidad|escala/],["quality",/tipo.*dolor|como es.*dolor/],["provoking",/empeora|mejora|provoca|alivia/],["radiation",/irradia|corre.*dolor|se extiende/]])if(re.test(q))return {topic:key,text:h[key]||"No tengo ese dato confirmado."};
@@ -44,6 +46,7 @@ function single(question,s,v){
  if(/dolor|duele|lastim|pierna|herida|sangr/.test(q))return {topic:"injury",text:s.bleeding?"Me duele la pierna y veo que sigue sangrando.":"Me sigue doliendo la pierna; parece que el sangrado externo ya no continúa."};
  if(/paso|accidente|ocurr|mecanismo|cuando/.test(q))return {topic:"mechanism",text:"Me lastimé la pierna. El mecanismo exacto y el momento previo al caso no están definidos."};
  if(/conciencia|escucha|responde|orienta/.test(q))return {topic:"awareness",text:stress>.55?"Te escucho, pero me cuesta concentrarme.":"Sí, te escucho."};
+ if(s.scenario?.library)return {topic:"unspecified",text:s.clinical?.consciousness==="confused"?"Me cuesta concentrarme... no puedo precisar esa información.":"No tengo ese dato confirmado. "+(s.scenario.patient_history?.symptoms||"Sigo sintiendo malestar.")};
  return {topic:"unspecified",text:"No sé responderte eso. ¿Me podés preguntar de otra manera?"};
 }
 export function mentorReply(question,s,v,who,history=[]){

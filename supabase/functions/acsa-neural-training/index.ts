@@ -16,7 +16,11 @@ const raw=await req.text();if(raw.length>10000)return json({error:"invalid"},400
 if(b.action==="access")return json({director:a.director,open:a.open,allowed,slot:a.slot});
 if(b.action==="set_open"&&a.director&&typeof b.open==="boolean"){await rest("acsa_neural_settings?singleton=eq.true",{training_open:b.open,updated_at:new Date().toISOString()},"PATCH");return json({ok:true})}
 if(!allowed)return json({error:"forbidden"},403);
-if(b.action==="start"&&b.consent===true)return json({id:await rpc("acsa_neural_start",{p_user:u.id})});
+if(b.action==="start"&&b.consent===true){
+ if(b.scenario===undefined||b.scenario==="daniel-trauma-v1")return json({id:await rpc("acsa_neural_start",{p_user:u.id})});
+ if(typeof b.scenario==="string"&&/^(hemorrhage|airway|respiratory|cardiac|neuro|shock|metabolic|toxic|thermal|trauma)-[1-5]$/.test(b.scenario))return json({id:await rpc("acsa_neural_start_xr",{p_user:u.id,p_scenario:b.scenario})});
+ return json({error:"invalid_case"},400);
+}
 if(b.action==="turn"&&uuid(b.session)&&["apollo","sophia","daniel"].includes(b.agent)&&str(b.question,1,600)&&str(b.answer,1,1600)&&["local","gemini"].includes(b.engine)&&str(b.topic,0,80)&&Number.isInteger(b.second)&&b.second>=0&&b.second<=600)return json({id:await rpc("acsa_neural_save_turn",{p_user:u.id,p_session:b.session,p_agent:b.agent,p_question:b.question,p_answer:b.answer,p_engine:b.engine,p_topic:b.topic,p_second:b.second})});
 if(b.action==="feedback"&&uuid(b.turn)&&["clinical_accuracy","safety","reasoning","communication","consistency"].includes(b.dimension)&&str(b.observation,1,4000)&&str(b.change,0,4000)&&typeof b.critical==="boolean")return json({id:await rpc("acsa_neural_submit_feedback",{p_user:u.id,p_turn:b.turn,p_dimension:b.dimension,p_observation:b.observation,p_change:b.change,p_critical:b.critical})});
 if(b.action==="close"&&uuid(b.session)){await rest("acsa_neural_sessions?id=eq."+b.session+"&owner_id=eq."+u.id+"&closed_at=is.null",{closed_at:new Date().toISOString()},"PATCH");return json({ok:true})}
