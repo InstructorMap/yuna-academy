@@ -10,6 +10,7 @@ assert.ok(crew.ready);
 const head=id=>parent.getObjectByName(id+"-head");
 const jaw=id=>head(id).children[0].morphTargetInfluences[0];
 crew.tick(.08,false);
+assert.ok(head("apollo").rotation.y<0 && head("sophia").rotation.y>0);
 assert.ok(jaw("apollo")>0);assert.equal(jaw("sophia"),0);
 crew.voice({...speech,phase:"end"});assert.equal(jaw("apollo"),0);
 crew.voice({...speech,who:"sophia"});crew.tick(.05,false);assert.ok(jaw("sophia")>0);

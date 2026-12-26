@@ -85,3 +85,6 @@ html.case-native body.ux-active #ux-workspace.xr-live:not([hidden]),html.case-na
  #ux-workspace.xr-live .ux-mentor-presence:not([hidden]){bottom:68px;right:8px}
  #ux-workspace.xr-live .ux-events{max-height:25%;width:40vw}
 }
+
+/* The seated pair is already visible. Keep the name and speech controls. */
+#ux-workspace.xr-live:has(canvas[data-tutors="ready"]) .ux-mentor-presence img{display:none!important}

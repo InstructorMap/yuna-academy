@@ -30,7 +30,7 @@ function portrait(T,id,texture){
  return new T.Mesh(geo,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));
 }
 function seated(T,id,map){
- const a=id==="apollo",side=a?1:-1;
+ const a=id==="apollo",side=a?-1:1;
  const group=(p,x=0,y=0,z=0)=>{const o=new T.Group();p?.add(o);o.position.set(x,y,z);return o};
  const base=group(null,-.86,.54,a?.48:1.10);base.rotation.y=Math.PI/2;base.name=id;
  base.scale.setScalar(a?1:.945);
@@ -44,7 +44,7 @@ function seated(T,id,map){
  head.name=id+"-head";head.add(portrait(T,id,map));
  oval(head,hair,0,.017,-.019,.077,.098,.064);
  if(!a){oval(head,hair,0,.011,-.083,.061,.061,.058);oval(head,hair,0,-.09,-.085,.044,.115,.039)}
- sleeve(chest,skin,0,.571,.023,.058,.068,.158);
+ sleeve(chest,skin,0,.571,.012,.052,.063,.158);
  oval(chest,dark,0,.516,0,.108,.056,.097);
  const coat=sleeve(chest,navy,0,.268,0,.209,.158,.44);coat.scale.z=.62;
  oval(chest,navy,0,.453,0,.235,.087,.122);
@@ -78,8 +78,8 @@ function seated(T,id,map){
   const arm=group(chest,s*.217,.44,0);arm.rotation.x=-.38;arm.rotation.z=s*.048;
   oval(arm,navy,0,-.085,0,.077,.169,.082);
   sleeve(arm,navy,0,-.174,0,.072,.06,.209);
-  sleeve(arm,silver,0,-.144,0,.077,.075,.035);
-  const elbow=group(arm,0,-.272,0);elbow.rotation.y=-s*.52;
+  sleeve(arm,silver,0,-.144,0,.084,.081,.035);
+  const elbow=group(arm,0,-.272,0);elbow.rotation.order="YXZ";elbow.rotation.y=-s*.41;
   oval(elbow,navy,0,0,0,.061,.064,.063);
   sleeve(elbow,navy,0,-.112,0,.063,.045,.232);
   sleeve(elbow,dark,0,-.221,0,.048,.044,.037);
@@ -97,12 +97,12 @@ function seated(T,id,map){
   if(!reduced)t+=dt;
   const mix=reduced?1:1-Math.exp(-dt*6);
   lift+=((speaking&&!reduced?1:0)-lift)*mix;
-  const gaze=frame&&!active?side*.44:side*.16;
+  const gaze=frame&&!active?side*.40:side*.18;
   head.rotation.y+=(gaze-head.rotation.y)*mix;
   head.rotation.x=reduced?0:.025*Math.sin(t*1.3)+lift*.06*Math.sin(t*6)+(active&&frame.phase==="listening"?.085:0);
   head.rotation.z=reduced?0:side*.028*Math.sin(t*.95);
   chest.position.y=.09+(reduced?0:.003*Math.sin(2.1*t));
-  for(const {s,elbow} of arms)elbow.rotation.x=-.67-(s===side?lift*(1.17+.21*Math.sin(t*4)):0);
+  for(const {s,elbow} of arms)elbow.rotation.x=-1.05-(s===side?lift*(.98+.21*Math.sin(t*4)):0);
  }
  tick(0,null,true);
  return {base,mouth,tick};
