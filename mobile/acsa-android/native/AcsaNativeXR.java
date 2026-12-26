@@ -36,7 +36,7 @@ public class AcsaNativeXR extends Plugin {
   out.put("nativeMediaPipe",true);
   out.put("nativeDiagnostic",true);
   out.put("worldInteraction",surface!=null);
-  out.put("clinicalAR",true);
+  out.put("clinicalAR",availability.isSupported()&&pm.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY));
   out.put("recognizer",android.speech.SpeechRecognizer.isRecognitionAvailable(getContext()));
   out.put("offlineRecognizer",Build.VERSION.SDK_INT>=31&&android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext()));
   call.resolve(out);
@@ -107,8 +107,8 @@ public class AcsaNativeXR extends Plugin {
   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(w,h,android.view.Gravity.TOP|android.view.Gravity.LEFT);
   lp.leftMargin=xy[0]-offset[0]+x;lp.topMargin=xy[1]-offset[1]+y;return lp;
  }
- @PluginMethod public void viewport(PluginCall call){getActivity().runOnUiThread(()->{if(surface!=null)surface.setLayoutParams(params(call));call.resolve();});}
- @PluginMethod public void place(PluginCall call){getActivity().runOnUiThread(()->{if(surface!=null){if(Boolean.TRUE.equals(call.getBoolean("reset",false)))surface.resetAnchor();else surface.place();}call.resolve();});}
+ @PluginMethod public void viewport(PluginCall call){getActivity().runOnUiThread(()->{if(!clinicalOrigin()){closeClinical();call.reject("Sesión XR fuera del simulador.");return;}if(surface!=null)surface.setLayoutParams(params(call));call.resolve();});}
+ @PluginMethod public void place(PluginCall call){getActivity().runOnUiThread(()->{if(!clinicalOrigin()){closeClinical();call.reject("Sesión XR fuera del simulador.");return;}if(surface!=null){if(Boolean.TRUE.equals(call.getBoolean("reset",false)))surface.resetAnchor();else surface.place();}call.resolve();});}
  private void closeClinical(){
   generation++;ClinicalSurface current=surface;surface=null;latest=null;
   if(current==null)return;

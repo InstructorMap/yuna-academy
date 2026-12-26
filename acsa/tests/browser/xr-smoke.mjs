@@ -1,0 +1,85 @@
+// Real page, real WebGL + DOM on desktop/mobile viewports. Auth/remote speech
+// are deterministic test fixtures only; no production service or credentials.
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {createReadStream} from "node:fs";
+import {stat,mkdir,writeFile} from "node:fs/promises";
+import {resolve,extname,sep} from "node:path";
+import {createRequire} from "node:module";
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||"playwright");
+const root=resolve("acsa"),out=resolve("acsa-xr-browser-evidence");
+await mkdir(out,{recursive:true});
+const mime={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".json":"application/json",".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".glb":"model/gltf-binary",".wav":"audio/wav",".mp3":"audio/mpeg",".wasm":"application/wasm"};
+const server=createServer(async(req,res)=>{
+ try{const file=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));if(!file.startsWith(root+sep))throw Error("outside");const s=await stat(file);if(!s.isFile())throw Error("not file");res.writeHead(200,{"Content-Type":mime[extname(file)]||"application/octet-stream","Content-Length":s.size});createReadStream(file).pipe(res)}
+ catch{res.writeHead(404);res.end()}
+});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const base="http://127.0.0.1:"+server.address().port;
+const browser=await chromium.launch({headless:true,args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"]});
+const checks=[];
+const mockClient=`const result={data:null,error:null};const task=()=>Object.assign(Promise.resolve(result),{abortSignal:()=>Promise.resolve(result)});export const db={rpc:task,auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),getSession:async()=>({data:{session:null}})}};export const verifiedUser=async()=>({id:"fixture-user"});`;
+async function context(viewport,allowed){
+ const ctx=await browser.newContext({viewport,deviceScaleFactor:viewport.width<500?2:1,hasTouch:viewport.width<500,isMobile:viewport.width<500});
+ await ctx.route("**/*",async route=>{
+  const url=new URL(route.request().url());if(url.origin!==base)return route.abort();
+  if(url.pathname==="/assets/student-client.mjs")return route.fulfill({contentType:"text/javascript",body:mockClient});
+  if(url.pathname==="/assets/private-client.mjs")return route.fulfill({contentType:"text/javascript",body:`export {db} from "./student-client.mjs?v=1";export async function access(){${allowed?'return {u:{id:"fixture-user"},admin:false,director:false,courses:[{id:"paramedico"}]}':'throw Error("signin")'}}export const bundle=async()=>({});`});
+  return route.continue();
+ });
+ await ctx.addInitScript(()=>{window.ACSAKokoroClient={preload:async()=>true,play:async(text,who,options)=>{options.onStart?.(.15);options.onTime?.(.15,.15);return "spoken"}}});
+ return ctx
+}
+const waitText=async(page,selector,regex)=>page.waitForFunction(({selector,source,flags})=>new RegExp(source,flags).test(document.querySelector(selector)?.textContent||""),{selector,source:regex.source,flags:regex.flags},{timeout:45000});
+try{
+ const denied=await context({width:390,height:844},false),p=await denied.newPage();
+ await p.goto(base+"/simulador.html?practice=hemorrhage-1");
+ await p.getByRole("button",{name:"Reintentar"}).waitFor({state:"visible"});
+ assert.equal(await p.locator("#ux-workspace").count(),0);
+ checks.push("Acceso rechazado: no se monta el simulador");await denied.close();
+ for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:412,height:915}]){
+  const label=String(viewport.width),ctx=await context(viewport,true),page=await ctx.newPage(),errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  try{
+   await page.goto(base+"/simulador.html?practice=hemorrhage-1");
+   await page.getByRole("button",{name:"Recibir despacho",exact:true}).click({timeout:30000});
+   const dialog=page.locator(".acsa-arrival[open]");
+   await dialog.locator("input").fill("Acceso delimitado; verificar riesgos del taller");
+   await dialog.getByRole("button",{name:"Registrar y revisar el acceso"}).click();
+   await dialog.getByRole("button",{name:"Confirmo el acceso e inicio el caso"}).click();
+   await page.locator("#ux-workspace").waitFor({state:"visible"});
+   await waitText(page,"#room-status",/3\/3 · Escena 3D activa/);
+   await waitText(page,"#phase",/En curso/);
+   const canvas=page.locator("#room-canvas canvas");assert.ok(await canvas.evaluate(c=>c.width>0&&c.height>0));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"Horizontal overflow at "+label);
+   await page.screenshot({path:resolve(out,label+"-3d.png")});
+   await page.locator('[data-field="360"]').click();
+   await page.locator('[data-field="station-next"]').click();
+   assert.equal(await page.locator('[data-field="360"]').getAttribute("aria-pressed"),"true");
+   await page.screenshot({path:resolve(out,label+"-360.png")});
+   await page.locator('[data-field="3d"]').click();
+   await page.getByLabel("Entorno de práctica").selectOption("hospital");
+   await waitText(page,".room-heading h2",/Shock room/);
+   await waitText(page,"#phase",/En curso/);
+   await page.locator('[data-field="fullscreen"]').click();
+   await page.waitForFunction(()=>document.querySelector('[data-field="fullscreen"]').getAttribute("aria-pressed")==="true");
+   await page.screenshot({path:resolve(out,label+"-fullscreen.png")});
+   await page.locator('[data-field="fullscreen"]').click();
+   await page.locator('[data-panel="patient"]').click();
+   const assessment=page.locator('[data-clinical-action="assess_a"]');
+   await assessment.click();
+   assert.equal(await assessment.getAttribute("data-recorded"),"true");
+   await page.locator('[data-actor="patient"]').click();
+   await page.getByRole("button",{name:"Escribir",exact:true}).click();
+   await page.locator("#case-dialogue-input").fill("¿Qué te pasó?");
+   await page.locator("#case-dialogue-send").click();
+   await waitText(page,"#case-dialogue-log",/Daniel/i);
+   assert.equal(await page.locator("#case-dialogue-target").inputValue(),"patient");
+   assert.equal(await page.locator('[data-field="vr"]').isDisabled(),true);
+   assert.equal(errors.length,0,errors.join("\n"));
+   checks.push(label+": despacho, escena, cambio de ambiente sin reinicio, 360, pantalla, valoración, Daniel y fallback VR");
+  }catch(e){await page.screenshot({path:resolve(out,label+"-failure.png")}).catch(()=>{});throw e}
+  finally{await ctx.close()}
+ }
+}finally{await writeFile(resolve(out,"checks.json"),JSON.stringify({checks,auth:"fixture",speech:"fixture",graphics:"Chromium SwiftShader, no physical headset"},null,2));await browser.close();await new Promise(r=>server.close(r))}
+console.log(checks.join("\n"));

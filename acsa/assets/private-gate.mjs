@@ -12,7 +12,7 @@ window.addEventListener("acsa:voice-output-error",()=>report("voice"));
 window.addEventListener("error",()=>report("runtime"));
 window.addEventListener("unhandledrejection",()=>report("runtime"));
 try{
- const ui=await import("./sim-ui.mjs?v=75");
+ const ui=await import("./sim-ui.mjs?v=76");
  ui.attachDiagnostics(report);
  const root=document.querySelector(".ux-brief-copy");
  if(root){report("interface",performance.now());if(a.admin)panel(db,root)}
