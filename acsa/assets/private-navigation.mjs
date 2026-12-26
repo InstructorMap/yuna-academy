@@ -6,6 +6,7 @@ export function privateTarget(page,search=""){
  for(const name of ["course","track"]){const v=source.get(name);if(v&&/^[a-z0-9-]{1,40}$/.test(v))out.set(name,v)}
  if(page==="rewards.html"){const ref=source.get("ref");if(ref&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ref))out.set("ref",ref)}
  const unit=source.get("unit");if(unit&&/^\d{1,3}$/.test(unit))out.set("unit",unit);
+ const practice=source.get("practice");if(page==="simulador.html"&&/^(hemorrhage|airway|respiratory|cardiac|neuro|shock|metabolic|toxic|thermal|trauma)-[1-5]$/.test(practice||""))out.set("practice",practice);
  const scenario=source.get("scenario");if(scenario&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(scenario))out.set("scenario",scenario);
  return "./"+page+(out.size?"?"+out.toString():"");
 }

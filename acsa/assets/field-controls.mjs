@@ -1,5 +1,5 @@
 import {ENVIRONMENTS} from "./clinical-environments.mjs?v=1";
-import {KIT} from "./field-kit.mjs?v=1";
+import {KIT} from "./field-kit.mjs?v=2";
 import {modeState} from "./xr-health.mjs?v=1";
 export function mountFieldControls({getRoom,close,load,getSnapshot,notify,navigate,inspect}){
  const toolbar=document.createElement("div"),status=document.createElement("div");
@@ -67,7 +67,7 @@ export function mountFieldControls({getRoom,close,load,getSnapshot,notify,naviga
   }
   if(kind==="gear"){
    if(live.holding){field().cancel();return}
-   modalStart("Mover material","Elegí un objeto y tocá un espacio libre. Los instrumentos de práctica no modifican los signos vitales.");
+   modalStart("Mover material","Elegí un objeto y tocá un espacio libre. Mover material no registra una intervención. Colocalo sobre la región virtual correspondiente y confirmá el contacto cuando esté disponible.");
    if(live.mode==="3d"&&navigate){
     for(const [id,label] of [["interior","General"],["patient","Paciente"],["monitor","Monitor"],["exterior","Exterior"]]){
      if(id==="exterior"&&getRoom()?.environment!=="ambulance")continue;

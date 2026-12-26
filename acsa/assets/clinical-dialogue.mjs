@@ -4,7 +4,7 @@ import {phrase} from "./case-lines.mjs?v=2";
 const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 export function patientReply(question,s,v){
  if(s.phase!=="running")return single(question,s,v);
- if(s.scenario?.xr_model==="aed")return {topic:"silent",text:"El paciente no responde."};
+ if(s.scenario?.xr_model==="aed"||s.clinical?.consciousness==="unresponsive")return {topic:"silent",text:"El paciente no responde."};
  const pieces=norm(question).split(/(?:\s+y\s+|[?,;]+\s*)[¿ ]*(?=(?:como|donde|cuando|cuanto|que|desde|tenes|te|alergias|medicacion|antecedentes|podes|sentis|respiras|del|de|en una escala)\b)/).filter(Boolean).slice(0,4);
  const replies=pieces.map(part=>single(part,s,v));
  const scale=/\b(?:intensidad|cuanto (?:te )?duele|(?:del? )?(?:cero|uno|0|1) (?:al?|hasta) (?:diez|10))\b/.test(norm(question));
@@ -19,6 +19,13 @@ export function patientReply(question,s,v){
 function single(question,s,v){
  const q=norm(question),stress=Number(s.stress)||0;
  if(s.phase!=="running")return {topic:"inactive",text:"El paciente del caso solo responde mientras la simulación está en curso."};
+ if(s.scenario?.library){
+  if(s.clinical?.consciousness==="unresponsive")return {topic:"silent",text:"El paciente no responde verbalmente."};
+  const h=s.scenario.patient_history||{};
+  if(/sangr|hemorrag/.test(q))return {topic:"injury",text:s.bleeding?"Veo que sigue sangrando.":s.scenario.bleeding?"Ya no veo el sangrado externo.":"No veo sangre."};
+  if(/sintoma|que sentis|que te pasa|que te duele|como te sentis|como estas|dolor|falta de aire|dificultad.*respir|respir.*dificultad/.test(q)&&!/(donde|desde cuando|cuanto|intensidad|irradia|empeora|mejora|tipo|como es.*dolor)/.test(q))return {topic:"symptoms",text:(h.symptoms||"Tengo malestar.")+(stress>.55?" Me cuesta concentrarme cada vez más.":"")};
+  for(const [key,re] of [["onset",/cuando.*empezo|inicio.*molestia|desde cuando/],["duration",/cuanto.*dura|constante|intermitente/],["severity",/cuanto.*duele|intensidad|escala/],["quality",/tipo.*dolor|como es.*dolor/],["provoking",/empeora|mejora|provoca|alivia/],["radiation",/irradia|corre.*dolor|se extiende/]])if(re.test(q))return {topic:key,text:h[key]||"No tengo ese dato confirmado."};
+ }
  const fact=caseFact(q,s);if(fact)return fact;
  if(s.scenario&&/sangr|ocurr|pierna|dolor|duele|lastim|herida|donde|que paso|que te paso|accidente|mecanismo|bicicleta/.test(q))return {topic:"unknown-history",text:"No tengo ese dato en este escenario."};
  if(/^(?:hola|buen dia|buenas|buenas tardes|buenas noches)[ .!?¡¿]*$/.test(q))return {topic:"greeting",text:s.scenario?"Hola. Te escucho.":"Hola. Estoy nervioso y me duele la pierna."};

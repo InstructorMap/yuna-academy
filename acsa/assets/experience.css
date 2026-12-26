@@ -99,3 +99,13 @@
 .ux-workspace.xr-workspace-expanded{position:fixed;inset:0;z-index:10001}
 .field-status [data-field="station-previous"],.field-status [data-field="station-next"]{min-height:36px;white-space:nowrap}
 @media(max-height:520px) and (orientation:landscape){.field-scene-bar select,.field-scene-bar button{min-height:30px;padding:4px 8px}}
+
+/* D2: assessment actions live in the existing patient drawer, not an extra screen. */
+.clinical-picker select{display:block;width:100%;min-height:42px;margin:8px 0;background:#102b3a;color:#fff;border:1px solid #597787;border-radius:7px;padding:8px;font-size:14px}
+.clinical-picker button{width:100%;min-height:42px}
+.clinical-pathway{border:1px solid #47677b;background:#102638;padding:9px;border-radius:10px;margin-bottom:8px}
+.clinical-pathway h2{margin:0 0 8px;color:#e5c58a}
+.clinical-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.clinical-primary button{min-height:44px;font-size:13px;text-align:left;padding:8px}
+.clinical-primary button[data-recorded=true]{border-color:#70c6a8;background:#153e3b}
+.clinical-secondary{margin-top:8px}

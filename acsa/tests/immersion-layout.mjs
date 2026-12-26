@@ -20,7 +20,7 @@ assert(rendererSource.includes('optionalFeatures:["hit-test","dom-overlay","anch
 
 assert(rendererSource.includes('updateARHands(frame,ref,hands,t)'));assert(rendererSource.includes('if(arTouch){dropARAtRay(origin,direction);return}'));const arHtml=readFileSync(new URL("../simulador.html",import.meta.url),"utf8");for(const id of ["ar-take","ar-cancel-move","ar-reset-tools","ar-tool","ar-hands-state"])assert(arHtml.includes('id="'+id+'"'));
 
-assert(rendererSource.includes('onXRAction("control",{tool:id,source:"ar-contact"})'));assert(rendererSource.includes('canConfirmContact(lastState,id,true,arCanMove())'));for(const id of ["ar-request-tool","ar-confirm-tool","ar-voice-request","ar-voice-yes"])assert(arHtml.includes('id="'+id+'"'));
+assert(rendererSource.includes('onXRAction(contactAction(id),{tool:id,source:"ar-contact"})'));assert(rendererSource.includes('canConfirmContact(lastState,id,true,arCanMove())'));for(const id of ["ar-request-tool","ar-confirm-tool","ar-voice-request","ar-voice-yes"])assert(arHtml.includes('id="'+id+'"'));
 
 import {HAND_JOINTS,HAND_CHAINS,readHandPose} from "../assets/tracked-gloves.mjs";
 assert.equal(HAND_JOINTS.length,25);assert.equal(HAND_CHAINS.length,5);const hand=new Map(HAND_JOINTS.map(n=>[n,n])),src={hand},ref={};const frame={getJointPose:()=>({transform:{position:{x:1,y:2,z:3}},radius:.008})};assert.equal(readHandPose(frame,ref,src).size,25);assert.equal(readHandPose({getJointPose:()=>null},ref,src),null);assert.equal(readHandPose(frame,ref,{}),null);assert(rendererSource.includes("trackedGloves.update(frame,ref,hands,visible"));assert(rendererSource.includes("trackedGloves.hide()"));assert(rendererSource.includes("trackedGloves.dispose()"));assert(arHtml.includes('id="ar-glove-status"'));

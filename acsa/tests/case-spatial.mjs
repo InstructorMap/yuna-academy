@@ -13,13 +13,13 @@ const view=()=>{camera.position.set(0,1.8,2.5);camera.lookAt(0,.75,0);camera.upd
 view();
 const arRoot=new T.Group(),markers={},pickers=[],portable={},props={};
 scene.add(arRoot);
-const locations={head:[0,1,-.65],leg:[.23,1,.66],chest:[0,1,-.2],bag:[-.75,.7,-.2],radio:[-.76,.7,.35],defib:[.75,.7,-.35]};
+const locations={head:[0,1,-.65],leg:[.23,1,.66],chest:[0,1,-.2],arm:[-.22,.9,-.15],hand:[.22,.89,.10],bag:[-.75,.7,-.2],radio:[-.76,.7,.35],defib:[.75,.7,-.35]};
 for(const [k,p] of Object.entries(locations)){
  const o=new T.Group();o.position.set(...p);scene.add(o);
  const m=new T.Mesh(new T.SphereGeometry(.12));m.position.set(...p);m.userData.zone=k;scene.add(m);markers[k]=m;pickers.push(m);
  if(['radio','bag','defib'].includes(k))portable[k]=[o,m]
 }
-for(const k of ["gauze","tourniquet","bandage"]){
+for(const k of ["gauze","tourniquet","bandage","pulse","cuff","bvm"]){
  const o=new T.Group(),m=new T.Mesh(new T.SphereGeometry(.09));m.userData.zone=k;
  o.add(m);o.visible=false;arRoot.add(o);markers[k]=m;props[k]=o;portable[k]=[o]
 }
@@ -58,9 +58,13 @@ assert(world(markers.radio).distanceTo(original)<1e-5);
 assert.equal(actions.length,1);await field.start("3d");assert.equal(shut,1);assert(props.gauze.visible);
 assert(world(props.gauze).distanceTo(settled)<1e-5);assert.equal(field.state.contact,null);
 field.reset();assert.equal(props.gauze.visible,false);assert.equal(actions.length,1);
+game.clinical={procedures:{}};game.equipment={};
+for(const [tool,zone,action] of [["pulse","hand","pulse_check"],["cuff","arm","pressure_check"],["bvm","head","ventilate"]]){
+ const before=actions.length;assert(field.choose(tool).ok);pointer("down",...point(zone));pointer("up",...point(zone));assert.equal(field.state.contact,tool);assert.equal(actions.length,before);field.confirm();field.confirm();assert.equal(actions.length,before+1);assert.equal(actions.at(-1)[0],action);field.reset()
+}
 let acceptCamera,released=false;
 Object.defineProperty(globalThis.navigator,"mediaDevices",{value:{getUserMedia:()=>new Promise(r=>acceptCamera=r)},configurable:true});
 const delayed=field.start("camera");
 field.suspend();acceptCamera({getTracks:()=>[{stop(){released=true}}]});await delayed;
 assert.equal(released,true);assert.equal(field.state.mode,"3d");field.dispose();
-console.log("Three.js 186: 10 full drag/drop cycles; one validated contact, double/paused rejection; 360 restore; synthetic native packets, gesture movement, rollback, cleanup passed");
+console.log("Three.js 186: 10 full drag/drop cycles; four synthetic contacts, double/paused rejection; 360 restore; synthetic native packets, gesture movement, rollback, cleanup passed");

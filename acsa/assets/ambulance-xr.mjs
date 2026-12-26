@@ -1,7 +1,8 @@
+import {rhythmPhase} from "./profile-physiology.mjs?v=1";
 import {ENVIRONMENTS,environmentId,stationPose,buildEnvironment} from "./clinical-environments.mjs?v=1";
 import {retain,rollback,traySlot,motionAllowed} from "./xr-grips.mjs?v=1";
-import {KIT,buildKit} from "./field-kit.mjs?v=1";
-import {createFieldRoom} from "./field-room.mjs?v=5";
+import {KIT,buildKit} from "./field-kit.mjs?v=2";
+import {createFieldRoom} from "./field-room.mjs?v=6";
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
@@ -13,11 +14,11 @@ import {limitTextures} from "./xr-textures.mjs?v=1";
 import {ASSETS,readAsset} from "./clinical-assets.mjs?v=4";
 import {createPatientAnimation,characterCapabilities} from "./character-rig.mjs?v=1";
 import {createRuntimePatientRig} from "./patient-runtime-rig.mjs?v=1";
-import {PATIENT_FLOOR_OFFSET,PATIENT_LENGTH_METRES,AR_LAYOUT,AR_HOTSPOTS,estimateStablePlacement,patientDistance,anchorPose} from "./ar-clinical.mjs?v=3";
-import {GRABBABLE,menuRow,dwellStep,pinchState,nearestPortable,floorRayPoint} from "./xr-interaction.mjs?v=3";
+import {PATIENT_FLOOR_OFFSET,PATIENT_LENGTH_METRES,AR_LAYOUT,AR_HOTSPOTS,estimateStablePlacement,patientDistance,anchorPose} from "./ar-clinical.mjs?v=4";
+import {GRABBABLE,menuRow,dwellStep,pinchState,nearestPortable,floorRayPoint} from "./xr-interaction.mjs?v=4";
 import {cameraPreset,cameraLimits,cameraFov} from "./clinical-camera.mjs?v=4";
 import {CONTACTS,orientedContact,contactHeight,leadRoute,trunkRoute,oxygenRoute} from "./accessory-layout.mjs?v=1";
-import {CLINICAL_TOOLS,eligibleContact,canConfirmContact} from "./clinical-interaction.mjs?v=1";
+import {CLINICAL_TOOLS,contactZone,contactAction,eligibleContact,canConfirmContact} from "./clinical-interaction.mjs?v=2";
 import {createARVision} from "./vision-ui.mjs?v=2";
 import {makeTrackingGuard,calibrationResult,createDepthGloves} from "./spatial-integration.mjs?v=1";
 import {HAND_EDGES} from "./vision-engine.mjs?v=1";
@@ -118,7 +119,7 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  sensors.visible=o2Mask.visible=inventory.visible=defibIndicator.visible=monIndicator.visible=false;
  const hit=new THREE.Group();cabin.add(hit);const markers={};const pickers=[];
  function hotspot(id,position,r){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshBasicMaterial({color:0x6bdcff,transparent:true,opacity:.065,depthWrite:false}));o.position.set(...position);o.userData.zone=id;hit.add(o);markers[id]=o;pickers.push(o)}
- hotspot("head",[.26,1.06,-.61],.12);hotspot("chest",[.26,1.08,-.20],.16);hotspot("leg",[.38,1.01,.63],.14);hotspot("monitor",[-.55,1.25,-1.84],.17);hotspot("bag",[-.88,.96,-1.33],.16);hotspot("radio",[-.89,.88,-.81],.10);hotspot("oxygen",[-.88,.83,1.70],.15);hotspot("defib",[-.70,1.12,-1.43],.15);
+ hotspot("head",[.26,1.06,-.61],.12);hotspot("chest",[.26,1.08,-.20],.16);hotspot("leg",[.38,1.01,.63],.14);hotspot("hand",[.47,.90,.22],.065);hotspot("arm",[.03,.91,-.12],.075);hotspot("monitor",[-.55,1.25,-1.84],.17);hotspot("bag",[-.88,.96,-1.33],.16);hotspot("radio",[-.89,.88,-.81],.10);hotspot("oxygen",[-.88,.83,1.70],.15);hotspot("defib",[-.70,1.12,-1.43],.15);
  const clinicalCore=new Set([bed,bag,radio,oxygen,oxygenDetailed,defib,mon,training,hit]);
  const architecture=new Map(cabin.children.filter(o=>!clinicalCore.has(o)).map(o=>[o,o.visible]));
  const environmentMeshes=new Map();let activeEnvironment="ambulance";
@@ -179,7 +180,7 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  renderer.domElement.addEventListener("pointerdown",pd);renderer.domElement.addEventListener("pointerup",pu);renderer.domElement.addEventListener("pointercancel",()=>down=null);
  function highlight(id){selected=id;if(id==="head"&&lastState?.phase==="running"&&!reduced.matches)headCue=1.8;for(const [k,o] of Object.entries(markers)){o.material.color.set(k===id?0xf8cb67:0x6bdcff);o.material.opacity=k===id?.25:.065}}
  let lastState=null,lastVitals=null;
- function sync(s,v,speed=1){if(s.phase==="ready"||lastState&&s.t<lastState.t){if(lastState&&(lastState.phase!=="ready"||s.t<lastState.t)){restoreMoved();hideClinicalTools()}breathPhase=0;headCue=0;displayStress=0;patientAnimation?.reset();runtimeRig?.reset();lastPatientTurns=0}const turns=(s.dialogue||[]).filter(d=>d.who==="patient").length;if(s.phase==="running"&&turns>lastPatientTurns&&!reduced.matches)headCue=1.8;lastPatientTurns=turns;motionSpeed=THREE.MathUtils.clamp(Number(speed)||1,1,4);lastState=s;lastVitals=v;if(s.phase!=="running"&&xrSession){releaseAllVR();cancelARInput();clearContact()}field?.sync(s);marker.visible=s.bleeding;const eq=s.equipment||{};if(accessoriesDirty&&(eq.monitor||eq.oxygen))rebuildAccessories();sensors.visible=monIndicator.visible=!!eq.monitor;o2Mask.visible=!!eq.oxygen;defibIndicator.visible=!!eq.defib;inventory.visible=!!eq.bag;document.getElementById("room-state").textContent=""+(s.phase==="running"?"Caso activo · "+s.t+" s · FR "+v.rr+" rpm":s.phase==="finished"?"Caso finalizado":"Caso en pausa / preparado");cx.fillStyle="#020a0d";cx.fillRect(0,0,512,300);cx.font="bold 18px Arial";cx.fillStyle="#dce9ee";cx.fillText(eq.monitor?"ACSA SIM · CONECTADO":"ACSA SIM · TELEMETRÍA DOCENTE",16,26);const rows=[["FC",v.hr,"#62f8a1"],["SpO₂",v.spo2,"#6bd9ff"],["EtCO₂",v.etco2,"#f1ce72"],["PA",v.sbp+"/"+v.dbp,"#ffffff"]];rows.forEach(([label,val,color],i)=>{const y=65+i*59;cx.fillStyle=color;cx.font="18px Arial";cx.fillText(label,18,y);cx.font="bold 36px monospace";cx.fillText(String(val),365,y+10);cx.strokeStyle=color;cx.beginPath();for(let x=0;x<280;x++){const p=(x/74)%1;const amp=i===0?(Math.exp(-Math.pow((p-.30)/.045,2))*24-Math.exp(-Math.pow((p-.38)/.05,2))*9):i===1?Math.sin(p*Math.PI)**2*20:i===2?(p>.2&&p<.8?19:0):3;const yy=y+13-amp;x?cx.lineTo(x+75,yy):cx.moveTo(x+75,yy)}cx.stroke()});tex.needsUpdate=true}
+ function sync(s,v,speed=1){if(s.phase==="ready"||lastState&&s.t<lastState.t){if(lastState&&(lastState.phase!=="ready"||s.t<lastState.t)){restoreMoved();hideClinicalTools()}breathPhase=0;headCue=0;displayStress=0;patientAnimation?.reset();runtimeRig?.reset();lastPatientTurns=0}const turns=(s.dialogue||[]).filter(d=>d.who==="patient").length;if(s.phase==="running"&&turns>lastPatientTurns&&!reduced.matches)headCue=1.8;lastPatientTurns=turns;motionSpeed=THREE.MathUtils.clamp(Number(speed)||1,1,4);lastState=s;lastVitals=v;if(s.phase!=="running"&&xrSession){releaseAllVR();cancelARInput();clearContact()}field?.sync(s);marker.visible=s.bleeding;const eq=s.equipment||{};if(accessoriesDirty&&(eq.monitor||eq.oxygen))rebuildAccessories();sensors.visible=monIndicator.visible=!!eq.monitor;o2Mask.visible=!!eq.oxygen;defibIndicator.visible=!!eq.defib;inventory.visible=!!eq.bag;document.getElementById("room-state").textContent=""+(s.phase==="running"?"Caso activo · "+s.t+" s · FR "+v.rr+" rpm":s.phase==="finished"?"Caso finalizado":"Caso en pausa / preparado");cx.fillStyle="#020a0d";cx.fillRect(0,0,512,300);cx.font="bold 18px Arial";cx.fillStyle="#dce9ee";cx.fillText(eq.monitor?"ACSA SIM · CONECTADO":"ACSA SIM · TELEMETRÍA DOCENTE",16,26);const rows=[["FC",v.hr,"#62f8a1"],["SpO₂",v.spo2,"#6bd9ff"],["EtCO₂",v.etco2,"#f1ce72"],["PA",v.sbp+"/"+v.dbp,"#ffffff"]];rows.forEach(([label,val,color],i)=>{const y=65+i*59;cx.fillStyle=color;cx.font="18px Arial";cx.fillText(label,18,y);cx.font="bold 36px monospace";cx.fillText(String(val),365,y+10);cx.strokeStyle=color;cx.beginPath();for(let x=0;x<280;x++){const time=s.t+x/280*6,p=i===2?(time*v.rr/60)%1:rhythmPhase(time,v.hr,s.clinical?.rhythm);const amp=i===0?(Math.exp(-Math.pow((p-.30)/.045,2))*24-Math.exp(-Math.pow((p-.38)/.05,2))*9):i===1?Math.sin(p*Math.PI)**2*20:i===2?(p>.2&&p<.8?19:0):3;const yy=y+13-amp;x?cx.lineTo(x+75,yy):cx.moveTo(x+75,yy)}cx.stroke()});tex.needsUpdate=true}
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  // Existing mentor artwork on spatial display panels. These are 2D portraits in the 3D scene, not new human meshes.
  const mentorBodies=createMentorBodies(THREE,cabin,{autoLoad:!lowPower,onReady:()=>{if(!disposed)setMentorState(mentorFrame,mentorPermit)}});let mentorFrame=null,mentorPermit=false,lastMentorTick=0;const mentorPanels=new THREE.Group();cabin.add(mentorPanels);mentorPanels.position.set(.40,1.57,-2.145);mentorPanels.visible=false;
@@ -228,10 +229,13 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  let menuZone="case",menuItems=[],menuSignature="",menuNotice="",menuConfirm=null,menuNeedsPose=false,dwell={id:null,since:0,fired:false};
  function clipped(t,n){const s=String(t||"");return s.length>n?s.slice(0,n-1)+"…":s}
  function paintXRMenu(force=false){if(!xrPanel.visible)return;const data=onXRMenu(menuZone)||{title:"Caso",items:[]};let items=data.items.slice(0,6);if(menuConfirm)items=[{id:"confirm_"+menuConfirm,label:menuConfirm==="case_finish"?"Confirmar finalización":"Confirmar registro simulado",enabled:true},{id:"cancel_control",label:"Cancelar",enabled:true}];const sig=JSON.stringify([data.title,items,menuNotice,menuConfirm]);if(!force&&sig===menuSignature)return;menuSignature=sig;menuItems=items;const x=menuCtx;x.clearRect(0,0,768,512);x.fillStyle="#081c2ef5";x.fillRect(0,0,768,512);x.strokeStyle="#d3b579";x.lineWidth=4;x.strokeRect(3,3,762,506);x.fillStyle="#f3d6a0";x.font="bold 34px Arial";x.fillText(clipped(menuConfirm?"Confirmar acción":data.title,34),24,45);x.fillStyle="#d4e4ef";x.font="22px Arial";x.fillText(clipped(menuNotice||data.subtitle||"Mirá o apuntá a una opción",58),24,88);items.forEach((a,i)=>{const y=112+i*62;x.fillStyle=a.enabled?"#183b53":"#25303a";x.fillRect(16,y,736,54);x.fillStyle=a.enabled?"#ffffff":"#a1aab0";x.font="bold 26px Arial";x.fillText(clipped(a.label,47),30,y+36)});menuTexture.needsUpdate=true}
- function openXRMenu(zone){if(xrMode!=="immersive-vr")return;menuZone=zone;menuNotice="";menuConfirm=null;menuNeedsPose=true;xrPanel.visible=true;dwell={id:null,since:0,fired:false};paintXRMenu(true)}
+ function openXRMenu(zone){if(xrMode!=="immersive-vr")return;vrContact=null;menuZone=zone;menuNotice="";menuConfirm=null;menuNeedsPose=true;xrPanel.visible=true;dwell={id:null,since:0,fired:false};paintXRMenu(true)}
  function positionMenu(pose){if(!menuNeedsPose||!pose)return;menuNeedsPose=false;const p=pose.transform.position,o=pose.transform.orientation,q=new THREE.Quaternion(o.x,o.y,o.z,o.w);const d=new THREE.Vector3(.28,-.04,-.86).applyQuaternion(q);xrPanel.position.set(p.x+d.x,p.y+d.y,p.z+d.z);xrPanel.quaternion.copy(q);xrPanel.updateMatrixWorld(true)}
  function rayTarget(ray){scene.updateMatrixWorld(true);if(xrPanel.visible&&!menuNeedsPose){const m=ray.intersectObject(xrPanel,false)[0];if(m){const i=menuRow(m.uv?.y,menuItems.length);return i>=0?"action:"+menuItems[i].id:null}}const hit=ray.intersectObjects(pickers,false)[0];return hit?"zone:"+hit.object.userData.zone:null}
- function activateTarget(target){if(!target)return;if(target.startsWith("zone:")){inspectXR(target.slice(5));return}const id=target.slice(7);if(!menuItems.some(a=>a.id===id&&a.enabled))return;if(id==="case_menu"){openXRMenu("case");return}if(id==="case_exit"){stopXR();return}if(id==="control"||id==="case_finish"){menuConfirm=id;menuNotice=id==="case_finish"?"Finalizar el ejercicio":"Acción de entrenamiento, no procedimiento real";paintXRMenu(true);return}if(id==="cancel_control"){menuConfirm=null;menuNotice="Acción cancelada";paintXRMenu(true);return}const r=onXRAction(id==="confirm_control"?"control":id==="confirm_case_finish"?"case_finish":id);menuConfirm=null;menuNotice=clipped(r?.detail||"Acción no disponible",58);paintXRMenu(true)}
+ function activateTarget(target){if(!target)return;if(target.startsWith("zone:")){inspectXR(target.slice(5));return}const id=target.slice(7);if(!menuItems.some(a=>a.id===id&&a.enabled))return;if(id==="case_menu"){openXRMenu("case");return}if(["case_assessment","case_primary2","case_secondary"].includes(id)){openXRMenu(id);return}if(id==="case_exit"){stopXR();return}if(id==="control"||id==="case_finish"){menuConfirm=id;menuNotice=id==="case_finish"?"Finalizar el ejercicio":"Acción de entrenamiento, no procedimiento real";paintXRMenu(true);return}if(id==="cancel_control"){vrContact=null;menuConfirm=null;menuNotice="Acción cancelada";paintXRMenu(true);return}let r;if(id==="confirm_contact"){
+ const tool=vrContact;vrContact=null;
+ r=tool&&canConfirmContact(lastState,tool,atContact(tool),xrSession?.visibilityState==="visible")?onXRAction(contactAction(tool),{tool,source:"vr-contact"}):{ok:false,detail:"Contacto vencido. Volvé a colocar el material."};
+ }else r=onXRAction(id==="confirm_control"?"control":id==="confirm_case_finish"?"case_finish":id);menuConfirm=null;menuNotice=clipped(r?.detail||"Acción no disponible",58);paintXRMenu(true)}
  function inspectXR(id){if(!id)return;if(xrMode==="immersive-vr"&&requestedTools.has(id)){highlight(id);onXRStatus(arNames[id]+" · Mantené la selección 0,4 s para mover.");return}onSelect(id);highlight(id);if(xrMode==="immersive-ar")arMessage("Objeto seleccionado. Elegí una acción simulada en el panel.");else{openXRMenu(id);onXRStatus("Objeto seleccionado: "+id+". Elegí una acción dentro de VR.")}}
  // Native tracked-pointer and hand-pinch long hold: move portable equipment only.
  const portable={bag:[bag,markers.bag],radio:[radio,markers.radio],defib:[defib,markers.defib,defibIndicator]};
@@ -242,7 +246,7 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  const supplies={...CLINICAL_TOOLS,...KIT};
  const arNames={bag:"Bolso",radio:"Radio",defib:"Desfibrilador",...Object.fromEntries(Object.entries(supplies).map(([k,v])=>[k,v.name]))};
  function arCanMove(){return lastState?.phase==="running"&&xrMode==="immersive-ar"&&xrPlaced&&trackingState==="tracked"&&arRoot.visible&&xrSession?.visibilityState==="visible"}
- const clinicalProps={},requestedTools=new Set();let contactTool=null,completedTool=null;
+ const clinicalProps={},requestedTools=new Set();let contactTool=null,completedTool=null,vrContact=null;
  const arRequestTool=document.getElementById("ar-request-tool"),arConfirmTool=document.getElementById("ar-confirm-tool"),arContactState=document.getElementById("ar-contact-state");
  for(const [id,t] of Object.entries({...CLINICAL_TOOLS,...KIT})){
   const g=new THREE.Group();g.name=t.name;g.position.set(...t.position);g.visible=false;arRoot.add(g);clinicalProps[id]=g;
@@ -252,12 +256,12 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
   const m=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:0x72e5bb,transparent:true,opacity:.10,depthWrite:false}));m.userData.zone=id;g.add(m);m.position.y=.03;markers[id]=m;
   portable[id]=[g];
  }
- function availableTools(){return [...GRABBABLE,...requestedTools].filter(k=>k!==completedTool)}
+ function availableTools(){return [...GRABBABLE,...requestedTools]}
  function nearestARPortable(point){let best=null,d=.24;for(const id of availableTools()){if(claimed.has(id))continue;const p=markers[id].getWorldPosition(new THREE.Vector3()),v=point.distanceTo(p);if(v<d){d=v;best=id}}return best}
- function clearContact(){contactTool=null;if(arConfirmTool)arConfirmTool.disabled=true;if(arContactState)arContactState.textContent="Sin contacto simulado pendiente."}
+ function clearContact(){contactTool=null;vrContact=null;if(arConfirmTool)arConfirmTool.disabled=true;if(arContactState)arContactState.textContent="Sin contacto simulado pendiente."}
  function hideClinicalTools(){vrRack.visible=false;clearContact();completedTool=null;for(const id of requestedTools){clinicalProps[id].visible=false;const i=pickers.indexOf(markers[id]);if(i>=0)pickers.splice(i,1);const opt=arTool?.querySelector('option[value="'+id+'"]');if(opt)opt.remove()}requestedTools.clear()}
  function requestClinicalTool(id){
-  if(!xrSession&&field&&Object.hasOwn(CLINICAL_TOOLS,id))return field.choose(id);
+  if(!xrSession&&field&&Object.hasOwn(supplies,id))return field.choose(id);
   if(!Object.hasOwn(supplies,id))return {ok:false,detail:"Instrumental desconocido."};
   if(!arCanMove()||lastState?.phase!=="running")return {ok:false,detail:"Iniciá el caso y colocá a Daniel en RA antes de solicitar material."};
   if(requestedTools.has(id)){if(arTool)arTool.value=id;return {ok:true,detail:arNames[id]+" ya está disponible."}}
@@ -266,10 +270,10 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
   handNotice(arNames[id]+" disponible. Tomalo con pinza o por el panel táctil.");return {ok:true,detail:arNames[id]+" disponible junto a Daniel. No se registró tratamiento."}
  }
  function requestSelected(){const id=document.getElementById("ar-request-kind")?.value;const r=requestClinicalTool(id);if(arContactState)arContactState.textContent=r.detail}
- function atContact(id){return requestedTools.has(id)&&eligibleContact(id,clinicalProps[id].getWorldPosition(new THREE.Vector3()),markers.leg.getWorldPosition(new THREE.Vector3()))}
+ function atContact(id){const zone=markers[contactZone(id)];return requestedTools.has(id)&&!!zone&&eligibleContact(id,clinicalProps[id].getWorldPosition(new THREE.Vector3()),zone.getWorldPosition(new THREE.Vector3()))}
  function offerContact(id){if(contactTool||!atContact(id))return;contactTool=id;refreshContact();handNotice("Contacto virtual detectado. Confirmá el registro simulado en el panel.")}
  function refreshContact(){if(!contactTool)return;if(!atContact(contactTool)||!canConfirmContact(lastState,contactTool,true,arCanMove())){clearContact();return}if(arConfirmTool)arConfirmTool.disabled=false;if(arContactState)arContactState.textContent=arNames[contactTool]+" en contacto virtual con zona del caso. Confirmación pendiente."}
- function confirmContact(){const id=contactTool;if(!id||!atContact(id)||!canConfirmContact(lastState,id,true,arCanMove())){clearContact();return}const result=onXRAction("control",{tool:id,source:"ar-contact"});if(result?.ok){completedTool=id;clearContact();if(arContactState)arContactState.textContent=result.detail;handNotice("Intervención sintética registrada; reevaluá al paciente.")}else if(arContactState)arContactState.textContent=result?.detail||"Registro no disponible."}
+ function confirmContact(){const id=contactTool;if(!id||!atContact(id)||!canConfirmContact(lastState,id,true,arCanMove())){clearContact();return}const result=onXRAction(contactAction(id),{tool:id,source:"ar-contact"});if(result?.ok){completedTool=id;clearContact();if(arContactState)arContactState.textContent=result.detail;handNotice("Intervención sintética registrada; reevaluá al paciente.")}else if(arContactState)arContactState.textContent=result?.detail||"Registro no disponible."}
 
  function handNotice(msg){if(arHandsState)arHandsState.textContent=msg;onXRStatus(msg)}
  function snapshotTool(id){scene.updateMatrixWorld(true);return portable[id].map(o=>({o,world:o.getWorldPosition(new THREE.Vector3())}))}
@@ -278,7 +282,7 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  function cancelTouch(){if(arTouch){claimed.delete(arTouch.id);arTouch=null;handNotice("Traslado táctil cancelado.")}if(arCancel)arCancel.disabled=true}
  function cancelARInput(){cancelTouch();for(const h of arHandStates.values()){releaseARHand(h);h.armed=false;h.closed=false}}
  function takeAR(){if(contactTool||!arCanMove()||arTouch||!availableTools().includes(arTool?.value)||claimed.has(arTool.value))return;clearContact();const id=arTool.value;claimed.add(id);arTouch={id};if(arCancel)arCancel.disabled=false;handNotice(arNames[id]+" seleccionado. Tocá un punto del suelo para dejarlo.")}
- function dropARAtRay(origin,direction){if(!arTouch||!arCanMove())return;if(Object.hasOwn(CLINICAL_TOOLS,arTouch.id)){scene.updateMatrixWorld(true);const hit=controllerRay.intersectObject(markers.leg,false)[0];if(hit){const id=arTouch.id;const target=markers.leg.getWorldPosition(new THREE.Vector3());const items=snapshotTool(id),p=clinicalProps[id].getWorldPosition(new THREE.Vector3());moveTool(items,target.clone().sub(p));cancelTouch();offerContact(id);return}}const point=floorRayPoint(origin,direction,arRoot.position.y);if(!point){handNotice("Apuntá hacia el suelo, cerca del paciente.");return}const target=new THREE.Vector3(point.x,point.y,point.z);const center=arRoot.getWorldPosition(new THREE.Vector3());if(Math.hypot(target.x-center.x,target.z-center.z)>2.5){handNotice("Elegí un lugar a menos de 2,5 m del paciente.");return}
+ function dropARAtRay(origin,direction){if(!arTouch||!arCanMove())return;if(contactZone(arTouch.id)){scene.updateMatrixWorld(true);const zone=markers[contactZone(arTouch.id)],hit=controllerRay.intersectObject(zone,false)[0];if(hit){const id=arTouch.id;const target=zone.getWorldPosition(new THREE.Vector3());const items=snapshotTool(id),p=clinicalProps[id].getWorldPosition(new THREE.Vector3());moveTool(items,target.clone().sub(p));cancelTouch();offerContact(id);return}}const point=floorRayPoint(origin,direction,arRoot.position.y);if(!point){handNotice("Apuntá hacia el suelo, cerca del paciente.");return}const target=new THREE.Vector3(point.x,point.y,point.z);const center=arRoot.getWorldPosition(new THREE.Vector3());if(Math.hypot(target.x-center.x,target.z-center.z)>2.5){handNotice("Elegí un lugar a menos de 2,5 m del paciente.");return}
  const id=arTouch.id,items=snapshotTool(id),marker=markers[id].getWorldPosition(new THREE.Vector3());const delta=new THREE.Vector3(target.x-marker.x,0,target.z-marker.z);moveTool(items,delta);cancelTouch();handNotice(arNames[id]+" colocado. No se registró tratamiento.")}
  function jointPoint(frame,ref,source,name){try{const space=source.hand.get(name);return space?frame.getJointPose?.(space,ref)?.transform.position:null}catch{return null}}
  function updateARHands(frame,ref,hands,t){
@@ -290,7 +294,7 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
    const thumb=jointPoint(frame,ref,source,"thumb-tip"),index=jointPoint(frame,ref,source,"index-finger-tip");
    if(!thumb||!index){releaseARHand(h);h.armed=false;h.closed=false;continue}
    tracked++;const closed=pinchState(h.closed,thumb,index),point=new THREE.Vector3((thumb.x+index.x)/2,(thumb.y+index.y)/2,(thumb.z+index.z)/2);
-   if(!closed){if(h.id){const id=h.id;releaseARHand(h,true);if(Object.hasOwn(CLINICAL_TOOLS,id)&&atContact(id))offerContact(id);else handNotice("Instrumental soltado. No se registró tratamiento.")}h.armed=true}
+   if(!closed){if(h.id){const id=h.id;releaseARHand(h,true);if(contactZone(id)&&atContact(id))offerContact(id);else handNotice("Instrumental soltado. No se registró tratamiento.")}h.armed=true}
    if(closed&&!h.closed&&h.armed&&!contactTool){h.armed=false;const id=nearestARPortable(point);if(id){clearContact();claimed.add(id);h.id=id;h.start=point.clone();h.items=retain(snapshotTool(id));handNotice(arNames[id]+" agarrado con pinza. Abrí los dedos para soltar.")}}
    if(closed&&h.id){const delta=point.clone().sub(h.start);if(!motionAllowed(delta,1.5)){releaseARHand(h);h.armed=false;h.closed=true;handNotice("Movimiento fuera de alcance. Volvé a tomar el objeto.");continue}moveTool(h.items,delta)}
    h.closed=closed;
@@ -301,7 +305,7 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
 
  function controllerTarget(ctrl){ctrl.updateMatrixWorld(true);rotation.extractRotation(ctrl.matrixWorld);direction.set(0,0,-1).applyMatrix4(rotation).normalize();origin.setFromMatrixPosition(ctrl.matrixWorld);controllerRay.set(origin,direction);return rayTarget(controllerRay)}
  const vrRack=new THREE.Group();cabin.add(vrRack);vrRack.visible=false;
- for(let i=0;i<3;i++)box(vrRack,.34,.022,1.48,-.84,.899+i*.26,.19,steel);
+ for(let i=0;i<4;i++)box(vrRack,.34,.022,1.48,-.84,.899+i*.26,.19,steel);
  for(const z of [-.53,.91])box(vrRack,.035,.62,.035,-1,.64+.52,z,white);
  function placeVRKit(){
   vrRack.visible=true;
@@ -311,9 +315,10 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
   })
  }
  function releaseAllVR(){for(const i of [...holds.keys()])releaseHold(i,false)}
- function beginHold(i,ctrl){if(lastState?.phase!=="running"||holds.has(i)||xrMode!=="immersive-vr"||!xrPlaced)return;const target=controllerTarget(ctrl),id=target?.startsWith("zone:")?target.slice(5):null;if(!availableTools().includes(id)||claimed.has(id))return;holds.set(i,{id,ctrl,t:performance.now(),grabbed:false,items:[]})}
+ function beginHold(i,ctrl){if(vrContact||lastState?.phase!=="running"||holds.has(i)||xrMode!=="immersive-vr"||!xrPlaced)return;const target=controllerTarget(ctrl),id=target?.startsWith("zone:")?target.slice(5):null;if(!availableTools().includes(id)||claimed.has(id))return;holds.set(i,{id,ctrl,t:performance.now(),grabbed:false,items:[]})}
  function updateHolds(t){for(const [i,h] of holds){if(!h.ctrl.visible||lastState?.phase!=="running"){releaseHold(i,false);continue}if(!h.grabbed){if(claimed.has(h.id)){holds.delete(i);continue}if(t-h.t<400)continue;if(controllerTarget(h.ctrl)!=="zone:"+h.id){holds.delete(i);continue}h.grabbed=true;claimed.add(h.id);h.ctrl.updateMatrixWorld(true);h.start=new THREE.Vector3().setFromMatrixPosition(h.ctrl.matrixWorld);h.items=retain(portable[h.id].map(o=>{if(!moved.has(o))moved.set(o,o.position.clone());return {o,world:o.getWorldPosition(new THREE.Vector3())}}));xrPanel.visible=false;onXRStatus("Instrumental agarrado: "+arNames[h.id]+". Soltá para dejarlo en posición.")}const pos=new THREE.Vector3().setFromMatrixPosition(h.ctrl.matrixWorld),delta=pos.sub(h.start);if(!motionAllowed(delta,1.5)){releaseHold(i,false);continue}if(delta.length()>.85)delta.setLength(.85);for(const a of h.items){const dest=a.world.clone().add(delta);a.o.position.copy(a.o.parent.worldToLocal(dest))}}}
- function releaseHold(i,commit=true){const h=holds.get(i);if(!h)return;holds.delete(i);if(h.grabbed){claimed.delete(h.id);lastGrab.set(i,performance.now());if(!commit||lastState?.phase!=="running"||xrSession?.visibilityState!=="visible"){rollback(h.items);onXRStatus("Agarre interrumpido. Se restauró "+arNames[h.id]+".")}else onXRStatus(arNames[h.id]+" en posición. Sin intervención clínica.")}}
+ function releaseHold(i,commit=true){const h=holds.get(i);if(!h)return;holds.delete(i);if(h.grabbed){claimed.delete(h.id);lastGrab.set(i,performance.now());if(!commit||lastState?.phase!=="running"||xrSession?.visibilityState!=="visible"){rollback(h.items);onXRStatus("Agarre interrumpido. Se restauró "+arNames[h.id]+".")}else if(!vrContact&&canConfirmContact(lastState,h.id,atContact(h.id),xrSession?.visibilityState==="visible")){openXRMenu("case");vrContact=h.id;menuConfirm="contact";menuNotice=arNames[h.id]+" · contacto virtual";paintXRMenu(true);onXRStatus("Confirmá el contacto en el panel.")}
+ else onXRStatus(arNames[h.id]+" en posición. Sin intervención clínica.")}}
  function restoreMoved(){cancelARInput();clearContact();holds.clear();claimed.clear();lastGrab.clear();for(const [o,pos] of moved)o.position.copy(pos);moved.clear()}
 
  function resetInput(){restoreMoved();xrPanel.visible=false;menuNeedsPose=false;menuConfirm=null;dwell={id:null,since:0,fired:false};gazeId=null;gazeSince=0;gazeFired=false;gazeDot.visible=false;trackedGloves.hide();updateHandVisualStatus(0)}

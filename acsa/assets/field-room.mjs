@@ -1,7 +1,7 @@
-import {KIT} from "./field-kit.mjs?v=1";
+import {KIT} from "./field-kit.mjs?v=2";
 import {pinchInput,validMatrix,boundedDrop} from "./hand-input.mjs";
 import {projectDepthPoint} from "./spatial-integration.mjs?v=1";
-import {CLINICAL_TOOLS,canConfirmContact,eligibleContact} from "./clinical-interaction.mjs?v=1";
+import {CLINICAL_TOOLS,contactZone,contactAction,canConfirmContact,eligibleContact} from "./clinical-interaction.mjs?v=2";
 import {createVisionEngine,HAND_EDGES} from "./vision-engine.mjs?v=1";
 const names={...Object.fromEntries(Object.entries(KIT).map(([id,t])=>[id,t.name])),bag:"Bolso",radio:"Radio",defib:"Desfibrilador",gauze:"Gasas",bandage:"Venda",tourniquet:"Torniquete"};
 const isSupply=id=>Object.hasOwn(CLINICAL_TOOLS,id)||Object.hasOwn(KIT,id);
@@ -110,7 +110,8 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!running()||!Object.hasOwn(names,id))return {ok:false,detail:spatial()?"Colocá a Daniel y reanudá el caso.":"Iniciá o reanudá el caso para mover material."};
   resetInput();resetNotice();if(isSupply(id))placeSupply(id);
   armed=id;highlight(id);report();
-  const detail=names[id]+" en mano. Tocá el destino para soltar o arrastrá el objeto.";
+  const zone=contactZone(id),label=({head:"cabeza",chest:"tórax",hand:"mano",arm:"brazo",leg:"extremidad"})[zone];
+  const detail=names[id]+" en mano. "+(label?"Zona virtual de contacto: "+label+". ":"")+"Tocá el destino para soltar o arrastrá el objeto.";
   signal(detail);return {ok:true,detail}
  }
  function grab(id,p,source){
@@ -137,8 +138,8 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
    if(!hand||hand.distanceTo(measured)>=1.6){resetInput();signal("Se perdió la profundidad de la mano. Volvé a tomar el objeto.");return}
    delta=hand.clone().sub(measured)
   }
-  const over=ray.intersectObject(markers.leg,false)[0];
-  if(Object.hasOwn(CLINICAL_TOOLS,id)&&over&&!measured)delta=pos(markers.leg).sub(origin);
+  const zone=contactZone(id),target=zone&&markers[zone],over=target&&ray.intersectObject(target,false)[0];
+  if(over&&!measured)delta=pos(target).sub(origin);
   let dest=origin.clone().add(delta);
   if(spatial()&&!over&&explicit&&!measured){
    const floor=new T.Plane(new T.Vector3(0,1,0),-arRoot.position.y-offsets[id]);
@@ -149,11 +150,11 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!boundedDrop(local,spatial()))return reject("Fuera de la escena");
   const placed=spatial()?arRoot.localToWorld(local):local;
   // A portable case cannot be dropped inside the patient's body or another case.
-  const collision=(!isSupply(id)||KIT[id])&&(["head","chest","leg"].some(k=>pos(markers[k]).distanceTo(placed)<.27)||
+  const collision=(!isSupply(id)||KIT[id])&&(["head","chest","leg","arm","hand"].some(k=>markers[k]&&k!==zone&&!(target&&pos(target).distanceTo(placed)<.22)&&pos(markers[k]).distanceTo(placed)<.27)||
    ["bag","radio","defib",...Object.keys(KIT)].some(k=>k!==id&&portable[k]?.[0]?.visible!==false&&portable[k]&&pos(portable[k][0]).distanceTo(placed)<.18));
   if(collision)return reject("Espacio ocupado");
   active.invalid=false;active.moved=true;moveTool(items,placed.sub(origin));scene.updateMatrixWorld(true);
-  signal(names[id]+(isSupply(id)&&touching(id)&&getState().bleeding?" · Sobre la lesión. Soltá para revisar el contacto.":" · Destino libre. Soltá para colocar."))
+  signal(names[id]+(isSupply(id)&&canConfirmContact(getState(),id,touching(id),running())?" · Contacto con zona virtual. Soltá para revisar.":" · Destino libre. Soltá para colocar."))
  }
  function drop(p){
   if(!active)return;
@@ -161,18 +162,18 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!running()||active.invalid){resetInput();signal("Movimiento cancelado. Elegí un espacio libre dentro de la escena.");return}
   active=null;controls.enabled=mode==="3d";ptr=null;
   if(!moved&&!explicit&&!isSupply(id)){onSelect(id);report();return}
-  if(isSupply(id)&&touching(id)&&getState().bleeding){
-   pending=items;contact=id;signal(names[id]+" junto a la lesión. ¿Registrás el contacto simulado?")
+  if(isSupply(id)&&canConfirmContact(getState(),id,touching(id),running())){
+   pending=items;contact=id;signal(names[id]+" en contacto con la zona virtual. ¿Registrás la acción simulada?")
   }else signal(names[id]+(KIT[id]?" en posición. Práctica de manipulación sin efecto clínico.":" colocado."));
   report()
  }
- function touching(id){return eligibleContact(id,pos(props[id]),pos(markers.leg))}
+ function touching(id){const z=markers[contactZone(id)];return !!(z&&props[id]&&eligibleContact(id,pos(props[id]),pos(z)))}
  function confirm(){
   const id=contact;if(!id)return;
   if(!id||!canConfirmContact(getState(),id,touching(id),running())){resetInput();signal("Contacto vencido. Volvé a colocar el material.");return}
   const backup=pending;pending=null;contact=null;report();
   let r;
-  try{r=onXRAction("control",{tool:id,source:spatial()?"ar-contact":"screen-contact"})}catch{r={ok:false,detail:"No se pudo registrar el contacto."}}
+  try{r=onXRAction(contactAction(id),{tool:id,source:spatial()?"ar-contact":"screen-contact"})}catch{r={ok:false,detail:"No se pudo registrar el contacto."}}
   if(!r?.ok){pending=backup;resetInput()}
   signal(r?.detail||"No se confirmó el contacto.");
  }
@@ -395,7 +396,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(xr())return;
   if(s.phase==="finished"||s.phase==="ready"){if(mode!=="3d"||plugin||opening)exit(true);else if(active||armed||contact||Object.values(props).some(p=>p.visible)){resetEquipment();resetNotice()}}
   else if(s.phase!=="running"&&(active||armed||contact)){resetInput();resetNotice()}
-  if(contact&&!s.bleeding){resetInput();signal("El estado cambió. Contacto cancelado.")}
+  if(contact&&!canConfirmContact(s,contact,touching(contact),running())){resetInput();signal("El estado cambió. Contacto cancelado.")}
  }
  function dispose(){
   disposed=true;window.removeEventListener("blur",interrupt);window.removeEventListener("keydown",escape);document.removeEventListener("visibilitychange",hidden);
