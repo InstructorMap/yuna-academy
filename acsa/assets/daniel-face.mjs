@@ -33,7 +33,11 @@ export function bindDanielFace(T,geometry,material,matrix){
   material.map?.dispose();material.map=corneaMap(T);
   material.roughness=.48;material.envMapIntensity=.13;material.needsUpdate=true;
  }
- if(brows||lashes){material.alphaTest=.09;material.color.setHex(0x645346);material.needsUpdate=true}
+ if(brows||lashes){
+  material.alphaTest=.015;material.transparent=true;material.depthWrite=false;
+  material.opacity=brows ? .82 : .53;material.forceSinglePass=true;
+  material.color.setHex(0x897775);material.needsUpdate=true;
+ }
  if(skin){material.roughness=.78;material.envMapIntensity=.61}
  const channels={};
  function offset(i,key,x,y,z){
