@@ -1,3 +1,4 @@
+import {finishCabin,daylight} from "./cabin-finish.mjs?v=1";
 import {createRenderBudget} from "./render-budget.mjs?v=1";
 import {rhythmPhase} from "./profile-physiology.mjs?v=1";
 import {ENVIRONMENTS,environmentId,stationPose,buildEnvironment} from "./clinical-environments.mjs?v=2";
@@ -55,8 +56,8 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  for(const x of [-.62,.62]){box(shell,1.12,1.39,.10,x,.70,2.20,white);box(shell,.90,.50,.025,x,1.62,2.14,glass);box(shell,.025,.49,.045,x-.48,1.62,2.12,steel);box(shell,.36,.035,.07,x,.94,2.10,steel)}
  const lightmat=new THREE.MeshStandardMaterial({color:0xeaf6ff,emissive:0xd9efff,emissiveIntensity:.85,roughness:.32});
  for(const x of [-.77,.77])for(const z of [-1.45,.0,1.45]){box(shell,.24,.025,.80,x,2.035,z,lightmat)}
- for(const z of [-1.4,.95]){const l=new THREE.PointLight(0xe6f2ff,2.3,3.6,2);l.position.set(0,1.96,z);cabin.add(l)}
- const warm=new THREE.PointLight(0xffd7ac,.55,2.4,2);warm.position.set(-.88,1.3,-1.2);cabin.add(warm);
+ for(const z of [-1.4,.95]){const l=new THREE.PointLight(0xe6f2ff,1.56,3.35,2);l.position.set(z<0 ? .32:-.48,1.96,z);cabin.add(l)}
+ const warm=new THREE.PointLight(0xffe3c4,.88,3.15,2);warm.position.set(-.52,1.68,-1.65);cabin.add(warm);
  const cabinets=new THREE.Group(),upperCabinets=new THREE.Group();cabin.add(cabinets,upperCabinets);
  // Interior architecture: sealed wall joints, padded seat seams, equipment mounts and ceiling rails.
  const gasket=mat(0x4c5b63,.83),trim=mat(0x71818a,.57,.25),upholstery=mat(0x354d5d,.86);
@@ -88,8 +89,8 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  const radio=new THREE.Group();radio.position.set(-.89,.69,-.81);cabin.add(radio);box(radio,.15,.21,.14,0,0,0,black);box(radio,.10,.05,.009,0,.035,.075,blue);cyl(radio,.012,.18,.05,.17,0,black);
  const oxygen=new THREE.Group();oxygen.position.set(-.88,0,1.72);cabin.add(oxygen);cyl(oxygen,.13,.64,0,.38,0,white);ell(oxygen,0,.7,0,.13,.09,.13,white);cyl(oxygen,.035,.09,0,.79,0,steel);cyl(oxygen,.065,.045,0,.055,0,black);cyl(oxygen,.13,.045,0,.11,0,mat(0x397b76,.55));box(oxygen,.10,.055,.065,0,.855,0,steel);cyl(oxygen,.038,.025,0,.90,0,black);for(let i=0;i<6;i++){const a=i*Math.PI/3;ell(oxygen,Math.cos(a)*.037,.90,Math.sin(a)*.037,.008,.018,.008,black)}const gauge=new THREE.Mesh(new THREE.CylinderGeometry(.041,.041,.018,24),steel);gauge.rotation.x=Math.PI/2;gauge.position.set(0,.825,.063);oxygen.add(gauge);const dial=new THREE.Mesh(new THREE.CircleGeometry(.034,24),new THREE.MeshBasicMaterial({color:0xe7e9e4}));dial.position.set(0,.825,.074);oxygen.add(dial);box(oxygen,.004,.024,.003,-.006,.829,.076,black).rotation.z=-.55;const outlet=cyl(oxygen,.013,.045,.065,.825,0,steel);outlet.rotation.z=Math.PI/2;
  const defib=new THREE.Group();defib.position.set(-.70,.98,-1.56);cabin.add(defib);const defibFallback=new THREE.Group();defib.add(defibFallback);box(defibFallback,.32,.23,.23,0,.115,0,orange);box(defibFallback,.27,.12,.015,0,.15,.125,black);for(let i=0;i<3;i++)ell(defibFallback,-.075+i*.075,.055,.13,.016,.016,.008,steel);limb(defibFallback,[-.1,.25,0],[.1,.25,0],.016,black);const oxygenDetailed=new THREE.Group();oxygenDetailed.position.set(-.88,0,1.72);cabin.add(oxygenDetailed);for(const z of [-.20,.20]){box(bag,.405,.028,.045,0,.17,z,black);box(bag,.02,.29,.045,.20,0,z,black)}for(let i=0;i<5;i++)box(radio,.085,.006,.01,0,-.012-i*.011,.077,steel);for(let i=0;i<3;i++)ell(radio,-.027+i*.027,-.082,.079,.009,.009,.004,orange);
- const mon=new THREE.Group();mon.position.set(.65,1.30,-1.98);cabin.add(mon);box(mon,.70,.45,.15,0,0,0,black);
- const canvas=document.createElement("canvas");canvas.width=512;canvas.height=300;const cx=canvas.getContext("2d");const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const screen=new THREE.Mesh(new THREE.PlaneGeometry(.62,.35),new THREE.MeshBasicMaterial({map:tex}));screen.position.z=.081;mon.add(screen);for(let i=0;i<4;i++)ell(mon,-.24+i*.16,-.20,.08,.018,.012,.012,orange);
+ const mon=new THREE.Group();mon.position.set(.65,1.30,-1.98);cabin.add(mon);box(mon,.70,.45,.15,0,0,0,mat(0x8e969a,.38,.15));
+ const canvas=document.createElement("canvas");canvas.width=512;canvas.height=300;const cx=canvas.getContext("2d");const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const screen=new THREE.Mesh(new THREE.PlaneGeometry(.62,.35),new THREE.MeshBasicMaterial({map:tex}));screen.position.z=.083;mon.add(screen);
  // E5: lightweight original procedural training accessories, independent of optional GLBs.
  const training=new THREE.Group();cabin.add(training);
  const rubberCable=mat(0x26353c,.8),teal=mat(0x247d83,.38),amber=mat(0xd1a34b,.45),pad=mat(0xc6d2d5,.65);
@@ -122,31 +123,25 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  function hotspot(id,position,r){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshBasicMaterial({color:0x6bdcff,transparent:true,opacity:.065,depthWrite:false}));o.position.set(...position);o.userData.zone=id;hit.add(o);markers[id]=o;pickers.push(o)}
  hotspot("head",[.26,1.06,-.61],.12);hotspot("chest",[.26,1.08,-.20],.16);hotspot("leg",[.38,1.01,.63],.14);hotspot("hand",[.47,.90,.22],.065);hotspot("arm",[.03,.91,-.12],.075);hotspot("monitor",[.65,1.30,-1.87],.22);hotspot("bag",[-.88,.96,-1.33],.16);hotspot("radio",[-.89,.88,-.81],.10);hotspot("oxygen",[-.88,.83,1.70],.15);hotspot("defib",[-.70,1.12,-1.43],.15);
  // Recessed wall panel, transport storage and oxygen service panel.
- const navy=mat(0x183247,.52),rubberTrim=mat(0x202a32,.86),brass=mat(0xb08c48,.35,.55);
- for(const z of [-1.62,-.81,0,.81,1.62]){
-  box(shell,.045,.44,.79,1.13,1.78,z,white);
-  box(shell,.026,.34,.70,1.10,1.78,z,navy);
-  box(shell,.032,.024,.17,1.075,1.67,z,steel);
-  box(shell,.052,.065,.79,1.125,.65,z,navy);
-  box(shell,.054,.012,.79,1.123,.697,z,brass);
- }
- box(shell,.06,.28,1.05,1.115,1.27,-.75,steel);
- for(const [i,tint] of [0x29845d,0xd1a145,0x3973aa].entries()){
-  const z=-1.08+i*.31;
-  for(const [x,r,m] of [[1.066,.075,rubberTrim],[1.045,.063,mat(tint)],[1.022,.032,steel],[1.005,.017,black]]){
-   const port=cyl(shell,r,.025,x,1.28,z,m);port.rotation.z=Math.PI/2;
-  }
- }
+ const navy=mat(0x183247,.52),rubberTrim=mat(0x202a32,.86);
+ finishCabin({T:THREE,shell,box,cyl,tube,mat,steel,rubber:rubberTrim,textureSet,lowPower});
+ // Wall contact under the monitor mount, clear of the movable instrument.
+ const recess=new THREE.Mesh(new THREE.PlaneGeometry(1.02,.85),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,opacity:.93,depthWrite:false}));
+ recess.position.set(.65,1.244,-2.178);shell.add(recess);
+ box(shell,.76,.62,.056,.645,1.323,-2.148,navy);
+ for(const x of [.365,.925])box(shell,.038,.63,.073,x,1.315,-2.098,steel);
+ box(shell,.782,.058,.401,.644,1.01,-1.976,rubberTrim);
+ box(shell,.775,.028,.042,.644,1.023,-1.764,steel);
  for(const z of [-1.5,-.5,.5,1.5]){
   box(shell,1.24,.014,.012,0,2.042,z,gasket);
   for(const x of [-.52,.52])box(shell,.055,.02,.92,x,2.03,z,lightmat);
  }
  // Fittings stay with the instruments and the cabin respectively.
- box(shell,.54,.045,.36,.65,1.025,-2.01,steel);
- for(const x of [-.31,.31])box(mon,.068,.505,.177,x,0,-.008,rubberTrim);
+ box(mon,.603,.37,.012,0,0,.076,black);
+ for(const x of [-.338,.338])box(mon,.054,.492,.177,x,0,-.008,rubberTrim);
  for(const x of [-.21,.21])box(mon,.04,.095,.052,x,.274,0,black);
  box(mon,.45,.042,.052,0,.315,0,rubberTrim);
- for(let i=0;i<5;i++)box(mon,.041,.022,.015,-.20+i*.077,-.201,.084,i===4?teal:pad);
+ for(let i=0;i<5;i++)box(mon,.039,.021,.015,-.20+i*.077,-.201,.081,i===4?teal:pad);
  // Insulated lead sockets and carry handle.
  for(let i=0;i<3;i++){
   const x=.30,y=.12-i*.075;
@@ -160,13 +155,18 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  const frost=mat(0x82a4b6,.32,.18);frost.emissive.setHex(0x203646);
  box(shell,.99,.68,.055,-.29,1.40,-2.163,rubberTrim);
  box(shell,.935,.628,.036,-.29,1.40,-2.125,frost);
- for(let i=0;i<5;i++)box(shell,.92,.009,.009,-.29,1.28+i*.035,-2.103,white);
+ 
  for(const x of [-.85,.255])box(shell,.019,1.94,.023,x,1,-2.169,gasket);
  box(shell,.15,.055,.044,.116,.94,-2.14,steel);
  for(const y of [.23,.56,.89]){box(shell,.73,.305,.08,.68,y,-2.125,white);box(shell,.22,.03,.032,.68,y+.058,-2.07,steel)}
  // Soft stitched mattress and raised pillow around the existing patient.
  box(bed,.68,.037,1.9,0,.765,0,mat(0xc5d5db,.94));
  box(bed,.58,.087,.36,0,.815,-.77,mat(0xe0e8ee,.96));
+ contact(bed,0,.861,-.745,.47,.34,.74);
+ contact(bed,0,.786,-.22,.68,1.13,.82);
+ for(const x of [-.34,.34]){
+  tube(bed,[[x,.751,-.56],[x,.853,-.56],[x,.87,-.46],[x,.87,-.14],[x,.852,-.09],[x,.751,-.09]],.015,orange);
+ }
  for(const side of [-1,1])for(const z of [-.6,.39])box(bed,.04,.086,.08,.344*side,.734,z,orange);
  const clinicalCore=new Set([bed,bag,radio,oxygen,oxygenDetailed,defib,mon,training,hit]);
  const architecture=new Map(cabin.children.filter(o=>!clinicalCore.has(o)).map(o=>[o,o.visible]));
@@ -425,7 +425,7 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
   spatialStatus(t,lastViewer,prev!==trackingState);return true
  }
  function placeAR(frame,t){if(arCalCapture)arCalCapture.disabled=true;if(!frame)return;const ref=renderer.xr.getReferenceSpace();if(!ref)return;if(!updateSpatial(frame,ref,t)||xrPlaced||!hitSource)return;let pose;try{pose=frame.getHitTestResults(hitSource).map(h=>h.getPose(ref)).find(p=>p&&new THREE.Vector3(0,1,0).transformDirection(new THREE.Matrix4().fromArray(p.transform.matrix)).y>.55)}catch{}const wasReady=arReady;arReady=false;if(pose){arReticle.matrix.fromArray(pose.transform.matrix);const up=new THREE.Vector3(0,1,0).transformDirection(arReticle.matrix);if(up.y>.55){arReady=true;arReticle.matrixWorldNeedsUpdate=true;const viewer=frame.getViewerPose(ref)?.transform;if(viewer){const o=viewer.orientation,q=new THREE.Quaternion(o.x,o.y,o.z,o.w),f=new THREE.Vector3(0,0,-1).applyQuaternion(q);arYaw=Math.atan2(-f.x,-f.z)}}}arReticle.visible=arReady;if(arCalCapture)arCalCapture.disabled=!arReady;if(arPlace)arPlace.disabled=!arReady;if(wasReady!==arReady)arMessage(arReady?"Superficie detectada. Tocá Colocar paciente o la pantalla.":"Buscando una superficie horizontal…")}
- function draw(t,frame){if(disposed)return;const md=lastMentorTick?Math.min(.1,(t-lastMentorTick)/1000):0;lastMentorTick=t;if(xrSession?xrSession.visibilityState==="visible":!document.hidden)mentorBodies.tick(md,reduced.matches);if(accessoriesDirty&&(sensors.visible||o2Mask.visible))rebuildAccessories();if(xrSession){onXRFrame(t,xrSession.visibilityState==="visible");if(xrMode==="immersive-ar")placeAR(frame,t);updateXRInput(t,frame);animatePatient(t);renderer.render(scene,camera);return}if(document.hidden||host.clientWidth<2||host.clientHeight<2){lastMotion=0;lastRender=0;frameStart=0;frameCount=0;budget.suspend();return}if(quality==="low"&&t-lastRender<32)return;lastRender=t;animatePatient(t);field?.tick(t);if(!field?.active)controls.update();else if(camera.zoom!==1){camera.zoom=1;if(field.state.mode!=="native")camera.updateProjectionMatrix()}leftWall.visible=activeEnvironment==="ambulance"&&camera.position.x> -1.12;rearWall.visible=activeEnvironment==="ambulance"&&camera.position.z> -2.16;
+ function draw(t,frame){if(disposed)return;if(cabin.visible&&activeEnvironment==="ambulance")warm.intensity=.88*daylight(t,reduced.matches||!!xrSession);const md=lastMentorTick?Math.min(.1,(t-lastMentorTick)/1000):0;lastMentorTick=t;if(xrSession?xrSession.visibilityState==="visible":!document.hidden)mentorBodies.tick(md,reduced.matches);if(accessoriesDirty&&(sensors.visible||o2Mask.visible))rebuildAccessories();if(xrSession){onXRFrame(t,xrSession.visibilityState==="visible");if(xrMode==="immersive-ar")placeAR(frame,t);updateXRInput(t,frame);animatePatient(t);renderer.render(scene,camera);return}if(document.hidden||host.clientWidth<2||host.clientHeight<2){lastMotion=0;lastRender=0;frameStart=0;frameCount=0;budget.suspend();return}if(quality==="low"&&t-lastRender<32)return;lastRender=t;animatePatient(t);field?.tick(t);if(!field?.active)controls.update();else if(camera.zoom!==1){camera.zoom=1;if(field.state.mode!=="native")camera.updateProjectionMatrix()}leftWall.visible=activeEnvironment==="ambulance"&&camera.position.x> -1.12;rearWall.visible=activeEnvironment==="ambulance"&&camera.position.z> -2.16;
  // Changing pixel ratio clears the drawing buffer. Always render after resizing.
  if(quality==="auto"){if(!frameStart)frameStart=t;frameCount++;if(t-frameStart>=1800){const fps=frameCount*1000/Math.max(1,t-frameStart);const next=budget.sample(fps,t);if(Math.abs(next-ratio)>.005){ratio=next;renderer.setPixelRatio(ratio)}frameStart=t;frameCount=0}}
  renderer.render(scene,camera);if(humanVisual&&renderer.domElement.dataset.rendered!=="patient")renderer.domElement.dataset.rendered="patient";}
