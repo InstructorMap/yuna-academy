@@ -17,7 +17,7 @@ import {createPatientAnimation,characterCapabilities} from "./character-rig.mjs?
 import {createRuntimePatientRig} from "./patient-runtime-rig.mjs?v=1";
 import {PATIENT_FLOOR_OFFSET,PATIENT_LENGTH_METRES,AR_LAYOUT,AR_HOTSPOTS,estimateStablePlacement,patientDistance,anchorPose} from "./ar-clinical.mjs?v=4";
 import {GRABBABLE,menuRow,dwellStep,pinchState,nearestPortable,floorRayPoint} from "./xr-interaction.mjs?v=4";
-import {cameraPreset,cameraLimits,cameraFov} from "./clinical-camera.mjs?v=4";
+import {cameraPreset,cameraLimits,cameraFov} from "./clinical-camera.mjs?v=5";
 import {CONTACTS,orientedContact,contactHeight,leadRoute,trunkRoute,oxygenRoute} from "./accessory-layout.mjs?v=1";
 import {CLINICAL_TOOLS,contactZone,contactAction,eligibleContact,canConfirmContact} from "./clinical-interaction.mjs?v=2";
 import {createARVision} from "./vision-ui.mjs?v=2";
@@ -121,6 +121,26 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  const hit=new THREE.Group();cabin.add(hit);const markers={};const pickers=[];
  function hotspot(id,position,r){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshBasicMaterial({color:0x6bdcff,transparent:true,opacity:.065,depthWrite:false}));o.position.set(...position);o.userData.zone=id;hit.add(o);markers[id]=o;pickers.push(o)}
  hotspot("head",[.26,1.06,-.61],.12);hotspot("chest",[.26,1.08,-.20],.16);hotspot("leg",[.38,1.01,.63],.14);hotspot("hand",[.47,.90,.22],.065);hotspot("arm",[.03,.91,-.12],.075);hotspot("monitor",[-.55,1.25,-1.84],.17);hotspot("bag",[-.88,.96,-1.33],.16);hotspot("radio",[-.89,.88,-.81],.10);hotspot("oxygen",[-.88,.83,1.70],.15);hotspot("defib",[-.70,1.12,-1.43],.15);
+ // Recessed wall panel, transport storage and oxygen service panel.
+ const navy=mat(0x183247,.52),rubberTrim=mat(0x202a32,.86),brass=mat(0xb08c48,.35,.55);
+ for(const z of [-1.62,-.81,0,.81,1.62]){
+  box(shell,.045,.44,.79,1.13,1.78,z,white);
+  box(shell,.026,.34,.70,1.10,1.78,z,navy);
+  box(shell,.032,.024,.17,1.075,1.67,z,steel);
+  box(shell,.052,.065,.79,1.125,.65,z,navy);
+  box(shell,.054,.012,.79,1.123,.697,z,brass);
+ }
+ box(shell,.06,.28,1.05,1.115,1.27,-.75,steel);
+ for(const [i,tint] of [0x29845d,0xd1a145,0x3973aa].entries()){
+  const z=-1.08+i*.31;
+  for(const [x,r,m] of [[1.066,.075,rubberTrim],[1.045,.063,mat(tint)],[1.022,.032,steel],[1.005,.017,black]]){
+   const port=cyl(shell,r,.025,x,1.28,z,m);port.rotation.z=Math.PI/2;
+  }
+ }
+ for(const z of [-1.5,-.5,.5,1.5]){
+  box(shell,1.24,.014,.012,0,2.042,z,gasket);
+  for(const x of [-.52,.52])box(shell,.055,.02,.92,x,2.03,z,lightmat);
+ }
  const clinicalCore=new Set([bed,bag,radio,oxygen,oxygenDetailed,defib,mon,training,hit]);
  const architecture=new Map(cabin.children.filter(o=>!clinicalCore.has(o)).map(o=>[o,o.visible]));
  const environmentMeshes=new Map();let activeEnvironment="ambulance";
@@ -169,11 +189,26 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  let loadingPremium=false;async function loadPremium(){if(loadingPremium)return;loadingPremium=true;try{for(const id of ["patient","oxygen","defib"]){if(disposed)break;if(!installed.has(id))await loadAsset(id)}}finally{loadingPremium=false}}
  let field=null,xrSession=null,xrMode=null,xrPlaced=false,requesting=false,quality="auto",frameStart=0,frameCount=0,lastRender=0;const budget=createRenderBudget({width:host.clientWidth,height:host.clientHeight,dpr:devicePixelRatio||1,lowPower});let ratio=budget.ratio;const originalBackground=scene.background,originalFog=scene.fog;const savedView={mode:"interior",position:new THREE.Vector3(),target:new THREE.Vector3()};
  let framedView="interior",lastW=0,lastH=0;const resize=()=>{if(xrSession)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);ratio=budget.resize({width:w,height:h,dpr:devicePixelRatio||1});if(Math.abs(renderer.getPixelRatio()-ratio)>.005)renderer.setPixelRatio(ratio);if(w!==lastW||h!==lastH){renderer.setSize(w,h,false);lastW=w;lastH=h}camera.aspect=w/h;if(field?.camera&&field.state.mode==="native")return;camera.fov=cameraFov(framedView,camera.aspect);camera.updateProjectionMatrix()};const observer=new ResizeObserver(resize);observer.observe(host);resize();
- function view(mode){if(xrSession||field?.active)return;if(mode==="exterior"&&activeEnvironment!=="ambulance")mode="interior";applyEnvironment();const p=cameraPreset(mode),limits=cameraLimits(p.name);currentView=framedView=p.name;const ext=p.name==="exterior",cut=p.name==="cutaway";cabin.visible=!ext;outside.visible=ext;// Screen-based clinical exploration is a cut-open cabin: overhead furniture and shell cannot occlude the patient.
- shell.visible=false;upperCabinets.visible=false;loadingLabel.textContent="";
+ // In clinical views drag rotates the gaze around the provider, not the stretcher.
+ const eye=new THREE.Vector3(),deltaEye=new THREE.Vector3();
+ let fixedEye=false,focusDistance=1;
+ controls.addEventListener("change",()=>{
+  if(!fixedEye||!controls.enabled||xrSession||field?.active)return;
+  const distance=controls.target.distanceTo(camera.position);
+  deltaEye.subVectors(eye,camera.position);
+  controls.target.add(deltaEye);camera.position.copy(eye);
+  camera.zoom=THREE.MathUtils.clamp(focusDistance/Math.max(.01,distance),.84,1.85);
+  camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+ });
+ function view(mode){if(xrSession||field?.active)return;if(mode==="exterior"&&activeEnvironment!=="ambulance")mode="interior";applyEnvironment();const p=cameraPreset(mode),limits=cameraLimits(p.name);currentView=framedView=p.name;const ext=p.name==="exterior",cut=p.name==="cutaway";cabin.visible=!ext;outside.visible=ext;fixedEye=false;camera.zoom=1;
+ shell.visible=upperCabinets.visible=activeEnvironment==="ambulance"&&!ext&&!cut;loadingLabel.textContent="";
  controls.enableDamping=true;controls.enableRotate=limits.rotate;controls.enablePan=limits.pan;controls.enableZoom=limits.zoom;controls.minDistance=limits.rotate?limits.minDistance:.01;controls.maxDistance=limits.maxDistance;controls.minPolarAngle=limits.minPolarAngle;controls.maxPolarAngle=limits.maxPolarAngle;
  camera.fov=cameraFov(p.name,camera.aspect);camera.updateProjectionMatrix();if(ext){exterior();if(exteriorLoaded)loadingLabel.textContent=exteriorName}
+ controls.enableDamping=false;controls.update();
  camera.position.set(...p.position);controls.target.set(...p.target);controls.update();camera.lookAt(controls.target);
+ fixedEye=!ext&&!cut;eye.copy(camera.position);focusDistance=eye.distanceTo(controls.target);
+ controls.enableDamping=true;controls.enablePan=!fixedEye;controls.rotateSpeed=fixedEye?-.38:1;
+ if(fixedEye){controls.minDistance=focusDistance/1.85;controls.maxDistance=focusDistance/.84;controls.maxPolarAngle=2.65}
  }
  view("interior");
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
@@ -351,7 +386,7 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
   spatialStatus(t,lastViewer,prev!==trackingState);return true
  }
  function placeAR(frame,t){if(arCalCapture)arCalCapture.disabled=true;if(!frame)return;const ref=renderer.xr.getReferenceSpace();if(!ref)return;if(!updateSpatial(frame,ref,t)||xrPlaced||!hitSource)return;let pose;try{pose=frame.getHitTestResults(hitSource).map(h=>h.getPose(ref)).find(p=>p&&new THREE.Vector3(0,1,0).transformDirection(new THREE.Matrix4().fromArray(p.transform.matrix)).y>.55)}catch{}const wasReady=arReady;arReady=false;if(pose){arReticle.matrix.fromArray(pose.transform.matrix);const up=new THREE.Vector3(0,1,0).transformDirection(arReticle.matrix);if(up.y>.55){arReady=true;arReticle.matrixWorldNeedsUpdate=true;const viewer=frame.getViewerPose(ref)?.transform;if(viewer){const o=viewer.orientation,q=new THREE.Quaternion(o.x,o.y,o.z,o.w),f=new THREE.Vector3(0,0,-1).applyQuaternion(q);arYaw=Math.atan2(-f.x,-f.z)}}}arReticle.visible=arReady;if(arCalCapture)arCalCapture.disabled=!arReady;if(arPlace)arPlace.disabled=!arReady;if(wasReady!==arReady)arMessage(arReady?"Superficie detectada. Tocá Colocar paciente o la pantalla.":"Buscando una superficie horizontal…")}
- function draw(t,frame){if(disposed)return;const md=lastMentorTick?Math.min(.1,(t-lastMentorTick)/1000):0;lastMentorTick=t;if(xrSession?xrSession.visibilityState==="visible":!document.hidden)mentorBodies.tick(md,reduced.matches);if(accessoriesDirty&&(sensors.visible||o2Mask.visible))rebuildAccessories();if(xrSession){onXRFrame(t,xrSession.visibilityState==="visible");if(xrMode==="immersive-ar")placeAR(frame,t);updateXRInput(t,frame);animatePatient(t);renderer.render(scene,camera);return}if(document.hidden||host.clientWidth<2||host.clientHeight<2){lastMotion=0;lastRender=0;frameStart=0;frameCount=0;budget.suspend();return}if(quality==="low"&&t-lastRender<32)return;lastRender=t;animatePatient(t);field?.tick(t);if(!field?.active)controls.update();leftWall.visible=activeEnvironment==="ambulance"&&camera.position.x> -1.12;rearWall.visible=activeEnvironment==="ambulance"&&camera.position.z> -2.16;renderer.render(scene,camera);if(quality==="auto"){if(!frameStart)frameStart=t;frameCount++;if(t-frameStart>=1800){const fps=frameCount*1000/Math.max(1,t-frameStart);const next=budget.sample(fps,t);if(Math.abs(next-ratio)>.005){ratio=next;renderer.setPixelRatio(ratio)}frameStart=t;frameCount=0}}}
+ function draw(t,frame){if(disposed)return;const md=lastMentorTick?Math.min(.1,(t-lastMentorTick)/1000):0;lastMentorTick=t;if(xrSession?xrSession.visibilityState==="visible":!document.hidden)mentorBodies.tick(md,reduced.matches);if(accessoriesDirty&&(sensors.visible||o2Mask.visible))rebuildAccessories();if(xrSession){onXRFrame(t,xrSession.visibilityState==="visible");if(xrMode==="immersive-ar")placeAR(frame,t);updateXRInput(t,frame);animatePatient(t);renderer.render(scene,camera);return}if(document.hidden||host.clientWidth<2||host.clientHeight<2){lastMotion=0;lastRender=0;frameStart=0;frameCount=0;budget.suspend();return}if(quality==="low"&&t-lastRender<32)return;lastRender=t;animatePatient(t);field?.tick(t);if(!field?.active)controls.update();else if(camera.zoom!==1){camera.zoom=1;if(field.state.mode!=="native")camera.updateProjectionMatrix()}leftWall.visible=activeEnvironment==="ambulance"&&camera.position.x> -1.12;rearWall.visible=activeEnvironment==="ambulance"&&camera.position.z> -2.16;renderer.render(scene,camera);if(quality==="auto"){if(!frameStart)frameStart=t;frameCount++;if(t-frameStart>=1800){const fps=frameCount*1000/Math.max(1,t-frameStart);const next=budget.sample(fps,t);if(Math.abs(next-ratio)>.005){ratio=next;renderer.setPixelRatio(ratio)}frameStart=t;frameCount=0}}}
  field=createFieldRoom({T:THREE,host,renderer,camera,controls,scene,arRoot,enter:enterClinicalAR,leave:leaveClinicalAR,markers,portable,pickers,props:clinicalProps,
   snapshotTool,moveTool,restoreMoved,highlight,onSelect,onXRAction,getState:()=>lastState,view,station:(index)=>stationPose(activeEnvironment,index),xr:()=>!!xrSession,immersive:startXR,stopXR,change:fieldChange,notice:fieldNotice});
  renderer.setAnimationLoop(draw);

@@ -33,15 +33,15 @@ async function context(viewport,allowed){
 const waitText=async(page,selector,regex)=>page.waitForFunction(({selector,source,flags})=>new RegExp(source,flags).test(document.querySelector(selector)?.textContent||""),{selector,source:regex.source,flags:regex.flags},{timeout:45000});
 try{
  const denied=await context({width:390,height:844},false),p=await denied.newPage();
- await p.goto(base+"/simulador.html?practice=hemorrhage-1");
+ await p.goto(base+"/simulador.html?practice=hemorrhage-4");
  await p.getByRole("button",{name:"Reintentar"}).waitFor({state:"visible"});
  assert.equal(await p.locator("#ux-workspace").count(),0);
  checks.push("Acceso rechazado: no se monta el simulador");await denied.close();
- for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:412,height:915}]){
+ for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:412,height:915},{width:844,height:390}]){
   const label=String(viewport.width),ctx=await context(viewport,true),page=await ctx.newPage(),errors=[];
   page.on("pageerror",e=>errors.push(e.message));
   try{
-   await page.goto(base+"/simulador.html?practice=hemorrhage-1");
+   await page.goto(base+"/simulador.html?practice=hemorrhage-4");
    await page.getByRole("button",{name:"Recibir despacho",exact:true}).click({timeout:30000});
    const dialog=page.locator(".acsa-arrival[open]");
    await dialog.locator("input").fill("Acceso delimitado; verificar riesgos del taller");
@@ -52,25 +52,50 @@ try{
    await waitText(page,"#phase",/En curso/);
    const canvas=page.locator("#room-canvas canvas[data-engine]");assert.ok(await canvas.evaluate(c=>c.width>0&&c.height>0));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"Horizontal overflow at "+label);
-   await page.screenshot({path:resolve(out,label+"-3d.png")});
+   const bounds=async()=>{const b=await canvas.boundingBox();assert.ok(b&&b.width>=viewport.width*.96&&b.height>=viewport.height*.94,JSON.stringify({viewport,b}));return b};
+   const menu=()=>page.locator(".xr-menu summary").click(),chat=()=>page.locator(".xr-chat summary").click();
+   await page.locator('#asset-patient[data-state="ready"]').waitFor({state:"attached",timeout:35000});
+   const initial=await bounds();
+   async function evidence(name){
+    await page.screenshot({path:resolve(out,label+"-"+name+".png")});
+    if(name==="3d"||name==="equipment"){
+     const jpg=await page.screenshot({type:"jpeg",quality:55,scale:"css"});
+     const data=jpg.toString("base64");
+     for(let i=0;i<data.length;i+=5000)console.log("XRIMAGE_"+label+"_"+name+" "+data.slice(i,i+5000));
+    }
+   }
+   await evidence("3d");
+   await page.locator('[data-panel="equipment"]').click();
+   await page.locator("#ux-pane-equipment").waitFor({state:"visible"});
+   assert.deepEqual(await bounds(),initial);
+   const drawer=await page.locator(".ux-side").boundingBox();
+   assert.ok(drawer.width*drawer.height<viewport.width*viewport.height*.44);
+   await evidence("equipment");
+   await page.locator(".ux-drawer-close").click();
+   await menu();
    await page.locator('[data-field="360"]').click();
    await page.locator('[data-field="station-next"]').click();
    assert.equal(await page.locator('[data-field="360"]').getAttribute("aria-pressed"),"true");
    await page.screenshot({path:resolve(out,label+"-360.png")});
+   await menu();
    await page.locator('[data-field="3d"]').click();
+   await menu();
    await page.getByLabel("Entorno de práctica").selectOption("hospital");
    await waitText(page,".room-heading h2",/Shock room/);
+   await menu();
    await waitText(page,"#phase",/En curso/);
    await page.locator('[data-field="fullscreen"]').click();
    await page.waitForFunction(()=>document.querySelector('[data-field="fullscreen"]').getAttribute("aria-pressed")==="true");
-   await page.screenshot({path:resolve(out,label+"-fullscreen.png")});
+   await bounds();await page.screenshot({path:resolve(out,label+"-fullscreen.png")});
    await page.locator('[data-field="fullscreen"]').click();
    await page.locator('[data-panel="patient"]').click();
    const assessment=page.locator('[data-clinical-action="assess_a"]');
    await assessment.click();
    assert.equal(await assessment.getAttribute("data-recorded"),"true");
+   await chat();
    await page.locator('[data-actor="patient"]').click();
-   await page.getByRole("button",{name:"Escribir",exact:true}).click();
+   await chat();
+   await page.locator(".ux-text").click();
    await page.locator("#case-dialogue-input").fill("¿Qué te pasó?");
    await page.locator("#case-dialogue-send").click();
    await waitText(page,"#case-dialogue-log",/Daniel/i);
@@ -78,7 +103,7 @@ try{
    assert.equal(await page.locator('[data-field="vr"]').isDisabled(),true);
    assert.equal(errors.length,0,errors.join("\n"));
    checks.push(label+": despacho, escena, cambio de ambiente sin reinicio, 360, pantalla, valoración, Daniel y fallback VR");
-  }catch(e){await page.screenshot({path:resolve(out,label+"-failure.png")}).catch(()=>{});throw e}
+  }catch(e){console.error(label,errors,await page.locator("#room-status, #asset-patient").allTextContents());await page.screenshot({path:resolve(out,label+"-failure.png")}).catch(()=>{});throw e}
   finally{await ctx.close()}
  }
 }finally{await writeFile(resolve(out,"checks.json"),JSON.stringify({checks,auth:"fixture",speech:"fixture",graphics:"Chromium SwiftShader, no physical headset"},null,2));await browser.close();await new Promise(r=>server.close(r))}
