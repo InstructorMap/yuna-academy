@@ -72,7 +72,7 @@ try{
    }
    async function evidence(name){
     const png=await page.screenshot({path:resolve(out,label+"-"+name+".png")});
-    if(name==="3d"||name==="equipment"){
+    if(name==="3d"||name==="equipment"||name==="face"){
      await checkScene(png,name==="equipment");
      const jpg=await page.screenshot({type:"jpeg",quality:55,scale:"css"});
      await checkScene(jpg,name==="equipment");
@@ -81,6 +81,15 @@ try{
     }
    }
    await evidence("3d");
+   assert.equal(await canvas.getAttribute("data-face"),"active");
+   if(label==="390"||label==="844"){
+    await menu();
+    await page.locator(".xr-menu .ux-camera").filter({hasText:"Rostro"}).click();
+    await page.waitForTimeout(750);
+    await evidence("face");
+    await menu();
+    await page.locator(".xr-menu .ux-camera").filter({hasText:"General"}).click();
+   }
    await page.locator('[data-panel="equipment"]').click();
    await page.locator("#ux-pane-equipment").waitFor({state:"visible"});
    assert.deepEqual(await bounds(),initial);
