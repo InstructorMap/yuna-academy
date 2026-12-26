@@ -36,7 +36,7 @@ public class AcsaNativeXR extends Plugin {
   out.put("nativeMediaPipe",true);
   out.put("nativeDiagnostic",true);
   out.put("worldInteraction",surface!=null);
-  out.put("clinicalAR",true);
+  out.put("clinicalAR",availability.isSupported()&&pm.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY));
   out.put("recognizer",android.speech.SpeechRecognizer.isRecognitionAvailable(getContext()));
   out.put("offlineRecognizer",Build.VERSION.SDK_INT>=31&&android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext()));
   call.resolve(out);
@@ -54,6 +54,13 @@ public class AcsaNativeXR extends Plugin {
  }
 
  private volatile ClinicalSurface surface;
+ private final java.util.Map<android.view.View,android.graphics.drawable.Drawable> savedBackgrounds=new java.util.IdentityHashMap<>();
+ private void clearCameraPath(WebView web,ViewGroup root){
+  for(android.view.View v=web;v!=null&&v!=root;v=v.getParent() instanceof android.view.View?(android.view.View)v.getParent():null){
+   if(v!=web&&v.getBackground()!=null){savedBackgrounds.put(v,v.getBackground());v.setBackground(null);}
+  }
+  web.setBackgroundColor(Color.TRANSPARENT);
+ }
  private long generation;
  private volatile JSObject latest;
  private final java.util.concurrent.atomic.AtomicBoolean posted=new java.util.concurrent.atomic.AtomicBoolean();
@@ -91,7 +98,7 @@ public class AcsaNativeXR extends Plugin {
     public void failed(String cause){web.post(()->{if(generation!=ticket)return;closeClinical();JSObject event=new JSObject();event.put("error",cause);notifyListeners("clinicalFrame",event);});}
    });
    surface=next;
-   web.setBackgroundColor(Color.TRANSPARENT);
+   clearCameraPath(web,root);
    root.addView(next,0,params(call));call.resolve();
   }catch(Exception e){closeClinical();call.reject("RA no disponible en este equipo ("+e.getClass().getSimpleName()+").");}
  }
@@ -107,12 +114,13 @@ public class AcsaNativeXR extends Plugin {
   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(w,h,android.view.Gravity.TOP|android.view.Gravity.LEFT);
   lp.leftMargin=xy[0]-offset[0]+x;lp.topMargin=xy[1]-offset[1]+y;return lp;
  }
- @PluginMethod public void viewport(PluginCall call){getActivity().runOnUiThread(()->{if(surface!=null)surface.setLayoutParams(params(call));call.resolve();});}
- @PluginMethod public void place(PluginCall call){getActivity().runOnUiThread(()->{if(surface!=null){if(Boolean.TRUE.equals(call.getBoolean("reset",false)))surface.resetAnchor();else surface.place();}call.resolve();});}
+ @PluginMethod public void viewport(PluginCall call){getActivity().runOnUiThread(()->{if(!clinicalOrigin()){closeClinical();call.reject("Sesión XR fuera del simulador.");return;}if(surface!=null)surface.setLayoutParams(params(call));call.resolve();});}
+ @PluginMethod public void place(PluginCall call){getActivity().runOnUiThread(()->{if(!clinicalOrigin()){closeClinical();call.reject("Sesión XR fuera del simulador.");return;}if(surface!=null){if(Boolean.TRUE.equals(call.getBoolean("reset",false)))surface.resetAnchor();else surface.place();}call.resolve();});}
  private void closeClinical(){
   generation++;ClinicalSurface current=surface;surface=null;latest=null;
   if(current==null)return;
   current.release();if(current.getParent() instanceof ViewGroup)((ViewGroup)current.getParent()).removeView(current);
+  savedBackgrounds.forEach((v,background)->v.setBackground(background));savedBackgrounds.clear();
   getBridge().getWebView().setBackgroundColor(Color.rgb(8,27,48));
  }
  @PluginMethod public void stopClinical(PluginCall call){getActivity().runOnUiThread(()->{closeClinical();call.resolve();});}

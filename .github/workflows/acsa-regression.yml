@@ -23,3 +23,24 @@ jobs:
       - name: Regression tests
         run: |
           for f in acsa/tests/*.mjs; do node "$f" || exit 1; done
+  xr-d3-database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: acsa_ci_only
+          POSTGRES_DB: acsa_ci
+        options: >-
+          --health-cmd "pg_isready -U postgres -d acsa_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Isolated PostgreSQL role and regression checks
+        run: |
+          for file in acsa/tests/sql/xr-d3-fixture.sql acsa/database/acsa-xr-d3-neural.sql acsa/database/acsa-xr-d3-team.sql acsa/tests/sql/xr-d3-assert.sql; do
+            docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postgres -d acsa_ci < "$file" || exit 1
+          done

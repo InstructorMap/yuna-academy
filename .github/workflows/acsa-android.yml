@@ -5,6 +5,12 @@ on:
     paths:
       - 'mobile/acsa-android/**'
       - '.github/workflows/acsa-android.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'acsa/**'
+      - 'mobile/acsa-android/**'
+      - '.github/workflows/acsa-android.yml'
   workflow_dispatch:
     inputs:
       signed:
@@ -18,7 +24,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'acsa-xr-')
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       ACSA_SIGNED: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.signed) }}
@@ -45,9 +52,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -61,7 +73,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Test bridge and stage frontend
         env:
-          ACSA_GOOGLE_SERVICES_JSON: ${{ secrets.ACSA_GOOGLE_SERVICES_JSON }}
+          ACSA_GOOGLE_SERVICES_JSON: ${{ github.ref == 'refs/heads/main' && secrets.ACSA_GOOGLE_SERVICES_JSON || '' }}
         run: |
           npm test
           npm run android:prepare
@@ -85,6 +97,7 @@ jobs:
             apk=android/app/build/outputs/apk/debug/app-debug.apk
           fi
           test -f "$apk"
+          node scripts/verify-apk.mjs "$apk" www
           unzip -p "$apk" assets/public/assets/pantalla_de_lanzamiento_acsa_en_azul_y_oro.png | cmp - www/assets/pantalla_de_lanzamiento_acsa_en_azul_y_oro.png
           unzip -p "$apk" assets/public/assets/lanzamiento_de_acsa_app_en_android.png | cmp - www/assets/lanzamiento_de_acsa_app_en_android.png
           for asset in assets/kokoro-core.mjs assets/kokoro-client.mjs assets/kokoro-worker.mjs editorial/index.html editorial/audio/capitulo-piloto-kokoro.mp3 editorial/materiales/ACSA_Manual_Capitulo_Piloto.pdf editorial/materiales/ACSA_Pocket_10_fichas_piloto.pdf; do
@@ -95,7 +108,7 @@ jobs:
         if: env.ACSA_SIGNED != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: acsa-mobile-d2-debug-${{ github.sha }}
+          name: acsa-xr-d4-debug-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             mobile/acsa-android/android/app/build/outputs/apk/debug/app-debug.apk
             mobile/acsa-android/www/mobile-build.json

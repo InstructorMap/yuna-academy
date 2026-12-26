@@ -4,7 +4,8 @@ export const KIT=Object.freeze({
  cuff:{name:"Tensiómetro",position:[.72,.08,-.18]},
  screen:{name:"Monitor portátil",position:[.72,.13,.18]},
  mask:{name:"Máscara de oxígeno",position:[.72,.08,.55]},
- splint:{name:"Férula",position:[.72,.06,1.03]}
+ splint:{name:"Férula",position:[.72,.06,1.03]},
+ bvm:{name:"Bolsa-máscara virtual",position:[.72,.08,1.40]}
 });
 export function buildKit(id,g,box,cyl,mat){
  const navy=mat(0x152e47,.54),white=mat(0xf2f5ef,.53),blue=mat(0x318bc4,.57),teal=mat(0x38d4bf,.45),black=mat(0x101823,.6);
@@ -31,6 +32,11 @@ export function buildKit(id,g,box,cyl,mat){
  }else if(id==="mask"){
   c(.071,.024,0,.017,0,teal).scale.z=1.3;c(.058,.048,0,.05,0,white).scale.z=1.25;
   c(.021,.039,0,.09,0,blue);for(const x of [-.048,.048])c(.009,.005,x,.075,0,navy)
+ }else if(id==="bvm"){
+  c(.082,.23,0,.087,0,blue).rotation.x=Math.PI/2;
+  c(.042,.08,0,.087,-.14,white).rotation.x=Math.PI/2;
+  c(.065,.045,0,.087,-.20,teal).rotation.x=Math.PI/2;
+  c(.05,.06,0,.087,.14,navy).rotation.x=Math.PI/2;
  }else if(id==="splint"){
   b(.116,.024,.4,0,.016,0,mat(0xe68c31,.8));for(const z of [-.13,0,.13])b(.12,.03,.035,0,.018,z,navy)
  }
