@@ -1,6 +1,7 @@
 import * as T from '../assets/vendor/three-r186/build/three.module.js';
 import {createFieldRoom} from '../assets/field-room.mjs';
 import assert from 'node:assert/strict';
+import {stationPose} from '../assets/clinical-environments.mjs';
 let callbacks={},send,opened=0,shut=0,actions=[],messages=[],chosen=[],now=0;
 const ctx=new Proxy({},{get:()=>()=>{}});
 const base=()=>({addEventListener(e,cb){callbacks[e]=cb},removeEventListener(){},getContext:()=>ctx,append(){},classList:{add(){},remove(){},toggle(){}},getBoundingClientRect:()=>({left:0,top:0,width:400,height:560}),remove(){}});
@@ -25,7 +26,7 @@ for(const k of ["gauze","tourniquet","bandage"]){
 const controls={enabled:true},moved=new Map();
 const game={phase:"running",bleeding:true};
 const world=o=>o.getWorldPosition(new T.Vector3());
-const field=createFieldRoom({T,host:base(),renderer:{domElement:canvas,setClearColor(){}},camera,controls,scene,arRoot,enter(){for(const k of ['bag','radio','defib'])for(const o of portable[k])arRoot.add(o)},leave(){for(const k of ['bag','radio','defib'])for(const o of portable[k])scene.add(o)},markers,portable,pickers,props,snapshotTool:id=>portable[id].map(o=>({o,world:world(o)})),moveTool:(items,d)=>{for(const a of items){if(!moved.has(a.o))moved.set(a.o,a.o.position.clone());a.o.position.copy(a.o.parent.worldToLocal(a.world.clone().add(d))) }},restoreMoved(){for(const [o,p] of moved)o.position.copy(p);moved.clear()},highlight(){},onSelect:id=>chosen.push(id),onXRAction:(id,meta)=>{actions.push([id,meta]);return {ok:true,detail:"OK"}},getState:()=>game,view,xr:()=>false,immersive:async()=>false,stopXR:()=>{},change(){},notice:s=>messages.push(s)});
+const field=createFieldRoom({T,host:base(),renderer:{domElement:canvas,setClearColor(){}},camera,controls,scene,arRoot,enter(){for(const k of ['bag','radio','defib'])for(const o of portable[k])arRoot.add(o)},leave(){for(const k of ['bag','radio','defib'])for(const o of portable[k])scene.add(o)},markers,portable,pickers,props,snapshotTool:id=>portable[id].map(o=>({o,world:world(o)})),moveTool:(items,d)=>{for(const a of items){if(!moved.has(a.o))moved.set(a.o,a.o.position.clone());a.o.position.copy(a.o.parent.worldToLocal(a.world.clone().add(d))) }},restoreMoved(){for(const [o,p] of moved)o.position.copy(p);moved.clear()},highlight(){},onSelect:id=>chosen.push(id),onXRAction:(id,meta)=>{actions.push([id,meta]);return {ok:true,detail:"OK"}},getState:()=>game,view,station:i=>stationPose("hospital",i),xr:()=>false,immersive:async()=>false,stopXR:()=>{},change(){},notice:s=>messages.push(s)});
 const point=id=>{scene.updateMatrixWorld(true);const q=world(markers[id]).project(camera);return [(q.x+1)*200,(1-q.y)*280]};
 const pointer=(act,x,y)=>callbacks["pointer"+act]({isPrimary:true,pointerId:1,clientX:x,clientY:y,stopImmediatePropagation(){},preventDefault(){}});
 for(let i=0;i<10;i++){
@@ -40,7 +41,7 @@ field.confirm();field.confirm();assert.equal(actions.length,1);
 field.choose("bandage");pointer("down",...point("leg"));pointer("up",...point("leg"));game.phase="paused";field.sync(game);field.confirm();assert.equal(actions.length,1);
 game.phase="running";
 const settled=world(props.gauze);
-await field.start("360");assert(props.gauze.visible);assert(world(props.gauze).distanceTo(settled)<1e-5);assert.equal(field.state.contact,null);field.tick(1);assert.equal(controls.enabled,false);await field.start("3d");assert.equal(controls.enabled,true);
+await field.start("360");assert(props.gauze.visible);assert(world(props.gauze).distanceTo(settled)<1e-5);assert.equal(field.state.contact,null);field.tick(1);assert.equal(controls.enabled,false);assert.equal(field.state.station,0);assert(field.stepStation(1));assert.equal(field.state.station,1);assert.deepEqual(camera.position.toArray(),stationPose("hospital",1).position);game.phase="paused";field.sync(game);assert(field.stepStation(-1));assert.equal(actions.length,1);assert.equal(field.state.station,0);game.phase="running";await field.start("3d");assert(!field.stepStation(1));assert.equal(controls.enabled,true);
 await field.start("vr");assert(props.gauze.visible);assert(world(props.gauze).distanceTo(settled)<1e-5);
 await field.start("native");assert.equal(opened,1);assert(field.holdClock);
 const frame={tracked:true,anchored:true,surface:false,projection:camera.projectionMatrix.toArray(),view:camera.matrixWorldInverse.toArray(),anchor:new T.Matrix4().identity().toArray()};

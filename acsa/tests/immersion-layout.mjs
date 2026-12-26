@@ -13,7 +13,7 @@ assert(experienceSource.includes('["cutaway","Vista libre"]'));
 assert(!experienceSource.includes('details("Modelos corporales · laboratorio",models)'));
 const privateGateSource=readFileSync(new URL("../assets/private-gate.mjs",import.meta.url),"utf8");assert(privateGateSource.includes('page==="avatar-3d.html"&&!a.admin&&!a.director'));
 
-assert(rendererSource.includes("leftWall.visible=camera.position.x> -1.12"));
+assert(rendererSource.includes("leftWall.visible=activeEnvironment===\"ambulance\"&&camera.position.x> -1.12"));
 const layoutSource=readFileSync(new URL("../assets/experience.css",import.meta.url),"utf8");assert(layoutSource.includes(".ux-stage[data-panel-open=true] .ux-side{position:relative"));
 
 assert(rendererSource.includes('optionalFeatures:["hit-test","dom-overlay","anchors","hand-tracking",'));assert(rendererSource.includes('["camera-access","depth-sensing"]'));assert(rendererSource.includes('arRoot.scale.setScalar(1)'));assert(rendererSource.includes('frame.getPose(worldAnchor.anchorSpace,ref)'));

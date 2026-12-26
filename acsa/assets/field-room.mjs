@@ -8,10 +8,10 @@ const isSupply=id=>Object.hasOwn(CLINICAL_TOOLS,id)||Object.hasOwn(KIT,id);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,enter,leave,markers,portable,pickers,props,
- snapshotTool,moveTool,restoreMoved,highlight,onSelect,onXRAction,getState,view,xr,immersive,stopXR,change,notice}){
+ snapshotTool,moveTool,restoreMoved,highlight,onSelect,onXRAction,getState,view,station,xr,immersive,stopXR,change,notice}){
  const canvas=renderer.domElement,ray=new T.Raycaster(),v3=()=>new T.Vector3(),plane=new T.Plane(),bg=scene.background,fog=scene.fog;
  let mode="3d",session=0,listener=null,plugin=null,anchored=false,tracked=false,lastFrame=0,anchorCandidate=false;
- let pending=null;
+ let pending=null,stationIndex=0;
  let active=null,armed=null,contact=null,ptr=null,orientation=null,base=null,yaw=0,pitch=0,dragLook=null,angle=0,firstPose=null;
  let rectKey="",stream=null,video,vision,raf=0,lastVision=0,opening=false,cabinState=null;
  let message="",watchdog=0,disposed=false,latestHand=0,stableSince=0,stale=false;
@@ -23,7 +23,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  const resetNotice=()=>{message="";notice("")};
  const spatial=()=>mode==="native"||mode==="camera";
  const running=()=>getState()?.phase==="running"&&!xr()&&(!spatial()||tracked&&anchored&&arRoot.visible);
- const state=()=>({mode,anchored,tracked,anchorCandidate,armed,contact,holding:active?.id||null,vision:!!vision?.ready});
+ const state=()=>({mode,anchored,tracked,anchorCandidate,armed,contact,holding:active?.id||null,station:stationIndex,vision:!!vision?.ready});
  const report=()=>change(state());
  const pos=o=>o.getWorldPosition(v3());
  const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};
@@ -191,7 +191,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  }
  function pointerDown(e){
   if(contact){signal("Confirmá o cancelá el contacto antes de mover otro objeto.");return}
-  if(xr()||!e.isPrimary||ptr!==null||active||!running())return;
+  if(xr()||!e.isPrimary||ptr!==null||active||(!running()&&mode!=="360"))return;
   const p=point(e),id=armed||pick(p);
   if(id&&Object.hasOwn(names,id)&&grab(id,p,"touch")){
    ptr=e.pointerId;
@@ -234,7 +234,14 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!base){base=q.clone().invert();signal("Girá el celular o arrastrá la vista.")}
   orientation=base.clone().multiply(q)
  }
- function center(){base=null;orientation=null;pitch=-.43;yaw=.25}
+ function positionStation(index=stationIndex){
+  const pose=station?.(index);base=null;orientation=null;
+  if(!pose){pitch=-.43;yaw=.25;camera.position.set(.69,1.54,1.35);return}
+  stationIndex=pose.index;camera.position.set(...pose.position);pitch=pose.pitch;yaw=pose.yaw;
+  camera.quaternion.setFromEuler(new T.Euler(pitch,yaw,0,"YXZ"));camera.updateMatrixWorld(true)
+ }
+ function center(){positionStation()}
+ function stepStation(delta){if(mode!=="360"||active||armed||contact||ptr!==null||!Number.isFinite(delta))return false;positionStation(stationIndex+Math.sign(delta));report();signal("Puesto "+(stationIndex+1)+" de "+(station?.(stationIndex)?.count||4)+" · Mirá alrededor o seleccioná un objeto.");return true}
  function viewport(){
   const {top,left,width,height}=host.getBoundingClientRect();return {left,top,width,height,viewport:innerWidth}
  }
@@ -345,7 +352,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
    if(!ok)signal(kind==="vr"?"Visor VR no disponible. Elegí 360° para usar el celular.":"RA web no disponible. Elegí Cámara para usar el fondo real sin anclaje.");return
   }
   if(kind==="360"){
-   mode=kind;controls.enabled=false;center();camera.position.set(.69,1.54,1.35);
+   mode=kind;controls.enabled=false;stationIndex=0;center();
    document.documentElement.classList.add("case-360");report();signal("Arrastrá para mirar alrededor. Centrar restablece la vista.");
    try{const D=window.DeviceOrientationEvent;
     if(typeof D?.requestPermission==="function"&&await D.requestPermission()!=="granted")return;
@@ -395,7 +402,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!xr())exit(true);handCanvas.remove();aim.remove();
   for(const [event,cb] of Object.entries(listeners))canvas.removeEventListener(event,cb,true);
  }
- return {start,tick,choose,center,anchor,confirm,sync,dispose,suspend,storeCabin,resumeCabin,reset:()=>{resetEquipment();resetNotice()},cancel:()=>{resetInput();signal("Movimiento cancelado.")},
+ return {start,tick,choose,center,stepStation,anchor,confirm,sync,dispose,suspend,storeCabin,resumeCabin,reset:()=>{resetEquipment();resetNotice()},cancel:()=>{resetInput();signal("Movimiento cancelado.")},
   get active(){return mode!=="3d"},get camera(){return spatial()},get holdClock(){return !!(opening||spatial()&&(!tracked||!arRoot.visible))},get state(){return state()}}
 }
 
