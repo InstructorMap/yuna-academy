@@ -44,3 +44,18 @@ await trigger(350);assert(voice.state.active);assert.equal(aborted,32);
 voice.announce("Aviso obsoleto","sophia",()=>false);
 voice.stop();assert(!voice.state.active);assert.equal(aborted,32);
 console.log("30 simulated stalled Kokoro turns recovered with local playback, voice recognition rearmed each time");
+
+const {phrase}=await import("../assets/case-lines.mjs");
+const spoken=[];
+window.ACSAKokoroClient.play=async(text,who,o)=>{spoken.push([who,text]);o.onStart(1)};
+const next={message:phrase("declineA"),who:"apollo"};
+const flush=()=>new Promise(r=>setImmediate(r));
+voice.announce(phrase("declineS"),"sophia",()=>true,next);
+await flush();
+assert.deepEqual(spoken,[["sophia",phrase("declineS")],["apollo",phrase("declineA")]]);
+let valid=true;
+voice.announce(phrase("declineS"),"sophia",()=>valid,next);
+valid=false;await flush();assert.equal(spoken.length,3);
+voice.announce(phrase("declineS"),"sophia",()=>true,next);
+voice.stop();await flush();assert.equal(spoken.length,3);
+console.log("Sequential deterioration voices and stale/cancelled warning checks passed");

@@ -1,5 +1,7 @@
 // Fixed fictional lines can be synthesized at build time. Never cache a student's speech on disk.
 export const LINES = {
+ declineS:["sophia","Atención. El paciente está empeorando."],
+ declineA:["apollo","¿Qué cambió desde tu última valoración? Revisá tus prioridades."],
  dispatch:["sophia","Central a unidad. Un ciclista cayó en la vía pública. Hay un adulto consciente con una lesión en la pierna. Un testigo dice que siguen pasando vehículos junto al paciente. Disponés del equipo de la unidad y de la radio. ¿Qué riesgo observás y qué necesitás confirmar antes de avanzar?"],
  cleared:["sophia","Central confirma que el tránsito fue desviado y el sector quedó delimitado. El testigo permanece afuera. Volvé a evaluar la escena antes de acercarte."],
  helloPatient:["patient","Sí, te escucho."],

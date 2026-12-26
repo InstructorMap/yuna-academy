@@ -206,10 +206,13 @@ function create({mode,dispatch,dictate,converse,onIncomplete=()=>{},propose=asyn
   if(!announcement||announcing||active||busy||speaker||currentSpeech||pending||token!==epoch||!visible())return false;
   const job=announcement;announcement=null;if(!job.valid())return false;
   announcing=true;clearTimeout(rearm);
-  Promise.resolve(say(job.message,job.who)).catch(()=>{}).finally(()=>{if(token!==epoch)return;announcing=false;schedule(token)});
+  Promise.resolve(say(job.message,job.who)).then(result=>{
+   if(result==="cancelled"||!job.next||token!==epoch||!visible()||!job.valid()||currentSpeech||busy||active||pending)return;
+   return say(job.next.message,job.next.who);
+  }).catch(()=>{}).finally(()=>{if(token!==epoch)return;announcing=false;schedule(token)});
   return true;
  }
- function announce(message,who,valid=()=>true){announcement={message,who,valid};drainAnnouncement(epoch)}
+ function announce(message,who,valid=()=>true,next=null){announcement={message,who,valid,next};drainAnnouncement(epoch)}
  function schedule(token){if(token!==epoch||announcing)return;if(drainAnnouncement(token))return;if(auto&&visible()&&consent.checked&&!speaker){clearTimeout(rearm);rearm=setTimeout(()=>{if(token===epoch)listen()},350)}}
  async function process(raw,source="text"){if(busy||active||speaker)return;const value=String(raw).trim().slice(0,1000);if(!value)return;const token=epoch,key=getContextKey();busy=true;finishing=false;lastError="";heard=value;speakBox.textContent=value;paint();
  try{const p=parseVoice(value,mode);let result;const context={source,isCurrent:()=>token===epoch};
