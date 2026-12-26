@@ -57,28 +57,25 @@ try{
    await page.locator('#asset-patient[data-state="ready"]').waitFor({state:"attached",timeout:35000});
    await page.waitForSelector('#room-canvas canvas[data-rendered="patient"]');
    const initial=await bounds();
-   async function checkScene(){
+   async function checkScene(frame,drawer=false){
     // Examine actual composited pixels in the central scene, away from HUD bars.
-    for(let attempt=0;attempt<5;attempt++){
-     const frame=await page.screenshot({scale:"css",type:"jpeg",quality:65});
-     const spread=await page.evaluate(async b=>{
-      const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:"image/jpeg"}));
+    if(!frame)frame=await page.screenshot({scale:"css",type:"jpeg",quality:65});
+     const spread=await page.evaluate(async ([b,drawer])=>{
+      const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:"image/"+(b.startsWith("iVBOR")?"png":"jpeg")}));
       const ctx=new OffscreenCanvas(64,48).getContext("2d");
-      ctx.drawImage(bitmap,bitmap.width*.22,bitmap.height*.26,bitmap.width*.56,bitmap.height*.44,0,0,64,48);bitmap.close();
+      ctx.drawImage(bitmap,bitmap.width*.22,bitmap.height*.24,bitmap.width*.56,bitmap.height*(drawer ? .19 : .46),0,0,64,48);bitmap.close();
       const pixels=ctx.getImageData(0,0,64,48).data;
       let low=255,high=0;for(let k=0;k<pixels.length;k+=4){const v=(pixels[k]+pixels[k+1]+pixels[k+2])/3;low=Math.min(low,v);high=Math.max(high,v)}
       return high-low
-     },frame.toString("base64"));
-     if(spread>85)return;
-     await page.waitForTimeout(450)
-    }
-    throw Error("No visible contrast in clinical scene "+label)
+     },[frame.toString("base64"),drawer]);
+     assert.ok(spread>85,"Blank clinical scene "+label+" spread "+spread)
    }
-   await checkScene();
    async function evidence(name){
-    await page.screenshot({path:resolve(out,label+"-"+name+".png")});
+    const png=await page.screenshot({path:resolve(out,label+"-"+name+".png")});
     if(name==="3d"||name==="equipment"){
+     await checkScene(png,name==="equipment");
      const jpg=await page.screenshot({type:"jpeg",quality:55,scale:"css"});
+     await checkScene(jpg,name==="equipment");
      const data=jpg.toString("base64");
      for(let i=0;i<data.length;i+=5000)console.log("XRIMAGE_"+label+"_"+name+" "+data.slice(i,i+5000));
     }
