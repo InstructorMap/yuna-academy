@@ -28,3 +28,15 @@ assert.ok(Math.abs(upper.z-lower.z)<.002);
 rig.reset();assert.ok(body.morphTargetInfluences.every(x=>x===0));
 rig.dispose();
 console.log("Daniel · blink, jaw, reduced motion, pause, apnea, unresponsive and reset passed");
+const {bindDanielFace}=await import("../assets/daniel-face.mjs");
+const eyes=new T.BufferGeometry(),iris=new T.MeshStandardMaterial();
+iris.name="lie_man eyes";
+eyes.setAttribute("position",new T.Float32BufferAttribute([-.0421,1.1167,-.7264,.0204,1.1197,-.7314],3));
+bindDanielFace(T,eyes,iris,new T.Matrix4());
+for(let i=0;i<2;i++){
+ const u=eyes.attributes.uv.getX(i),v=eyes.attributes.uv.getY(i);
+ assert.ok(Math.abs(u-.5)<.04 && Math.abs(v-.5)<.04);
+ const {width,data}=iris.map.image;
+ assert.ok(data[(Math.floor(v*width)*width+Math.floor(u*width))*4]<35);
+}
+iris.map.dispose();iris.dispose();eyes.dispose();

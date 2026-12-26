@@ -2,7 +2,7 @@
 // Keep camera origins in the aisle, clear of the upper cabinets (x -1.175 to -.72, y 1.615 to 2.005).
 const P={
  interior:{position:[-.32,1.57,.86],target:[.23,1.01,-.23],fov:62,orbit:true},
- face:{position:[.15,1.64,-.318],target:[.25,1.097,-.589],fov:34,orbit:true},
+ face:{position:[.211,1.64,-.318],target:[.25,1.097,-.589],fov:34,orbit:true},
  patient:{position:[-.35,1.51,.17],target:[.26,.95,-.43],fov:55,orbit:true},
  leg:{position:[-.23,1.70,1.58],target:[.26,.91,.57],fov:56,orbit:true},
  monitor:{position:[.14,1.56,-.88],target:[.65,1.30,-1.98],fov:52,orbit:true},
