@@ -80,6 +80,27 @@ try{
      for(let i=0;i<data.length;i+=5000)console.log("XRIMAGE_"+label+"_"+name+" "+data.slice(i,i+5000));
     }
    }
+   if(label==="1280"){
+    const samples=await page.evaluate(async()=>{
+     const {roomTone}=await import("/assets/room-tone.mjs");
+     const results=[];
+     for(const name of ["ambulance","helicopter","hospital","street","home"]){
+      const ctx=new OfflineAudioContext(1,32000,8000);
+      const sound=roomTone(ctx,ctx.destination,name,1);
+      const suspended=ctx.suspend(3).then(()=>{sound.priority(true);return ctx.resume()});
+      const audio=await ctx.startRendering();await suspended;sound.stop();
+      const a=audio.getChannelData(0),rms=(start,end)=>Math.sqrt(a.slice(start,end).reduce((sum,v)=>sum+v*v,0)/(end-start));
+      const pcm=Uint8Array.from(a.slice(0,24000),x=>Math.max(0,Math.min(255,128+Math.round(115*x))));
+      results.push({name,normal:rms(0,24000),quiet:rms(26400,32000),audio:btoa(String.fromCharCode(...pcm))});
+     }
+     return results
+    });
+    for(const {name,normal,quiet,audio} of samples){
+     assert.ok(normal>.001&&quiet>0&&quiet<normal*.53,name+" ambient priority");
+     console.log("XRLEVEL",name,normal,quiet);
+     for(let k=0;k<audio.length;k+=5000)console.log("XRTONE_"+name+" "+audio.slice(k,k+5000));
+    }
+   }
    await evidence("3d");
    assert.equal(await canvas.getAttribute("data-face"),"active");
    if(label==="390"||label==="844"){

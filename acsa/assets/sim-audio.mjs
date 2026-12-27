@@ -1,3 +1,4 @@
+import {roomTone,acousticProfile} from "./room-tone.mjs?v=1";
 // Original synthesized acoustic profiles; not recordings or clinically validated alarms.
 export function effectProfile(action){return ({monitor_on:"plug",monitor_off:"unplug",oxygen_on:"valve",oxygen_off:"valveoff",bag_open:"zip",bag_close:"zipclose",defib_on:"test",defib_off:"unplug",control:"cloth",reevaluar:"confirm",recursos:"radio"})[action]||"confirm"}
 export function pulsePitch(spo2){return 390+Math.max(0,Math.min(100,Number(spo2)||0))*5.5}
@@ -25,8 +26,16 @@ export function createSimAudio({host=globalThis}={}){let ctx=null,master=null,en
   gain.gain.setValueAtTime(0,now());gain.gain.linearRampToValueAtTime(levels.ambient*.55,now()+.18);
   src.connect(band);band.connect(gain);gain.connect(master);src.start();flow={src,band,gain};
  }
- function stopAmbient(){stopFlow();if(ambient){for(const o of ambient.osc){try{o.stop();o.disconnect()}catch{}}try{ambient.g.disconnect()}catch{}ambient=null}}
- function ambientState(){syncFlow();if(!ready()||!state?.running||voice||levels.ambient<=0){stopAmbient();return}if(ambient)return;const g=ctx.createGain();g.gain.value=levels.ambient*.10;g.connect(master);const osc=[48,96].map((freq,i)=>{const o=ctx.createOscillator();o.type=i?"triangle":"sine";o.frequency.value=freq;o.connect(g);o.start();return o});ambient={osc,g}}
+ function stopAmbient(){stopFlow();ambient?.stop();ambient=null}
+ function ambientState(){
+  syncFlow();
+  if(!ready()||!state?.running||voice||levels.ambient<=0){stopAmbient();return}
+  const name=state.environment?acousticProfile(state.environment):null;
+  if(ambient&&ambient.name!==name){ambient.stop();ambient=null}
+  if(!name)return;
+  if(!ambient)ambient=roomTone(ctx,master,name,levels.ambient);
+  ambient.priority(!!state.alarm||state.alert?.kind==="deterioration");
+ }
  async function toggle(){const ticket=++audioEpoch;if(enabled){enabled=false;stopTones();stopAmbient();return false}try{const C=host.AudioContext||host.webkitAudioContext;if(!C)return false;if(!ctx){ctx=new C();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination)}await ctx.resume();if(ticket!==audioEpoch)return false;enabled=ctx.state==="running";ambientState();return enabled}catch{return false}}
  function setLevel(k,v){if(Object.hasOwn(levels,k)){if(k==="alarm"&&Number(v)===0)stopCategory("decline");levels[k]=Math.max(0,Math.min(1,Number(v)||0));if(k==="ambient"){stopCategory("breath");stopAmbient();ambientState()}else if(levels[k]===0)stopCategory(({monitor:"pulse",alarm:"alarm",effects:"effect"})[k])}}
  function setVoice(v){const next=!!v;if(next===voice)return;voice=next;stopCategory("pulse");stopCategory("alarm");stopCategory("breath");ambientState()}
