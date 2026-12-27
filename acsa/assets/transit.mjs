@@ -12,10 +12,17 @@ export function installWindows({T,shell,box,mat,textureSet,lowPower}){
  let seed=851;
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const rubber=mat(0x172b38,.67),aluminium=mat(0x80939d,.34,.61);
- function texture(w,h,draw){
+ function texture(w,h,draw,blur=0){
   const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
   const g=canvas.getContext("2d");draw(g,w,h);
-  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;
+  let result=canvas;
+  if(blur){
+   // Blur each layer once instead of applying a separate filter per leaf or window.
+   result=document.createElement("canvas");result.width=w;result.height=h;
+   const final=result.getContext("2d");final.filter="blur("+blur+"px)";
+   for(const x of [-w,0,w])final.drawImage(canvas,x,0);
+  }
+  const map=new T.CanvasTexture(result);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;
   textureSet.push(map);return map;
  }
  function gradient(g,w,h,colors){
@@ -25,7 +32,7 @@ export function installWindows({T,shell,box,mat,textureSet,lowPower}){
  }
  const sky=texture(lowPower?1024:2048,256,(g,w,h)=>{
   gradient(g,w,h,[[0,"#4f87ad"],[.36,"#b6d5df"],[.53,"#ffe4b0"],[.73,"#96a39a"],[1,"#536370"]]);
-  g.filter="blur(2px)";
+
   for(let x=0;x<w;){
    const width=42+Math.floor(random()*100),top=38+random()*93;
    g.fillStyle=["#87a0ad","#81919e","#c7c6ba","#a5b5b7","#dbcbb6"][Math.floor(random()*5)];
@@ -37,9 +44,9 @@ export function installWindows({T,shell,box,mat,textureSet,lowPower}){
    x+=width+3;
   }
   g.fillStyle="#556970";g.fillRect(0,171,w,85);
- });
+ },2);
  const trees=texture(lowPower?1024:2048,256,(g,w,h)=>{
-  g.filter="blur(3px)";
+
   for(let i=0;i<w/100;i++){
    const x=random()*w,y=52+random()*86;
    g.fillStyle="#425255";g.fillRect(x,y,7,205-y);
@@ -54,7 +61,7 @@ export function installWindows({T,shell,box,mat,textureSet,lowPower}){
   g.fillStyle="#85969b";g.fillRect(0,192,w,64);
   for(let x=0;x<w;x+=128){g.fillStyle="#425364";g.fillRect(x,198,9,58)}
   g.fillStyle="#d2d9da";g.fillRect(0,188,w,9);
- });
+ },3);
  const tint=texture(512,256,(g,w,h)=>{
   gradient(g,w,h,[[0,"#061b30bc"],[.19,"#bfdde62b"],[.5,"#cedee325"],[.66,"#96b5c2aa"],[1,"#324e64fa"]]);
   for(let i=0;i<3;i++){g.fillStyle="#e9f7ffad";g.fillRect(0,158+i*8,w,3)}

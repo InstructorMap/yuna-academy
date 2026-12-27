@@ -10,6 +10,7 @@ if(!chrome){console.log("Case browser: Chromium unavailable in this runner");pro
 const base=fileURLToPath(new URL("../",import.meta.url));
 async function exercise(){
  const received=[],errors=[];
+ const milestone=name=>fetch("/progress?step="+name);
  const check=(ok,msg)=>{if(!ok)throw Error(msg)};
  const el=s=>document.querySelector(s),click=s=>{check(el(s),"missing "+s);el(s).click()};
  const wait=async test=>{for(let i=0;i<250;i++){if(test())return;await new Promise(r=>setTimeout(r,60))}throw Error("timeout "+test+" / "+(el("#room-status")?.textContent||"")+" / "+JSON.stringify([el(".field-status")?.innerText,el("[data-field=vr]")?.disabled,el("#phase")?.textContent])+" / "+errors.join(" "))};
@@ -30,17 +31,20 @@ async function exercise(){
   check(el("#phase").textContent==="Preparado","device check changed case");
   click(".case-check [data-close]");
   check(!el(".case-check [data-heard]").textContent,"check retained transcript");
+  await milestone("preflight");
   click(".ux-primary");click("[data-actions] button:last-child");
   check(el("[data-notice]").textContent,"missed safety check");
   el("[data-options] select").selectedIndex=2;click(".dispatch-primary");click(".dispatch-primary");
   await wait(()=>el("#phase").textContent==="En curso");
   check(el("#room-canvas canvas"),"No 3D canvas");
+  await milestone("scene");
   click(".ux-mic");click(".ux-mic-permission button");
   for(const transcript of ["Daniel, qué te pasó","Apolo cómo empiezo","Sofía me escuchás","Apollo y Sofía qué opinan"]){
    await wait(()=>el(".ux-mic").dataset.active==="true");
    rec.onresult({results:[Object.assign([{transcript}],{isFinal:true})],resultIndex:0});rec.onend();
   }
   await wait(()=>el(".ux-mic").dataset.active==="true");
+  await milestone("actors");
   check(received.slice(-5).join()==="patient,apollo,sophia,apollo,sophia","wrong order "+received.join());
   rec.onresult({results:[Object.assign([{transcript:"finalizar caso"}],{isFinal:false})],resultIndex:0});rec.onend();
   await wait(()=>el("#case-dialogue-input").value==="finalizar caso");
@@ -54,6 +58,7 @@ async function exercise(){
   check(el(".ux-stage").clientHeight>100,"stage too small");
   check(el(".ux-workspace").scrollWidth<=innerWidth+3,"horizontal overflow");
   const mode=k=>click('[data-field="'+k+'"]');
+  await milestone("conversation");
   mode("360");await wait(()=>el('[data-field="360"]').getAttribute('aria-pressed')==="true");
   mode("center");mode("3d");
   mode("gear");mode("take-gauze");
@@ -73,8 +78,17 @@ async function exercise(){
 }
 let finish;
 const done=new Promise(r=>finish=r);
+const started=Date.now();let step="start",timer;
+function watch(){
+ clearTimeout(timer);
+ timer=setTimeout(()=>finish("Browser stalled after "+step),40000);
+}
 const server=createServer((req,res)=>{
  const path=new URL(req.url,"http://localhost").pathname;
+ if(path==="/progress"){
+  step=new URL(req.url,"http://localhost").searchParams.get("step");
+  console.log("Case milestone",step,Date.now()-started);watch();res.end();return
+ }
  if(path==="/complete"){let body="";req.on("data",d=>body+=d);req.on("end",()=>{res.end();finish(body)});return}
  const src=resolve(base,"."+path);
  if(!src.startsWith(base)||!existsSync(src)||path.endsWith("/")){res.writeHead(404);res.end();return}
@@ -89,6 +103,6 @@ await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const profile=mkdtempSync(join(tmpdir(),"acsa-case-"));
 const child=spawn(chrome,["--headless","--no-sandbox","--disable-dev-shm-usage","--use-angle=swiftshader","--enable-unsafe-swiftshader","--no-first-run","--window-size=420,880","--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+"/simulador.html"],{stdio:"ignore"});
 child.on("error",e=>finish(String(e)));child.on("exit",()=>finish("Browser exited"));
-const timer=setTimeout(()=>finish("Browser test timeout"),40000);
+watch();const limit=setTimeout(()=>finish("Browser time limit after "+step),105000);
 try{const result=await done;if(result!=="passed")throw Error(result);console.log("Chromium: preflight, interrupted speech, mixed greeting, dispatch, 3D, 360, actor switching, debrief OK")}
-finally{clearTimeout(timer);child.kill();server.closeAllConnections();server.close();await new Promise(r=>setTimeout(r,400));rmSync(profile,{force:true,recursive:true,maxRetries:4})}
+finally{clearTimeout(limit);clearTimeout(timer);child.kill();server.closeAllConnections();server.close();await new Promise(r=>setTimeout(r,400));rmSync(profile,{force:true,recursive:true,maxRetries:4})}
