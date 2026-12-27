@@ -28,7 +28,7 @@
     button.disabled=true;
     message("Consultando registro…");
     try {
-      const response=await fetch("https://mlqnagmbbtmcounefmvz.supabase.co/rest/v1/rpc/regisa_verify",{
+      const response=await fetch("https://mlqnagmbbtmcounefmvz.supabase.co/rest/v1/rpc/regisa_verify_own",{
         method:"POST",headers:{"Content-Type":"application/json",apikey:key},body:JSON.stringify({p_code:code}),cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12000)});
       if (!response.ok) throw new Error("Consulta fallida");
       const d=await response.json();
