@@ -78,16 +78,12 @@ async function exercise(){
 }
 let finish;
 const done=new Promise(r=>finish=r);
-const started=Date.now();let step="start",timer;
-function watch(){
- clearTimeout(timer);
- timer=setTimeout(()=>finish("Browser stalled after "+step),40000);
-}
+const started=Date.now();let step="start";
 const server=createServer((req,res)=>{
  const path=new URL(req.url,"http://localhost").pathname;
  if(path==="/progress"){
   step=new URL(req.url,"http://localhost").searchParams.get("step");
-  console.log("Case milestone",step,Date.now()-started);watch();res.end();return
+  console.log("Case milestone",step,Date.now()-started);res.end();return
  }
  if(path==="/complete"){let body="";req.on("data",d=>body+=d);req.on("end",()=>{res.end();finish(body)});return}
  const src=resolve(base,"."+path);
@@ -103,6 +99,6 @@ await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const profile=mkdtempSync(join(tmpdir(),"acsa-case-"));
 const child=spawn(chrome,["--headless","--no-sandbox","--disable-dev-shm-usage","--use-angle=swiftshader","--enable-unsafe-swiftshader","--no-first-run","--window-size=420,880","--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+"/simulador.html"],{stdio:"ignore"});
 child.on("error",e=>finish(String(e)));child.on("exit",()=>finish("Browser exited"));
-watch();const limit=setTimeout(()=>finish("Browser time limit after "+step),105000);
+const limit=setTimeout(()=>finish("Browser time limit after "+step),40000);
 try{const result=await done;if(result!=="passed")throw Error(result);console.log("Chromium: preflight, interrupted speech, mixed greeting, dispatch, 3D, 360, actor switching, debrief OK")}
-finally{clearTimeout(limit);clearTimeout(timer);child.kill();server.closeAllConnections();server.close();await new Promise(r=>setTimeout(r,400));rmSync(profile,{force:true,recursive:true,maxRetries:4})}
+finally{clearTimeout(limit);child.kill();server.closeAllConnections();server.close();await new Promise(r=>setTimeout(r,400));rmSync(profile,{force:true,recursive:true,maxRetries:4})}

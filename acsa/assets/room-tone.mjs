@@ -8,7 +8,8 @@ const profiles={
 };
 export function acousticProfile(id){return Object.hasOwn(profiles,id)?id:"home"}
 export function roomTone(ctx,master,name,level){
- const [base,harmonic,filterHz,rate,depth,hiss]=profiles[acousticProfile(name)];
+ const legacy=name==="legacy";
+ const [base,harmonic,filterHz,rate,depth,hiss]=legacy?[48,96]:profiles[acousticProfile(name)];
  const nodes=[],sources=[];
  function link(node,target){nodes.push(node);node.connect(target);return node}
  const bus=link(ctx.createGain(),master);
@@ -18,7 +19,7 @@ export function roomTone(ctx,master,name,level){
  }
  function gain(value,target){const n=link(ctx.createGain(),target);n.gain.value=value;return n}
  const mix=gain(1,bus);
- if(ctx.createBuffer&&ctx.createBiquadFilter&&ctx.createBufferSource){
+ if(!legacy&&ctx.createBuffer&&ctx.createBiquadFilter&&ctx.createBufferSource){
   const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2.7),ctx.sampleRate),a=buffer.getChannelData(0);
   let seed=111;
   for(let j=0;j<a.length;j++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;a[j]=seed/2147483648-1}
@@ -28,8 +29,8 @@ export function roomTone(ctx,master,name,level){
  }
  if(base){
   const engine=oscillator(base,gain(.11,mix));
-  oscillator(harmonic,gain(.049,mix));
-  if(ctx.createBufferSource)oscillator(.115,gain(base*.048,engine.frequency));
+  oscillator(harmonic,gain(legacy?.1:.049,mix)).type=legacy?"triangle":"sine";
+  if(!legacy&&ctx.createBufferSource)oscillator(.115,gain(base*.048,engine.frequency));
  }
  for(const n of sources)n.start();
  let stopped=false;

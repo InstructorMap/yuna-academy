@@ -30,7 +30,8 @@ export function createSimAudio({host=globalThis}={}){let ctx=null,master=null,en
  function ambientState(){
   syncFlow();
   if(!ready()||!state?.running||voice||levels.ambient<=0){stopAmbient();return}
-  const name=state.environment?acousticProfile(state.environment):null;
+  // Older callers omit environment and expect the original two-oscillator mix.
+  const name=state.environment===undefined?"legacy":state.environment?acousticProfile(state.environment):null;
   if(ambient&&ambient.name!==name){ambient.stop();ambient=null}
   if(!name)return;
   if(!ambient)ambient=roomTone(ctx,master,name,levels.ambient);
