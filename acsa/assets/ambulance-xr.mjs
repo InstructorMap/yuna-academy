@@ -21,7 +21,7 @@ import {PATIENT_FLOOR_OFFSET,PATIENT_LENGTH_METRES,AR_LAYOUT,AR_HOTSPOTS,estimat
 import {GRABBABLE,menuRow,dwellStep,pinchState,nearestPortable,floorRayPoint} from "./xr-interaction.mjs?v=4";
 import {cameraPreset,cameraLimits,cameraFov} from "./clinical-camera.mjs?v=9";
 import {fitMask,maskGeometry,fittedLead,hosePath} from "./clinical-connections.mjs?v=1";
-import {CONTACTS,orientedContact,contactHeight,trunkRoute} from "./accessory-layout.mjs?v=1";
+import {CONTACTS,orientedContact,contactHeight,trunkRoute} from "./accessory-layout.mjs?v=2";
 import {CLINICAL_TOOLS,contactZone,contactAction,eligibleContact,canConfirmContact} from "./clinical-interaction.mjs?v=2";
 import {createARVision} from "./vision-ui.mjs?v=2";
 import {makeTrackingGuard,calibrationResult,createDepthGloves} from "./spatial-integration.mjs?v=1";
