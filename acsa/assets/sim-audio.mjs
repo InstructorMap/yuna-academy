@@ -8,12 +8,29 @@ export function createSimAudio({host=globalThis}={}){let ctx=null,master=null,en
  function tone(freq,duration,level,delay=0,type="sine"){if(!ready()||level<=0)return;const o=ctx.createOscillator();o.type=type;o.frequency.value=freq;play(o,level,duration,delay)}
  function noise(duration,level,delay=0,frequency=1100,attack=.025){if(!ready()||level<=0)return;if(!ctx.createBuffer||!ctx.createBufferSource||!ctx.createBiquadFilter){tone(frequency,duration,level*.4,delay,"triangle");return}if(!noiseBuffer){noiseBuffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2),ctx.sampleRate);const a=noiseBuffer.getChannelData(0);let seed=7291;for(let i=0;i<a.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;a[i]=(seed/4294967296)*2-1}}const o=ctx.createBufferSource(),filter=ctx.createBiquadFilter();o.buffer=noiseBuffer;filter.type="bandpass";filter.frequency.value=frequency;filter.Q.value=.65;play(o,level,duration,delay,attack,filter)}
  function stopCategory(name){for(const [o,k] of nodes){if(name&&k!==name)continue;try{o.stop()}catch{}nodes.delete(o)}if(!name||name==="pulse")nextPulse=0;if(!name||name==="alarm")nextAlarm=0;if(!name||name==="breath")nextBreath=0}function stopTones(){stopCategory()}
- function stopAmbient(){if(ambient){for(const o of ambient.osc){try{o.stop();o.disconnect()}catch{}}try{ambient.g.disconnect()}catch{}ambient=null}}
- function ambientState(){if(!ready()||!state?.running||voice||levels.ambient<=0){stopAmbient();return}if(ambient)return;const g=ctx.createGain();g.gain.value=levels.ambient*.10;g.connect(master);const osc=[48,96].map((freq,i)=>{const o=ctx.createOscillator();o.type=i?"triangle":"sine";o.frequency.value=freq;o.connect(g);o.start();return o});ambient={osc,g}}
+ let flow=null;
+ function stopFlow(){
+  if(!flow)return;
+  const {src,band,gain}=flow;flow=null;
+  try{src.stop()}catch{}
+  src.disconnect();band.disconnect();gain.disconnect();
+ }
+ function syncFlow(){
+  if(!ready()||!state?.running||!state.oxygen||voice||levels.ambient<=0){stopFlow();return}
+  if(flow||!ctx.createBufferSource||!ctx.createBiquadFilter||!ctx.createBuffer)return;
+  const src=ctx.createBufferSource(),band=ctx.createBiquadFilter(),gain=ctx.createGain();
+  const buffer=ctx.createBuffer(1,Math.round(ctx.sampleRate*1.5),ctx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.63;
+  src.buffer=buffer;src.loop=true;band.type="bandpass";band.frequency.value=2450;band.Q.value=.82;
+  gain.gain.setValueAtTime(0,now());gain.gain.linearRampToValueAtTime(levels.ambient*.55,now()+.18);
+  src.connect(band);band.connect(gain);gain.connect(master);src.start();flow={src,band,gain};
+ }
+ function stopAmbient(){stopFlow();if(ambient){for(const o of ambient.osc){try{o.stop();o.disconnect()}catch{}}try{ambient.g.disconnect()}catch{}ambient=null}}
+ function ambientState(){syncFlow();if(!ready()||!state?.running||voice||levels.ambient<=0){stopAmbient();return}if(ambient)return;const g=ctx.createGain();g.gain.value=levels.ambient*.10;g.connect(master);const osc=[48,96].map((freq,i)=>{const o=ctx.createOscillator();o.type=i?"triangle":"sine";o.frequency.value=freq;o.connect(g);o.start();return o});ambient={osc,g}}
  async function toggle(){const ticket=++audioEpoch;if(enabled){enabled=false;stopTones();stopAmbient();return false}try{const C=host.AudioContext||host.webkitAudioContext;if(!C)return false;if(!ctx){ctx=new C();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination)}await ctx.resume();if(ticket!==audioEpoch)return false;enabled=ctx.state==="running";ambientState();return enabled}catch{return false}}
  function setLevel(k,v){if(Object.hasOwn(levels,k)){if(k==="alarm"&&Number(v)===0)stopCategory("decline");levels[k]=Math.max(0,Math.min(1,Number(v)||0));if(k==="ambient"){stopCategory("breath");stopAmbient();ambientState()}else if(levels[k]===0)stopCategory(({monitor:"pulse",alarm:"alarm",effects:"effect"})[k])}}
  function setVoice(v){const next=!!v;if(next===voice)return;voice=next;stopCategory("pulse");stopCategory("alarm");stopCategory("breath");ambientState()}
- function effect(action){const v=levels.effects,p=effectProfile(action);switch(p){case"plug":noise(.045,v*.65,0,2000);tone(720,.09,v,.07);break;case"unplug":noise(.055,v*.6,0,1600);tone(430,.10,v,.07);break;case"valve":noise(.045,v*.8,0,2500);noise(.48,v*.55,.07,1900,.12);break;case"valveoff":noise(.17,v*.6,0,1600);noise(.035,v*.7,.19,2600);break;case"zip":case"zipclose":for(let i=0;i<5;i++)noise(.045,v*.42,i*.045,p==="zip"?1500+i*170:2200-i*170);break;case"test":tone(550,.07,v,0);tone(780,.07,v,.11);tone(1050,.15,v,.22);break;case"cloth":noise(.22,v*.6,0,820,.055);break;case"radio":noise(.11,v*.65,0,2300);tone(540,.1,v,.12,"triangle");noise(.07,v*.45,.24,1900);break;default:tone(510,.10,v);tone(680,.11,v,.12)}}
+ function effect(action){const v=levels.effects,p=effectProfile(action);switch(p){case"plug":noise(.036,v*.85,0,2600);noise(.05,v*.62,.045,1150);tone(720,.09,v,.115);break;case"unplug":noise(.055,v*.6,0,1600);tone(430,.10,v,.07);break;case"valve":noise(.052,v*.85,0,1250);noise(.035,v*.6,.06,2750);noise(.56,v*.7,.085,2200,.14);break;case"valveoff":noise(.17,v*.6,0,1600);noise(.035,v*.7,.19,2600);break;case"zip":case"zipclose":for(let i=0;i<5;i++)noise(.045,v*.42,i*.045,p==="zip"?1500+i*170:2200-i*170);break;case"test":tone(550,.07,v,0);tone(780,.07,v,.11);tone(1050,.15,v,.22);break;case"cloth":noise(.22,v*.6,0,820,.055);break;case"radio":noise(.11,v*.65,0,2300);tone(540,.1,v,.12,"triangle");noise(.07,v*.45,.24,1900);break;default:tone(510,.10,v);tone(680,.11,v,.12)}}
  function update(s){const previous=state;state=s;if(!s.running){stopTones();stopAmbient();lastAlarm="";return}if(s.alarm||s.alert?.kind!=="deterioration")stopCategory("decline");ambientState();const a=s.alarm?(s.alarmLevel||"warning"):"none";if(a!==lastAlarm){stopCategory("alarm");lastAlarm=a}if(previous?.monitor&&!s.monitor)stopCategory("pulse");if(previous?.oxygen&&!s.oxygen)stopCategory("breath");if(!ready())return;category="effect";for(const e of s.effects||[])effect(e);if(s.alertChanged&&s.alert?.kind==="deterioration"&&!s.alarm){
  category="decline";
  for(const [hz,delay,d] of alarmPattern("warning").notes)tone(hz,d,levels.alarm,delay,"triangle");

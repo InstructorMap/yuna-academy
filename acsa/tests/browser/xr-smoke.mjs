@@ -72,7 +72,7 @@ try{
    }
    async function evidence(name){
     const png=await page.screenshot({path:resolve(out,label+"-"+name+".png")});
-    if(name==="3d"||name==="equipment"||name==="face"||name==="tutors"){
+    if(name==="3d"||name==="equipment"||name==="connections"||name==="face"||name==="tutors"){
      await checkScene(png,name==="equipment");
      const jpg=await page.screenshot({type:"jpeg",quality:55,scale:"css"});
      await checkScene(jpg,name==="equipment");
@@ -104,6 +104,20 @@ try{
    await page.locator('#ux-pane-equipment [data-zone="monitor"]').click();
    await page.locator('#room-actions [data-room-action="monitor_on"]').click();
    assert.ok(await page.locator('#room-actions [data-room-action="monitor_off"]').isEnabled());
+   if(label==="390"||label==="844"){
+    await page.locator('#ux-pane-equipment [data-zone="oxygen"]').click();
+    await page.locator('#room-actions [data-room-action="oxygen_on"]').click();
+    await page.waitForSelector('canvas[data-connected="monitor oxygen"]');
+    await page.locator(".ux-drawer-close").click();
+    await menu();
+    await page.locator(".xr-menu .ux-camera").filter({hasText:"Conexiones"}).click();
+    await page.waitForTimeout(450);
+    await evidence("connections");
+    await page.locator('[data-panel="equipment"]').click();
+    await page.locator('#ux-pane-equipment [data-zone="oxygen"]').click();
+    await page.locator('#room-actions [data-room-action="oxygen_off"]').click();
+    await page.waitForSelector('canvas[data-connected="monitor"]');
+   }
    await page.locator(".ux-drawer-close").click();
    await menu();
    await page.locator('[data-field="360"]').click();
