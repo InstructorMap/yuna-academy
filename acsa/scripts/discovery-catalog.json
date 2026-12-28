@@ -167,7 +167,7 @@
     "id": "deportivo",
     "hours": 50,
     "title": "Paramédico Deportivo",
-    "units": 4,
+    "units": 10,
     "modules": [
       {
         "id": 1,
@@ -184,6 +184,30 @@
       {
         "id": 4,
         "title": "Calor, ambiente y simulación"
+      },
+      {
+        "id": 5,
+        "title": "Lesiones Músculoesquelética"
+      },
+      {
+        "id": 6,
+        "title": "Vía Aérea Avanzada y Farmacología"
+      },
+      {
+        "id": 7,
+        "title": "Aspectos Médico-Legales y Antidopaje"
+      },
+      {
+        "id": 8,
+        "title": "Poblaciones Especiales y Alto Riesgo"
+      },
+      {
+        "id": 9,
+        "title": "Medicina Preventiva y Salud Mental"
+      },
+      {
+        "id": 10,
+        "title": "Logística de Eventos Masivos"
       }
     ]
   },

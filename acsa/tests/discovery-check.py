@@ -3,7 +3,9 @@
 from pathlib import Path
 from urllib.parse import urlparse
 from html.parser import HTMLParser
-import json, xml.etree.ElementTree as ET
+import json, re, subprocess, sys, xml.etree.ElementTree as ET
+from datetime import date
+from html import unescape
 root=Path(__file__).resolve().parents[1]
 base='https://acsaedu.com.ar'
 class Page(HTMLParser):
@@ -34,7 +36,20 @@ def filefor(url):
     p=urlparse(url).path.lstrip('/')
     return root/(p+'index.html' if not p or p.endswith('/') else p)
 urls=[n.text for n in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==37
+assert len(urls)==len(set(urls))>=40
+assert all(u.startswith(base+'/') for u in urls)
+for u in ('/investigacion.html','/editorial/index.html','/editorial/piloto.html'):
+    assert base+u in urls,u
+for n in ET.parse(root/'sitemap.xml').findall('.//{*}lastmod'):
+    assert date.fromisoformat(n.text)<=date.today(),n.text
+snapshot=json.loads((root/'scripts/discovery-catalog.json').read_text())
+meta=json.loads((root/'scripts/discovery-catalog-meta.json').read_text())
+expected_names={meta['course_paths'][c['id']]:c for c in snapshot}
+assert len(snapshot)==len(expected_names)==16
+aliases=['ACSA','ACSAedu','ACSA EDU','ACSA Argentina']
+faq_count=0
+faq_pages=0
+org_count=0
 assert len([u for u in urls if '/formaciones/' in u and u.endswith('.html')])==16
 for u in urls:
     f=filefor(u)
@@ -46,10 +61,20 @@ for u in urls:
     assert not any('noindex' in r for r in p.robots),u
     for j in p.json:
         for item in j.get('@graph',[]):
+            if item.get('@id')==base+'/#acsa' or (item.get('@type')=='WebSite' and item.get('url')==base+'/'):
+                assert item.get('alternateName')==aliases,(u,item.get('alternateName'))
+                if item.get('@id')==base+'/#acsa':org_count+=1
             if item.get('@type')=='FAQPage':
+                faq_pages+=1
                 expected=[(q['name'],q['acceptedAnswer']['text']) for q in item['mainEntity']]
                 assert expected==p.faq_pairs,(u,expected,p.faq_pairs)
+                faq_count+=len(expected)
     if '/formaciones/' in u and u.endswith('.html'):
+        c=expected_names[str(f.relative_to(root))]
+        temario=re.search(r'<h2>Temario publicado</h2><ol class="disc-list">(.*?)</ol>',s)
+        assert temario,u
+        assert [unescape(t) for t in re.findall(r'<li>(.*?)</li>',temario[1])]==[m['title'] for m in c['modules']],u
+        assert f'<span>{c["units"]} módulos</span>' in s,u
         assert 'application/ld+json' in s and 'Temario publicado' in s and 'aranceles.html?course=' in s,u
         assert any(any(x.get('@type')=='Course' for x in j.get('@graph',[])) for j in p.json)
         assert 'course-mobile-actions' in s and 'id="como-inscribirme"' in s and 'https://wa.me/5492213642475?text=' in s,u
@@ -57,7 +82,8 @@ for u in urls:
         for l in p.links:
             if l.startswith('/') and not l.startswith('//'):
                 assert filefor(l).exists(),(u,l)
-for p in ['alumno.html','administracion.html','pagos.html','biblioteca.html','aranceles.html','mentores.html','centro-simulacion.html','partners/index.html','editorial/index.html']:
+for p in ['alumno.html','administracion.html','pagos.html','biblioteca.html','aranceles.html','mentores.html','centro-simulacion.html','partners/index.html','editorial/biblioteca.html','mis-pagos.html']:
+    assert base+'/'+p not in urls,p
     assert any('noindex' in r for r in Page((root/p).read_text()).robots),p
 assert (root/'robots.txt').read_text().strip().endswith(base+'/sitemap.xml')
 assert len(ET.parse(root/'feed.xml').findall('.//item'))==7
@@ -80,4 +106,13 @@ for name in ('elegir-curso','paramedico-online','primeros-auxilios'):
     assert (root/'assets/difusion'/f'{name}.jpg').stat().st_size>10000
     assert '/assets/difusion/'+name+'.jpg' in (root/'recursos-de-difusion.html').read_text()
 assert 'Autoría institucional:' in (root/'conocimiento/checklist-elegir-curso.html').read_text()
-print('PASS — 37 canonical public URLs, 16 Course pages, 7 RSS items, public internal links, private views noindex, valid JSON-LD.')
+for p in ('conocimiento/estudiar-con-guardias.html','conocimiento/certificacion-privada.html','conocimiento/simulacion-clinica-aprendizaje.html'):
+    assert len(Page((root/p).read_text()).faq_pairs)>=3,p
+assert faq_count>=134 and faq_pages>=26 and org_count>=30,(faq_count,faq_pages,org_count)
+assert '/investigacion.html' in (root/'acerca.html').read_text()
+llms=(root/'llms.txt').read_text()
+for u in ('/investigacion.html','/editorial/index.html','/editorial/piloto.html'):
+    assert base+u in llms,u
+assert 'ACSAedu' in llms
+subprocess.run([sys.executable,str(root/'scripts/build-discovery.py'),'--check'],check=True)
+print(f'PASS — {len(urls)} canonical public URLs, {len(snapshot)} Course pages, {faq_count} aligned FAQ answers on {faq_pages} pages, {org_count} consistent organization nodes, 7 RSS items, public internal links, private views noindex, valid JSON-LD.')

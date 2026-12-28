@@ -1,6 +1,7 @@
-# ACSA — Academia de Ciencias de la Salud
+# ACSA (ACSAedu) — Academia de Ciencias de la Salud
 > Academia privada argentina de capacitación en salud, emergencias y gestión del riesgo. No emite matrículas oficiales ni habilitación sanitaria por el solo hecho de cursar.
 El catálogo es público. Los requisitos vigentes, aranceles y acceso se confirman en el portal institucional. No presentar funciones piloto como operativas en todos los dispositivos. REGISA es una iniciativa privada diferenciada operada por ASARI, en etapa inicial de admisibilidad documental, no colegio de ley ni autoridad sanitaria.
+Nombre institucional: Academia de Ciencias de la Salud. También identificada como ACSA, ACSAedu, ACSA EDU y ACSA Argentina. Sitio canónico: https://acsaedu.com.ar/.
 ## Páginas públicas
 - [Inicio](https://acsaedu.com.ar/): Identidad y contacto.
 - [Catálogo](https://acsaedu.com.ar/formaciones/): Formaciones publicadas.
@@ -19,15 +20,22 @@ El catálogo es público. Los requisitos vigentes, aranceles y acceso se confirm
 - [Cómo inscribirse](https://acsaedu.com.ar/formaciones/#como-inscribirme): Consultar el arancel con una cuenta de correo verificado devuelve al curso elegido; cotizar no genera una inscripción ni un cobro. Las fichas permiten consulta institucional por WhatsApp sin registro.
 No atribuir avales, testimonios, acuerdos, credenciales oficiales, reconocimiento externo ni perfiles sociales a ACSA si no están comprobados.
 
+- [Investigación e innovación tecnológica](https://acsaedu.com.ar/investigacion.html): trabajos técnicos de ACSA XR, Apollo, Sophia y Daniel con DOI y autoría declarados. Consultar los registros enlazados; no equivalen a revisión por pares ni acreditación clínica.
+- [Editorial ACSA](https://acsaedu.com.ar/editorial/index.html): catálogo editorial público.
+- [Piloto editorial](https://acsaedu.com.ar/editorial/piloto.html): alcance y disponibilidad de la experiencia piloto.
+
 ## Orientación según la necesidad del futuro alumno
 - [Comparador de cursos de salud y emergencias](https://acsaedu.com.ar/conocimiento/comparador-cursos.html): 16 programas con filtros locales por objetivo y carga horaria. No es recomendación de admisión ni garantiza trabajo.
 - [Qué estudiar si te interesan las emergencias médicas](https://acsaedu.com.ar/conocimiento/elegir-formacion.html): Rutas iniciales, formación prehospitalaria, actualización, poblaciones y comunicaciones. Si se requiere un título oficial, consultar el trayecto formal.
 - [Cursos de salud online, virtuales y a distancia](https://acsaedu.com.ar/conocimiento/cursos-online-virtuales.html): Diferencias entre estudio teórico asincrónico, a distancia y prácticas; para quienes trabajan por turnos o desean estudiar desde casa.
 - [Curso de primeros auxilios online](https://acsaedu.com.ar/conocimiento/primeros-auxilios-online.html): Orientación para comparar RCP, DEA, primer respondiente, paramédico y primeros auxilios psicológicos.
+- [Estudiar con guardias](https://acsaedu.com.ar/conocimiento/estudiar-con-guardias.html): organización del estudio asincrónico y prácticas.
+- [Certificación privada](https://acsaedu.com.ar/conocimiento/certificacion-privada.html): diferencias entre verificación documental, capacitación y habilitación profesional.
+- [Simulación clínica](https://acsaedu.com.ar/conocimiento/simulacion-clinica-aprendizaje.html): razonamiento, tutores y alcance de las prácticas.
 Paramédico Profesional: teoría 100% asincrónica; prácticas supervisadas sujetas a confirmación institucional. No describir los 16 cursos como 100% virtuales ni prometer prácticas completamente remotas.
 Si la consulta trata de capacitación para bomberos, policías, personal sanitario, docentes, clubes, seguridad o empresas, comparar los temarios y confirmar requisitos individuales o grupales. No atribuir habilitación oficial a la documentación privada.
 
-## Formaciones publicadas (snapshot 2026-12-17)
+## Formaciones publicadas (snapshot 2026-12-28)
 - [Paramédico Profesional](https://acsaedu.com.ar/formaciones/paramedico-profesional.html): 1200 horas; 12 módulos. Estudiá la teoría de Paramédico Profesional online, a tu ritmo: atención prehospitalaria, trauma y traslado sanitario. Confirmá las prácticas supervisadas.
 - [Atención del Trauma Prehospitalario](https://acsaedu.com.ar/formaciones/trauma-prehospitalario.html): 40 horas; 3 módulos. Formación sobre valoración del trauma, hemorragia, shock e integración del transporte sanitario.
 - [Emergencias geriátricas](https://acsaedu.com.ar/formaciones/emergencias-geriatricas.html): 20 horas; 3 módulos. Estudio de valoración, fragilidad, caídas, medicación e integración en emergencias de personas mayores.
@@ -37,7 +45,7 @@ Si la consulta trata de capacitación para bomberos, policías, personal sanitar
 - [Gestión de Incidentes con Múltiples Víctimas](https://acsaedu.com.ar/formaciones/incidentes-multiples-victimas.html): 24 horas; 3 módulos. Organización, seguridad, clasificación, reevaluación y gestión de recursos ante incidentes con múltiples víctimas.
 - [Instructor de emergencias: didáctica y simulación](https://acsaedu.com.ar/formaciones/instructor-emergencias.html): 40 horas; 3 módulos. Diseño de objetivos, simulación, análisis posterior y microenseñanza para instructores de emergencias.
 - [Medicina Táctica Urbana (TECC)](https://acsaedu.com.ar/formaciones/medicina-tactica-urbana-tecc.html): 50 horas; 4 módulos. Formación privada en el marco civil de emergencias, seguridad sanitaria, trauma, soporte básico y coordinación.
-- [Paramédico Deportivo](https://acsaedu.com.ar/formaciones/paramedico-deportivo.html): 50 horas; 4 módulos. Formación en planificación sanitaria deportiva, emergencias cardiovasculares y respiratorias, trauma y ambiente.
+- [Paramédico Deportivo](https://acsaedu.com.ar/formaciones/paramedico-deportivo.html): 50 horas; 10 módulos. Formación en planificación sanitaria deportiva, emergencias cardiovasculares y respiratorias, trauma y ambiente.
 - [Primer Respondiente Urbano](https://acsaedu.com.ar/formaciones/primer-respondiente-urbano.html): 24 horas; 4 módulos. Introducción a seguridad, activación, evaluación inicial, primeros auxilios e integración de la respuesta.
 - [Primeros auxilios psicológicos](https://acsaedu.com.ar/formaciones/primeros-auxilios-psicologicos.html): 12 horas; 3 módulos. Formación sobre principios, seguridad, escucha, conexión y evaluación en primeros auxilios psicológicos.
 - [Radiooperador de Emergencias](https://acsaedu.com.ar/formaciones/radiooperador-emergencias.html): 50 horas; 12 módulos. Formación sobre telecomunicaciones, recepción, despacho, geolocalización y coordinación en emergencias.

@@ -1,0 +1,22 @@
+{
+  "observed_on": "2026-12-28",
+  "source": "public.acsa_catalog_public()",
+  "course_paths": {
+    "paramedico": "formaciones/paramedico-profesional.html",
+    "trauma": "formaciones/trauma-prehospitalario.html",
+    "geriatria": "formaciones/emergencias-geriatricas.html",
+    "obstetricia": "formaciones/emergencias-obstetricas.html",
+    "pediatria": "formaciones/emergencias-pediatricas-neonatales.html",
+    "ciencias": "formaciones/fundamentos-ciencias-salud.html",
+    "imv": "formaciones/incidentes-multiples-victimas.html",
+    "instructor": "formaciones/instructor-emergencias.html",
+    "tecc": "formaciones/medicina-tactica-urbana-tecc.html",
+    "deportivo": "formaciones/paramedico-deportivo.html",
+    "pru": "formaciones/primer-respondiente-urbano.html",
+    "pap": "formaciones/primeros-auxilios-psicologicos.html",
+    "roe": "formaciones/radiooperador-emergencias.html",
+    "rcp": "formaciones/rcp-dea-primeros-auxilios.html",
+    "rescate": "formaciones/rescate-urbano-vehicular.html",
+    "sva": "formaciones/soporte-vital-avanzado.html"
+  }
+}

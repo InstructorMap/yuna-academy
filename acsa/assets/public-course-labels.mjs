@@ -1,4 +1,4 @@
-// Public catalog snapshot: 2026-12-17. Display-only labels; not an admission or pricing check.
+// Public catalog snapshot: 2026-12-28. Display-only labels; not an admission or pricing check.
 export const COURSE_LABELS=Object.freeze({
  "ciencias": "Fundamentos de ciencias de la salud",
  "deportivo": "Paramédico Deportivo",
