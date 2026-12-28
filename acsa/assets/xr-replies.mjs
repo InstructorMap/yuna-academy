@@ -1,16 +1,18 @@
+import {libraryCaseId} from "./clinical-coach.mjs?v=1";
 // Only the server may select a released, exact-match local variant.
 async function digest(value){
  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
 }
 export async function reviewed(db,who,topic,question,answer,state,remote=false){
- if(remote||state.scenario||state.phase!=="running")return answer;
+ const library=state?.scenario?.library&&libraryCaseId(state.scenario.id);
+ if(remote||(state?.scenario&&!library)||state?.phase!=="running"||topic==="silent")return answer;
  const controller=new AbortController();
  let timer;
  try{
   const [q,a]=await Promise.all([digest(question.trim()),digest(answer)]);
   const result=await Promise.race([
-   db.rpc("acsa_xr_reviewed_reply",{p_agent:who==="patient"?"daniel":who,p_topic:topic,p_question_hash:q,p_answer_hash:a}).abortSignal(controller.signal),
+   db.rpc(library?"acsa_xr_library_reviewed_reply":"acsa_xr_reviewed_reply",{...(library?{p_scenario:state.scenario.id}:{}),p_agent:who==="patient"?"daniel":who,p_topic:topic,p_question_hash:q,p_answer_hash:a}).abortSignal(controller.signal),
    new Promise(resolve=>{timer=setTimeout(()=>{resolve(null);controller.abort()},750)})
   ]);
   const value=result?.data;

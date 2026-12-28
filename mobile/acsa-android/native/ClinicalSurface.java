@@ -91,9 +91,12 @@ final class ClinicalSurface extends GLSurfaceView implements GLSurfaceView.Rende
  }
  private int shader(int type,String source){int s=GLES20.glCreateShader(type);GLES20.glShaderSource(s,source);GLES20.glCompileShader(s);int[] ok=new int[1];GLES20.glGetShaderiv(s,GLES20.GL_COMPILE_STATUS,ok,0);if(ok[0]==0)throw new IllegalStateException(GLES20.glGetShaderInfoLog(s));return s;}
  @Override public void onSurfaceCreated(javax.microedition.khronos.opengles.GL10 unused,javax.microedition.khronos.egl.EGLConfig config){
+  if(closed)return;try{
   int[] id=new int[1];GLES20.glGenTextures(1,id,0);texture=id[0];GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,texture);
   GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES20.GL_TEXTURE_MIN_FILTER,GLES20.GL_LINEAR);GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES20.GL_TEXTURE_MAG_FILTER,GLES20.GL_LINEAR);GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES20.GL_TEXTURE_WRAP_S,GLES20.GL_CLAMP_TO_EDGE);GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES20.GL_TEXTURE_WRAP_T,GLES20.GL_CLAMP_TO_EDGE);
   program=GLES20.glCreateProgram();int vs=shader(GLES20.GL_VERTEX_SHADER,"attribute vec2 p;attribute vec2 uv;varying vec2 v;void main(){gl_Position=vec4(p,0.,1.);v=uv;}"),fs=shader(GLES20.GL_FRAGMENT_SHADER,"#extension GL_OES_EGL_image_external : require\nprecision mediump float;uniform samplerExternalOES camera;varying vec2 v;void main(){gl_FragColor=texture2D(camera,v);}");GLES20.glAttachShader(program,vs);GLES20.glAttachShader(program,fs);GLES20.glLinkProgram(program);GLES20.glDeleteShader(vs);GLES20.glDeleteShader(fs);
+  int[] linked=new int[1];GLES20.glGetProgramiv(program,GLES20.GL_LINK_STATUS,linked,0);if(linked[0]==0)throw new IllegalStateException("camera_shader_link");
+  }catch(RuntimeException e){running=false;listener.failed("camera_graphics_unavailable");}
  }
  @Override public void onSurfaceChanged(javax.microedition.khronos.opengles.GL10 unused,int w,int h){width=w;height=h;revision++;latest=null;GLES20.glViewport(0,0,w,h);}
  private void drawCamera(Frame frame){quad.rewind();uv.rewind();frame.transformCoordinates2d(Coordinates2d.OPENGL_NORMALIZED_DEVICE_COORDINATES,quad,Coordinates2d.TEXTURE_NORMALIZED,uv);quad.rewind();uv.rewind();GLES20.glDisable(GLES20.GL_DEPTH_TEST);GLES20.glUseProgram(program);GLES20.glActiveTexture(GLES20.GL_TEXTURE0);GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,texture);GLES20.glUniform1i(GLES20.glGetUniformLocation(program,"camera"),0);int a=GLES20.glGetAttribLocation(program,"p"),b=GLES20.glGetAttribLocation(program,"uv");GLES20.glEnableVertexAttribArray(a);GLES20.glEnableVertexAttribArray(b);GLES20.glVertexAttribPointer(a,2,GLES20.GL_FLOAT,false,0,quad);GLES20.glVertexAttribPointer(b,2,GLES20.GL_FLOAT,false,0,uv);GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP,0,4);GLES20.glDisableVertexAttribArray(a);GLES20.glDisableVertexAttribArray(b);}
@@ -106,7 +109,7 @@ final class ClinicalSurface extends GLSurfaceView implements GLSurfaceView.Rende
   lastInfer=now;long rev=revision;
   try(Image image=f.acquireCameraImage()){
    Bitmap b=rgb(image);
-   vision.execute(()->{
+   try{vision.execute(()->{
     try{
      if(!closed){
       MPImage mp=new BitmapImageBuilder(b).build();
@@ -114,7 +117,7 @@ final class ClinicalSurface extends GLSurfaceView implements GLSurfaceView.Rende
      }
     }catch(RuntimeException e){latest=null;}
     finally{b.recycle();occupied.set(false);}
-   });
+   });}catch(java.util.concurrent.RejectedExecutionException rejected){b.recycle();occupied.set(false);}
   }catch(Exception e){occupied.set(false);}
  }
  // Depth in metres along the optical axis. Reject holes, outliers and discontinuities.
@@ -165,8 +168,12 @@ final class ClinicalSurface extends GLSurfaceView implements GLSurfaceView.Rende
   if(!running||width<1||height<1)return;
   try{
    session.setCameraTextureName(texture);session.setDisplayGeometry(activity.getWindowManager().getDefaultDisplay().getRotation(),width,height);
-   Frame f=session.update();if(f.getTimestamp()==0||f.getTimestamp()==lastFrame)return;
-   lastFrame=f.getTimestamp();drawCamera(f);
+   Frame f=session.update();if(f.getTimestamp()==0)return;
+   // GLSurfaceView swaps buffers even when ARCore reuses the last camera frame.
+   drawCamera(f);
+   if(GLES20.glGetError()!=GLES20.GL_NO_ERROR){running=false;listener.failed("camera_draw_failed");return;}
+   if(f.getTimestamp()==lastFrame)return;
+   lastFrame=f.getTimestamp();
    long now=SystemClock.uptimeMillis();
    Camera camera=f.getCamera();boolean valid=camera.getTrackingState()==TrackingState.TRACKING;
    if(resetting){resetting=false;clearAnchor();}

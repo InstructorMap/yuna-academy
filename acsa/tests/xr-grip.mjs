@@ -53,13 +53,14 @@ console.log("PASS 100 synthetic pinches, 50 lost hands, 50 releases");
 sample(.6,10000);sample(.2,10020);sample(.2,10040);sample(.6,11000);
 assert.equal(cancels,51);assert.equal(releases,50);
 import {buildKit} from "../assets/field-kit.mjs";
-assert.equal(Object.keys(KIT).length,6);
+assert.equal(Object.keys(KIT).length,7);
 for(const id of Object.keys(KIT)){
  let parts=0;
  const primitive=()=>{parts++;return {scale:{},rotation:{}}};
  buildKit(id,{},primitive,primitive,()=>({}));
  assert.ok(parts>=3);
- assert.equal(clinical.eligibleContact(id,leg.position,leg.position),false);
+ assert.equal(clinical.eligibleContact(id,leg.position,leg.position),!!clinical.contactZone(id));
+ assert(!clinical.canConfirmContact({phase:"running",bleeding:true},id,true,true));
  assert.ok(hands.boundedDrop(new V(...KIT[id].position),true))
 }
-console.log("PASS six training props, placement bounds and separation from bleeding actions")
+console.log("PASS seven training props, placement bounds and state-gated contact")

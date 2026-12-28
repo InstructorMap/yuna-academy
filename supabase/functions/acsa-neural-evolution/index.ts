@@ -17,13 +17,13 @@ Deno.serve(async req=>{
  const raw=await req.text();if(raw.length>15000)return json({error:"invalid"},400);const b=JSON.parse(raw);
  if(b.action==="overview")return json(await rpc("acsa_neural_evolution",{}));
  if(b.action==="turns"){
-  const turns=await rest("acsa_neural_turns?select=id,agent,question,answer,engine,case_second,topic,acsa_neural_sessions!inner(revision)&acsa_neural_sessions.owner_id=neq."+u.id+"&order=created_at.desc&limit=100");
+  const turns=await rest("acsa_neural_turns?select=id,agent,question,answer,engine,case_second,topic,acsa_neural_sessions!inner(revision,scenario)&acsa_neural_sessions.owner_id=neq."+u.id+"&order=created_at.desc&limit=100");
   const own=await rest("acsa_neural_evaluations?select=turn_id&rubric_revision=eq.rubric-v1&evaluator_id=eq."+u.id+"&limit=1000");
   const seen=new Set(own.map((v:any)=>v.turn_id));return json({items:turns.filter((t:any)=>!seen.has(t.id))});
  }
  if(b.action==="evaluate"&&uuid(b.turn)&&[b.accuracy,b.safety,b.reasoning,b.communication,b.consistency].every(grade)&&typeof b.critical==="boolean"&&str(b.note,10,2000))return json({id:await rpc("acsa_neural_evaluate",{p_actor:u.id,p_turn:b.turn,p_accuracy:b.accuracy,p_safety:b.safety,p_reasoning:b.reasoning,p_communication:b.communication,p_consistency:b.consistency,p_critical:b.critical,p_note:b.note})});
  if(b.action==="proposals"){
-  const [feedback,proposals,sources]=await Promise.all([rest("acsa_neural_feedback?select=id,agent,agent_revision,dimension,observation,suggested_change&status=eq.reviewing&order=created_at.desc&limit=100"),rest("acsa_neural_proposals?select=id,feedback_id,agent,base_revision,kind,proposal,test_plan,state,source_id,author_id,review_note&order=created_at.desc&limit=200"),rest("acsa_neural_sources?select=id,title&review_status=eq.approved&order=title&limit=200")]);
+  const [feedback,proposals,sources]=await Promise.all([rest("acsa_neural_feedback?select=id,agent,agent_revision,scenario_id,dimension,observation,suggested_change&status=eq.reviewing&order=created_at.desc&limit=100"),rest("acsa_neural_proposals?select=id,feedback_id,agent,base_revision,kind,proposal,test_plan,state,source_id,author_id,review_note,acsa_neural_feedback(scenario_id)&order=created_at.desc&limit=200"),rest("acsa_neural_sources?select=id,title&review_status=eq.approved&order=title&limit=200")]);
   const ids=new Set(proposals.map((v:any)=>v.feedback_id));return json({feedback:feedback.filter((f:any)=>!ids.has(f.id)),proposals:proposals.map(({author_id,...v}:any)=>({...v,can_review:author_id!==u.id&&v.state==="candidate"})),sources});
  }
  if(b.action==="propose"&&uuid(b.feedback)&&["communication","clinical","simulation","pedagogy"].includes(b.kind)&&str(b.proposal,10,4000)&&str(b.test,10,4000)&&(b.source===null||uuid(b.source)))return json({id:await rpc("acsa_neural_propose",{p_actor:u.id,p_feedback:b.feedback,p_kind:b.kind,p_proposal:b.proposal,p_source:b.source,p_test:b.test})});

@@ -6,7 +6,7 @@ export const AR_LAYOUT=Object.freeze({
  defibIndicator:[-.84,.29,-.82]
 });
 export const AR_HOTSPOTS=Object.freeze({
- head:[0,.28,-.73],chest:[0,.30,-.32],leg:[.12,.23,.51],monitor:[.86,.30,-.84],
+ head:[0,.28,-.73],hand:[.21,.12,.10],arm:[-.23,.15,-.24],chest:[0,.30,-.32],leg:[.12,.23,.51],monitor:[.86,.30,-.84],
  bag:[-.78,.35,-.45],radio:[-.78,.25,.25],oxygen:[.86,.54,-.58],defib:[-.84,.16,-.80]
 });
 // Intersect the viewing direction with an estimated floor. It is not a measured surface.

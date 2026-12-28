@@ -32,5 +32,30 @@ for(const [name,id] of [["Daniel","patient"],["Apolo","apollo"],["Sofía","sophi
   await trigger(350);assert(voice.state.ready);
  }
 }
-assert.equal(aborted,30);voice.stop();assert(!voice.state.active);
+assert.equal(aborted,30);
+// An alert must not cut off the learner or speak over a mentor response.
+voice.announce("Aviso de deterioro","sophia",()=>true);
+assert(voice.state.active);assert.equal(aborted,30);
+rec.onresult({resultIndex:0,results:[Object.assign([{transcript:"Daniel me escuchás"}],{isFinal:true})]});
+voice.finishTurn();await new Promise(r=>setImmediate(r));assert(voice.state.busy);
+await trigger(4500);local.onend();await new Promise(r=>setImmediate(r));
+assert(!voice.state.active);await trigger(4500);local.onend();await new Promise(r=>setImmediate(r));
+await trigger(350);assert(voice.state.active);assert.equal(aborted,32);
+voice.announce("Aviso obsoleto","sophia",()=>false);
+voice.stop();assert(!voice.state.active);assert.equal(aborted,32);
 console.log("30 simulated stalled Kokoro turns recovered with local playback, voice recognition rearmed each time");
+
+const {phrase}=await import("../assets/case-lines.mjs");
+const spoken=[];
+window.ACSAKokoroClient.play=async(text,who,o)=>{spoken.push([who,text]);o.onStart(1)};
+const next={message:phrase("declineA"),who:"apollo"};
+const flush=()=>new Promise(r=>setImmediate(r));
+voice.announce(phrase("declineS"),"sophia",()=>true,next);
+await flush();
+assert.deepEqual(spoken,[["sophia",phrase("declineS")],["apollo",phrase("declineA")]]);
+let valid=true;
+voice.announce(phrase("declineS"),"sophia",()=>valid,next);
+valid=false;await flush();assert.equal(spoken.length,3);
+voice.announce(phrase("declineS"),"sophia",()=>true,next);
+voice.stop();await flush();assert.equal(spoken.length,3);
+console.log("Sequential deterioration voices and stale/cancelled warning checks passed");

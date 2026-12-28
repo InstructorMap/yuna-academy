@@ -7,4 +7,6 @@ for(const value of ["https://evil.invalid","//evil.invalid","./../simulador.html
 assert.equal(loginReturn("./simulador.html?return=https://evil.invalid"),"./simulador.html");
 assert.equal(privateTarget("simulador.html","?scenario=bad&course=bad%2Fpath"),"./simulador.html");
 const msgs=[gateMessage("access","signin"),gateMessage("access","access"),gateMessage("membership"),gateMessage("bundle"),gateMessage("scenario"),gateMessage("runtime")];assert.equal(new Set(msgs).size,6);
+assert.equal(loginReturn("./simulador.html?practice=respiratory-3"),"./simulador.html?practice=respiratory-3");
+assert.equal(loginReturn("./simulador.html?practice=respiratory-9"),"./simulador.html");
 console.log("Private access: safe return and six diagnostic states passed");
