@@ -108,5 +108,7 @@ export function followUp({body,dlg,stop}){
  panel.ontoggle=()=>{if(panel.open){stop();if(token)run("read");else suggest();panel.scrollIntoView({block:"nearest"})}};
  dlg.addEventListener("close",()=>{panel.open=false;measure.open=false;menu.replaceChildren();feedback.textContent="";course="";log.replaceChildren();status.textContent="";if(!busy){form.reset();draft="";pending=null;controls()}});
  controls();
- return result=>{course=result.course?.title||"";if(!token&&!panel.open&&note.value===draft){reason.value=result.intent==="individual"?"individual":result.intent==="institution"?"institution":"other";suggest()}};
+ const updateTeam=result=>{course=result.course?.title||"";if(!token&&!panel.open&&note.value===draft){reason.value=result.intent==="individual"?"individual":result.intent==="institution"?"institution":"other";suggest()}};
+ updateTeam.open=()=>{panel.open=true;stop();};
+ return updateTeam;
 }

@@ -20,3 +20,5 @@
 .iris-acsa-team [data-delete]{color:#90352a}
 .iris-acsa-team [data-log]{max-height:180px;overflow:auto}
 .iris-acsa-team [data-log] p{background:#edf4fc;border-radius:8px;padding:8px;color:#142d47}
+
+.acsa-iris-launch[hidden],[data-iris-course-help][hidden]{display:none!important}

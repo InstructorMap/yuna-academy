@@ -148,6 +148,12 @@ s = exactly(r'(export const COURSE_LABELS=Object.freeze\()[\s\S]*?(\);)',
             lambda m: m[1] + json.dumps({k: courses[k]["title"] for k in sorted(courses)}, ensure_ascii=False, indent=1) + m[2], s)
 put(label_path, s)
 
+context_path = "assets/iris-course-context.mjs"
+old = read(context_path)
+context_rows = [{"id": k, "title": courses[k]["title"], "hours": courses[k]["hours"], "path": "/" + paths[k]} for k in sorted(courses)]
+s = exactly(r'(export const PUBLIC_COURSES=Object.freeze\()[\s\S]*?(\);)', lambda m: m[1] + json.dumps(context_rows, ensure_ascii=False, indent=1) + m[2], old)
+put(context_path, s)
+
 # Only add lastmod to genuinely changed public pages. Preserve URLs and prior dates.
 sitemap = read("sitemap.xml")
 for path in sorted(material & set(urlpaths)):

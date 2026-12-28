@@ -46,7 +46,7 @@ function install(){
  destination.append(wrap);
  document.addEventListener("click",e=>{
   if(!consent)return;const a=e.target.closest("a,button");if(!a||a===b)return;
-  const zone=a.closest(".season-strip")?"campaign":a.closest(".hero,.disc-hero")?"hero":a.closest(".disc-faq")?"faq":a.closest(".area-grid")?"areas":a.closest(".cards,.discovery-home,.disc-grid,.disc-actions")?"catalog":a.closest("footer")?"footer":a.closest("header")?"navigation":"navigation";
+  const zone=a.closest(".acsa-iris-dialog")?"iris":a.closest(".season-strip")?"campaign":a.closest(".hero,.disc-hero")?"hero":a.closest(".disc-faq")?"faq":a.closest(".area-grid")?"areas":a.closest(".cards,.discovery-home,.disc-grid,.disc-actions,.course-mobile-actions")?"catalog":a.closest("footer")?"footer":a.closest("header")?"navigation":"navigation";
   const c=zone==="campaign"?(a.closest(".season-strip")?.dataset.campaignKey||""):"";
   if(a.dataset.irisQuestion)record("iris_question","iris");
   else if(a.matches(".area"))record("area_click","areas");
