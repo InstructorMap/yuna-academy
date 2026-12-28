@@ -34,11 +34,11 @@ test("observación libre y comunicación",async()=>{
 for(const tool of ["torniquete","vendaje israelí","compresión directa"])test(tool,async()=>{
  const {send,e}=run();
  await send("Apolo, controlá la hemorragia con "+tool);
- await send("Explicación de prueba para revisión");
+ await send("En la pierna describo ajuste, venda y presión. Verifico el efecto.");
  assert.ok(e.snapshot().bleeding);
  await send("Confirmar");
- assert.equal(e.snapshot().bleeding,false);
- assert.ok(e.snapshot().events.at(-1).reason.includes(tool));
+ assert.equal(e.snapshot().bleeding,true);e.step(12);assert.equal(e.snapshot().bleeding,false);
+ assert.ok(e.snapshot().events.at(-1).detail.includes(tool));
 });
 for(const action of ["cancelar","expirar","reiniciar"])test(action,async()=>{
  const {send,e,reset,expire}=run();
@@ -61,4 +61,21 @@ test("una intervención intermedia invalida la orden",async()=>{
  await send("Descripción de la técnica");
  e.act("reevaluar");await send("Confirmo");
  assert.ok(e.snapshot().bleeding);
+});
+test("concurrencia, pausa y persistencia del sangrado",async()=>{
+ const {send,e}=run();
+ await send("Apollo, controlá con torniquete");await send("En el brazo lo ajusto");await send("confirmar");
+ await send("Sofía, tomá la presión");
+ assert.equal(Object.keys(e.snapshot().tasks).length,2);
+ e.pause();e.step(12);assert.equal(e.snapshot().t,0);e.start();
+ e.step(13);assert.ok(e.snapshot().bleeding);assert.match(e.snapshot().attempts[0].outcome,/persiste/);
+});
+test("trayectorias sintéticas y revisión",async()=>{
+ const {reportLines}=await import("../assets/crew-practice.mjs");
+ const pair=["texto libre sin evidencia","pierna ajuste verifico"].map(description=>{
+ const e=createEngine(PRACTICE_CASES[0]);e.start();e.step(30);
+ e.act("control","",{source:"voice-plan",tool:"torniquete",description});
+ e.step(60);e.step(60);e.act("reevaluar");e.finish();return e.snapshot()});
+ assert.ok(pair[0].sbp<pair[1].sbp);
+ assert.match(reportLines(pair[1]).join(" "),/contenido/);
 });

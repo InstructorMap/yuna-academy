@@ -32,11 +32,14 @@ export function createCrew({snapshot,execute,record,notify,speak,now=Date.now}) 
       if(ctx.source==="voice" && ctx.isCurrent())await speak(message,actor?.startsWith("a")?"apollo":actor?.startsWith("s")?"sophia":"system");
       return true;
     }
+    if(pending&&/^(opciones|ayuda|como respondo)$/.test(q)){
+      return reply(pending.description?"Decí confirmar o cancelar.":"Podés indicar la región, describir la maniobra y explicar qué observarías después. También podés cancelar.",pending.actor);
+    }
     if(pending){
       const job=pending;reset();
       if(/^(cancelar|cancela|no|no lo hagas|cancelar comando)$/.test(q))return reply("Orden cancelada.");
       if(/^(pausa|detener voz|reiniciar|finalizar)/.test(q))return false;
-      if(job.events!==s.events.length)return reply("Cambió el caso. Volvé a indicar la intervención.");
+      if(job.events!==s.events.filter(e=>e.action!=="crew_result").length)return reply("Cambió el caso. Volvé a indicar la intervención.");
       if(now()>job.until)return reply("La orden venció. Repetila para continuar.");
       if(job.description){
         if(!/^(si|confirmo|confirmar|si confirmo|dale)$/.test(q))return reply("Orden descartada. Podés dar otra indicación.");
@@ -57,12 +60,12 @@ export function createCrew({snapshot,execute,record,notify,speak,now=Date.now}) 
     if(observation)return reply(record(observation[1])?"Observación de escena registrada.":"No se pudo registrar la observación.");
     const order=q.match(/^(?:controla|controlar|controlo|detene|frena|contene|trata|aplica|coloca|usa|pone)(?: (?:la hemorragia|el sangrado))?(?: con)? (?:un |una |el |la )?(torniquete|vendaje israeli|compresion(?: directa)?)$/);
     if(order){
-      pending={events:s.events.length,actor:name,tool:order[1].replace("israeli","israelí").replace("compresion","compresión"),until:now()+90000};
-      return reply("¿Dónde y cómo lo aplicarías? Describí también cómo verificarías el resultado. Podés decir cancelar.");
+      pending={events:s.events.filter(e=>e.action!=="crew_result").length,actor:name,tool:order[1].replace("israeli","israelí").replace("compresion","compresión"),until:now()+90000};
+      return reply("¿Dónde y cómo lo aplicarías? Decí opciones si necesitás ayuda. Describí también cómo verificarías el resultado. Podés decir cancelar.");
     }
     const id=actions.find(([pattern])=>pattern.test(q))?.[1];
     if(!id)return false;
-    const result=execute(id);
+    const result=execute(id,{actor:name});
     let message=result.detail;
     if(id==="monitor"&&result.ok&&s.scenario?.xr_model!=="aed"){
       const v=snapshot();
@@ -72,3 +75,4 @@ export function createCrew({snapshot,execute,record,notify,speak,now=Date.now}) 
   }
   return {handle,reset};
 }
+

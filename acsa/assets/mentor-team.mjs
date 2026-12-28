@@ -87,11 +87,21 @@ function seated(T,id,map){
   oval(palm,skin,0,-.041,0,.043,.067,.024);
   oval(palm,skin,-s*.034,-.054,.013,.016,.046,.014).rotation.z=-s*.34;
   for(let k=0;k<4;k++)oval(palm,skin,(k-1.5)*.018,-.111+Math.abs(k-1)*.006,.012,.01,.045,.012).rotation.x=-.25;
-  arms.push({s,elbow});
+  arms.push({s,elbow,arm});
  }
  const mouth=createMentorMouth(head);
  let t=a?0:2,lift=0;
- function tick(dt,frame,reduced){
+ const legs=base.children.filter(o=>o.isMesh);
+ const rest=legs.map(o=>o.position.clone());
+ function tick(dt,frame,reduced,task){
+  const working=!!task, reach=working?(reduced?1:Math.min(1,task.elapsed/2,task.left/2)):0;
+  base.position.set(working?-.43:-.86,working?.81:.54,working?(a?.56:-.42):(a?.48:1.10));
+  legs.forEach((o,i)=>{
+   o.position.copy(rest[i]);o.rotation.x=0;
+   if(working){o.position.z=i%4===3?.045:0;o.position.y-=i%4===0?.22:.27;if(i%4===0)o.rotation.x=Math.PI/2}
+  });
+  chest.rotation.x=.38*reach;
+  for(const {arm} of arms)arm.rotation.x=-.38-1.08*reach;
   const active=frame?.who===id,speaking=active&&frame.phase==="speaking";
   mouth.tick(dt,reduced);
   if(!reduced)t+=dt;
@@ -109,7 +119,7 @@ function seated(T,id,map){
 }
 export function createTutorSeat(T,parent,load=id=>new T.TextureLoader().loadAsync(new URL(id+"-estado-neutral.png",import.meta.url).href)){
  const root=new T.Group();root.visible=false;parent.add(root);
- let requested=false,dead=false,team=[],turn=null,frame=null;
+ let tasks={};let requested=false,dead=false,team=[],turn=null,frame=null;
  function show(enabled,next){
   frame=next;
   if(!enabled){root.visible=false;return}
@@ -131,7 +141,8 @@ export function createTutorSeat(T,parent,load=id=>new T.TextureLoader().loadAsyn
   else if(turn?.start.who===d.who){if(d.phase==="end")turn=null;else turn.last=d}
   for(const m of team)if(m.base.name===d.who)m.mouth.event(d);else if(d.phase==="start")m.mouth.clear();
  }
- return {show,voice,get ready(){return team.length===2&&root.visible},
- tick(dt,reduced){if(root.visible)for(const m of team)m.tick(Math.min(.1,Math.max(dt,0)),frame,reduced)},
+ return {show,voice,work(next){tasks=next},get ready(){return team.length===2&&root.visible},
+ tick(dt,reduced){if(root.visible)for(const m of team){m.base.visible=!Object.keys(tasks).length||!!tasks[m.base.name];m.tick(Math.min(.1,Math.max(dt,0)),frame,reduced,tasks[m.base.name])}},
  dispose(){dead=true;root.removeFromParent();const assets=new Set();root.traverse(o=>{if(o.isMesh){assets.add(o.geometry);assets.add(o.material);if(o.material.map)assets.add(o.material.map)}});for(const x of assets)x.dispose();team=[];turn=null}}
 }
+
