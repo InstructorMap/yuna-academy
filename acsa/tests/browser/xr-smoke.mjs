@@ -72,7 +72,7 @@ try{
    }
    async function evidence(name){
     const png=await page.screenshot({path:resolve(out,label+"-"+name+".png")});
-    if(name==="3d"||name==="equipment"||name==="connections"||name==="face"||name==="tutors"){
+    if(name==="3d"||name==="equipment"||name==="bedside"||name==="connections"||name==="face"||name==="tutors"){
      await checkScene(png,name==="equipment");
      const jpg=await page.screenshot({type:"jpeg",quality:55,scale:"css"});
      await checkScene(jpg,name==="equipment");
@@ -109,9 +109,14 @@ try{
     await page.waitForTimeout(750);
     await evidence("face");
     await menu();
+    await page.locator(".xr-menu .ux-camera").filter({hasText:"Primera persona"}).click();
+    await page.waitForSelector("canvas[data-bedside=active]");
+    await evidence("bedside");
+    await menu();
     await page.locator(".xr-menu .ux-camera").filter({hasText:"Tutores"}).click();
     await page.waitForSelector("#room-canvas canvas[data-tutors=ready]");
     await page.waitForTimeout(450);
+    assert.equal(await canvas.getAttribute("data-bedside"),null);
     await evidence("tutors");
     await menu();
     await page.locator(".xr-menu .ux-camera").filter({hasText:"General"}).click();

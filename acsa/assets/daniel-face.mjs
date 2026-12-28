@@ -38,7 +38,10 @@ export function bindDanielFace(T,geometry,material,matrix){
   material.opacity=brows ? .82 : .53;material.forceSinglePass=true;
   material.color.setHex(0x897775);material.needsUpdate=true;
  }
- if(skin){material.roughness=.78;material.envMapIntensity=.61}
+ // Subtle local occlusion in Daniel's own facial frame. Leave his original texture
+ // and expression channels in place. Helpers, clothing and imported models are excluded.
+ const tint=skin&&!geometry.attributes.color?new Float32Array(position.count*3).fill(1):null;
+ if(skin){material.roughness=.69;material.envMapIntensity=.48}
  const channels={};
  function offset(i,key,x,y,z){
   if(Math.abs(x)+Math.abs(y)+Math.abs(z)<.001)return;
@@ -59,6 +62,16 @@ export function bindDanielFace(T,geometry,material,matrix){
    offset(i,"gaze",.13*y,-.13*dx,0);
    continue;
   }
+  if(tint&&z>-58&&z<115&&a<80){
+   const fall=(u,v,w,h)=>Math.exp(-((a-u)**2/w**2+(z-v)**2/h**2));
+   const eye=fall(31,2,19,12),nasal=fall(12,40,9,7),lip=fall(0,67,24,6);
+   const beard=fall(19,86,53,23),cheek=fall(47,36,19,22);
+   const f=ramp(-15,8,y)*(1-ramp(68,80,a));
+   const shade=f*(.31*eye+.21*nasal+.22*beard+.12*lip);
+   tint[3*i]=1-shade;
+   tint[3*i+1]=1-shade-f*(.16*lip+.085*cheek+.045*eye);
+   tint[3*i+2]=1-shade-f*(.12*lip+.075*cheek);
+  }
   if(skin||lashes){
    const lid=ramp(12,23,a)*(1-ramp(42,52,a))*ramp(4,11,y)*ramp(-7,-2,z)*(1-ramp(6,13,z));
    // Upper and lower margins meet over the cornea.
@@ -75,6 +88,7 @@ export function bindDanielFace(T,geometry,material,matrix){
    offset(i,"brow",Math.sign(x)*corners,-.6*corners,2.4*corners);
   }
  }
+ if(tint){geometry.setAttribute("color",new T.BufferAttribute(tint,3));material.vertexColors=true;material.needsUpdate=true}
  const keys=Object.keys(channels);
  if(keys.length){
   geometry.morphTargetsRelative=true;

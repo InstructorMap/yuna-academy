@@ -1,4 +1,4 @@
-import {bindDanielFace,facialPose} from "./daniel-face.mjs?v=1";
+import {bindDanielFace,facialPose} from "./daniel-face.mjs?v=2";
 // Limited visual skeleton for the ORIGINAL static Daniel mesh. Not a medical motion model.
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const smooth=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
