@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createCrew,drawCase} from "../assets/crew-turn.mjs";
+import {newScene} from "../assets/scene-brief.mjs";
+import {createEngine} from "../assets/sim-engine.mjs";
+import {PRACTICE_CASES} from "../assets/clinical-cases.mjs";
+function run(){
+ const e=createEngine(),speech=[];let t=0;
+ e.start(newScene().result);
+ const c=createCrew({snapshot:e.snapshot,execute:idOrAction,record:x=>e.act("scene_note",x).ok,
+ notify:()=>{},speak:(m,a)=>speech.push([m,a]),now:()=>t});
+ function idOrAction(id,meta){return e.act(id,"",meta)}
+ return {e,speech,reset:c.reset,expire:()=>t+=95000,send:q=>c.handle(q,{source:"voice",isCurrent:()=>true})};
+}
+test("despacho sin consigna ni diagnóstico y sin repetir",()=>{
+ for(const c of PRACTICE_CASES){
+  const scene=newScene(c);
+  assert.ok(!JSON.stringify(scene).includes(c.title));
+  assert.notEqual(scene.info.brief,c.brief);
+  assert.notEqual(drawCase(PRACTICE_CASES,c.id),c.id);
+ }
+});
+test("observación libre y comunicación",async()=>{
+ const {send,e,speech}=run();
+ await send("En la escena observo un auto");
+ assert.equal(e.snapshot().scene.risk,"un auto");
+ await send("Sofía, tomale la presión");
+ assert.equal(speech.at(-1)[1],"sophia");
+ await send("Apollo, tomá el pulso radial");
+ assert.deepEqual(e.snapshot().events.slice(-2).map(x=>x.action),["crew_pressure","crew_pulse"]);
+ await send("Central, solicitá otra unidad");
+ assert.equal(e.snapshot().events.at(-1).action,"recursos");
+});
+for(const tool of ["torniquete","vendaje israelí","compresión directa"])test(tool,async()=>{
+ const {send,e}=run();
+ await send("Apolo, controlá la hemorragia con "+tool);
+ await send("Explicación de prueba para revisión");
+ assert.ok(e.snapshot().bleeding);
+ await send("Confirmar");
+ assert.equal(e.snapshot().bleeding,false);
+ assert.ok(e.snapshot().events.at(-1).reason.includes(tool));
+});
+for(const action of ["cancelar","expirar","reiniciar"])test(action,async()=>{
+ const {send,e,reset,expire}=run();
+ await send("controlá con torniquete");
+ await send("descripción ficticia de prueba");
+ if(action==="cancelar")await send("Cancelar");
+ if(action==="expirar")expire();
+ if(action==="reiniciar")reset();
+ await send("Confirmar");assert.ok(e.snapshot().bleeding);
+});
+test("preguntas, negaciones y pausas",async()=>{
+ const {send,e}=run();
+ for(const q of ["¿Aplico un torniquete?","No controles con torniquete","¿Dónde te duele?"])assert.equal(await send(q),false);
+ e.pause();assert.equal(await send("controlá con torniquete"),false);
+ assert.ok(e.snapshot().bleeding);
+});
+test("una intervención intermedia invalida la orden",async()=>{
+ const {send,e}=run();
+ await send("Controlá con torniquete");
+ await send("Descripción de la técnica");
+ e.act("reevaluar");await send("Confirmo");
+ assert.ok(e.snapshot().bleeding);
+});

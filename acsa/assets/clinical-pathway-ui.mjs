@@ -1,14 +1,20 @@
 import {PRIMARY,pathwayEvidence} from "./clinical-pathway.mjs?v=1";
-import {PRACTICE_CASES,CASE_CATEGORIES} from "./clinical-cases.mjs?v=1";
+import {PRACTICE_CASES} from "./clinical-cases.mjs?v=1";
+import {drawCase} from "./crew-turn.mjs";
 export function mountPracticePicker(root,scenario){
- const d=document.createElement("details"),summary=document.createElement("summary");d.className="ux-disclosure clinical-picker";summary.textContent="Biblioteca de práctica · "+PRACTICE_CASES.length+" casos ficticios";d.append(summary);
- const category=document.createElement("select"),cases=document.createElement("select"),open=document.createElement("button"),note=document.createElement("p");
- category.setAttribute("aria-label","Familia clínica");cases.setAttribute("aria-label","Caso de práctica");open.type="button";open.textContent="Abrir caso seleccionado";note.className="ux-note";note.textContent="Casos originales con perfiles sintéticos. Material en revisión académica; no son protocolos clínicos aprobados.";
- const option=(el,id,label)=>{const o=document.createElement("option");o.value=id;o.textContent=label;el.append(o)};
- for(const c of CASE_CATEGORIES)option(category,c.id,c.label);
- if(scenario?.library)category.value=scenario.clinical_profile;
- const fill=()=>{cases.replaceChildren();for(const c of PRACTICE_CASES.filter(c=>c.clinical_profile===category.value))option(cases,c.id,c.title+" · "+({street:"Vía pública",home:"Domicilio",ambulance:"Ambulancia",hospital:"Hospital",helicopter:"Helicóptero"})[c.environment]);if(scenario?.library&&scenario.clinical_profile===category.value)cases.value=scenario.id;open.disabled=!cases.value};
- category.onchange=fill;open.onclick=()=>{if(PRACTICE_CASES.some(c=>c.id===cases.value))location.assign("./simulador.html?practice="+encodeURIComponent(cases.value))};fill();d.append(category,cases,open,note);root.append(d);return d;
+ if(scenario&&!scenario.library)return;
+ const button=document.createElement("button");
+ button.type="button";button.textContent="Recibir otro despacho al azar";
+ button.onclick=()=>{
+   const id=drawCase(PRACTICE_CASES,scenario?.id);
+   if(!id)return;
+   const url=new URL(location.href);
+   url.searchParams.set("practice",id);
+   location.assign(url);
+ };
+ const note=document.createElement("p");note.className="ux-note";
+ note.textContent="Casos ficticios en revisión académica.";
+ root.append(button,note);return button;
 }
 export function mountClinicalPathway({getSnapshot,act,getMode}){
  const root=document.createElement("section"),title=document.createElement("h2"),grid=document.createElement("div"),status=document.createElement("p"),additional=document.createElement("div"),buttons=new Map();
