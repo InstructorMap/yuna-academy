@@ -79,3 +79,10 @@ test("trayectorias sintéticas y revisión",async()=>{
  assert.ok(pair[0].sbp<pair[1].sbp);
  assert.match(reportLines(pair[1]).join(" "),/contenido/);
 });
+test("registro por pasos sin ejecución anticipada",async()=>{
+ const {send,e}=run();
+ for(const q of ["controlá con vendaje israelí","paso a paso","pierna","describo la venda","verifico el resultado"])await send(q);
+ assert.equal(e.snapshot().attempts.length,0);
+ await send("sí");
+ assert.equal(e.snapshot().attempts[0].description,"pierna. describo la venda. verifico el resultado");
+});

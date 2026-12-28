@@ -32,8 +32,11 @@ export function createCrew({snapshot,execute,record,notify,speak,now=Date.now}) 
       if(ctx.source==="voice" && ctx.isCurrent())await speak(message,actor?.startsWith("a")?"apollo":actor?.startsWith("s")?"sophia":"system");
       return true;
     }
+    if(pending&&/^(paso a paso|por pasos|guiame)$/.test(q)&&!pending.description){
+      pending.parts=[];return reply("¿En qué región lo aplicarías?",pending.actor);
+    }
     if(pending&&/^(opciones|ayuda|como respondo)$/.test(q)){
-      return reply(pending.description?"Decí confirmar o cancelar.":"Podés indicar la región, describir la maniobra y explicar qué observarías después. También podés cancelar.",pending.actor);
+      return reply(pending.description?"Decí confirmar o cancelar.":"Decí paso a paso, o podés indicar la región, describir la maniobra y explicar qué observarías después. También podés cancelar.",pending.actor);
     }
     if(pending){
       const job=pending;reset();
@@ -47,6 +50,13 @@ export function createCrew({snapshot,execute,record,notify,speak,now=Date.now}) 
         return reply(result.detail,job.actor);
       }
       if(/^(?:no |cancel)/.test(q))return reply("Orden cancelada.");
+      if(job.parts&&!name&&q&&!/[?¿]/.test(q)&&!/^confirm/.test(q)){
+        job.parts.push(raw.slice(0,120));pending=job;
+        if(job.parts.length===1)return reply("¿Qué maniobra harías con "+job.tool+"?",job.actor);
+        if(job.parts.length===2)return reply("¿Cómo verificarías el resultado?",job.actor);
+        job.description=job.parts.join(". ");delete job.parts;
+        return reply("Registré los tres pasos. ¿Confirmás la maniobra? Decí confirmar o cancelar.",job.actor);
+      }
       if(!q||/[?¿]/.test(q)||q.split(" ").length<3||name||/^(no |cancel|confirm|pausa)/.test(q)){
         pending=job;return reply("Describí la ubicación y la técnica en una frase, o decí cancelar.",job.actor);
       }
@@ -61,7 +71,7 @@ export function createCrew({snapshot,execute,record,notify,speak,now=Date.now}) 
     const order=q.match(/^(?:controla|controlar|controlo|detene|frena|contene|trata|aplica|coloca|usa|pone)(?: (?:la hemorragia|el sangrado))?(?: con)? (?:un |una |el |la )?(torniquete|vendaje israeli|compresion(?: directa)?)$/);
     if(order){
       pending={events:s.events.filter(e=>e.action!=="crew_result").length,actor:name,tool:order[1].replace("israeli","israelí").replace("compresion","compresión"),until:now()+90000};
-      return reply("¿Dónde y cómo lo aplicarías? Decí opciones si necesitás ayuda. Describí también cómo verificarías el resultado. Podés decir cancelar.");
+      return reply("¿Dónde y cómo lo aplicarías? Decí paso a paso para responder por partes. Describí también cómo verificarías el resultado. Podés decir cancelar.");
     }
     const id=actions.find(([pattern])=>pattern.test(q))?.[1];
     if(!id)return false;

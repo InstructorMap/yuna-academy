@@ -95,13 +95,13 @@ function seated(T,id,map){
  const rest=legs.map(o=>o.position.clone());
  function tick(dt,frame,reduced,task){
   const working=!!task, reach=working?(reduced?1:Math.min(1,task.elapsed/2,task.left/2)):0;
-  base.position.set(working?-.43:-.86,working?.81:.54,working?(a?.56:-.42):(a?.48:1.10));
+  base.position.set(working?-.51:-.86,working?.81:.54,working?(a?.66:-.16):(a?.48:1.10));
   legs.forEach((o,i)=>{
    o.position.copy(rest[i]);o.rotation.x=0;
    if(working){o.position.z=i%4===3?.045:0;o.position.y-=i%4===0?.22:.27;if(i%4===0)o.rotation.x=Math.PI/2}
   });
-  chest.rotation.x=.38*reach;
-  for(const {arm} of arms)arm.rotation.x=-.38-1.08*reach;
+  chest.rotation.x=.28*reach;
+  for(const {arm} of arms)arm.rotation.x=-.38-.45*reach;
   const active=frame?.who===id,speaking=active&&frame.phase==="speaking";
   mouth.tick(dt,reduced);
   if(!reduced)t+=dt;
@@ -112,7 +112,7 @@ function seated(T,id,map){
   head.rotation.x=reduced?0:.025*Math.sin(t*1.3)+lift*.06*Math.sin(t*6)+(active&&frame.phase==="listening"?.085:0);
   head.rotation.z=reduced?0:side*.028*Math.sin(t*.95);
   chest.position.y=.09+(reduced?0:.003*Math.sin(2.1*t));
-  for(const {s,elbow} of arms)elbow.rotation.x=-1.05-(s===side?lift*(.98+.21*Math.sin(t*4)):0);
+  for(const {s,elbow} of arms)elbow.rotation.x=-1.05+.55*reach-(s===side&&!working?lift*(.98+.21*Math.sin(t*4)):0);
  }
  tick(0,null,true);
  return {base,mouth,tick};
