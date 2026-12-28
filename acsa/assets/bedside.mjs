@@ -11,10 +11,7 @@ export function createBedside(T,scene){
  function shape(parent,geometry,material,x,y,z){
   const o=new T.Mesh(geometry,material);o.position.set(x,y,z);parent.add(o);meshes.push(o);return o
  }
- const round=new T.SphereGeometry(1,16,12);
- function joint(p,x,y,z,w,h,d){
-  const o=shape(p,round,nitrile,x,y,z);o.scale.set(w,h,d);return o;
- }
+ 
  // Wrist, metacarpals and cuff share elliptical cross-sections.
  function section(p,rows,m){
   const pos=[],idx=[],N=24;
@@ -40,17 +37,17 @@ export function createBedside(T,scene){
    const segments=[];
    for(const [j,f] of (i===4?[.54,.46]:[.46,.31,.23]).entries()){
     const part=new T.Group();anchor.add(part);const len=f*length,w=r*(1-.08*j);
-    const bone=shape(part,new T.CylinderGeometry(w*.94,w,len,12),nitrile,0,len/2,0);
-    bone.scale.z=.93;joint(part,0,0,0,w,w,w*.97);
+    const bone=shape(part,new T.CapsuleGeometry(w*.96,len,3,9),nitrile,0,len/2,0);
+    bone.scale.z=.93;
     const next=new T.Group();next.position.y=len;part.add(next);anchor=next;segments.push(part)
    }
-   joint(anchor,0,0,0,r*.8,r*.91,r*.79);digits.push(segments)
+   digits.push(segments)
   }
   return {s,hand,digits};
  });
  let pulse=0,side=-1;
  return {select(zone){if(!rig.visible||!["chest","head","hand","arm","leg"].includes(zone))return;side=["hand","leg"].includes(zone)?1:-1;pulse=.78},
- update(camera,show,dt,reduced){
+ update(camera,show,dt,reduced,tool=null){
   rig.visible=show;if(!show){pulse=0;return}
   rig.position.copy(camera.position);rig.quaternion.copy(camera.quaternion);
   pulse=reduced?0:Math.max(0,pulse-Math.min(.1,dt));
@@ -61,8 +58,12 @@ export function createBedside(T,scene){
    hand.scale.set(-s*scale,scale,scale);
    hand.position.set(s*w*((s<0?.72:.79)-reach*.09),h*((s<0?-.66:-.81)+reach*.145),-depth-.05*reach);
    hand.rotation.set(-.69-.25*reach,s*.18,s*(s<0?.68:.83),"ZXY");
+   if(tool&&s===1){
+    hand.position.copy(tool);hand.position.x+=.088*scale;hand.position.y-=.101*scale;hand.position.z+=.069*scale;
+    hand.rotation.set(-.52,.28,.68,"ZXY");
+   }
    for(const [i,segments] of digits.entries())for(const [j,bone] of segments.entries()){
-    const bend=i===4?.22:j===0?.08:.26;
+    const bend=tool&&s===1?(i===4?.41:i===3?.21:.48):i===4?.22:j===0?.08:.26;
     bone.rotation.x=-(bend+(s>0?.14:.035)*(4-i)*.49)*(1-.52*reach)
    }
   }

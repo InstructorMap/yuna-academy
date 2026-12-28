@@ -6,7 +6,7 @@ export function breathStep(phase,dt,rr){
  const rate=Number.isFinite(rr)?Math.max(0,rr):24;
  return rate===0?0:(phase+Math.max(0,dt)*rate*Math.PI/30)%(2*Math.PI);
 }
-export function facialPose({seconds=0,phase=0,stress=0,speaking=false,unresponsive=false,reduced=false,breathing=true}={}){
+export function facialPose({seconds=0,phase=0,stress=0,cue=0,speaking=false,unresponsive=false,reduced=false,breathing=true}={}){
  const load=unit(stress);
  if(unresponsive)return {lid:1,brow:0,jaw:0,gaze:0};
  const now=seconds%13.4;
@@ -16,9 +16,11 @@ export function facialPose({seconds=0,phase=0,stress=0,speaking=false,unresponsi
   if(d>=0&&d<.235)blink=ramp(0,.073,d)*(1-ramp(.092,.235,d));
  }
  const effort=breathing&&!reduced?(1-Math.cos(phase))*.5:0;
- const speech=speaking&&!reduced ? .18+.56*Math.sin(seconds*13)**2*(.78+.22*Math.sin(seconds*4)):0;
- return {lid:Math.max(blink,.34*load),brow:load*(.74+.26*effort),
-  jaw:Math.min(1,speech+load*(.13+.25*effort)),gaze:reduced?0:(speaking?-.72:.33*Math.sin(1.42*seconds)+.17*Math.sin(2.7*seconds))};
+ const attention=reduced?0:Math.sin(Math.PI*unit(cue/1.8));
+ const syllable=seconds*12+.45*Math.sin(seconds*6.5);
+ const speech=speaking&&!reduced ? (.09+.68*Math.sin(syllable)**2)*(.67+.33*Math.cos(seconds*3.1)):0;
+ return {lid:Math.max(blink,.34*load),brow:Math.min(1,load*(.74+.26*effort)+attention*.14),
+  jaw:Math.min(1,speech+load*(.13+.25*effort)),gaze:reduced?0:(speaking?-.72:-.52*attention+.28*Math.sin(1.42*seconds)+.10*Math.sin(2.7*seconds))};
 }
 export function bindDanielFace(T,geometry,material,matrix){
  const name=material?.name||"",position=geometry.attributes.position;
