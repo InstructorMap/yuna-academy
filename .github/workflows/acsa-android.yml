@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 35
     env:
       # Single internal XR candidate. Every later push and manual run uses its own source.
-      ACSA_XR_CANDIDATE: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.before == 'afbdb4c7922491575e85eed7ef887224999220c7' && startsWith(github.event.head_commit.message, 'ACSA Android · prueba institucional privada XR f4a3b50d08c8') && 'f4a3b50d08c8a7c570e118067ba867d48fbc5f1b' || '' }}
+      ACSA_XR_CANDIDATE: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.before == '9cdb357ad61e7f390f4d0e9b9ecd6c6ca9e95cbe' && startsWith(github.event.head_commit.message, 'ACSA Android · prueba institucional privada XR 9c15cdead37d') && '9c15cdead37d7cc2d1edcf14cdc4602d7e46e0cc' || '' }}
       ACSA_SIGNED: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.signed) }}
     defaults:
       run:
