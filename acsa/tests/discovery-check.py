@@ -119,6 +119,27 @@ for name in ('elegir-curso','paramedico-online','primeros-auxilios'):
 assert 'Autoría institucional:' in (root/'conocimiento/checklist-elegir-curso.html').read_text()
 for p in ('conocimiento/estudiar-con-guardias.html','conocimiento/certificacion-privada.html','conocimiento/simulacion-clinica-aprendizaje.html'):
     assert len(Page((root/p).read_text()).faq_pairs)>=3,p
+# V9: non-brand search intent, unique educational path and verified differentiators.
+hub=(root/'formaciones/index.html').read_text()
+assert 'id="rutas-emergencias"' in hub and 'id="diferenciales-acsa"' in hub
+assert '/formaciones/#diferenciales-acsa' in home
+sections=set()
+for path in expected_names:
+    page=(root/path).read_text()
+    context=re.search(r'<section class="disc-section" id="orientacion-formativa">(.*?)</section>',page,re.S)
+    assert context and len(context[1])>300,path
+    sections.add(context[1])
+    assert len(re.findall(r'href="/(?:(?:formaciones|conocimiento)/|instituciones\.html)',context[1]))>=2,path
+assert len(sections)==16
+for course in ('paramedico','rcp','instructor','pru','trauma','roe','sva','tecc'):
+    target='/'+meta['course_paths'][course]
+    assert target in hub and '/ecosistema.html' in (root/meta['course_paths'][course]).read_text()
+media=(root/'recursos-de-difusion.html').read_text()
+assert 'música instrumental original' in media and 'sin sonido' not in media
+for name in ('paramedico','rcp-dea','elegir-formacion'):
+    file=root/'assets/difusion/videos'/f'{name}.mp4'
+    assert file.stat().st_size>100000 and b'ftyp' in file.read_bytes()[:32],name
+    assert '/assets/difusion/videos/'+name+'.mp4?v=2' in media,name
 assert faq_count>=135 and faq_pages>=26 and org_count>=30,(faq_count,faq_pages,org_count)
 assert '/investigacion.html' in (root/'acerca.html').read_text()
 llms=(root/'llms.txt').read_text()
