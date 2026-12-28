@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
+      # Single internal XR candidate. Every later push and manual run uses its own source.
+      ACSA_XR_CANDIDATE: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.before == 'afbdb4c7922491575e85eed7ef887224999220c7' && startsWith(github.event.head_commit.message, 'ACSA Android · prueba institucional privada XR f4a3b50d08c8') && 'f4a3b50d08c8a7c570e118067ba867d48fbc5f1b' || '' }}
       ACSA_SIGNED: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.signed) }}
     defaults:
       run:
@@ -45,6 +47,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
+          persist-credentials: false
+          ref: ${{ env.ACSA_XR_CANDIDATE || github.sha }}
+      - name: Verify pinned candidate before building
+        if: env.ACSA_XR_CANDIDATE != ''
+        working-directory: .
+        run: test "$(git rev-parse HEAD)" = "$ACSA_XR_CANDIDATE"
+      - uses: actions/setup-python@v5
+        if: env.ACSA_XR_CANDIDATE != ''
+        with:
+          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -85,6 +97,7 @@ jobs:
             apk=android/app/build/outputs/apk/debug/app-debug.apk
           fi
           test -f "$apk"
+          if [ -n "$ACSA_XR_CANDIDATE" ]; then node scripts/verify-apk.mjs "$apk" www; fi
           unzip -p "$apk" assets/public/assets/pantalla_de_lanzamiento_acsa_en_azul_y_oro.png | cmp - www/assets/pantalla_de_lanzamiento_acsa_en_azul_y_oro.png
           unzip -p "$apk" assets/public/assets/lanzamiento_de_acsa_app_en_android.png | cmp - www/assets/lanzamiento_de_acsa_app_en_android.png
           for asset in assets/kokoro-core.mjs assets/kokoro-client.mjs assets/kokoro-worker.mjs editorial/index.html editorial/audio/capitulo-piloto-kokoro.mp3 editorial/materiales/ACSA_Manual_Capitulo_Piloto.pdf editorial/materiales/ACSA_Pocket_10_fichas_piloto.pdf; do
