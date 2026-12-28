@@ -10,12 +10,22 @@ export function smoothPinch(prev,next,dt){
 export function createPlacement(T,host,scene,camera,parts,state,act){
  const layer=document.createElement('div'),bar=document.createElement('div'),target=document.createElement('button'),note=document.createElement('span');
  layer.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden";
- bar.style.cssText="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:4px;border:1px solid #87adbd70;border-radius:16px;background:#061d2ee8;pointer-events:auto";
- note.style.cssText="position:absolute;top:12%;left:50%;transform:translateX(-50%);background:#061d2ee8;border-radius:12px;padding:6px 10px;font:600 13px system-ui;text-align:center;color:white;width:max-content;max-width:84%";
+ bar.style.cssText="position:absolute;bottom:calc(var(--base,10px) + 74px);left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:4px;border:1px solid #87adbd70;border-radius:16px;background:#061d2ee8;pointer-events:auto";
+ note.style.cssText="position:absolute;top:max(15%,58px);left:50%;transform:translateX(-50%);background:#061d2ee8;border-radius:12px;padding:6px 10px;font:600 13px system-ui;text-align:center;color:white;width:max-content;max-width:84%";
  note.setAttribute('role','status');
  target.type="button";target.setAttribute('aria-label','Colocar en la zona marcada');
  target.style.cssText="position:absolute;transform:translate(-50%,-50%);padding:0;min-width:0;min-height:0;border:2px dashed #8affec;border-radius:50%;background:#36e6c926;box-shadow:0 0 0 4px #061d2e66;pointer-events:auto;touch-action:none";
- layer.append(bar,target,note);host.append(layer);layer.hidden=true;
+ layer.className="xr-bedside-tools";
+ const style=document.createElement("style");
+ style.textContent=`
+ .xr-bedside-tools [hidden]{display:none!important}
+ #ux-workspace.xr-live:has(.xr-bedside-tools:not([hidden])>div:not([hidden])) .xr-notices{bottom:calc(var(--base) + 135px)}
+ #ux-workspace.xr-live:has(.ux-side:not([hidden]),.xr-chat[open],.xr-menu[open]) .xr-bedside-tools{visibility:hidden}
+ @media(max-height:500px) and (min-width:560px){
+  .xr-bedside-tools>div{left:10px!important;top:45%;transform:translateY(-50%)!important;bottom:auto!important;flex-direction:column}
+  #ux-workspace.xr-live:has(.xr-bedside-tools:not([hidden])) .xr-notices{bottom:calc(var(--base) + 73px)}
+ }`;
+ layer.append(bar,target,note,style);host.append(layer);layer.hidden=true;
  let tool=null,ghost=null,placed=false,drag=null,aim=null,point=null,until=0,enabled=false;
  const anchor=new T.Vector3(),projected=new T.Vector3(),pos=new T.Vector3(),cam=new T.Vector3(),quat=new T.Quaternion();
  function say(msg,ms=0){note.textContent=msg;note.hidden=!msg;until=ms?performance.now()+ms:0}
@@ -36,7 +46,7 @@ export function createPlacement(T,host,scene,camera,parts,state,act){
  function allowed(id){return canConfirmContact(state(),id,true,true)}
  function paint(){
   choices.forEach((b,i)=>{b.hidden=!!tool;b.disabled=!allowed(Object.keys(names)[i]);b.style.opacity=b.disabled?".49":"1"});
-  handle.hidden=!tool||placed;cancel.hidden=!tool;confirm.hidden=!placed;target.hidden=!tool||placed||!aim;
+  bar.hidden=!tool&&choices.every(b=>b.disabled);handle.hidden=!tool||placed;cancel.hidden=!tool;confirm.hidden=!placed;target.hidden=!tool||placed||!aim;
  }
  function reset(){
   if(ghost)ghost.removeFromParent();

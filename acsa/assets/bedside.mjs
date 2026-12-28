@@ -51,12 +51,12 @@ export function createBedside(T,scene){
   rig.visible=show;if(!show){pulse=0;return}
   rig.position.copy(camera.position);rig.quaternion.copy(camera.quaternion);
   pulse=reduced?0:Math.max(0,pulse-Math.min(.1,dt));
-  const depth=.46,h=depth*Math.tan(camera.getEffectiveFOV()*Math.PI/360),w=h*camera.aspect;
-  const scale=Math.min(1.08,h/.20,w/.228);
+  const depth=.29,h=depth*Math.tan(camera.getEffectiveFOV()*Math.PI/360),w=h*camera.aspect;
+  const scale=Math.min(.68,h/.20,w/.228);
   for(const {hand,s,digits} of hands){
    const reach=side===s?Math.sin(Math.PI*pulse/.78):0;
    hand.scale.set(-s*scale,scale,scale);
-   hand.position.set(s*w*((s<0?.72:.79)-reach*.09),h*((s<0?-.66:-.81)+reach*.145),-depth-.05*reach);
+   hand.position.set(s*w*((s<0?.72:.73)-reach*.09),h*((s<0?-.66:-.72)+reach*.145),-depth-.05*reach);
    hand.rotation.set(-.69-.25*reach,s*.18,s*(s<0?.68:.83),"ZXY");
    if(tool&&s===1){
     hand.position.copy(tool);hand.position.x+=.088*scale;hand.position.y-=.101*scale;hand.position.z+=.069*scale;
