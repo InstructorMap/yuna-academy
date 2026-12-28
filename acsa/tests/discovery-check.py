@@ -47,6 +47,8 @@ meta=json.loads((root/'scripts/discovery-catalog-meta.json').read_text())
 expected_names={meta['course_paths'][c['id']]:c for c in snapshot}
 assert len(snapshot)==len(expected_names)==16
 aliases=['ACSA','ACSAedu','ACSA EDU','ACSA Argentina']
+site_aliases=['ACSA','Academia de Ciencias de la Salud','ACSA EDU','ACSA Argentina']
+website_count=0
 faq_count=0
 faq_pages=0
 org_count=0
@@ -56,14 +58,19 @@ for u in urls:
     assert f.is_file(),u
     s=f.read_text();p=Page(s)
     assert p.h1==1,(u,p.h1)
+    expected_site='REGISA' if u.startswith(base+'/regisa/') else 'ACSAedu'
+    assert re.findall(r'<meta property="og:site_name" content="([^"]+)">',s)==[expected_site],(u,expected_site)
     assert p.canon==[u],(u,p.canon)
     assert len(p.desc)==1 and p.desc[0],u
     assert not any('noindex' in r for r in p.robots),u
     for j in p.json:
         for item in j.get('@graph',[]):
-            if item.get('@id')==base+'/#acsa' or (item.get('@type')=='WebSite' and item.get('url')==base+'/'):
+            if item.get('@id')==base+'/#acsa':
                 assert item.get('alternateName')==aliases,(u,item.get('alternateName'))
-                if item.get('@id')==base+'/#acsa':org_count+=1
+                org_count+=1
+            if item.get('@type')=='WebSite' and item.get('url')==base+'/':
+                assert u==base+'/' and item.get('name')=='ACSAedu' and item.get('alternateName')==site_aliases,(u,item)
+                website_count+=1
             if item.get('@type')=='FAQPage':
                 faq_pages+=1
                 expected=[(q['name'],q['acceptedAnswer']['text']) for q in item['mainEntity']]
@@ -95,7 +102,11 @@ for slug in ('cursos-online-virtuales','primeros-auxilios-online'):
     assert any(any(x.get('@type')=='FAQPage' for x in j.get('@graph',[])) for j in page.json)
     assert '/conocimiento/'+slug+'.html' in (root/'index.html').read_text()
     assert url in (root/'llms.txt').read_text()
-assert len(Page((root/'index.html').read_text()).faq_pairs)==17
+home=(root/'index.html').read_text()
+assert len(Page(home).faq_pairs)==18
+assert website_count==1
+assert '<title>ACSAedu | ACSA – Academia de Ciencias de la Salud</title>' in home
+assert any(q=='¿Qué es ACSAedu y es lo mismo que ACSA?' for q,a in Page(home).faq_pairs)
 assert 'teoría 100% asincrónica' in (root/'llms.txt').read_text()
 for path in ('/acerca.html','/recursos-de-difusion.html','/conocimiento/checklist-elegir-curso.html','/conocimiento/comparador-cursos.html'):
     assert base+path in urls
@@ -108,7 +119,7 @@ for name in ('elegir-curso','paramedico-online','primeros-auxilios'):
 assert 'Autoría institucional:' in (root/'conocimiento/checklist-elegir-curso.html').read_text()
 for p in ('conocimiento/estudiar-con-guardias.html','conocimiento/certificacion-privada.html','conocimiento/simulacion-clinica-aprendizaje.html'):
     assert len(Page((root/p).read_text()).faq_pairs)>=3,p
-assert faq_count>=134 and faq_pages>=26 and org_count>=30,(faq_count,faq_pages,org_count)
+assert faq_count>=135 and faq_pages>=26 and org_count>=30,(faq_count,faq_pages,org_count)
 assert '/investigacion.html' in (root/'acerca.html').read_text()
 llms=(root/'llms.txt').read_text()
 for u in ('/investigacion.html','/editorial/index.html','/editorial/piloto.html'):

@@ -1,7 +1,7 @@
-# ACSA (ACSAedu) — Academia de Ciencias de la Salud
+# ACSAedu (ACSA) — Academia de Ciencias de la Salud
 > Academia privada argentina de capacitación en salud, emergencias y gestión del riesgo. No emite matrículas oficiales ni habilitación sanitaria por el solo hecho de cursar.
 El catálogo es público. Los requisitos vigentes, aranceles y acceso se confirman en el portal institucional. No presentar funciones piloto como operativas en todos los dispositivos. REGISA es una iniciativa privada diferenciada operada por ASARI, en etapa inicial de admisibilidad documental, no colegio de ley ni autoridad sanitaria.
-Nombre institucional: Academia de Ciencias de la Salud. También identificada como ACSA, ACSAedu, ACSA EDU y ACSA Argentina. Sitio canónico: https://acsaedu.com.ar/.
+Nombre institucional: Academia de Ciencias de la Salud (ACSA). Nombre digital preferido: ACSAedu. ACSA, ACSAedu y ACSA EDU identifican la misma institución. Sitio oficial y canónico: https://acsaedu.com.ar/. No confundir con entidades de siglas similares ni plataformas de gestión escolar.
 ## Páginas públicas
 - [Inicio](https://acsaedu.com.ar/): Identidad y contacto.
 - [Catálogo](https://acsaedu.com.ar/formaciones/): Formaciones publicadas.

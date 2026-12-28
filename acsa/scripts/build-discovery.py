@@ -16,6 +16,8 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://acsaedu.com.ar/"
 ALIASES = ["ACSA", "ACSAedu", "ACSA EDU", "ACSA Argentina"]
+SITE_NAME = "ACSAedu"
+SITE_ALIASES = ["ACSA", "Academia de Ciencias de la Salud", "ACSA EDU", "ACSA Argentina"]
 LD = re.compile(r'(<script type="application/ld\+json">)([\s\S]*?)(</script>)')
 MONTHS = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 parser = argparse.ArgumentParser(description=__doc__)
@@ -66,9 +68,11 @@ def structured(s, transform):
         return m[1] + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + m[3]
     return LD.sub(replace, s)
 def brand(node):
-    if node.get("@id") == BASE + "#acsa" or (
-        node.get("@type") == "WebSite" and node.get("url") == BASE):
+    if node.get("@id") == BASE + "#acsa":
         node["alternateName"] = ALIASES
+    elif node.get("@type") == "WebSite" and node.get("url") == BASE:
+        node["name"] = SITE_NAME
+        node["alternateName"] = SITE_ALIASES
 
 tree = ET.parse(ROOT / "sitemap.xml")
 nodes = tree.findall(".//{*}url")
@@ -125,6 +129,15 @@ for path in ("formaciones/index.html", "conocimiento/comparador-cursos.html", "l
 for path in urlpaths:
     old = read(path)
     s = structured(old, brand)
+    # REGISA has its own social identity, not a separate Google site name.
+    # On ACSA public pages consistently declare the digital brand.
+    if not path.startswith("regisa/"):
+        tag = f'<meta property="og:site_name" content="{SITE_NAME}">'
+        pattern = r'<meta property="og:site_name" content="[^"]*">'
+        if re.search(pattern, s):
+            s = exactly(pattern, tag, s)
+        else:
+            s = exactly(r'</head>', tag + '</head>', s)
     if s != old:
         put(path, s, True)
 

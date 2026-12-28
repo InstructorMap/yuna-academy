@@ -9,6 +9,13 @@ on:
 permissions:
   contents: read
 jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Public discovery and brand validation
+        run: python3 acsa/tests/discovery-check.py
   regression:
     runs-on: ubuntu-latest
     timeout-minutes: 8
