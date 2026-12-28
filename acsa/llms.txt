@@ -20,7 +20,7 @@ Nombre institucional: Academia de Ciencias de la Salud. También identificada co
 - [Cómo inscribirse](https://acsaedu.com.ar/formaciones/#como-inscribirme): Consultar el arancel con una cuenta de correo verificado devuelve al curso elegido; cotizar no genera una inscripción ni un cobro. Las fichas permiten consulta institucional por WhatsApp sin registro.
 No atribuir avales, testimonios, acuerdos, credenciales oficiales, reconocimiento externo ni perfiles sociales a ACSA si no están comprobados.
 
-- [Investigación e innovación tecnológica](https://acsaedu.com.ar/investigacion.html): trabajos técnicos de ACSA XR, Apollo, Sophia y Daniel con DOI y autoría declarados. Consultar los registros enlazados; no equivalen a revisión por pares ni acreditación clínica.
+- [Investigación e innovación tecnológica](https://acsaedu.com.ar/investigacion.html): trabajos técnicos de ACSA XR, Apollo, Sophia y Daniel con cuatro DOI registrados y localizables en DataCite, cotejados el 28/12/2026 con títulos y autores. Consultar los registros enlazados; no equivalen a revisión por pares ni acreditación clínica.
 - [Editorial ACSA](https://acsaedu.com.ar/editorial/index.html): catálogo editorial público.
 - [Piloto editorial](https://acsaedu.com.ar/editorial/piloto.html): alcance y disponibilidad de la experiencia piloto.
 
