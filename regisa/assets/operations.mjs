@@ -353,6 +353,7 @@ async function decorateReviewer(card,a){
  }
  else if(order?.status==="paid"&&attempt?.status==="passed"&&Object.hasOwn(observedTasks,a.target)){
   box.append(node("h4","Práctica supervisada · R1"),node("p","Evaluá los cuatro criterios. Un incumplimiento impide aprobar."));
+  box.append(node("p","Usá un caso simulado y el protocolo de la especialidad. Registrá el producto o la conducta que observaste, las omisiones y la justificación de cada criterio.","fine"));
   const fields=rubric(a.target).map((criterion,i)=>{
    const label=node("label",criterion);
    const input=chooseDocs({"":"Sin evaluar",passed:"Cumple",failed:"No cumple"});
@@ -387,6 +388,8 @@ async function manageCatalog(){
  if(!admin||sessionGen!==generation)return;
  const latestProfiles=requireOk(profiles);release=requireOk(controls);
  const root=$("commercial-catalog");
+ const lastProfile=root.querySelector(".programs > select")?.value;
+ let page=Number(root.dataset.examPage||0);
  const previous=Array.from(root.querySelectorAll(".desk-exams > select"),el=>el.value);
  root.replaceChildren();
  const info=node("article",undefined,"record");
@@ -418,14 +421,14 @@ async function manageCatalog(){
   const help=node("div");help.id="activation-"+p.target;help.setAttribute("role","status");
   enabled.setAttribute("aria-describedby",help.id);
   enabledWrap.style.minHeight="44px";enabledWrap.style.cursor="pointer";
-  const hint=node("p",reasons.length&&!p.enabled?"Pendiente de habilitación. Tocá la casilla para ver los requisitos.":"Los cambios se aplican al guardar el perfil.","fine");
+  const hint=node("p",reasons.length&&!p.enabled?"Solo admisión gratuita. Revisá los requisitos para activar el cobro.":"Los cambios se aplican al guardar el perfil.","fine");
   help.append(hint);
   function reviewGroup(target){
    document.querySelector('[data-view="1"]').click();
-   filters.value=target;state.value="pending";draw();
+   filters.value=target;state.value="pending";page=0;draw();
    filters.focus({preventScroll:true});bank.scrollIntoView({block:"start"});
   }
-  const steps=node("div");steps.hidden=true;
+  const steps=node("div");steps.hidden=!reasons.length;
   for(const reason of reasons)steps.append(node("p",reason,"fine"));
   if(common)steps.append(button("Revisar preguntas comunes",()=>reviewGroup(p.core_target),true));
   if(specific)steps.append(button("Revisar específicas",()=>reviewGroup(p.target),true));
@@ -438,17 +441,26 @@ async function manageCatalog(){
    }
    hint.textContent=enabled.checked?"Guardá el perfil para confirmar la habilitación.":"Al guardar, este perfil quedará sin cobro.";
   };
-  card.append(priceWrap,renewWrap,enabledWrap,help,button(reasons.length&&!p.enabled?"Guardar aranceles":"Guardar perfil",async()=>{if(enabled.checked&&!p.enabled&&!confirm("¿Habilitás este perfil para evaluaciones pagas con el arancel indicado?"))return;await rpcCommercial("save_program",{target:p.target,price_cents:Math.round(Number(price.value)*100),renewal_cents:Math.round(Number(renew.value)*100),enabled:enabled.checked});showStatus("Perfil actualizado.");await manageCatalog();await refreshPublicCatalog()}));card.append(node("p",refundNotice(p.price_cents),"fine"));cards.set(p.target,card)}
- const switchProfile=()=>{const selected=picker.value;programmes.replaceChildren(picker);picker.value=selected;const card=cards.get(picker.value);if(card)programmes.append(card)};picker.onchange=switchProfile;switchProfile();
+  card.append(priceWrap,renewWrap,enabledWrap,help,button(reasons.length&&!p.enabled?"Guardar aranceles":"Guardar perfil",async()=>{if(enabled.checked&&!p.enabled&&!confirm("¿Confirmás que se revisaron el examen, la consigna práctica y los criterios de aprobación de "+p.title+", que hay evaluador disponible y que se puede cobrar el arancel indicado?"))return;await rpcCommercial("save_program",{target:p.target,price_cents:Math.round(Number(price.value)*100),renewal_cents:Math.round(Number(renew.value)*100),enabled:enabled.checked});showStatus("Perfil actualizado.");await manageCatalog();await refreshPublicCatalog()}));card.append(node("p",refundNotice(p.price_cents),"fine"));cards.set(p.target,card)}
+ const switchProfile=()=>{const selected=picker.value;programmes.replaceChildren(picker);picker.value=selected;const card=cards.get(picker.value);if(card)programmes.append(card)};picker.onchange=switchProfile;if(cards.has(lastProfile))picker.value=lastProfile;switchProfile();
  programmes.classList.add("desk-pay");const bank=node("div",undefined,"desk-exams");root.append(programmes,bank);bank.append(node("h3","Banco de preguntas"),node("p","Las preguntas de borrador requieren revisión y referencia antes de ser aprobadas. Los examinados nunca reciben las respuestas correctas.","fine"));
- const questionTargets=Object.fromEntries(catalogRows.map(p=>[p.target,p.discipline+" · "+p.title]));if(!Object.keys(questionTargets).length)throw Error("bank_unavailable");const filters=chooseDocs({all:"Todas",...questionTargets});const list=node("div");const state=chooseDocs({all:"Todos los estados",pending:"Solo borradores",approved:"Solo aprobadas"});const counter=node("p");filters.setAttribute("aria-label","Disciplina o perfil");state.setAttribute("aria-label","Estado de revisión");bank.append(filters,state,counter,list);
- function editQuestion(q){const item=node("details",undefined,"record");item.append(node("summary",(q.approved?"✓ ":"Borrador · ")+(q.prompt||"Nueva pregunta")));const group=chooseDocs(questionTargets);group.value=q.target||"core";const prompt=node("textarea");prompt.value=q.prompt||"";prompt.placeholder="Enunciado";const opts=(q.options||["","","",""]).map((v,i)=>field("Opción "+(i+1),v));const correct=chooseDocs({"0":"Opción 1","1":"Opción 2","2":"Opción 3","3":"Opción 4"});correct.value=String(q.correct??0);const [refWrap,ref]=field("Fuente, protocolo o criterio académico",q.reference);const [approvedWrap,approved]=checked("Revisada y aprobada para evaluación",q.approved);item.append(node("label","Perfil"),group,node("label","Pregunta"),prompt,...opts.map(x=>x[0]),node("label","Respuesta correcta"),correct,refWrap,approvedWrap,button("Guardar pregunta",async()=>{if(approved.checked&&ref.value.startsWith("Borrador REGISA:")){showStatus("Sustituí la referencia provisional por una fuente o protocolo concreto.");return}if(approved.checked&&!confirm("¿Revisaste el enunciado, las alternativas, la respuesta y su fuente para usarla en evaluación?"))return;await rpcCommercial("save_question",{id:q.id,target:group.value,prompt:prompt.value,options:opts.map(x=>x[1].value),correct:Number(correct.value),reference:ref.value,approved:approved.checked});showStatus("Pregunta guardada.");await manageCatalog()}));return item}
+ const questionTargets=Object.fromEntries([...catalogRows].sort((a,b)=>a.discipline.localeCompare(b.discipline,"es")||a.kind.localeCompare(b.kind)||a.title.localeCompare(b.title,"es")).map(p=>[p.target,p.discipline+" · "+p.title]));if(!Object.keys(questionTargets).length)throw Error("bank_unavailable");const filters=chooseDocs({all:"Todas",...questionTargets});const list=node("div");const state=chooseDocs({all:"Todos los estados",pending:"Solo borradores",approved:"Solo aprobadas"});const counter=node("p");filters.setAttribute("aria-label","Disciplina o perfil");state.setAttribute("aria-label","Estado de revisión");bank.append(filters,state,counter,list);
+ function editQuestion(q){const item=node("details",undefined,"record");item.append(node("summary",(q.approved?"✓ ":"Borrador · ")+(q.prompt||"Nueva pregunta")));const group=chooseDocs(questionTargets);group.value=q.target||"core";const prompt=node("textarea");prompt.value=q.prompt||"";prompt.placeholder="Enunciado";const opts=(q.options||["","","",""]).map((v,i)=>field("Opción "+(i+1),v));const correct=chooseDocs({"0":"Opción 1","1":"Opción 2","2":"Opción 3","3":"Opción 4"});correct.value=String(q.correct??0);const refWrap=node("label","Fuente, protocolo o criterio académico verificable"),ref=node("textarea"),whyWrap=node("label","Fundamento de la respuesta"),why=node("textarea");
+ const raw=q.reference||"", provisional=raw.startsWith("Borrador REGISA:"),mark="\nFundamento: ",idx=raw.indexOf(mark);
+ ref.value=provisional?"":idx<0?raw:raw.slice(0,idx);
+ why.value=idx>=0?raw.slice(idx+mark.length):provisional?raw.split("Criterio interno de revisión. ").pop():"";
+ ref.rows=3;why.rows=5;refWrap.append(ref);whyWrap.append(why);
+ if(provisional)item.append(node("p","Caso simulado con criterio interno. Revisá su pertinencia y documentá la fuente antes de aprobar.","fine"));const [approvedWrap,approved]=checked("Revisada y aprobada para evaluación",q.approved);item.append(node("label","Perfil"),group,node("label","Pregunta"),prompt,...opts.map(x=>x[0]),node("label","Respuesta correcta"),correct,whyWrap,refWrap,approvedWrap,button("Guardar pregunta",async()=>{if(approved.checked&&(!why.value.trim()&&!q.approved)){showStatus("Agregá el fundamento de la respuesta antes de aprobar.");return}if(approved.checked&&(ref.value.trim().length<5||/^Borrador REGISA:/i.test(ref.value.trim()))){showStatus("Sustituí la referencia provisional por una fuente o protocolo concreto.");return}if(approved.checked&&!confirm("¿Revisaste el enunciado, las alternativas, la respuesta y su fuente para usarla en evaluación?"))return;await rpcCommercial("save_question",{id:q.id,target:group.value,prompt:prompt.value,options:opts.map(x=>x[1].value),correct:Number(correct.value),reference:(ref.value.trim()||"Borrador REGISA: falta validar la fuente.")+(why.value.trim()?mark+why.value.trim():""),approved:approved.checked});showStatus("Pregunta guardada.");await manageCatalog()}));return item}
+ const pager=node("div"),next=node("button","Siguiente →","button secondary"),prev=node("button","← Anterior","button secondary"),label=node("p");prev.type=next.type="button";pager.append(label,prev,next);bank.insertBefore(pager,list);prev.onclick=()=>{page--;draw()};next.onclick=()=>{page++;draw()};
  function draw(){
   const selection=data.questions.filter(q=>(filters.value==="all"||q.target===filters.value)&&(state.value==="all"||q.approved===(state.value==="approved")));
   counter.textContent=selection.length+" preguntas · "+selection.filter(q=>!q.approved).length+" pendientes de revisión";
-  list.replaceChildren(editQuestion({target:filters.value==="all"?"core":filters.value}),...selection.map(editQuestion))
+  selection.sort((a,b)=>questionTargets[a.target].localeCompare(questionTargets[b.target],"es")||a.id.localeCompare(b.id));
+  const size=15,pages=Math.max(1,Math.ceil(selection.length/size));page=Math.max(0,Math.min(page,pages-1));root.dataset.examPage=String(page);
+  pager.hidden=pages===1;prev.disabled=page===0;next.disabled=page===pages-1;label.textContent="Página "+(page+1)+" de "+pages;
+  list.replaceChildren(editQuestion({target:filters.value==="all"?"core":filters.value}),...selection.slice(page*size,(page+1)*size).map(editQuestion))
  }if(previous.length===2){filters.value=previous[0];state.value=previous[1];if(!filters.value)filters.value="all";if(!state.value)state.value="all"}
- filters.onchange=state.onchange=draw;draw()
+ filters.onchange=state.onchange=()=>{page=0;draw()};draw()
 }
 if(staffPage){$("load-catalog").onclick=()=>run($("load-catalog"),manageCatalog);}
 if(staffPage){$("check-payment").onclick=()=>run($("check-payment"),async()=>{if(!admin)return;const g=generation;if($("payment-result"))$("payment-result").textContent="Consultando PayHub…";const response=await db.functions.invoke("regisa-checkout",{body:{action:"diagnostic"}});if(!admin||g!==generation)return;if(response.error&&$("payment-result"))$("payment-result").textContent="No se pudo verificar la conexión.";const r=requireOk(response);($("payment-result")?msg=>$("payment-result").textContent=msg:showStatus)(r.checkoutReady?"PayHub: comercio verificado y conexión disponible. Aún requiere prueba de pago real.":"PayHub: cobro no disponible. No habilitar perfiles.")});}
