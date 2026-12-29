@@ -1,0 +1,59 @@
+body.staff-view{--paper:#f2f5f8;--line:#d8e1e8;--accent:#166653;line-height:1.45}
+html[data-theme=dark] body.staff-view{--paper:#071824;--surface:#10293b;--line:#284455;--accent:#81dabe}
+body.staff-view [hidden],.staff-view .menu,.staff-view #nav,.staff-view #signup,.staff-view #auth-panel>.fine,#cuenta:has(#user-panel:not([hidden]))>.section-intro,[data-mode=exams] .desk-pay,[data-mode=pay] .desk-exams{display:none!important}
+.staff-view header{background:var(--surface)}
+.staff-view .header-inner{max-width:1100px;min-height:62px;padding:9px 16px;gap:8px}
+.staff-view .brand img{width:39px;height:39px}
+.staff-view .brand strong{font-size:21px}
+.staff-view .brand small{display:block;font-size:11px;line-height:1.35;color:var(--muted)}
+.staff-view .head-tools{display:flex;align-items:center;gap:8px}
+.staff-view .theme,#session summary,#refresh-admin{border:1px solid var(--line);display:grid;place-items:center;border-radius:13px;width:42px;height:42px;background:var(--surface);color:var(--ink);padding:0;cursor:pointer}
+#session{position:relative;padding:0;border:0;margin:0;background:none}
+#session summary::-webkit-details-marker{display:none}
+#session>div{position:absolute;right:-48px;top:48px;background:var(--surface);padding:18px;width:min(290px,88vw);overflow-wrap:anywhere;box-shadow:0 12px 36px #02132130;border:1px solid var(--line);border-radius:15px;font-size:14px}
+#logout{display:block;width:100%;padding:12px;border:0;border-radius:9px;background:var(--paper);color:var(--ink);margin-top:12px;font-weight:600}
+.staff-view main{display:block;max-width:1100px;margin:auto;padding:0 16px 115px}
+.staff-view #cuenta{display:block;margin:28px auto;padding:22px;max-width:445px;border-radius:22px}
+.staff-view #cuenta:has(#user-panel:not([hidden])){padding:0;max-width:none;background:none;border:none;box-shadow:none;margin:18px auto}
+#cuenta #auth-form .button{width:100%}
+#cuenta #auth-form .actions{display:grid;grid-template-columns:1fr}
+#cuenta .desk-tabs{display:flex;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:5px}
+.desk-tabs button,.desk-counts button{font:600 14px/1.25 system-ui;color:var(--muted);border:0;background:none;border-radius:12px;min-width:0}
+.desk-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:12px}
+.desk-tabs button[aria-pressed=true]{background:#123852;color:#fff}
+.desk-tabs button[aria-pressed=true] svg{color:#f1cf86}
+.desk-heading{display:flex;align-items:center;justify-content:space-between;margin:21px 0 16px;gap:8px}
+.desk-heading small{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--accent)}
+#desk-title{font:750 clamp(25px,5vw,32px)/1.2 system-ui;letter-spacing:-.04em;margin:3px 0;color:var(--ink);outline:none}
+.desk-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:15px}
+.desk-counts button{border:1px solid var(--line);background:var(--surface);padding:15px;text-align:left;position:relative}
+.desk-counts b{display:block;font-size:26px;color:var(--ink);margin-bottom:6px}
+.desk-counts b:after{content:"";position:absolute;right:12px;top:15px;width:8px;height:8px;background:#76a8eb;border-radius:50%}
+.desk-counts button:nth-child(2) b:after{background:#dbab54}
+.desk-counts button:last-child b:after{background:#43b091}
+.desk-counts button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.desk-search{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+#cuenta .desk-search>*{margin:0;background:var(--surface);width:100%;min-width:0;font-size:16px;border-radius:12px;padding:10px 12px}
+#range:empty{display:none}
+#empty-cases,#pay-box,#commercial-catalog>.desk-exams,#lead-list>p{margin:15px 0;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+#empty-cases{display:grid;justify-items:center;text-align:center;gap:7px;padding:30px 15px}
+#empty-cases svg{width:48px;height:48px;padding:11px;border-radius:16px;background:var(--paper);color:var(--accent);margin-bottom:4px}
+#empty-cases span,#payment-result{color:var(--muted);font-size:14px}
+#admin-panel :is(.programs,.record,details,.commercial-box,select,input,textarea){min-width:0;max-width:100%;overflow-wrap:anywhere}
+#admin-panel .record{background:var(--surface);border-radius:15px;padding:16px}
+#admin-panel :is(h3,h4){margin:0 0 10px;line-height:1.3}
+#admin-panel .programs{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+#admin-panel summary{font-size:15px;line-height:1.45}
+#admin-panel :is(select,textarea,input:not([type=checkbox])){font-size:16px;margin-block:5px}
+#cuenta #account-status:not(:empty){position:sticky;top:68px;z-index:4;background:var(--surface);font-size:14px;padding:10px;border-left:3px solid var(--gold)}
+@media(max-width:740px){
+ #cuenta .desk-tabs{position:fixed;z-index:9;bottom:0;left:0;right:0;border-radius:18px 18px 0 0;box-shadow:0 -5px 22px #061a2c12;padding:7px 6px calc(7px + env(safe-area-inset-bottom));gap:2px}
+ .desk-tabs button{flex-direction:column;gap:5px;padding:9px 0;font-size:clamp(10px,2.9vw,12px)}
+ .desk-counts{gap:6px}.desk-counts button{font-size:clamp(10px,3vw,13px);padding:11px 7px}.desk-counts b{font-size:23px}
+ .desk-search{grid-template-columns:1fr}
+ .staff-view main{padding-inline:13px}
+ #admin-panel .button{width:100%;min-height:44px}
+ #commercial-catalog>.desk-exams{padding:12px}
+ #admin-panel .record{padding:12px}
+ #admin-panel :is(input,textarea,select){scroll-margin-bottom:110px}
+}
