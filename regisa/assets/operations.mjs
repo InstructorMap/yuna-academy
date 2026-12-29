@@ -98,7 +98,7 @@ async function loadDisciplineCatalog(){
  const root=$("discipline-catalog");const fragment=document.createDocumentFragment();const pages={"Administración y gestión":"/disciplina-administracion.html","Criminalística y ciencias forenses":"/disciplina-criminalistica.html","Deportes y actividad física":"/disciplina-deportes.html","Educación y formación":"/disciplina-educacion.html","Oficios y especialidades técnicas":"/disciplina-oficios.html","Salud y emergencias":"/disciplina-salud-emergencias.html","Seguridad y protección civil":"/disciplina-proteccion-civil.html","Tecnología e informática":"/disciplina-tecnologia.html"};
  const tileMap={"Administración y gestión":0,"Criminalística y ciencias forenses":1,"Deportes y actividad física":2,"Educación y formación":3,"Oficios y especialidades técnicas":4,"Salud y emergencias":5,"Seguridad y protección civil":6,"Tecnología e informática":7};
  for(const [name,profiles] of groups){const open=profiles.some(p=>release.intake_open&&p.intake_open);const item=node("article",undefined,"area"+(open?" available":""));const art=node("div",undefined,"area-art tile-"+(tileMap[name]??0));art.setAttribute("aria-hidden","true");const body=node("div",undefined,"area-body");body.append(node("h3",name));const ul=node("ul");for(const p of profiles)ul.append(node("li",p.title+(intake?(p.intake_open?" · Recibe solicitudes":" · En preparación"):"")));body.append(ul);if(release.intake_open){body.append(node("span",open?"Recepción documental":"En planificación","status"));}if(open){const a=node("a","Consultar proceso →");a.href="#certificarme";body.append(a)}if(Object.hasOwn(pages,name)){const link=node("a",profiles.length>1?"Ver perfiles →":"Ver perfil →");link.href=pages[name];body.append(link)}item.append(art,body);fragment.append(item)}if(groups.size)root.replaceChildren(fragment);
- const sel=$("target");sel.replaceChildren();const placeholder=node("option","Seleccioná un perfil");placeholder.value="";placeholder.disabled=true;placeholder.selected=true;sel.append(placeholder);for(const p of rows.filter(x=>x.kind==="specialty"&&release.intake_open&&x.intake_open)){const opt=node("option",p.title);opt.value=p.target;sel.append(opt)}sel.disabled=sel.options.length<=1;$("create-draft").disabled=sel.disabled;
+ const sel=$("target");sel.replaceChildren();const placeholder=node("option","Seleccioná un perfil");placeholder.value="";placeholder.disabled=true;placeholder.selected=true;sel.append(placeholder);for(const [name,list] of groups){const group=node("optgroup");group.label=name;for(const p of list.filter(x=>release.intake_open&&x.intake_open)){const opt=node("option",p.title);opt.value=p.target;group.append(opt)}if(group.children.length)sel.append(group)}sel.disabled=sel.options.length<=1;$("create-draft").disabled=sel.disabled;
 }
 let catalogReady=false;
 let catalogPromise=loadDisciplineCatalog().then(()=>{catalogReady=true}).catch(()=>{
@@ -129,9 +129,10 @@ function directory(rows){
    const price=prices.get(p.target),active=p.intake_open&&release.intake_open;
    const row=node("details",undefined,"profile-row"),head=node("summary");
    row.dataset.search=p.title+" "+(aliases[p.target]||"");
-   head.append(node("span",p.title.replace(/ · certificación institucional/i,"")),node("small",active?"Admisión abierta":p.intake_open?"Admisión cerrada":"En preparación",active?"admitting":"pending"));
+   head.append(node("span",p.title.replace(/ · certificación institucional/i,"")),node("small",active?(price?.enabled&&release.commercial_open?"Evaluación disponible":"Admisión gratuita"):"Admisión cerrada",active?"admitting":"pending"));
    row.append(head);
    if(active){
+    if(price&&!price.enabled)row.append(node("p","Podés presentar antecedentes sin costo. Todavía no hay fecha de evaluación ni se aceptan pagos."));
     if(price&&release.commercial_open)row.append(node("p","Evaluación: "+pesos(price.price_cents)+" · Renovación: "+pesos(price.renewal_cents)));
     else row.append(node("p","Recepción documental. Arancel no disponible."));
     row.append(node("p","La certificación privada requiere admisión, evaluación y dictamen. No reemplaza la matrícula profesional."));
@@ -164,7 +165,7 @@ if($("suggest-form")){
   })
  };
 }
-async function refreshPublicCatalog(){await catalogPromise;if(!release.commercial_open){if($("suggest-form"))return directory([]);$("program-catalog").replaceChildren(node("p",catalogReady?"Consultá la disponibilidad en cada disciplina.":"No se pudo consultar el catálogo. Volvé a cargar la página."));return}const rows=requireOk(await db.from("regisa_programs").select("target,title,price_cents,renewal_cents,enabled").eq("enabled",true).order("price_cents"));$("release-status").textContent=$("release-status").textContent.replace("Consultando aranceles…",rows.length?"Aranceles publicados por programa.":"Sin programas habilitados para cobro.");if($("suggest-form"))return directory(rows);$("program-catalog").replaceChildren(...(rows.length?rows.map(p=>{const item=node("article",undefined,"program");item.append(node("h3",p.title),node("strong",pesos(p.price_cents)),node("p","Renovación elegible: "+pesos(p.renewal_cents),"fine"),node("p","Incluye evaluación y credencial si se aprueban las instancias requeridas.","fine"));return item}):[node("p","Convocatorias y aranceles en preparación. Los perfiles con recepción documental permiten iniciar un expediente sin pagar.","fine")]))}
+async function refreshPublicCatalog(){await catalogPromise;if(!release.commercial_open){if($("suggest-form"))return directory([]);$("program-catalog").replaceChildren(node("p",catalogReady?"Consultá la disponibilidad en cada disciplina.":"No se pudo consultar el catálogo. Volvé a cargar la página."));return}const rows=requireOk(await db.from("regisa_programs").select("target,title,price_cents,renewal_cents,enabled").order("price_cents"));$("release-status").textContent=$("release-status").textContent.replace("Consultando aranceles…",rows.some(p=>p.enabled)?"Aranceles publicados por programa.":"Sin programas habilitados para cobro.");if($("suggest-form"))return directory(rows);$("program-catalog").replaceChildren(...(rows.some(p=>p.enabled)?rows.filter(p=>p.enabled).map(p=>{const item=node("article",undefined,"program");item.append(node("h3",p.title),node("strong",pesos(p.price_cents)),node("p","Renovación elegible: "+pesos(p.renewal_cents),"fine"),node("p","Incluye evaluación y credencial si se aprueban las instancias requeridas.","fine"));return item}):[node("p","Sin cobros disponibles. Los perfiles con recepción documental permiten iniciar un expediente sin pagar.","fine")]))}
 refreshPublicCatalog().catch(()=>{$("release-status").textContent=$("release-status").textContent.replace("Consultando aranceles…","No se pudieron confirmar los aranceles.");if($("suggest-form"))directory([]);else $("program-catalog").textContent="Catálogo no disponible temporalmente."});
 async function commercialState(id){const [o,t,p,c]=await Promise.all([db.from("regisa_orders").select("id,status,amount_cents,expires_at,payment_id").eq("application_id",id).order("created_at",{ascending:false}),db.from("regisa_attempts").select("status,score,deadline,retry_no,retry_authorized_at,order_id").eq("application_id",id).order("started_at",{ascending:false}),db.from("regisa_practical").select("result,evidence,criteria").eq("application_id",id).maybeSingle(),db.from("regisa_credentials").select("code,revoked_at,expires_at").eq("application_id",id).eq("kind","competency").maybeSingle()]);return {orders:requireOk(o),attempts:requireOk(t),practical:requireOk(p),credential:requireOk(c)}}
 async function decorateApplicant(card,a){
@@ -183,7 +184,7 @@ async function decorateApplicant(card,a){
   else if(attempt&&["failed","expired"].includes(attempt.status)){box.append(node("p",attempt.status==="failed"?"Resultado no aprobado ("+attempt.score+"%).":"Se agotó el plazo del examen."),node("p","Solicitá la revisión de tu resultado. El recuperatorio requiere autorización y solo se admite una vez por orden.","fine"))}
   else box.append(button(attempt?"Continuar examen":"Rendir examen teórico",()=>beginExam(box,a)));
  }else if(order){const terms=node("a","Consultar cancelaciones y reintegros");terms.href="./reglamento.html#cancelaciones";terms.target="_blank";terms.rel="noopener";box.append(node("p","Arancel de evaluación: "+pesos(order.amount_cents)),node("p",refundNotice(order.amount_cents)),terms,node("p","Pagar no garantiza aprobar. El pago se confirma únicamente con Mercado Pago.","fine"),button("Continuar a Mercado Pago · "+pesos(order.amount_cents),async()=>{const r=requireOk(await db.functions.invoke("regisa-checkout",{body:{action:"checkout",order_id:order.id,amount_cents:order.amount_cents,confirmation:"CONTINUAR A MERCADO PAGO",return_portal:"independent"}}));const href=new URL(r.checkout_url);if(href.protocol!=="https:"||!["www.mercadopago.com.ar","mercadopago.com.ar","www.mercadopago.com","mercadopago.com"].includes(href.hostname))throw Error("url");location.assign(href.href)}),button("Actualizar estado de pago",reload,true))}
- else {const program=requireOk(await db.from("regisa_programs").select("target,enabled").eq("target",a.target).eq("enabled",true).maybeSingle());if(program)box.append(button("Consultar arancel y preparar pago",async()=>{await rpcCommercial("order",{application_id:a.id});await reload()}));else box.append(node("p","Perfil en preparación. Te avisaremos cuando se habilite la evaluación.","fine"))}
+ else {const program=requireOk(await db.from("regisa_programs").select("target,enabled").eq("target",a.target).eq("enabled",true).maybeSingle());if(program)box.append(button("Consultar arancel y preparar pago",async()=>{await rpcCommercial("order",{application_id:a.id});await reload()}));else box.append(node("p","Admisión sin cargo. Aún no hay fecha de evaluación ni pago disponible.","fine"))}
  card.append(box)
 }
 async function beginExam(box,a){
@@ -197,6 +198,131 @@ async function beginExam(box,a){
  box.replaceChildren(exam);
 }
 const observedTasks={
+ 
+ "rg_administrativo_de_facturacion_medica": "Concilia prestaciones con autorizaciones.",
+ "rg_analista_de_gestion_de_calidad": "Documenta una desviación y su control correctivo.",
+ "rg_asistente_contable": "Concilia un extracto con el libro banco.",
+ "rg_asistente_de_comercio_exterior": "Coteja factura y lista de empaque.",
+ "rg_asistente_de_compras_y_abastecimiento": "Compara ofertas y justifica la compra.",
+ "rg_asistente_de_recursos_humanos": "Revisa un legajo ficticio preservando privacidad.",
+ "rg_auxiliar_administrativo": "Registra y deriva un trámite.",
+ "rg_coordinador_de_logistica": "Reprograma entregas ante una demora.",
+ "rg_coordinador_de_proyectos": "Actualiza dependencias de un cronograma.",
+ "rg_encargado_de_deposito_e_inventarios": "Concilia inventario físico y sistema.",
+ "administrative_management": "Organiza un circuito de autorizaciones.",
+ "rg_gestor_de_cobranzas": "Reconcilia pagos y registra un acuerdo.",
+ "rg_gestor_documental_y_de_archivo": "Clasifica y recupera documentos restringidos.",
+ "rg_liquidador_de_sueldos_y_jornales": "Calcula una liquidación de prueba.",
+ "rg_recepcionista": "Resuelve un conflicto de turnos.",
+ "rg_secretariado_ejecutivo": "Redacta un acta con responsables y plazos.",
+ "rg_auxiliar_de_laboratorio_forense": "Verifica rotulado de muestras simuladas.",
+ "forensic_assistant": "Documenta una transferencia de custodia.",
+ "technical_forensics": "Distingue observación e hipótesis en una escena.",
+ "rg_especialista_en_reconstruccion_de_hechos": "Reconstruye una secuencia y sus incertidumbres.",
+ "rg_fotografo_forense": "Entrega una serie fotográfica con escala e índice.",
+ "rg_perito_en_accidentologia_vial": "Contrasta croquis y fotografías viales.",
+ "rg_perito_en_balistica_forense": "Describe indicios balísticos de práctica sin atribuciones infundadas.",
+ "rg_perito_en_caligrafia": "Compara rasgos gráficos de muestras didácticas.",
+ "forensic_expert": "Integra indicios en un informe fundamentado.",
+ "rg_perito_en_documentologia": "Identifica inconsistencias documentales.",
+ "rg_perito_en_identificacion_de_huellas_dactilares": "Evalúa calidad de una impresión dactilar.",
+ "rg_perito_en_informatica_forense": "Registra procedencia e integridad de una copia de práctica.",
+ "rg_perito_en_investigacion_de_incendios": "Contrasta hipótesis con registros de un incendio simulado.",
+ "rg_perito_en_papiloscopia": "Clasifica impresiones palmares de muestra.",
+ "rg_tecnico_en_analisis_forense_de_audio_y_video": "Documenta marcas temporales de una grabación.",
+ "rg_tecnico_en_levantamiento_y_registro_de_indicios": "Registra ubicación y entrega de indicios ficticios.",
+ "physical_activity": "Distribuye grupos y cargas por nivel.",
+ "rg_coordinador_de_recreacion_deportiva": "Organiza una actividad inclusiva.",
+ "rg_entrenador_de_atletismo": "Planifica una progresión de carrera.",
+ "rg_entrenador_de_basquet": "Corrige errores en un ejercicio de pases.",
+ "rg_entrenador_de_futbol": "Coordina una práctica de posesión.",
+ "rg_entrenador_de_voley": "Demuestra una progresión de recepción.",
+ "sports_trainer": "Ajusta una sesión al rendimiento observado.",
+ "rg_entrenador_personal": "Adapta un plan a restricciones individuales.",
+ "rg_instructor_de_baile_y_ritmos": "Enseña una secuencia con variantes rítmicas.",
+ "rg_instructor_de_ciclismo_indoor": "Verifica ajustes de bicicleta y guía cambios de ritmo.",
+ "rg_instructor_de_entrenamiento_funcional": "Adapta un circuito por nivel.",
+ "rg_instructor_de_musculacion": "Corrige la postura en un ejercicio sin carga.",
+ "rg_instructor_de_natacion": "Planifica supervisión de un grupo en piscina simulada.",
+ "rg_instructor_de_pilates": "Demuestra variantes de un ejercicio de suelo.",
+ "rg_instructor_de_yoga": "Guía una secuencia adaptada de posturas.",
+ "rg_preparador_fisico": "Justifica la distribución de carga semanal.",
+ "rg_administrador_de_campus_virtual": "Configura un aula y valida permisos.",
+ "rg_asistente_de_nivel_inicial": "Organiza una rutina de sala simulada.",
+ "rg_auxiliar_docente": "Adapta material a una consigna docente.",
+ "rg_capacitador_laboral": "Evalúa una tarea con lista de cotejo.",
+ "rg_coordinador_academico": "Resuelve cruces de horarios.",
+ "rg_disenador_instruccional": "Alinea objetivos y evaluación.",
+ "rg_facilitador_de_talleres": "Facilita una dinámica grupal.",
+ "training_instruction": "Presenta una microclase y verifica el aprendizaje.",
+ "rg_instructor_de_evacuacion_y_emergencias": "Conduce un simulacro con recuento.",
+ "rg_instructor_de_formacion_profesional": "Demuestra y evalúa una tarea de taller.",
+ "first_aid_instructor": "Organiza una estación de primeros auxilios.",
+ "cpr_instructor": "Evalúa una práctica con maniquí y DEA de entrenamiento.",
+ "rg_instructor_de_simulacion_clinica": "Conduce la devolución de una simulación.",
+ "rg_instructor_de_soporte_vital_basico": "Evalúa coordinación en un ejercicio de SVB.",
+ "rg_preceptor": "Registra inasistencias ficticias y su seguimiento.",
+ "rg_tutor_virtual": "Responde una consulta y documenta el seguimiento virtual.",
+ "rg_albanil": "Verifica nivel en una maqueta.",
+ "rg_carpintero": "Controla medidas de una pieza según plano.",
+ "rg_cerrajero": "Verifica autorización y funcionamiento de un cierre en banco.",
+ "technical_trades": "Documenta una orden de trabajo.",
+ "rg_electricista_domiciliario": "Interpreta un circuito desenergizado.",
+ "rg_electricista_industrial": "Identifica protecciones en un plano industrial.",
+ "rg_gasista": "Detecta desvíos en una maqueta sin suministro.",
+ "rg_instalador_de_paneles_solares": "Revisa un esquema solar desenergizado.",
+ "rg_mecanico_automotor": "Documenta un diagnóstico automotor.",
+ "rg_mecanico_de_motos": "Inspecciona una moto detenida.",
+ "rg_pintor_de_obra": "Evalúa una superficie y propone una terminación.",
+ "rg_plomero_e_instalador_sanitario": "Identifica una pérdida simulada.",
+ "rg_soldador": "Inspecciona una probeta terminada.",
+ "rg_tecnico_en_mantenimiento_industrial": "Planifica una intervención con bloqueo simulado.",
+ "rg_tecnico_en_refrigeracion_y_aire_acondicionado": "Contrasta mediciones con parámetros del fabricante.",
+ "rg_tornero_y_operador_cnc": "Simula un mecanizado y comprueba tolerancias.",
+ "therapeutic_companion": "Documenta observaciones para el equipo terapéutico.",
+ "nursing_assistant": "Simula un pase de cuidados al responsable.",
+ "pharmacy_assistant": "Deriva un desvío de stock al farmacéutico.",
+ "rg_camillero_hospitalario": "Coordina un traslado con maniquí.",
+ "rg_conductor_de_ambulancia": "Verifica el móvil antes de salir.",
+ "home_caregiver": "Identifica riesgos domiciliarios y comunica cambios.",
+ "tactical_medicine": "Identifica límites de intervención en una simulación.",
+ "sports_paramedic": "Coordina una derivación en un evento deportivo simulado.",
+ "emergency_radio": "Registra un aviso y confirma ubicación y recursos.",
+ "rg_socorrista_en_eventos": "Organiza el relevo en un evento simulado.",
+ "emergency_technician": "Comunica un pase estructurado de un caso simulado.",
+ "rg_bombero_voluntario": "Verifica equipamiento y reporta novedades al mando.",
+ "rg_brigadista_forestal": "Identifica riesgos en un mapa de ejercicio.",
+ "rg_brigadista_industrial": "Interpreta una alarma y coordina el aviso.",
+ "civil_protection": "Prioriza recursos ante una contingencia simulada.",
+ "rg_coordinador_de_evacuacion": "Organiza recorridos y recuento.",
+ "rg_guardaparque": "Documenta un incidente de visitantes.",
+ "rg_guardavidas": "Identifica riesgos acuáticos en simulación.",
+ "rg_guardia_ambiental": "Registra una incidencia ambiental.",
+ "rg_operador_de_defensa_civil": "Clasifica reportes de un temporal.",
+ "rg_operador_de_monitoreo_y_videovigilancia": "Registra una alerta preservando privacidad.",
+ "risk_prevention": "Justifica prioridades en una matriz de riesgos.",
+ "rg_rescatista_en_altura": "Identifica motivos para suspender un rescate simulado.",
+ "rg_rescatista_en_espacios_confinados": "Detecta condiciones que impiden el ingreso en un ejercicio.",
+ "rg_rescatista_urbano": "Clasifica peligros en una maqueta urbana.",
+ "safety_technician": "Propone controles para un puesto de trabajo.",
+ "rg_vigilador_de_seguridad_privada": "Documenta un control de acceso simulado.",
+ "rg_administrador_de_bases_de_datos": "Restaura una copia de prueba y valida consistencia.",
+ "rg_administrador_de_redes": "Diagnostica conectividad en laboratorio.",
+ "rg_administrador_de_sistemas": "Verifica permisos y recuperación del servicio.",
+ "rg_analista_de_ciberseguridad": "Clasifica y escala una alerta defensiva.",
+ "rg_analista_de_datos": "Depura datos ficticios y explica un indicador.",
+ "rg_analista_de_pruebas_de_software": "Reproduce un defecto y diseña una prueba de regresión.",
+ "digital_tools": "Organiza archivos y restringe acceso.",
+ "rg_desarrollador_de_aplicaciones_moviles": "Demuestra manejo de desconexión en una app.",
+ "rg_desarrollador_web": "Valida un formulario accesible.",
+ "rg_disenador_de_interfaces_y_experiencia_de_usuario": "Prueba un flujo y documenta una mejora.",
+ "rg_especialista_en_computacion_en_la_nube": "Estima consumo y verifica permisos de un servicio.",
+ "rg_operador_de_mesa_de_ayuda_y_soporte_tecnico": "Clasifica un ticket y verifica su resolución.",
+ "rg_programador_de_software": "Implementa una función y prueba casos límite.",
+ "rg_tecnico_en_fibra_optica": "Interpreta mediciones de pérdida óptica.",
+ "rg_tecnico_en_reparacion_de_celulares": "Documenta diagnóstico y protección de datos de un equipo móvil.",
+ "rg_tecnico_en_reparacion_de_computadoras": "Diagnostica una falla de arranque en una PC."
+,
  first_responder:"Comunica ubicación, riesgos y necesidad de ayuda en un aviso simulado.",
  prehospital_basic:"Prepara el traslado simulado y entrega la información al equipo receptor.",
  paramedic:"Justifica prioridades y comunica cambios durante la reevaluación del caso simulado.",
@@ -283,6 +409,10 @@ async function manageCatalog(){
  node("p","Antes del inicio y fuera del derecho de arrepentimiento, ofrecer cambio de fecha sin cargo o reintegro. Revisar manualmente los gastos justificados. El tope es el 20 % del monto pagado. No descontar automáticamente. Consultar el reglamento, apartado 8."));
  info.classList.add("desk-pay");review.classList.add("desk-pay");root.append(info,review);
  const programmes=node("div",undefined,"programs");
+ const picker=node("select"),cards=new Map();picker.setAttribute("aria-label","Elegir perfil para gestionar aranceles");
+ for(const [area,profiles] of Object.entries(catalogRows.filter(x=>x.kind==="specialty").reduce((r,p)=>{(r[p.discipline]??=[]).push(p);return r},{}))){
+ const g=node("optgroup");g.label=area;for(const x of profiles){const p=data.programs.find(y=>y.target===x.target);if(!p)continue;const opt=node("option",p.title+(p.enabled?" · Cobro activo":" · Solo admisión"));opt.value=x.target;g.append(opt)}picker.append(g)}
+ programmes.append(picker);
  for(const p of data.programs){const card=node("article",undefined,"record");card.append(node("h4",p.title),node("p","Aprobadas · Comunes "+(p.approved_questions-p.specialty_questions)+"/"+Math.floor(p.question_count/2)+" requeridas · Específicas "+p.specialty_questions+"/"+Math.ceil(p.question_count/2)+" requeridas","fine"),node("p",p.question_count+" preguntas · "+p.duration_minutes+" min · "+p.passing_percent+"% · "+p.validity_months+" meses"),node("p","Práctica R1 · "+observedTasks[p.target],"fine"));const [priceWrap,price]=field("Arancel (ARS)",p.price_cents/100,"number"),[renewWrap,renew]=field("Renovación (ARS)",p.renewal_cents/100,"number"),[enabledWrap,enabled]=checked("Habilitar evaluación y cobro",p.enabled);const {common,specific,reasons}=pendingActivation(p,release,latestProfiles);
   price.min=100;renew.min=100;
   const help=node("div");help.id="activation-"+p.target;help.setAttribute("role","status");
@@ -308,8 +438,9 @@ async function manageCatalog(){
    }
    hint.textContent=enabled.checked?"Guardá el perfil para confirmar la habilitación.":"Al guardar, este perfil quedará sin cobro.";
   };
-  card.append(priceWrap,renewWrap,enabledWrap,help,button(reasons.length&&!p.enabled?"Guardar aranceles":"Guardar perfil",async()=>{if(enabled.checked&&!p.enabled&&!confirm("¿Habilitás este perfil para evaluaciones pagas con el arancel indicado?"))return;await rpcCommercial("save_program",{target:p.target,price_cents:Math.round(Number(price.value)*100),renewal_cents:Math.round(Number(renew.value)*100),enabled:enabled.checked});showStatus("Perfil actualizado.");await manageCatalog();await refreshPublicCatalog()}));card.append(node("p",refundNotice(p.price_cents),"fine"));programmes.append(card)}
- const planned=catalogRows.filter(p=>p.kind==="specialty"&&!p.intake_open);const readiness=node("div",undefined,"programs");for(const p of planned){const item=node("article",undefined,"record");const questions=data.questions.filter(q=>q.approved&&q.target===p.target).length;const common=data.questions.filter(q=>q.approved&&q.target===p.core_target).length;item.append(node("h4",p.title),node("p",p.discipline+" · En planificación"),node("p",common+" comunes / "+questions+" específicas aprobadas","fine"));readiness.append(item)}const plan=node("details",undefined,"desk-pay");plan.append(node("summary","Perfiles en preparación"),readiness);programmes.classList.add("desk-pay");const bank=node("div",undefined,"desk-exams");root.append(programmes,plan,bank);bank.append(node("h3","Banco de preguntas"),node("p","Las preguntas de borrador requieren revisión y referencia antes de ser aprobadas. Los examinados nunca reciben las respuestas correctas.","fine"));
+  card.append(priceWrap,renewWrap,enabledWrap,help,button(reasons.length&&!p.enabled?"Guardar aranceles":"Guardar perfil",async()=>{if(enabled.checked&&!p.enabled&&!confirm("¿Habilitás este perfil para evaluaciones pagas con el arancel indicado?"))return;await rpcCommercial("save_program",{target:p.target,price_cents:Math.round(Number(price.value)*100),renewal_cents:Math.round(Number(renew.value)*100),enabled:enabled.checked});showStatus("Perfil actualizado.");await manageCatalog();await refreshPublicCatalog()}));card.append(node("p",refundNotice(p.price_cents),"fine"));cards.set(p.target,card)}
+ const switchProfile=()=>{const selected=picker.value;programmes.replaceChildren(picker);picker.value=selected;const card=cards.get(picker.value);if(card)programmes.append(card)};picker.onchange=switchProfile;switchProfile();
+ programmes.classList.add("desk-pay");const bank=node("div",undefined,"desk-exams");root.append(programmes,bank);bank.append(node("h3","Banco de preguntas"),node("p","Las preguntas de borrador requieren revisión y referencia antes de ser aprobadas. Los examinados nunca reciben las respuestas correctas.","fine"));
  const questionTargets=Object.fromEntries(catalogRows.map(p=>[p.target,p.discipline+" · "+p.title]));if(!Object.keys(questionTargets).length)throw Error("bank_unavailable");const filters=chooseDocs({all:"Todas",...questionTargets});const list=node("div");const state=chooseDocs({all:"Todos los estados",pending:"Solo borradores",approved:"Solo aprobadas"});const counter=node("p");filters.setAttribute("aria-label","Disciplina o perfil");state.setAttribute("aria-label","Estado de revisión");bank.append(filters,state,counter,list);
  function editQuestion(q){const item=node("details",undefined,"record");item.append(node("summary",(q.approved?"✓ ":"Borrador · ")+(q.prompt||"Nueva pregunta")));const group=chooseDocs(questionTargets);group.value=q.target||"core";const prompt=node("textarea");prompt.value=q.prompt||"";prompt.placeholder="Enunciado";const opts=(q.options||["","","",""]).map((v,i)=>field("Opción "+(i+1),v));const correct=chooseDocs({"0":"Opción 1","1":"Opción 2","2":"Opción 3","3":"Opción 4"});correct.value=String(q.correct??0);const [refWrap,ref]=field("Fuente, protocolo o criterio académico",q.reference);const [approvedWrap,approved]=checked("Revisada y aprobada para evaluación",q.approved);item.append(node("label","Perfil"),group,node("label","Pregunta"),prompt,...opts.map(x=>x[0]),node("label","Respuesta correcta"),correct,refWrap,approvedWrap,button("Guardar pregunta",async()=>{if(approved.checked&&ref.value.startsWith("Borrador REGISA:")){showStatus("Sustituí la referencia provisional por una fuente o protocolo concreto.");return}if(approved.checked&&!confirm("¿Revisaste el enunciado, las alternativas, la respuesta y su fuente para usarla en evaluación?"))return;await rpcCommercial("save_question",{id:q.id,target:group.value,prompt:prompt.value,options:opts.map(x=>x[1].value),correct:Number(correct.value),reference:ref.value,approved:approved.checked});showStatus("Pregunta guardada.");await manageCatalog()}));return item}
  function draw(){
