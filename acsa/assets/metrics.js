@@ -1,4 +1,4 @@
-import {pageKey,classifySource,classifyLink,SOURCE_CHANNELS} from "./metrics-core.mjs?v=5";
+import {pageKey,classifySource,classifyLink,SOURCE_CHANNELS} from "./metrics-core.mjs?v=6";
 const ENDPOINT="https://udvpgthitdxtkicenits.supabase.co/rest/v1/academic_site_events";
 const PUBLIC_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkdnBndGhpdGR4dGtpY2VuaXRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5OTYxMzAsImV4cCI6MjEwNDU3MjEzMH0.M6sokWDtgis7wPydD-y9OoMYWQSy1DQaQ08LmNQnbtc';
 const page=pageKey(location.pathname);
@@ -19,6 +19,11 @@ function install(){
  }
  function record(event,zone,campaign=""){
   if(!prepare())return;
+  if(location.pathname==="/clase-abierta.html"){
+   const origin=new URLSearchParams(location.search).get("origen");
+   const group=origin==="regisa"?"regisa":origin==="instituto-regisa"?"instituto-regisa":"clase-abierta";
+   campaign=campaign==="consulta-enviada"?group+"-consulta-enviada":group;
+  }
   const day=new Date().toISOString().slice(0,10); // Same UTC calendar day as the generated server-side key.
   const sig=[day,page,event,zone,campaign].join("|");if(seen.has(sig))return;seen.add(sig);
   fetch(ENDPOINT,{method:"POST",headers:{apikey:PUBLIC_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({project_key:"acsa",session_id:session,page,event_key:event,zone,campaign_key:campaign,source_channel:source}),keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"}).then(r=>{if(!r.ok&&r.status!==409)seen.delete(sig)}).catch(()=>seen.delete(sig));
@@ -29,6 +34,7 @@ function install(){
   if(key!==lastCampaign&&/^[a-z0-9-]{2,70}$/.test(key)){lastCampaign=key;record("campaign_view","campaign",key)}
  }
  document.addEventListener("acsa-challenge-complete",()=>{if(consent&&page==="challenge")record("challenge_complete","page")});
+ document.addEventListener("acsa-team-sent",()=>{if(consent&&location.pathname==="/clase-abierta.html")record("contact_click","iris","consulta-enviada")});
  function start(){record("view","page");campaign()}
  const wrap=document.createElement("div");wrap.className="acsa-metric-panel";
  const b=document.createElement("button");b.type="button";b.className="acsa-metric-consent";

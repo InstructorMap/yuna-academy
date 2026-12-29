@@ -1,5 +1,5 @@
 // Public, allowlisted analytics taxonomy. Never transmit raw URLs, query strings, or form fields.
-export const PAGES=Object.freeze({"/editorial/":"editorial","/editorial/index.html":"editorial","/editorial/piloto.html":"challenge",
+export const PAGES=Object.freeze({"/editorial/":"editorial","/editorial/index.html":"editorial","/editorial/piloto.html":"challenge","/clase-abierta.html":"challenge",
  "/":"home","/index.html":"home","/paramedico.html":"paramedico","/creditos.html":"creditos",
  "/formaciones/":"catalog","/formaciones/index.html":"catalog",
  "/formaciones/paramedico-profesional.html":"course_paramedico",

@@ -92,7 +92,7 @@ export function followUp({body,dlg,stop}){
  const x=await call("start",{adult:true,consent:true,topic:reason.value,website:""});if(!x||closed)return;
  }
  if(pending?.message!==message)pending={message,message_id:crypto.randomUUID()};
- if(await call("send",pending)){pending=null;note.value="";draft=""}
+ if(await call("send",pending)){document.dispatchEvent(new Event("acsa-team-sent"));pending=null;note.value="";draft=""}
  }catch{status.textContent="No pude confirmar la operación. Consultá el estado antes de reenviar."}
  finally{busy=false;controls()}
  }
@@ -101,14 +101,14 @@ export function followUp({body,dlg,stop}){
  remove.onclick=()=>{if(confirm("¿Retirar el consentimiento y borrar todos los mensajes de esta consulta?"))run("withdraw")};
  function suggest(){
  if(started||busy||token||note.value!==draft)return;
- draft=(reason.value==="individual"?"Quiero inscribirme":reason.value==="institution"?"Quisiera información para mi institución":"Quisiera consultar por la formación y las cuotas")+(course?" · "+course:"")+".";
+ draft=course.startsWith("REGISA ·")?(reason.value==="institution"?"Consulta de mi institución sobre REGISA. Quisiera conocer los requisitos de cooperación.":"Consulta sobre REGISA. Quisiera saber cómo preparar antecedentes y verificar una credencial."):(reason.value==="individual"?"Quiero inscribirme":reason.value==="institution"?"Quisiera información para mi institución":"Quisiera consultar por la formación y las cuotas")+(course?" · "+course:"")+".";
  note.value=draft;
  }
  reason.onchange=suggest;
  panel.ontoggle=()=>{if(panel.open){stop();if(token)run("read");else suggest();panel.scrollIntoView({block:"nearest"})}};
  dlg.addEventListener("close",()=>{panel.open=false;measure.open=false;menu.replaceChildren();feedback.textContent="";course="";log.replaceChildren();status.textContent="";if(!busy){form.reset();draft="";pending=null;controls()}});
  controls();
- const updateTeam=result=>{course=result.course?.title||"";if(!token&&!panel.open&&note.value===draft){reason.value=result.intent==="individual"?"individual":result.intent==="institution"?"institution":"other";suggest()}};
+ const updateTeam=result=>{course=result.course?.title||"";if(!token&&!busy&&(!panel.open||location.pathname==="/clase-abierta.html")&&note.value===draft){reason.value=result.intent==="individual"?"individual":result.intent==="institution"?"institution":"other";suggest()}};
  updateTeam.open=()=>{panel.open=true;stop();};
  return updateTeam;
 }
