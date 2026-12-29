@@ -29,8 +29,8 @@ if(d.hours)result.append(node("p",d.hours+" horas"));if(d.expires_at)result.appe
 }catch{result.className="result invalid";result.textContent="La consulta no está disponible en este momento. No se pudo comprobar la credencial."}}
 $("verify-form").onsubmit=e=>{e.preventDefault();run(e.submitter||$("verify-form").querySelector("button"),()=>verify($("code").value))};
 const initialCode=new URL(location.href).searchParams.get("code");if(initialCode&&!staffPage){$("code").value=initialCode;verify(initialCode)}
-function clearAuth(){if($("wallet")){document.querySelector("#cuenta h2").textContent="Mi cuenta";$("application-form").reset();$("lead-form").reset()}user=null;staff=false;admin=false;$("user-panel").hidden=true;if(staffPage){$("admin-panel").hidden=true;document.dispatchEvent(new Event("desk-reset"))}$("application-list").replaceChildren();$("credential-list").replaceChildren();$("admin-list")?.replaceChildren();$("commercial-catalog")?.replaceChildren();$("lead-list")?.replaceChildren();$("user-id").textContent="";$("auth-panel").hidden=false}
-async function refreshAuth(){const version=++generation;if(recovery)return;const r=await db.auth.getUser();if(version!==generation)return;const u=r.data?.user;if(r.error||!u||u.is_anonymous||!u.email_confirmed_at){clearAuth();return}user=u;$("auth-panel").hidden=true;$("user-panel").hidden=false;$("user-id").textContent=u.email||"Cuenta verificada";const own=staffPage?requireOk(await db.from("regisa_staff").select("role,active") .eq("user_id",u.id).maybeSingle()):null;if(version!==generation)return;staff=!!own?.active;admin=staff&&own?.role==="admin";if(staffPage){$("admin-panel").hidden=!staff;$("commercial-admin").hidden=!admin;}$("applicant-area").hidden=staffPage;if(staffPage&&!staff){showStatus("Acceso reservado al personal REGISA.");return}if(staff){document.dispatchEvent(new CustomEvent("desk-ready",{detail:{admin}}));await reloadAdmin();}else await reload()}
+function clearAuth(){if($("suggest-form")&&user){$("suggest-form").reset();$("suggest").hidden=true;$("suggest-status").textContent=""}if($("wallet")){document.querySelector("#cuenta h2").textContent="Mi cuenta";$("application-form").reset();$("lead-form").reset()}user=null;staff=false;admin=false;$("user-panel").hidden=true;if(staffPage){$("admin-panel").hidden=true;document.dispatchEvent(new Event("desk-reset"))}$("application-list").replaceChildren();$("credential-list").replaceChildren();$("admin-list")?.replaceChildren();$("commercial-catalog")?.replaceChildren();$("lead-list")?.replaceChildren();$("request-list")?.replaceChildren();$("user-id").textContent="";$("auth-panel").hidden=false}
+async function refreshAuth(){const version=++generation;if(recovery)return;const r=await db.auth.getUser();if(version!==generation)return;const u=r.data?.user;if(r.error||!u||u.is_anonymous||!u.email_confirmed_at){clearAuth();return}user=u;$("auth-panel").hidden=true;$("user-panel").hidden=false;$("user-id").textContent=u.email||"Cuenta verificada";const own=staffPage?requireOk(await db.from("regisa_staff").select("role,active") .eq("user_id",u.id).maybeSingle()):null;if(version!==generation)return;staff=!!own?.active;admin=staff&&own?.role==="admin";if(staffPage){$("admin-panel").hidden=!staff;$("commercial-admin").hidden=!admin;}$("applicant-area").hidden=staffPage;if(staffPage&&!staff){showStatus("Acceso reservado al personal REGISA.");return}if(staff){document.dispatchEvent(new CustomEvent("desk-ready",{detail:{admin}}));await reloadAdmin();}else {await reload();if($("suggest-login")&&!$("suggest-login").hidden){$("suggest-login").hidden=true;$("suggest-status").textContent="Revisá tu propuesta y tocá Enviar propuesta.";location.hash="disciplinas";$("suggest").scrollIntoView()}}}
 db.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY"){recovery=true;$("recovery-form").hidden=false;$("auth-panel").hidden=true;$("user-panel").hidden=true;return}if(event==="SIGNED_OUT"){++generation;recovery=false;clearAuth();return}if(event==="SIGNED_IN"||event==="INITIAL_SESSION"||event==="USER_UPDATED")setTimeout(()=>refreshAuth().catch(failure),0)});
 $("auth-form").onsubmit=e=>{e.preventDefault();const b=e.submitter||e.currentTarget.querySelector('button[value=login]');run(b,async()=>{showStatus("Procesando…");const email=$("email").value.trim(),password=$("password").value;if(b.value==="signup"){if(!release.intake_open)throw Error("release_closed");if(password.length<12){showStatus("Elegí una contraseña de al menos 12 caracteres.");return}const r=requireOk(await db.auth.signUp({email,password,options:{emailRedirectTo:authReturn.href}}));showStatus(r.session?"Cuenta creada.":"Revisá tu correo para confirmar el acceso y luego ingresá.");if(r.session)await refreshAuth()}else{requireOk(await db.auth.signInWithPassword({email,password}));showStatus("Sesión iniciada.");await refreshAuth()}$("password").value=""})};
 $("reset").onclick=()=>run($("reset"),async()=>{const e=$("email");if(!e.reportValidity()||!e.value)return;requireOk(await db.auth.resetPasswordForEmail(e.value.trim(),{redirectTo:authReturn.href}));showStatus("Si la cuenta existe, recibirás un correo para recuperar el acceso.")});
@@ -110,21 +110,62 @@ let catalogPromise=loadDisciplineCatalog().then(()=>{catalogReady=true}).catch((
  $("release-status").textContent="Disponibilidad sin confirmar. Volvé a cargar la página antes de enviar documentos o pagar.";
  $("catalog-notice").textContent="No pudimos confirmar la disponibilidad. Volvé a cargar la página antes de iniciar una solicitud."});
 
-function profileRow(p){
- const ids=["first_responder","prehospital_basic","management","paramedic","advanced"];
- const item=node("details",undefined,"profile-row"),head=node("summary"),info=node("span"),img=node("img");
- img.alt="";img.width=76;img.height=58;
- const i=ids.indexOf(p.target);img.src=i<0?"./assets/brand-mark.webp":"./assets/rg-"+i+".webp";
- info.append(node("span",p.title.replace(/ · certificación institucional/i,"")),node("strong",pesos(p.price_cents)));
- head.append(img,info);item.append(head,node("p","Renovación: "+pesos(p.renewal_cents)+" · Vigencia de 12 meses."),node("p","Incluye evaluación teórica y práctica supervisada. La credencial privada requiere aprobación y dictamen final."));
- const apply=node("a","Solicitar este perfil →","gilt");apply.href="#nueva";apply.dataset.profile=p.target;
- const terms=node("a","Requisitos y proceso");terms.href="#certificarme";
- item.append(terms);
- if(catalogRows.some(x=>x.target===p.target&&x.intake_open)&&release.intake_open)item.append(apply);
- return item;
+function directory(rows){
+ const aliases={therapeutic_companion:"AT acompañante terapeutica",home_caregiver:"cuidadora domiciliaria cuidados domiciliarios",emergency_radio:"radio operador operadora de emergencias despacho radioperadora",sports_paramedic:"paramedica deportiva deporte deportes",tactical_medicine:"tccc tecc medicina tactica",emergency_technician:"TEM tecnico emergencias medicas",nursing_assistant:"enfermero enfermera auxiliar enfermeria",cpr_instructor:"instructora reanimacion cardiopulmonar desfibrilador",sports_trainer:"entrenadora deportiva",paramedic:"paramedica profesional",prehospital_basic:"aph basica",advanced:"aph avanzada"};
+ const guides={therapeutic_companion:"registro-acompanante-terapeutico",home_caregiver:"registro-cuidador-domiciliario",paramedic:"matricula-paramedico-tem",emergency_technician:"matricula-paramedico-tem",cpr_instructor:"instructores-rcp",first_aid_instructor:"instructor-primeros-auxilios",pharmacy_assistant:"auxiliar-farmacia-matricula",forensic_expert:"inscripcion-perito-judicial",safety_technician:"tecnico-seguridad-higiene",sports_trainer:"credencial-entrenador-deportivo"};
+ const root=$("program-catalog"),areas=new Map(),prices=new Map(rows.map(r=>[r.target,r]));
+ for(const p of catalogRows.filter(p=>p.kind==="specialty")){
+  if(!areas.has(p.discipline))areas.set(p.discipline,[]);
+  areas.get(p.discipline).push(p);
+ }
+ if(!areas.size){root.textContent="No se pudo confirmar el listado. Volvé a cargar la página.";return}
+ const list=[],select=$("suggest-area"),original=select.value;select.replaceChildren(node("option","Otra área"));
+ for(const [area,items] of areas){
+  const section=node("details",undefined,"registry-area"),summary=node("summary");
+  section.dataset.area=area;
+  select.append(node("option",area));
+  summary.append(node("span",area),node("small",items.length===1?"1 perfil":items.length+" perfiles","area-number"));section.append(summary);
+  for(const p of items.sort((a,b)=>a.title.localeCompare(b.title,"es"))){
+   const price=prices.get(p.target),active=p.intake_open&&release.intake_open;
+   const row=node("details",undefined,"profile-row"),head=node("summary");
+   row.dataset.search=p.title+" "+(aliases[p.target]||"");
+   head.append(node("span",p.title.replace(/ · certificación institucional/i,"")),node("small",active?"Admisión abierta":p.intake_open?"Admisión cerrada":"En preparación",active?"admitting":"pending"));
+   row.append(head);
+   if(active){
+    if(price&&release.commercial_open)row.append(node("p","Evaluación: "+pesos(price.price_cents)+" · Renovación: "+pesos(price.renewal_cents)));
+    else row.append(node("p","Recepción documental. Arancel no disponible."));
+    row.append(node("p","La certificación privada requiere admisión, evaluación y dictamen. No reemplaza la matrícula profesional."));
+    const terms=node("a","Requisitos y proceso");terms.href="#certificarme";row.append(terms);
+    const apply=node("a","Solicitar este perfil →","button");apply.href="#nueva";apply.dataset.profile=p.target;row.append(apply);
+   }else{
+    row.append(node("p","Este perfil aún no recibe expedientes ni pagos."));
+    const interest=node("button","Me interesa este perfil","button secondary");interest.type="button";interest.dataset.interest=p.title;interest.dataset.area=area;row.append(interest);
+   }
+   if(Object.hasOwn(guides,p.target)){const a=node("a","Consultar guía de la actividad");a.href="/"+guides[p.target]+".html";row.append(a)}
+   section.append(row);
+  }
+  list.push(section);
+ }
+ select.value=original;if(!select.value)select.selectedIndex=0;
+ root.replaceChildren(...list);
 }
-async function refreshPublicCatalog(){await catalogPromise;if(!release.commercial_open){$("program-catalog").replaceChildren(node("p",catalogReady?"Consultá la disponibilidad en cada disciplina.":"No se pudo consultar el catálogo. Volvé a cargar la página."));return}const rows=requireOk(await db.from("regisa_programs").select("target,title,price_cents,renewal_cents,enabled").eq("enabled",true).order("price_cents"));$("release-status").textContent=$("release-status").textContent.replace("Consultando aranceles…",rows.length?"Aranceles publicados por programa.":"Sin programas habilitados para cobro.");$("program-catalog").replaceChildren(...(rows.length?rows.map(p=>{if($("rg-search"))return profileRow(p);const item=node("article",undefined,"program");item.append(node("h3",p.title),node("strong",pesos(p.price_cents)),node("p","Renovación elegible: "+pesos(p.renewal_cents),"fine"),node("p","Incluye evaluación y credencial si se aprueban las instancias requeridas.","fine"));return item}):[node("p","Convocatorias y aranceles en preparación. Los perfiles con recepción documental permiten iniciar un expediente sin pagar.","fine")]))}
-refreshPublicCatalog().catch(()=>{$("release-status").textContent=$("release-status").textContent.replace("Consultando aranceles…","No se pudieron confirmar los aranceles.");$("program-catalog").textContent="Catálogo no disponible temporalmente."});
+if($("suggest-form")){
+ $("suggest-form").onsubmit=e=>{
+  e.preventDefault();
+  const profession=$("occupation").value.trim(),area=$("suggest-area").value,status=$("suggest-status");
+  if(profession.length<2){status.textContent="Escribí al menos dos caracteres.";return}
+  if(!user){status.textContent="Ingresá para enviar la propuesta. Después volvé a Perfiles y confirmá el envío."; $("suggest-login").hidden=false;return}
+  const actor=user.id;
+  run($("send-occupation"),async()=>{
+   const r=await db.from("regisa_profile_requests").insert({profession,area});
+   if(user?.id!==actor)return;
+   status.textContent=r.error?(r.error.code==="23505"?"Ya habías propuesto esta actividad en el área elegida.":"No se pudo enviar. Revisá la actividad e intentá nuevamente."):"Propuesta recibida para revisión. No se generó un expediente ni un cobro.";
+   if(!r.error)$("suggest-form").reset();
+  })
+ };
+}
+async function refreshPublicCatalog(){await catalogPromise;if(!release.commercial_open){if($("suggest-form"))return directory([]);$("program-catalog").replaceChildren(node("p",catalogReady?"Consultá la disponibilidad en cada disciplina.":"No se pudo consultar el catálogo. Volvé a cargar la página."));return}const rows=requireOk(await db.from("regisa_programs").select("target,title,price_cents,renewal_cents,enabled").eq("enabled",true).order("price_cents"));$("release-status").textContent=$("release-status").textContent.replace("Consultando aranceles…",rows.length?"Aranceles publicados por programa.":"Sin programas habilitados para cobro.");if($("suggest-form"))return directory(rows);$("program-catalog").replaceChildren(...(rows.length?rows.map(p=>{const item=node("article",undefined,"program");item.append(node("h3",p.title),node("strong",pesos(p.price_cents)),node("p","Renovación elegible: "+pesos(p.renewal_cents),"fine"),node("p","Incluye evaluación y credencial si se aprueban las instancias requeridas.","fine"));return item}):[node("p","Convocatorias y aranceles en preparación. Los perfiles con recepción documental permiten iniciar un expediente sin pagar.","fine")]))}
+refreshPublicCatalog().catch(()=>{$("release-status").textContent=$("release-status").textContent.replace("Consultando aranceles…","No se pudieron confirmar los aranceles.");if($("suggest-form"))directory([]);else $("program-catalog").textContent="Catálogo no disponible temporalmente."});
 async function commercialState(id){const [o,t,p,c]=await Promise.all([db.from("regisa_orders").select("id,status,amount_cents,expires_at,payment_id").eq("application_id",id).order("created_at",{ascending:false}),db.from("regisa_attempts").select("status,score,deadline,retry_no,retry_authorized_at,order_id").eq("application_id",id).order("started_at",{ascending:false}),db.from("regisa_practical").select("result,evidence,criteria").eq("application_id",id).maybeSingle(),db.from("regisa_credentials").select("code,revoked_at,expires_at").eq("application_id",id).eq("kind","competency").maybeSingle()]);return {orders:requireOk(o),attempts:requireOk(t),practical:requireOk(p),credential:requireOk(c)}}
 async function decorateApplicant(card,a){
  const s=await commercialState(a.id);if(!user||!card.isConnected)return;
@@ -281,7 +322,22 @@ async function manageCatalog(){
 if(staffPage){$("load-catalog").onclick=()=>run($("load-catalog"),manageCatalog);}
 if(staffPage){$("check-payment").onclick=()=>run($("check-payment"),async()=>{if(!admin)return;const g=generation;if($("payment-result"))$("payment-result").textContent="Consultando PayHub…";const response=await db.functions.invoke("regisa-checkout",{body:{action:"diagnostic"}});if(!admin||g!==generation)return;if(response.error&&$("payment-result"))$("payment-result").textContent="No se pudo verificar la conexión.";const r=requireOk(response);($("payment-result")?msg=>$("payment-result").textContent=msg:showStatus)(r.checkoutReady?"PayHub: comercio verificado y conexión disponible. Aún requiere prueba de pago real.":"PayHub: cobro no disponible. No habilitar perfiles.")});}
 $("lead-form").onsubmit=e=>{e.preventDefault();const f=e.currentTarget;run(e.submitter,async()=>{if(!release.intake_open)throw Error("release_closed");await rpcCommercial("lead",Object.fromEntries(new FormData(f)));f.reset();showStatus("Solicitud de cooperación registrada. El equipo se pondrá en contacto.")})};
-if(staffPage){$("load-leads").onclick=()=>run($("load-leads"),async()=>{if(!staff)return;const sessionGen=generation;const rows=requireOk(await db.from("regisa_institution_leads").select("*").order("created_at",{ascending:false}).limit(100));if(!staff||sessionGen!==generation)return;$("lead-list").replaceChildren(...(rows.length?rows.map(l=>{const box=node("article",undefined,"record");box.append(node("h4",l.institution),node("p",l.contact_name+" · "+l.email),node("p",l.message));const status=chooseDocs({new:"Nueva",contacted:"Contactada",meeting:"Reunión",closed:"Cerrada"});status.value=l.status;box.append(status,button("Guardar estado",async()=>{await rpcCommercial("lead_state",{id:l.id,status:status.value});showStatus("Estado actualizado.")}));return box}):[node("p","Sin solicitudes.","fine")]))});}
+async function loadProfileRequests(){
+ if(!staff||!$("request-list"))return;
+ const g=generation,root=$("request-list");
+ const result=await db.from("regisa_profile_requests").select("id,profession,area,created_at,status").order("created_at",{ascending:false}).limit(100);
+ if(!staff||g!==generation)return;
+ if(result.error){root.textContent="No se pudieron consultar las propuestas.";return}
+ root.replaceChildren(...result.data.map(x=>{
+  const card=node("article",undefined,"record"),state=chooseDocs({new:"Recibida",review:"En revisión",closed:"Cerrada"});
+  state.value=x.status;state.setAttribute("aria-label","Estado de "+x.profession);
+  card.append(node("h4",x.profession),node("p",x.area+" · "+formatDate(x.created_at)),state,button("Guardar estado",async()=>{
+   requireOk(await db.from("regisa_profile_requests").update({status:state.value}).eq("id",x.id).select("id").single());showStatus("Estado actualizado.");
+  }));return card;
+ }));
+ if(!result.data.length)root.textContent="Sin propuestas.";
+}
+if(staffPage){$("load-leads").onclick=()=>run($("load-leads"),async()=>{if(!staff)return;const sessionGen=generation;await loadProfileRequests();const rows=requireOk(await db.from("regisa_institution_leads").select("*").order("created_at",{ascending:false}).limit(100));if(!staff||sessionGen!==generation)return;$("lead-list").replaceChildren(...(rows.length?rows.map(l=>{const box=node("article",undefined,"record");box.append(node("h4",l.institution),node("p",l.contact_name+" · "+l.email),node("p",l.message));const status=chooseDocs({new:"Nueva",contacted:"Contactada",meeting:"Reunión",closed:"Cerrada"});status.value=l.status;box.append(status,button("Guardar estado",async()=>{await rpcCommercial("lead_state",{id:l.id,status:status.value});showStatus("Estado actualizado.")}));return box}):[node("p","Sin solicitudes.","fine")]))});}
 async function showCredential(v){
  const root=$("credential-print");root.replaceChildren();const card=node("article",undefined,"digital-credential");const img=node("img");img.src="./assets/brand-lockup.webp";img.alt="Emblema REGISA";card.append(img,node("p","CERTIFICACIÓN INSTITUCIONAL DE COMPETENCIAS","cred-kicker"),node("h2",v.holder_name||"Titular registrado"),node("h3",v.title),node("p","Emisión: "+formatDate(v.issued_at)+" · Vencimiento: "+formatDate(v.expires_at)),node("p",v.code,"cred-code"));
  const status=requireOk(await db.rpc("regisa_verify_own",{p_code:v.code}));card.append(node("p",statuses[status.status]||"Estado no disponible","state"),node("p","Certificación privada. No sustituye título oficial, matrícula profesional ni autorización de ejercicio. Verificar el código y cotejar identidad.","fine"));const q=node("div",undefined,"cred-qr");card.append(q);root.append(card);$("credential-modal").showModal();await qr(q,v.code)

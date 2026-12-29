@@ -28,7 +28,7 @@
   let key=location.hash.slice(1);
   if(!key&&new URLSearchParams(location.search).has("code"))key="verificar";
   if(!key&&new URLSearchParams(location.search).has("payment_return"))key="cuenta";
-  if(/^(access_token|error|type)=/.test(key))key="cuenta";const section=account.includes(key)?"cuenta":$(key)?.closest("main>section")?.id||"inicio";
+  if(/^(access_token|error|type)=/.test(key))key="cuenta";const section=key==="proponer"?"disciplinas":account.includes(key)?"cuenta":$(key)?.closest("main>section")?.id||"inicio";
   intended=key;
   document.body.dataset.screen=section;
   sections.forEach(el=>{el.hidden=el.id!==section});
@@ -37,28 +37,44 @@
    else a.removeAttribute("aria-current");
   }
   if(section==="cuenta"){if(!["nueva","new-app"].includes(key))$("new-app").open=false;if(!["convenio","institution-request"].includes(key))$("institution-request").open=false;applyIntent();}
-  else if(section==="disciplinas")filter();
+  else if(section==="disciplinas"){filter();if(key==="proponer")openProposal()}
   const target=key==="guias-perfiles"?$(key):null;
-  if(target)target.scrollIntoView();else if(!["pagos","documentos"].includes(key))window.scrollTo({top:0,behavior:"instant"});
+  if(key==="proponer")return;if(target)target.scrollIntoView();else if(!["pagos","documentos"].includes(key))window.scrollTo({top:0,behavior:"instant"});
  }
+ const norm=v=>v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\./g,"").trim();
  function filter(){
-  const clean=v=>v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  const q=clean($("rg-search").value.trim());
-  const rows=Array.from($("program-catalog").querySelectorAll(".profile-row"));
-  let matches=0,areas=0;
-  for(const row of rows){row.hidden=!clean(row.querySelector("summary").textContent+" salud emergencias").includes(q);if(!row.hidden)matches++}
-  for(const a of $("discipline-catalog").children){a.hidden=!clean(a.textContent).includes(q);if(!a.hidden)areas++}
-  $("qty").textContent=rows.length?matches+(matches===1?" disponible":" disponibles"):"";
-  $("no-match").hidden=!q||!!(matches+areas);
-  $("other").hidden=!!q&&!areas;
-  if(q)$("other").open=!!areas&&!matches;
-  if(!rows.length&&!q)$("other").open=true;
-  document.querySelector(".category").hidden=!rows.length;
+  const q=norm($("rg-search").value),groups=Array.from($("program-catalog").querySelectorAll(".registry-area"));
+  if(!groups.length)return;
+  let count=0;
+  for(const group of groups){
+   let n=0;
+   for(const row of group.querySelectorAll(".profile-row")){
+    const words=norm(row.dataset.search+" "+group.dataset.area);
+    const match=q==="at"||q==="tem"?words.split(/[^a-z0-9]+/).includes(q):q.split(/\s+/).every(w=>words.includes(w));
+    row.hidden=!match;if(match)n++;
+   }
+   group.hidden=!n;count+=n;
+   if(q){if(!group.dataset.filtered)group.dataset.filtered=group.open?"open":"closed";group.open=!!n}
+   else if(group.dataset.filtered){group.open=group.dataset.filtered==="open";delete group.dataset.filtered}
+   group.querySelector(".area-number").textContent=n===1?"1 perfil":n+" perfiles";
+  }
+  $("qty").textContent=q?(count===1?"1 resultado":count+" resultados"):groups.length+" áreas · "+count+" perfiles";
+  $("no-match").hidden=!q||count>0;
+  $("propose").textContent=!count?"Proponer mi profesión":"No encuentro mi profesión";
  }
- $("rg-search").oninput=()=>{if(!$("rg-search").value)$("other").open=false;filter()};
- new MutationObserver(()=>{$("other").open=false;filter()}).observe($("program-catalog"),{childList:true});
- new MutationObserver(filter).observe($("discipline-catalog"),{childList:true});
+ function openProposal(title="",area=""){
+  const panel=$("suggest");panel.hidden=false;panel.open=true;
+  if(title||$("rg-search").value.trim())$("occupation").value=(title||$("rg-search").value.trim()).slice(0,120);
+  if(area)$("suggest-area").value=area;
+  $("suggest-status").textContent="";$("suggest-login").hidden=true;
+  $("occupation").focus();panel.scrollIntoView({block:"start"});
+ }
+ $("propose").onclick=()=>openProposal();
+ $("rg-search").oninput=filter;
+ new MutationObserver(filter).observe($("program-catalog"),{childList:true});
  document.addEventListener("click",e=>{
+  const interest=e.target.closest("[data-interest]");
+  if(interest){openProposal(interest.dataset.interest,interest.dataset.area);return}
   const a=e.target.closest("a");if(!a)return;
   if(a.dataset.profile)requested=a.dataset.profile;
   if(a.classList.contains("gilt")&&a.hash==="#disciplinas"){

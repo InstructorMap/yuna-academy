@@ -5,7 +5,7 @@ const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const js=read('../../regisa/assets/operations.mjs');
 const part=js.slice(js.indexOf('let catalogRows='),js.indexOf('\nrefreshPublicCatalog().catch'));
 class Element {
-  constructor(){this.children=[];this.textContent=''}
+  constructor(){this.dataset={};this.children=[];this.textContent=''}
   append(...items){this.children.push(...items)}
   replaceChildren(...items){this.children=items}
   get options(){return this.children}

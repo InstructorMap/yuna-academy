@@ -22,7 +22,7 @@ function select(index,focus=true){
  if(!admin&&(index===1||index===2))index=0;
  view=index;
  tabs.forEach((b,i)=>{b.hidden=!admin&&(i===1||i===2);b.setAttribute("aria-pressed",String(i===view))});
- $("desk-title").textContent=["Expedientes","Exámenes","Pagos y aranceles","Convenios"][index];
+ $("desk-title").textContent=["Expedientes","Exámenes","Pagos y aranceles","Propuestas y convenios"][index];
  $("inbox").hidden=$("refresh-admin").hidden=index!==0;
  $("leads-admin").hidden=index!==3;
  $("commercial-admin").hidden=index!==1&&index!==2;
