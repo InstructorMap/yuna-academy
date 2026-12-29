@@ -171,8 +171,23 @@ async function decorateReviewer(card,a){
 }
 function field(label,value,type="text"){const wrap=node("label",label);const input=node("input");input.type=type;input.value=value??"";wrap.append(input);return [wrap,input]}
 function checked(label,value){const wrap=node("label",undefined,"check");const input=node("input");input.type="checkbox";input.checked=!!value;wrap.append(input,node("span",label));return [wrap,input]}
+function pendingActivation(p,controls,profiles){
+ const common=Math.max(0,Math.floor(p.question_count/2)-(p.approved_questions-p.specialty_questions));
+ const specific=Math.max(0,Math.ceil(p.question_count/2)-p.specialty_questions);
+ const reasons=[];
+ if(!controls.commercial_open)reasons.push("La apertura comercial general está cerrada. Verificar PayHub no activa los cobros.");
+ if(!profiles.some(x=>x.target===p.target&&x.kind==="specialty"&&x.intake_open))reasons.push("La admisión de este perfil está cerrada.");
+ if(common||specific)reasons.push("Falta aprobar "+[common&&common+" comunes",specific&&specific+" específicas"].filter(Boolean).join(" y ")+".");
+ return {common,specific,reasons};
+}
 async function manageCatalog(){
- if(!admin)return;await catalogPromise;const sessionGen=generation;const data=await rpcCommercial("admin_catalog");if(!admin||sessionGen!==generation)return;const root=$("commercial-catalog");root.replaceChildren();
+ if(!admin)return;await catalogPromise;const sessionGen=generation;
+ const [data,controls,profiles]=await Promise.all([rpcCommercial("admin_catalog"),db.from("regisa_release_controls").select("intake_open,commercial_open").eq("id",1).single(),db.from("regisa_profile_catalog").select("target,kind,intake_open")]);
+ if(!admin||sessionGen!==generation)return;
+ const latestProfiles=requireOk(profiles);release=requireOk(controls);
+ const root=$("commercial-catalog");
+ const previous=Array.from(root.querySelectorAll(".desk-exams > select"),el=>el.value);
+ root.replaceChildren();
  const info=node("article",undefined,"record");
  info.append(node("h4","Estado operativo"));
  if(catalogReady){
@@ -194,7 +209,32 @@ async function manageCatalog(){
  node("p","Si el proceso ya comenzó, revisar la prestación realizada y los derechos aplicables. Elevar controversias a un responsable distinto del evaluador. Reintegrar duplicados verificados por el medio de origen y comunicar el plazo informado por el proveedor. La propuesta no limita derechos legales."));
  info.classList.add("desk-pay");review.classList.add("desk-pay");root.append(info,review);
  const programmes=node("div",undefined,"programs");
- for(const p of data.programs){const card=node("article",undefined,"record");card.append(node("h4",p.title),node("p","Aprobadas · Comunes "+(p.approved_questions-p.specialty_questions)+"/"+Math.floor(p.question_count/2)+" requeridas · Específicas "+p.specialty_questions+"/"+Math.ceil(p.question_count/2)+" requeridas","fine"),node("p",p.question_count+" preguntas · "+p.duration_minutes+" min · "+p.passing_percent+"% · "+p.validity_months+" meses"),node("p","Práctica R1 · "+observedTasks[p.target],"fine"));const [priceWrap,price]=field("Arancel (ARS)",p.price_cents/100,"number"),[renewWrap,renew]=field("Renovación (ARS)",p.renewal_cents/100,"number"),[enabledWrap,enabled]=checked("Habilitar evaluación y cobro",p.enabled);enabled.disabled=!release.commercial_open;price.min=100;renew.min=100;card.append(priceWrap,renewWrap,enabledWrap,button("Guardar perfil",async()=>{if(enabled.checked&&!p.enabled&&!confirm("¿Habilitás este perfil para evaluaciones pagas con el arancel indicado?"))return;await rpcCommercial("save_program",{target:p.target,price_cents:Math.round(Number(price.value)*100),renewal_cents:Math.round(Number(renew.value)*100),enabled:enabled.checked});showStatus("Perfil actualizado.");await manageCatalog();await refreshPublicCatalog()}));programmes.append(card)}
+ for(const p of data.programs){const card=node("article",undefined,"record");card.append(node("h4",p.title),node("p","Aprobadas · Comunes "+(p.approved_questions-p.specialty_questions)+"/"+Math.floor(p.question_count/2)+" requeridas · Específicas "+p.specialty_questions+"/"+Math.ceil(p.question_count/2)+" requeridas","fine"),node("p",p.question_count+" preguntas · "+p.duration_minutes+" min · "+p.passing_percent+"% · "+p.validity_months+" meses"),node("p","Práctica R1 · "+observedTasks[p.target],"fine"));const [priceWrap,price]=field("Arancel (ARS)",p.price_cents/100,"number"),[renewWrap,renew]=field("Renovación (ARS)",p.renewal_cents/100,"number"),[enabledWrap,enabled]=checked("Habilitar evaluación y cobro",p.enabled);const {common,specific,reasons}=pendingActivation(p,release,latestProfiles);
+  price.min=100;renew.min=100;
+  const help=node("div");help.id="activation-"+p.target;help.setAttribute("role","status");
+  enabled.setAttribute("aria-describedby",help.id);
+  enabledWrap.style.minHeight="44px";enabledWrap.style.cursor="pointer";
+  const hint=node("p",reasons.length&&!p.enabled?"Pendiente de habilitación. Tocá la casilla para ver los requisitos.":"Los cambios se aplican al guardar el perfil.","fine");
+  help.append(hint);
+  function reviewGroup(target){
+   document.querySelector('[data-view="1"]').click();
+   filters.value=target;state.value="pending";draw();
+   filters.focus({preventScroll:true});bank.scrollIntoView({block:"start"});
+  }
+  const steps=node("div");steps.hidden=true;
+  for(const reason of reasons)steps.append(node("p",reason,"fine"));
+  if(common)steps.append(button("Revisar preguntas comunes",()=>reviewGroup(p.core_target),true));
+  if(specific)steps.append(button("Revisar específicas",()=>reviewGroup(p.target),true));
+  help.append(steps);
+  enabled.onchange=()=>{
+   if(enabled.checked&&reasons.length){
+    enabled.checked=false;steps.hidden=false;
+    hint.textContent="Todavía no se puede activar. Podés guardar los aranceles sin cobrar.";
+    help.scrollIntoView({block:"nearest"});return;
+   }
+   hint.textContent=enabled.checked?"Guardá el perfil para confirmar la habilitación.":"Al guardar, este perfil quedará sin cobro.";
+  };
+  card.append(priceWrap,renewWrap,enabledWrap,help,button(reasons.length&&!p.enabled?"Guardar aranceles":"Guardar perfil",async()=>{if(enabled.checked&&!p.enabled&&!confirm("¿Habilitás este perfil para evaluaciones pagas con el arancel indicado?"))return;await rpcCommercial("save_program",{target:p.target,price_cents:Math.round(Number(price.value)*100),renewal_cents:Math.round(Number(renew.value)*100),enabled:enabled.checked});showStatus("Perfil actualizado.");await manageCatalog();await refreshPublicCatalog()}));programmes.append(card)}
  const planned=catalogRows.filter(p=>p.kind==="specialty"&&!p.intake_open);const readiness=node("div",undefined,"programs");for(const p of planned){const item=node("article",undefined,"record");const questions=data.questions.filter(q=>q.approved&&q.target===p.target).length;const common=data.questions.filter(q=>q.approved&&q.target===p.core_target).length;item.append(node("h4",p.title),node("p",p.discipline+" · En planificación"),node("p",common+" comunes / "+questions+" específicas aprobadas","fine"));readiness.append(item)}const plan=node("details",undefined,"desk-pay");plan.append(node("summary","Perfiles en preparación"),readiness);programmes.classList.add("desk-pay");const bank=node("div",undefined,"desk-exams");root.append(programmes,plan,bank);bank.append(node("h3","Banco de preguntas"),node("p","Las preguntas de borrador requieren revisión y referencia antes de ser aprobadas. Los examinados nunca reciben las respuestas correctas.","fine"));
  const questionTargets=Object.fromEntries(catalogRows.map(p=>[p.target,p.discipline+" · "+p.title]));if(!Object.keys(questionTargets).length)throw Error("bank_unavailable");const filters=chooseDocs({all:"Todas",...questionTargets});const list=node("div");const state=chooseDocs({all:"Todos los estados",pending:"Solo borradores",approved:"Solo aprobadas"});const counter=node("p");filters.setAttribute("aria-label","Disciplina o perfil");state.setAttribute("aria-label","Estado de revisión");bank.append(filters,state,counter,list);
  function editQuestion(q){const item=node("details",undefined,"record");item.append(node("summary",(q.approved?"✓ ":"Borrador · ")+(q.prompt||"Nueva pregunta")));const group=chooseDocs(questionTargets);group.value=q.target||"core";const prompt=node("textarea");prompt.value=q.prompt||"";prompt.placeholder="Enunciado";const opts=(q.options||["","","",""]).map((v,i)=>field("Opción "+(i+1),v));const correct=chooseDocs({"0":"Opción 1","1":"Opción 2","2":"Opción 3","3":"Opción 4"});correct.value=String(q.correct??0);const [refWrap,ref]=field("Fuente, protocolo o criterio académico",q.reference);const [approvedWrap,approved]=checked("Revisada y aprobada para evaluación",q.approved);item.append(node("label","Perfil"),group,node("label","Pregunta"),prompt,...opts.map(x=>x[0]),node("label","Respuesta correcta"),correct,refWrap,approvedWrap,button("Guardar pregunta",async()=>{if(approved.checked&&ref.value.startsWith("Borrador REGISA:")){showStatus("Sustituí la referencia provisional por una fuente o protocolo concreto.");return}if(approved.checked&&!confirm("¿Revisaste el enunciado, las alternativas, la respuesta y su fuente para usarla en evaluación?"))return;await rpcCommercial("save_question",{id:q.id,target:group.value,prompt:prompt.value,options:opts.map(x=>x[1].value),correct:Number(correct.value),reference:ref.value,approved:approved.checked});showStatus("Pregunta guardada.");await manageCatalog()}));return item}
@@ -202,7 +242,8 @@ async function manageCatalog(){
   const selection=data.questions.filter(q=>(filters.value==="all"||q.target===filters.value)&&(state.value==="all"||q.approved===(state.value==="approved")));
   counter.textContent=selection.length+" preguntas · "+selection.filter(q=>!q.approved).length+" pendientes de revisión";
   list.replaceChildren(editQuestion({target:filters.value==="all"?"core":filters.value}),...selection.map(editQuestion))
- }filters.onchange=state.onchange=draw;draw()
+ }if(previous.length===2){filters.value=previous[0];state.value=previous[1];if(!filters.value)filters.value="all";if(!state.value)state.value="all"}
+ filters.onchange=state.onchange=draw;draw()
 }
 if(staffPage){$("load-catalog").onclick=()=>run($("load-catalog"),manageCatalog);}
 if(staffPage){$("check-payment").onclick=()=>run($("check-payment"),async()=>{if(!admin)return;const g=generation;if($("payment-result"))$("payment-result").textContent="Consultando PayHub…";const response=await db.functions.invoke("regisa-checkout",{body:{action:"diagnostic"}});if(!admin||g!==generation)return;if(response.error&&$("payment-result"))$("payment-result").textContent="No se pudo verificar la conexión.";const r=requireOk(response);($("payment-result")?msg=>$("payment-result").textContent=msg:showStatus)(r.checkoutReady?"PayHub: comercio verificado y conexión disponible. Aún requiere prueba de pago real.":"PayHub: cobro no disponible. No habilitar perfiles.")});}
