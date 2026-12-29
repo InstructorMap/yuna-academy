@@ -48,10 +48,10 @@
   let matches=0,areas=0;
   for(const row of rows){row.hidden=!clean(row.querySelector("summary").textContent+" salud emergencias").includes(q);if(!row.hidden)matches++}
   for(const a of $("discipline-catalog").children){a.hidden=!clean(a.textContent).includes(q);if(!a.hidden)areas++}
-  $("qty").textContent=rows.length?matches+" disponibles":"";
+  $("qty").textContent=rows.length?matches+(matches===1?" disponible":" disponibles"):"";
   $("no-match").hidden=!q||!!(matches+areas);
   $("other").hidden=!!q&&!areas;
-  if(q)$("other").open=!!areas;
+  if(q)$("other").open=!!areas&&!matches;
   if(!rows.length&&!q)$("other").open=true;
   document.querySelector(".category").hidden=!rows.length;
  }
@@ -61,6 +61,11 @@
  document.addEventListener("click",e=>{
   const a=e.target.closest("a");if(!a)return;
   if(a.dataset.profile)requested=a.dataset.profile;
+  if(a.classList.contains("gilt")&&a.hash==="#disciplinas"){
+   $("rg-search").value="";$("other").open=false;
+   for(const row of $("program-catalog").querySelectorAll(".profile-row"))row.open=false;
+   filter();
+  }
   if(a.closest(".dock,.brand")&&$("nav").classList.contains("open"))document.querySelector(".menu").click();
   if(a.getAttribute("href")===location.hash&&location.hash)route();
  });

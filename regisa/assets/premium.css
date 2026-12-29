@@ -108,3 +108,12 @@ html[data-theme=dark] .profile-row strong{color:var(--shine)}
 .rg .folder summary strong{overflow-wrap:anywhere}
 @media(max-width:390px){.rg .header-inner{gap:5px;padding-inline:12px}.rg .brand strong{font-size:22px}.rg .head-tools{gap:1px}.profile-row summary{font-size:15px;gap:9px}}
 @media(min-width:850px){.rg .header-inner #nav.open{grid-template-columns:repeat(3,1fr)}}
+
+#cuenta:has(#auth-panel:not([hidden])) .section-intro:before{display:none}
+.rg #wallet-detail:not([hidden]){border-left:3px solid var(--shine)}
+.rg #cuenta #user-id{max-width:100%;overflow-wrap:anywhere}
+.rg #cuenta:has(#new-app[open]) #institution-request:not([open]){order:3}
+.rg #cuenta .actions .button{white-space:normal}
+.rg #cuenta .folder summary .gilt{font-family:var(--serif)}
+.rg .dock a{min-height:44px}
+.rg .profile-row summary,#other>summary{min-height:48px}
