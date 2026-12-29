@@ -17,8 +17,8 @@
    if(!list.children.length)return;
    const cases=Array.from(list.querySelectorAll(".folder"));
    const item=intended==="pagos"?cases.find(c=>c.dataset.status==="admitted"):cases[0];
-   if(item){item.open=true;msg.textContent=intended==="pagos"?"Los pagos y exámenes están en cada expediente admitido.":"Los documentos se consultan dentro de cada expediente."}
-   else msg.textContent=intended==="pagos"?"Los pagos se habilitan al admitir tu solicitud.":"Creá una solicitud para adjuntar documentación.";
+   if(item){item.open=true;msg.textContent=intended==="pagos"?"Consultá en cada expediente admitido si ya podés pagar y rendir.":"Los documentos se consultan dentro de cada expediente."}
+   else msg.textContent=intended==="pagos"?"Para pagar necesitás una solicitud admitida y una evaluación disponible.":"Creá una solicitud para adjuntar documentación.";
    msg.hidden=false;
    const dest=item?.querySelector(intended==="pagos"?".commercial-box":".record")||item||msg;
    requestAnimationFrame(()=>dest.scrollIntoView({block:"start"}));
