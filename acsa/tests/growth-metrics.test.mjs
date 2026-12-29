@@ -25,6 +25,8 @@ assert.equal(classifyLink("/aranceles.html?course=rcp&other=private",base),"tari
 assert.equal(classifyLink("https://wa.me/12345",base),"contact_click");
 assert.equal(classifyLink("/#contacto",base),"contact_click");
 assert.equal(classifyLink("/conocimiento/orientacion.html",base),"orientation_click");
+for (const path of ["/","/#guias-perfiles","/paramedico.html"]) assert.equal(classifyLink("https://regisa.com.ar"+path,base),"regisa_click");
+for (const url of ["https://regisa.com.ar.example.org/","https://regisa.com.ar/?code=private","https://regisa.com.ar/admin"]) assert.equal(classifyLink(url,base),null);
 assert.equal(classifyLink("/regisa/",base),"regisa_click");
 assert.equal(classifyLink("https://example.org/aranceles.html",base),null);
 assert.equal(classifyLink("/alumno.html",base),null);

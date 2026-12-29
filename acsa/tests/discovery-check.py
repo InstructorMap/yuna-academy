@@ -36,7 +36,12 @@ def filefor(url):
     p=urlparse(url).path.lstrip('/')
     return root/(p+'index.html' if not p or p.endswith('/') else p)
 urls=[n.text for n in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))>=40
+assert len(urls)==len(set(urls))>=38
+assert not any(u.startswith(base+'/regisa/') for u in urls)
+for path,suffix in [('regisa/index.html',''),('regisa/reglamento.html','reglamento.html')]:
+    legacy=Page((root/path).read_text())
+    assert legacy.canon==['https://regisa.com.ar/'+suffix]
+    assert any('noindex' in r for r in legacy.robots)
 assert all(u.startswith(base+'/') for u in urls)
 for u in ('/investigacion.html','/editorial/index.html','/editorial/piloto.html'):
     assert base+u in urls,u
@@ -112,7 +117,7 @@ for path in ('/acerca.html','/recursos-de-difusion.html','/conocimiento/checklis
     assert base+path in urls
     assert base+path in (root/'llms.txt').read_text()
     assert path in (root/'index.html').read_text()
-    assert 'metrics.js?v=5' in filefor(base+path).read_text()
+    assert re.search(r'metrics\.js\?v=(?:5|6|7)"',filefor(base+path).read_text())
 for name in ('elegir-curso','paramedico-online','primeros-auxilios'):
     assert (root/'assets/difusion'/f'{name}.jpg').stat().st_size>10000
     assert '/assets/difusion/'+name+'.jpg' in (root/'recursos-de-difusion.html').read_text()

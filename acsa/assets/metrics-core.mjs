@@ -58,6 +58,7 @@ export function classifyLink(href,base){
  try{
   const u=new URL(href,base),own=new URL(base);
   if(u.protocol==="mailto:"||u.protocol==="tel:"||u.protocol==="whatsapp:"||["wa.me","api.whatsapp.com","web.whatsapp.com"].includes(u.hostname))return "contact_click";
+  if(u.origin==="https://regisa.com.ar"&&!u.username&&!u.password&&!u.search&&/^\/(?:[a-z0-9-]+\.html)?$/.test(u.pathname))return "regisa_click";
   if(u.origin!==own.origin)return null;
   if(u.pathname==="/partners/")return "partner_click";
  if(u.pathname==="/rewards.html")return "rewards_click";
