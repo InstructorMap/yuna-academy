@@ -1,0 +1,57 @@
+name: REGISA public discovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/regisa-discovery.yml']
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Check public pages and notify IndexNow on initial release
+        shell: python
+        run: |
+          import json, os, re, time, urllib.request as http, xml.etree.ElementTree as ET
+          from urllib.parse import urlsplit
+          from html.parser import HTMLParser
+          base = 'https://regisa.com.ar/'
+          key = '045ddb092e327b6ad1956f18647d1951'
+          def read(url):
+              with http.urlopen(url, timeout=12) as r:
+                  assert r.status == 200 and r.url == url, url
+                  return r.read().decode()
+          if os.environ['GITHUB_EVENT_NAME'] == 'push':
+              for attempt in range(20):
+                  try:
+                      if read(base+key+'.txt').strip()==key and 'registro privado de competencias de ASARI' in read(base): break
+                  except OSError: pass
+                  time.sleep(6)
+              else: raise RuntimeError('Deployment not ready')
+          assert base+'sitemap.xml' in read(base+'robots.txt')
+          urls = [e.text for e in ET.fromstring(read(base+'sitemap.xml')).findall('.//{*}loc')]
+          assert base in urls and len(urls)==len(set(urls)) and 12<=len(urls)<=100
+          class Audit(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'link' and a.get('rel')=='canonical': self.canonical=a.get('href')
+                  if tag=='meta' and a.get('name')=='robots': assert 'noindex' not in a.get('content','').lower()
+          for url in urls:
+              assert re.fullmatch(r'https://regisa[.]com[.]ar/(?:[a-z0-9-]+[.]html)?',url)
+              page=read(url)
+              audit=Audit()
+              audit.feed(page)
+              assert audit.canonical==url and '<h1' in page, url
+              print('OK',url)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as log:
+              print('REGISA ·',len(urls),'páginas con HTTPS, H1 y URL canónica. Esto no confirma indexación.', file=log)
+              if os.environ['GITHUB_EVENT_NAME']=='push':
+                  payload=dict(host='regisa.com.ar',key=key,keyLocation=base+key+'.txt',urlList=urls)
+                  req=http.Request('https://api.indexnow.org/indexnow',json.dumps(payload).encode(),{'Content-Type':'application/json'})
+                  with http.urlopen(req,timeout=25) as res:
+                      assert res.status in (200,202)
+                      print('IndexNow HTTP',res.status)
+                      print('IndexNow HTTP',res.status,file=log)
