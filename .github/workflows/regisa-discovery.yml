@@ -2,7 +2,7 @@ name: REGISA public discovery
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/regisa-discovery.yml']
+    paths: ['.github/workflows/regisa-discovery.yml', 'regisa/sitemap.xml']
   schedule:
     - cron: '0 12 * * 1'
   workflow_dispatch:
@@ -10,7 +10,7 @@ permissions: {}
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 15
     steps:
       - name: Check public pages and notify IndexNow after deployment
         shell: python
@@ -29,13 +29,13 @@ jobs:
           if os.environ['GITHUB_EVENT_NAME'] == 'push':
               for attempt in range(20):
                   try:
-                      if read(base+key+'.txt').strip()==key and 'regisa-argentina.html' in read(base+'sitemap.xml'): break
+                      if read(base+key+'.txt').strip()==key and 'perfil-paramedico-deportivo.html' in read(base+'sitemap.xml'): break
                   except OSError: pass
                   time.sleep(6)
               else: raise RuntimeError('Deployment not ready')
           assert base+'sitemap.xml' in read(base+'robots.txt')
           urls = [e.text for e in ET.fromstring(read(base+'sitemap.xml')).findall('.//{*}loc')]
-          assert base in urls and len(urls)==len(set(urls)) and 34<=len(urls)<=100
+          assert base in urls and len(urls)==len(set(urls)) and 163<=len(urls)<=10000
           class Audit(HTMLParser):
               def handle_starttag(self, tag, attrs):
                   a = dict(attrs)

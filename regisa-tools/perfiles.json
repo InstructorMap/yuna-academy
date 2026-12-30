@@ -1,0 +1,642 @@
+{
+ "rg_administrativo_de_facturacion_medica": [
+  "Administrativo de facturación médica",
+  "Administración y gestión",
+  "conciliar prestaciones facturadas y débitos de una obra social"
+ ],
+ "rg_analista_de_gestion_de_calidad": [
+  "Analista de gestión de calidad",
+  "Administración y gestión",
+  "seguir una no conformidad hasta verificar la corrección"
+ ],
+ "rg_asistente_contable": [
+  "Asistente contable",
+  "Administración y gestión",
+  "conciliar un extracto bancario con los asientos del período"
+ ],
+ "rg_asistente_de_comercio_exterior": [
+  "Asistente de comercio exterior",
+  "Administración y gestión",
+  "cotejar la factura comercial con la lista de empaque"
+ ],
+ "rg_asistente_de_compras_y_abastecimiento": [
+  "Asistente de compras y abastecimiento",
+  "Administración y gestión",
+  "comparar cotizaciones y controlar la entrega de un pedido"
+ ],
+ "rg_asistente_de_recursos_humanos": [
+  "Asistente de recursos humanos (RR. HH.)",
+  "Administración y gestión",
+  "organizar el ingreso y la documentación de personal"
+ ],
+ "rg_auxiliar_administrativo": [
+  "Auxiliar administrativo",
+  "Administración y gestión",
+  "clasificar solicitudes y registrar su resolución"
+ ],
+ "rg_coordinador_de_logistica": [
+  "Coordinador de logística",
+  "Administración y gestión",
+  "reprogramar entregas frente a una demora de transporte"
+ ],
+ "rg_coordinador_de_proyectos": [
+  "Coordinador de proyectos",
+  "Administración y gestión",
+  "documentar hitos, responsables y cambios de alcance"
+ ],
+ "rg_encargado_de_deposito_e_inventarios": [
+  "Encargado de depósito e inventarios",
+  "Administración y gestión",
+  "investigar diferencias entre inventario físico y sistema"
+ ],
+ "administrative_management": [
+  "Gestión administrativa",
+  "Administración y gestión",
+  "organizar el circuito de aprobación de un trámite"
+ ],
+ "rg_gestor_de_cobranzas": [
+  "Gestor de cobranzas",
+  "Administración y gestión",
+  "registrar acuerdos y conciliar saldos pendientes"
+ ],
+ "rg_gestor_documental_y_de_archivo": [
+  "Gestor documental y de archivo",
+  "Administración y gestión",
+  "definir un índice de expedientes y sus permisos de acceso"
+ ],
+ "rg_liquidador_de_sueldos_y_jornales": [
+  "Liquidador de sueldos y jornales",
+  "Administración y gestión",
+  "revisar novedades y diferencias en una liquidación mensual"
+ ],
+ "rg_recepcionista": [
+  "Recepcionista",
+  "Administración y gestión",
+  "coordinar turnos y derivar consultas prioritarias"
+ ],
+ "rg_secretariado_ejecutivo": [
+  "Secretariado ejecutivo",
+  "Administración y gestión",
+  "organizar una agenda y dar seguimiento a acuerdos de reunión"
+ ],
+ "rg_auxiliar_de_laboratorio_forense": [
+  "Auxiliar de laboratorio forense",
+  "Criminalística y ciencias forenses",
+  "registrar ingreso y trazabilidad de muestras simuladas"
+ ],
+ "forensic_assistant": [
+  "Auxiliar forense",
+  "Criminalística y ciencias forenses",
+  "documentar la entrega de materiales bajo supervisión"
+ ],
+ "technical_forensics": [
+  "Conocimientos técnicos en criminalística",
+  "Criminalística y ciencias forenses",
+  "distinguir observaciones de hipótesis en un caso simulado"
+ ],
+ "rg_especialista_en_reconstruccion_de_hechos": [
+  "Especialista en reconstrucción de hechos",
+  "Criminalística y ciencias forenses",
+  "contrastar una cronología con planos y fotografías"
+ ],
+ "rg_fotografo_forense": [
+  "Fotógrafo forense",
+  "Criminalística y ciencias forenses",
+  "crear una serie fotográfica con referencias de escala"
+ ],
+ "rg_perito_en_accidentologia_vial": [
+  "Perito en accidentología vial",
+  "Criminalística y ciencias forenses",
+  "interpretar un croquis vial y explicitar sus limitaciones"
+ ],
+ "rg_perito_en_balistica_forense": [
+  "Perito en balística forense",
+  "Criminalística y ciencias forenses",
+  "documentar las limitaciones de un cotejo balístico de práctica"
+ ],
+ "rg_perito_en_caligrafia": [
+  "Perito en caligrafía",
+  "Criminalística y ciencias forenses",
+  "comparar rasgos de escritura en muestras de práctica"
+ ],
+ "forensic_expert": [
+  "Perito en criminalística",
+  "Criminalística y ciencias forenses",
+  "organizar hallazgos en un informe pericial simulado"
+ ],
+ "rg_perito_en_documentologia": [
+  "Perito en documentología",
+  "Criminalística y ciencias forenses",
+  "describir diferencias entre dos documentos de práctica"
+ ],
+ "rg_perito_en_identificacion_de_huellas_dactilares": [
+  "Perito en identificación de huellas dactilares (dactiloscopía)",
+  "Criminalística y ciencias forenses",
+  "justificar la calidad de una impresión para cotejo"
+ ],
+ "rg_perito_en_informatica_forense": [
+  "Perito en informática forense",
+  "Criminalística y ciencias forenses",
+  "documentar la preservación de evidencia digital simulada"
+ ],
+ "rg_perito_en_investigacion_de_incendios": [
+  "Perito en investigación de incendios",
+  "Criminalística y ciencias forenses",
+  "contrastar hipótesis de origen de un incendio simulado"
+ ],
+ "rg_perito_en_papiloscopia": [
+  "Perito en papiloscopía",
+  "Criminalística y ciencias forenses",
+  "clasificar rastros papilares y documentar su procedencia"
+ ],
+ "rg_tecnico_en_analisis_forense_de_audio_y_video": [
+  "Técnico en análisis forense de audio y video",
+  "Criminalística y ciencias forenses",
+  "describir discontinuidades en una grabación de práctica"
+ ],
+ "rg_tecnico_en_levantamiento_y_registro_de_indicios": [
+  "Técnico en levantamiento y registro de indicios",
+  "Criminalística y ciencias forenses",
+  "confeccionar un inventario de indicios y su cadena de custodia"
+ ],
+ "physical_activity": [
+  "Actividad física y coordinación deportiva",
+  "Deportes y actividad física",
+  "coordinar estaciones deportivas para un grupo heterogéneo"
+ ],
+ "rg_coordinador_de_recreacion_deportiva": [
+  "Coordinador de recreación deportiva",
+  "Deportes y actividad física",
+  "adaptar juegos a participantes con distintas necesidades"
+ ],
+ "rg_entrenador_de_atletismo": [
+  "Entrenador de atletismo",
+  "Deportes y actividad física",
+  "planificar un ciclo de velocidad y registrar progresos"
+ ],
+ "rg_entrenador_de_basquet": [
+  "Entrenador de básquet",
+  "Deportes y actividad física",
+  "evaluar decisiones de pase en juegos reducidos"
+ ],
+ "rg_entrenador_de_futbol": [
+  "Entrenador de fútbol",
+  "Deportes y actividad física",
+  "organizar ejercicios de transición entre ataque y defensa"
+ ],
+ "rg_entrenador_de_voley": [
+  "Entrenador de vóley",
+  "Deportes y actividad física",
+  "planificar la progresión de recepción y armado"
+ ],
+ "sports_trainer": [
+  "Entrenador deportivo",
+  "Deportes y actividad física",
+  "organizar una temporada con objetivos por etapa"
+ ],
+ "rg_entrenador_personal": [
+  "Entrenador personal (personal trainer)",
+  "Deportes y actividad física",
+  "ajustar una planificación individual según el seguimiento"
+ ],
+ "rg_instructor_de_baile_y_ritmos": [
+  "Instructor de baile y ritmos",
+  "Deportes y actividad física",
+  "secuenciar una coreografía para distintos niveles"
+ ],
+ "rg_instructor_de_ciclismo_indoor": [
+  "Instructor de ciclismo indoor",
+  "Deportes y actividad física",
+  "organizar bloques de intensidad en una clase grupal"
+ ],
+ "rg_instructor_de_entrenamiento_funcional": [
+  "Instructor de entrenamiento funcional",
+  "Deportes y actividad física",
+  "adaptar un circuito según recursos y experiencia"
+ ],
+ "rg_instructor_de_musculacion": [
+  "Instructor de musculación",
+  "Deportes y actividad física",
+  "registrar progresión de cargas y supervisión de técnica"
+ ],
+ "rg_instructor_de_natacion": [
+  "Instructor de natación",
+  "Deportes y actividad física",
+  "organizar grupos por dominio del medio acuático"
+ ],
+ "rg_instructor_de_pilates": [
+  "Instructor de Pilates",
+  "Deportes y actividad física",
+  "adaptar ejercicios de control postural a distintos niveles"
+ ],
+ "rg_instructor_de_yoga": [
+  "Instructor de yoga",
+  "Deportes y actividad física",
+  "planificar una secuencia con variantes accesibles"
+ ],
+ "rg_preparador_fisico": [
+  "Preparador físico",
+  "Deportes y actividad física",
+  "coordinar cargas de trabajo con el calendario competitivo"
+ ],
+ "rg_administrador_de_campus_virtual": [
+  "Administrador de campus virtual (LMS)",
+  "Educación y formación",
+  "configurar roles y seguimiento de cursadas"
+ ],
+ "rg_asistente_de_nivel_inicial": [
+  "Asistente de nivel inicial",
+  "Educación y formación",
+  "preparar materiales para una actividad de nivel inicial"
+ ],
+ "rg_auxiliar_docente": [
+  "Auxiliar docente",
+  "Educación y formación",
+  "acompañar una consigna y registrar dificultades de aprendizaje"
+ ],
+ "rg_capacitador_laboral": [
+  "Capacitador laboral",
+  "Educación y formación",
+  "evaluar la transferencia de una tarea al puesto de trabajo"
+ ],
+ "rg_coordinador_academico": [
+  "Coordinador académico",
+  "Educación y formación",
+  "coordinar el calendario y resolver superposiciones de clases"
+ ],
+ "rg_disenador_instruccional": [
+  "Diseñador instruccional",
+  "Educación y formación",
+  "alinear objetivos, actividades y criterios de evaluación"
+ ],
+ "rg_facilitador_de_talleres": [
+  "Facilitador de talleres",
+  "Educación y formación",
+  "moderar una dinámica y recoger devoluciones"
+ ],
+ "training_instruction": [
+  "Formación e instrucción",
+  "Educación y formación",
+  "diseñar una clase con instancias de evaluación"
+ ],
+ "rg_instructor_de_evacuacion_y_emergencias": [
+  "Instructor de evacuación y emergencias",
+  "Educación y formación",
+  "organizar un simulacro y redactar su devolución"
+ ],
+ "rg_instructor_de_formacion_profesional": [
+  "Instructor de formación profesional",
+  "Educación y formación",
+  "evaluar una práctica de oficio mediante una rúbrica"
+ ],
+ "first_aid_instructor": [
+  "Instructor de primeros auxilios",
+  "Educación y formación",
+  "diseñar una estación didáctica de primeros auxilios"
+ ],
+ "cpr_instructor": [
+  "Instructor de RCP y DEA",
+  "Educación y formación",
+  "evaluar una práctica con maniquí y DEA de entrenamiento"
+ ],
+ "rg_instructor_de_simulacion_clinica": [
+  "Instructor de simulación clínica",
+  "Educación y formación",
+  "conducir el análisis posterior de un escenario clínico simulado"
+ ],
+ "rg_instructor_de_soporte_vital_basico": [
+  "Instructor de soporte vital básico (SVB)",
+  "Educación y formación",
+  "documentar la evaluación de una estación de SVB"
+ ],
+ "rg_preceptor": [
+  "Preceptor",
+  "Educación y formación",
+  "registrar asistencia y coordinar el seguimiento escolar"
+ ],
+ "rg_tutor_virtual": [
+  "Tutor virtual",
+  "Educación y formación",
+  "dar retroalimentación en un foro y detectar dificultades de cursada"
+ ],
+ "rg_albanil": [
+  "Albañil",
+  "Oficios y especialidades técnicas",
+  "interpretar un plano y calcular materiales de mampostería"
+ ],
+ "rg_carpintero": [
+  "Carpintero",
+  "Oficios y especialidades técnicas",
+  "preparar un despiece y controlar el ajuste de ensambles"
+ ],
+ "rg_cerrajero": [
+  "Cerrajero",
+  "Oficios y especialidades técnicas",
+  "documentar una reparación autorizada y verificar el cierre"
+ ],
+ "technical_trades": [
+  "Competencias técnicas y operativas",
+  "Oficios y especialidades técnicas",
+  "registrar controles de calidad de una tarea de taller"
+ ],
+ "rg_electricista_domiciliario": [
+  "Electricista domiciliario",
+  "Oficios y especialidades técnicas",
+  "interpretar un plano eléctrico residencial y documentar controles"
+ ],
+ "rg_electricista_industrial": [
+  "Electricista industrial",
+  "Oficios y especialidades técnicas",
+  "registrar el mantenimiento autorizado de un tablero industrial"
+ ],
+ "rg_gasista": [
+  "Gasista",
+  "Oficios y especialidades técnicas",
+  "documentar una inspección supervisada de una instalación de gas"
+ ],
+ "rg_instalador_de_paneles_solares": [
+  "Instalador de paneles solares",
+  "Oficios y especialidades técnicas",
+  "relevar una cubierta y documentar la puesta en servicio autorizada"
+ ],
+ "rg_mecanico_automotor": [
+  "Mecánico automotor",
+  "Oficios y especialidades técnicas",
+  "comparar síntomas y resultados de diagnóstico de un vehículo"
+ ],
+ "rg_mecanico_de_motos": [
+  "Mecánico de motos",
+  "Oficios y especialidades técnicas",
+  "registrar controles de transmisión en una orden de taller"
+ ],
+ "rg_pintor_de_obra": [
+  "Pintor de obra",
+  "Oficios y especialidades técnicas",
+  "estimar rendimiento y elegir terminaciones según la superficie"
+ ],
+ "rg_plomero_e_instalador_sanitario": [
+  "Plomero e instalador sanitario",
+  "Oficios y especialidades técnicas",
+  "interpretar planos sanitarios y documentar pruebas de estanqueidad"
+ ],
+ "rg_soldador": [
+  "Soldador",
+  "Oficios y especialidades técnicas",
+  "registrar el control visual de uniones soldadas"
+ ],
+ "rg_tecnico_en_mantenimiento_industrial": [
+  "Técnico en mantenimiento industrial",
+  "Oficios y especialidades técnicas",
+  "programar paradas preventivas y analizar fallas repetidas"
+ ],
+ "rg_tecnico_en_refrigeracion_y_aire_acondicionado": [
+  "Técnico en refrigeración y aire acondicionado",
+  "Oficios y especialidades técnicas",
+  "documentar mediciones de rendimiento de un equipo de climatización"
+ ],
+ "rg_tornero_y_operador_cnc": [
+  "Tornero y operador CNC",
+  "Oficios y especialidades técnicas",
+  "interpretar tolerancias y registrar el control dimensional de una pieza"
+ ],
+ "therapeutic_companion": [
+  "Acompañante terapéutico (AT)",
+  "Salud y emergencias",
+  "registrar objetivos de acompañamiento acordados con el equipo tratante"
+ ],
+ "advanced": [
+  "Atención prehospitalaria avanzada",
+  "Salud y emergencias",
+  "coordinar roles y comunicación en una simulación de alta complejidad"
+ ],
+ "prehospital_basic": [
+  "Atención prehospitalaria básica",
+  "Salud y emergencias",
+  "documentar la valoración inicial en un escenario simulado"
+ ],
+ "nursing_assistant": [
+  "Auxiliar de enfermería",
+  "Salud y emergencias",
+  "registrar tareas de cuidado supervisadas y el pase de turno"
+ ],
+ "pharmacy_assistant": [
+  "Auxiliar de farmacia",
+  "Salud y emergencias",
+  "controlar lotes y vencimientos bajo supervisión farmacéutica"
+ ],
+ "rg_camillero_hospitalario": [
+  "Camillero hospitalario",
+  "Salud y emergencias",
+  "coordinar un traslado intrahospitalario y registrar la entrega"
+ ],
+ "rg_conductor_de_ambulancia": [
+  "Conductor de ambulancia",
+  "Salud y emergencias",
+  "completar la lista de disponibilidad del móvil antes de una guardia"
+ ],
+ "management": [
+  "Coordinación e instrucción",
+  "Salud y emergencias",
+  "organizar prácticas y evaluar el desempeño de un equipo de emergencias"
+ ],
+ "home_caregiver": [
+  "Cuidador domiciliario",
+  "Salud y emergencias",
+  "organizar rutinas de apoyo y comunicar novedades al referente"
+ ],
+ "tactical_medicine": [
+  "Medicina táctica",
+  "Salud y emergencias",
+  "documentar la coordinación de equipos en un ejercicio de medicina táctica"
+ ],
+ "sports_paramedic": [
+  "Paramédico deportivo",
+  "Salud y emergencias",
+  "planificar la cobertura sanitaria de una competencia y la coordinación con móviles"
+ ],
+ "paramedic": [
+  "Paramédico Profesional · certificación institucional",
+  "Salud y emergencias",
+  "presentar un informe de intervención prehospitalaria simulada y entrega al equipo receptor"
+ ],
+ "first_responder": [
+  "Primer respondiente",
+  "Salud y emergencias",
+  "documentar la activación del sistema de emergencias en un simulacro"
+ ],
+ "emergency_radio": [
+  "Radioperador de emergencias",
+  "Salud y emergencias",
+  "registrar tiempos de despacho y comunicar novedades a la central"
+ ],
+ "rg_socorrista_en_eventos": [
+  "Socorrista en eventos",
+  "Salud y emergencias",
+  "organizar puestos de asistencia y accesos en un evento"
+ ],
+ "emergency_technician": [
+  "Técnico en emergencias médicas (TEM)",
+  "Salud y emergencias",
+  "documentar el equipamiento de la unidad y el pase prehospitalario simulado"
+ ],
+ "rg_bombero_voluntario": [
+  "Bombero voluntario",
+  "Seguridad y protección civil",
+  "participar en un simulacro de dotación y revisar el material asignado"
+ ],
+ "rg_brigadista_forestal": [
+  "Brigadista forestal",
+  "Seguridad y protección civil",
+  "registrar comunicaciones y recursos en un ejercicio forestal"
+ ],
+ "rg_brigadista_industrial": [
+  "Brigadista industrial",
+  "Seguridad y protección civil",
+  "coordinar roles de respuesta ante una alarma de planta"
+ ],
+ "civil_protection": [
+  "Coordinación de protección civil",
+  "Seguridad y protección civil",
+  "elaborar un mapa de recursos para una contingencia local"
+ ],
+ "rg_coordinador_de_evacuacion": [
+  "Coordinador de evacuación",
+  "Seguridad y protección civil",
+  "evaluar tiempos y recuento de personas en un punto de reunión"
+ ],
+ "rg_guardaparque": [
+  "Guardaparque",
+  "Seguridad y protección civil",
+  "registrar recorridos y observaciones de conservación"
+ ],
+ "rg_guardavidas": [
+  "Guardavidas",
+  "Seguridad y protección civil",
+  "organizar la vigilancia preventiva de un sector acuático"
+ ],
+ "rg_guardia_ambiental": [
+  "Guardia ambiental",
+  "Seguridad y protección civil",
+  "documentar un relevamiento de impactos ambientales"
+ ],
+ "rg_operador_de_defensa_civil": [
+  "Operador de defensa civil",
+  "Seguridad y protección civil",
+  "mantener actualizado un parte de situación durante un ejercicio"
+ ],
+ "rg_operador_de_monitoreo_y_videovigilancia": [
+  "Operador de monitoreo y videovigilancia (CCTV)",
+  "Seguridad y protección civil",
+  "registrar una incidencia simulada sin divulgar imágenes privadas"
+ ],
+ "risk_prevention": [
+  "Prevención y gestión de riesgos",
+  "Seguridad y protección civil",
+  "priorizar riesgos en una matriz de probabilidad e impacto"
+ ],
+ "rg_rescatista_en_altura": [
+  "Rescatista en altura",
+  "Seguridad y protección civil",
+  "documentar la inspección de equipos durante un ejercicio supervisado"
+ ],
+ "rg_rescatista_en_espacios_confinados": [
+  "Rescatista en espacios confinados",
+  "Seguridad y protección civil",
+  "registrar roles y permisos de un simulacro de rescate en recinto cerrado"
+ ],
+ "rg_rescatista_urbano": [
+  "Rescatista urbano",
+  "Seguridad y protección civil",
+  "coordinar comunicaciones de una práctica de búsqueda urbana"
+ ],
+ "safety_technician": [
+  "Técnico en seguridad e higiene",
+  "Seguridad y protección civil",
+  "elaborar un informe de condiciones de trabajo y seguimiento de mejoras"
+ ],
+ "rg_vigilador_de_seguridad_privada": [
+  "Vigilador de seguridad privada",
+  "Seguridad y protección civil",
+  "registrar novedades y transferir responsabilidades en un relevo"
+ ],
+ "rg_administrador_de_bases_de_datos": [
+  "Administrador de bases de datos",
+  "Tecnología e informática",
+  "verificar una restauración de respaldo en un entorno de prueba"
+ ],
+ "rg_administrador_de_redes": [
+  "Administrador de redes",
+  "Tecnología e informática",
+  "documentar la topología y disponibilidad de una red"
+ ],
+ "rg_administrador_de_sistemas": [
+  "Administrador de sistemas",
+  "Tecnología e informática",
+  "programar actualizaciones y verificar continuidad del servicio"
+ ],
+ "rg_analista_de_ciberseguridad": [
+  "Analista de ciberseguridad",
+  "Tecnología e informática",
+  "clasificar alertas defensivas y documentar su resolución"
+ ],
+ "rg_analista_de_datos": [
+  "Analista de datos",
+  "Tecnología e informática",
+  "depurar datos y explicar un indicador en un tablero"
+ ],
+ "rg_analista_de_pruebas_de_software": [
+  "Analista de pruebas de software (QA)",
+  "Tecnología e informática",
+  "diseñar pruebas de regresión y reportar resultados reproducibles"
+ ],
+ "digital_tools": [
+  "Competencias digitales",
+  "Tecnología e informática",
+  "organizar documentos compartidos y permisos de colaboración"
+ ],
+ "rg_desarrollador_de_aplicaciones_moviles": [
+  "Desarrollador de aplicaciones móviles",
+  "Tecnología e informática",
+  "probar una aplicación móvil en distintos tamaños de pantalla"
+ ],
+ "rg_desarrollador_web": [
+  "Desarrollador web",
+  "Tecnología e informática",
+  "verificar accesibilidad y rendimiento de un sitio"
+ ],
+ "rg_disenador_de_interfaces_y_experiencia_de_usuario": [
+  "Diseñador de interfaces y experiencia de usuario (UX/UI)",
+  "Tecnología e informática",
+  "documentar una prueba de usabilidad y los cambios al prototipo"
+ ],
+ "rg_especialista_en_computacion_en_la_nube": [
+  "Especialista en computación en la nube (cloud)",
+  "Tecnología e informática",
+  "comparar costos y disponibilidad de servicios en la nube"
+ ],
+ "rg_operador_de_mesa_de_ayuda_y_soporte_tecnico": [
+  "Operador de mesa de ayuda y soporte técnico",
+  "Tecnología e informática",
+  "priorizar tickets y registrar la resolución de incidentes"
+ ],
+ "rg_programador_de_software": [
+  "Programador de software",
+  "Tecnología e informática",
+  "implementar una función y documentar pruebas unitarias"
+ ],
+ "rg_tecnico_en_fibra_optica": [
+  "Técnico en fibra óptica",
+  "Tecnología e informática",
+  "interpretar mediciones de pérdida de un enlace óptico"
+ ],
+ "rg_tecnico_en_reparacion_de_celulares": [
+  "Técnico en reparación de celulares",
+  "Tecnología e informática",
+  "documentar el diagnóstico y las pruebas posteriores a una reparación móvil"
+ ],
+ "rg_tecnico_en_reparacion_de_computadoras": [
+  "Técnico en reparación de computadoras (PC)",
+  "Tecnología e informática",
+  "registrar fallas de hardware y validar la reparación del equipo"
+ ]
+}
