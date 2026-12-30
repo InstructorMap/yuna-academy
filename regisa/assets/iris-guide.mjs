@@ -29,6 +29,12 @@ const launcher=document.createElement("button"),panel=document.createElement("di
  let last="",muted=false;
  const say=t=>{if(!t.startsWith("Vos · "))last=t;const line=document.createElement("p");line.textContent=t;log.append(line);log.scrollTop=log.scrollHeight;requestAnimationFrame(()=>{if(log.lastChild?.offsetHeight>log.clientHeight)log.scrollTop=log.scrollHeight-log.lastChild.offsetHeight-10})};
  function step(){
+ if(document.body.dataset.ropi){
+ const h=location.hash;
+ if(h==='#login-area')return ['Completá los datos, adjuntá un PDF de hasta 25 megas y revisá los permisos antes de enviar.','Continuar','/obras.html#login-area'];
+ if(h==='#mine')return ['Abrí tu expediente para consultar el presupuesto y decidir si lo compartís con ACSA.','Mis obras','/obras.html#mine'];
+ return ['¿Querés registrar una obra o pedir una revisión? Podés comparar los servicios antes de presentar tu PDF.','Comparar servicios','/obras.html#aranceles'];
+ }
  if(document.body.dataset.profile)return ["¿Querés iniciar la admisión para "+document.body.dataset.profile+"? Prepará los certificados de formación y los antecedentes que acrediten tus tareas.","Solicitar admisión",document.getElementById("apply-profile").href];
  const hash=location.hash.slice(1),screen=document.body.dataset.screen;
  const steps={inicio:["¿Qué formación querés certificar?","Explorar perfiles","#disciplinas"],disciplinas:["Buscá tu actividad y elegí el perfil que mejor describe tu experiencia.","Ver admisión","#certificarme"],certificarme:["Revisá los requisitos. Para iniciar tu solicitud, ingresá a tu cuenta.","Iniciar solicitud","#nueva"],verificar:["Ingresá el código en el verificador o abrí el QR de la credencial.","Volver al verificador","#verificar"],instituciones:["¿Representás a una institución? Podés solicitar una reunión desde tu cuenta.","Solicitar reunión","#convenio"],cuenta:["Ingresá o creá tu cuenta para consultar tus expedientes y credenciales.","Ir a mi cuenta","#cuenta"],nueva:["Elegí tu perfil y completá la solicitud. Revisá los datos antes de guardar.","Volver a la solicitud","#nueva"],documentos:["Abrí el expediente correspondiente y revisá qué documentación requiere.","Ver expedientes","#documentos"],pagos:["Revisá en tu expediente si está habilitado el pago y la evaluación.","Ver expediente","#pagos"],credenciales:["Abrí Mis credenciales para consultar las disponibles.","Ver credenciales","#credenciales"],convenio:["Completá los datos de tu institución y el motivo de la reunión.","Volver al formulario","#convenio"],guias:["Elegí una guía de tu actividad para conocer los requisitos.","Ver perfiles","#disciplinas"],transparencia:["Consultá el alcance de la certificación privada y sus condiciones.","Ver reglamento","/reglamento.html"]};
@@ -43,7 +49,7 @@ const launcher=document.createElement("button"),panel=document.createElement("di
   const handoff=subject=>wa.href="https://wa.me/5492213642475?text="+encodeURIComponent("Hola, vengo de REGISA. Quisiera consultar sobre "+subject+".");
  const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  function choice(name,fn){let b=document.createElement("button");b.textContent=name;b.onclick=fn;options.append(b)}
- function menu(){options.replaceChildren();for(const label of ["Cómo sigo","Documentos","Mis pagos","Mis credenciales","Perfiles y aranceles","Requisitos","Renovación","Instituciones","Verificar"])choice(label,()=>ask(label))}
+ function menu(){options.replaceChildren();for(const label of document.body.dataset.ropi?["Presentar obra","Precios","Editorial ACSA","Mi expediente","Verificar edición","WhatsApp"]:["Cómo sigo","Documentos","Mis pagos","Mis credenciales","Perfiles y aranceles","Requisitos","Renovación","Instituciones","Verificar"])choice(label,()=>ask(label))}
 
  const engine=globalThis.IRISCore?.create({name:"REGISA"});
  let session=engine?.freshSession(),selected=null,turn=0,shown=[];
@@ -84,7 +90,14 @@ const launcher=document.createElement("button"),panel=document.createElement("di
  const q=norm(t),result=engine?.turn(t,session);session=result?.session;const intent=result?.intent||"";
  const reply=msg=>{if(id!==turn||!panel.open)return;say(msg);if(voice?.isActive())voice.speak(msg);else animate("answer")};
  const route=(href,title,msg)=>{go.href=href;go.textContent=title;reply(msg)};
- handoff(selected?.title||document.body.dataset.profile||"certificaciones");void arm("question");
+ handoff(selected?.title||document.body.dataset.profile||(document.body.dataset.ropi?"obras y publicaciones ROPI":"certificaciones"));void arm("question");
+ if(document.body.dataset.ropi&&!/whatsapp|asesor|humano|silencio|detener voz/.test(q)){
+ if(/precio|arancel|costo|pago|cuanto/.test(q))return route('/obras.html#aranceles','Calcular importe','El registro cuesta 49 mil pesos. Para revisión y corrección podés calcular un estimado según la extensión.');
+ if(/verific|qr/.test(q))return route('/obras.html#verificar','Verificar','Ingresá el código de una edición pública.');
+ if(/acsa|editorial|tecnic/.test(q))return route('/obras.html#editorial','Ver ACSA','La revisión técnica y la corrección editorial son servicios diferentes. El registro no implica aval académico.');
+ if(/expediente|estado|seguimiento/.test(q))return route('/obras.html#mine','Mis obras','Consultá el estado y las acciones pendientes en Mis obras.');
+ return route('/obras.html#login-area','Presentar obra','Ingresá con tu cuenta de REGISA. Prepará título, autoría, edición y el archivo PDF.');
+ }
  if(/guiame|como sigo|que hago|siguiente paso/.test(q)){const msg=guide();if(voice?.isActive())voice.speak(msg);else animate("answer");return}
  if(/documentos|expediente|credenciales|mis pagos/.test(q)){const k=q.includes("credencial")?"credenciales":q.includes("pago")?"pagos":"documentos";return route("#"+k,"Ir a "+k,"Accedé a tu cuenta para consultar "+k+". No compartas datos privados acá.")}
  if(/^(detener voz|deja de escuchar|silencio)$/.test(q))return stop();
@@ -122,7 +135,7 @@ const launcher=document.createElement("button"),panel=document.createElement("di
  launcher.onclick=()=>{log.replaceChildren();menu();guide();idle();panel.showModal();animate("welcome");document.documentElement.classList.add("iris-open");void arm("open")};
  close.onclick=()=>panel.close();go.onclick=()=>{if(!home&&go.getAttribute("href").startsWith("#"))go.href="/"+go.getAttribute("href");panel.close()};wa.onclick=()=>{stop();void arm("whatsapp")};
  form.onsubmit=e=>{e.preventDefault();let t=form.elements[0].value.trim();form.reset();if(t)ask(t)};
- handoff(document.body.dataset.profile||"certificaciones");document.body.append(launcher,panel);
+ handoff(document.body.dataset.profile||(document.body.dataset.ropi?"obras y publicaciones ROPI":"certificaciones"));document.body.append(launcher,panel);
  const sync=()=>{launcher.style.setProperty("--dock",Math.ceil(document.querySelector(".dock")?.getBoundingClientRect().height||0)+"px");launcher.title=step()[0]};
  sync();addEventListener("resize",sync);addEventListener("hashchange",()=>{if(panel.open)panel.close();sync()});
 }

@@ -1,22 +1,28 @@
 <!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>Registro privado de libros, manuales y tesis | REGISA ROPI</title>
 <meta name="description" content="Presentá obras técnicas y académicas para revisión documental privada. Consultá fichas de ediciones registradas con autorización de sus autores.">
-<link rel="canonical" href="https://regisa.com.ar/obras.html"><link rel="stylesheet" href="/assets/profile.css">
-<style>
-label{display:block;margin:1em 0}input:not([type=checkbox]),select,textarea{display:block;width:100%;padding:12px;border:1px solid #91a9ba;border-radius:8px;font:inherit;box-sizing:border-box}
-button{background:#093652;color:white;padding:12px 16px;border:0;border-radius:9px;font:inherit;cursor:pointer;margin:.3em .4em .3em 0}button:disabled{opacity:.6}
-article{border-top:2px solid #d2b176;padding:1em 0;overflow-wrap:anywhere}article p{white-space:pre-wrap}
-#status:not(:empty){position:sticky;top:0;padding:12px;background:#fff2ce}
-@media print{body *{visibility:hidden}article.print,article.print *{visibility:visible}article.print{position:absolute;inset:0;padding:2cm}article.print button{display:none}}
-.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin:20px 0}.rate{border:1px solid #ccdce2;border-top:4px solid #bc9344;border-radius:14px;padding:20px;background:#f7fafb}.rate h3{margin:0;line-height:1.3}.rate strong{display:block;font-size:1.45em;margin:.45em 0;color:#005a79}.rate p{font-size:.94em;margin:.6em 0}.rate a{font-weight:700}#estimate:not(:empty){background:#e8f4f5;padding:16px;border-radius:12px}#mine,#aranceles{scroll-margin-top:24px}
-</style></head><body><main>
-<nav><a href="/">REGISA</a> / Obras y producción intelectual</nav>
-<header><small>ROPI · REGISTRO PRIVADO</small><h1>Obras y producción intelectual</h1><p>Presentá un libro, manual o trabajo académico. Cada edición tiene su propio expediente. El PDF queda reservado al titular de la cuenta y al equipo autorizado.</p><a href="#aranceles">Servicios y precios</a><a href="#login-area">Presentar obra</a><a href="#repositorio">Consultar repositorio</a></header>
+<link rel="canonical" href="https://regisa.com.ar/obras.html"><link rel="stylesheet" href="/assets/ropi.css"><link rel="stylesheet" href="/assets/iris-guide.css?v=1">
+<script defer src="/assets/iris-arm.js?v=1"></script><script type="module" src="/assets/iris-guide.mjs?v=4"></script>
+</head><body data-ropi="true"><main>
+<div class="mast"><a href="#inicio"><img src="/assets/ropi.webp" alt=""><span>ROPI<small>por REGISA</small></span></a><a href="/#cuenta">Mi cuenta</a></div>
 <p role="status" id="status">Cargando…</p>
-<section id="verification" hidden></section>
-<section id="presentar"><h2>Presentar una edición</h2><p>La presentación no genera cobros. Los servicios se cotizan por separado. La recepción y el registro documental no acreditan autoría, aprobación clínica ni aval de ACSA. No sustituyen la inscripción ante la DNDA.</p>
+<section id="inicio">
+<header><h1>Registrá tu obra</h1><p>Libros, manuales y tesis</p><img src="/assets/ropi-books.webp" alt="Libros con el emblema de ROPI"><a class="gold" href="#login-area">Presentar obra →</a><small>Presentación inicial gratuita</small></header>
+<div class="intro"><h2>Servicios</h2>
+<a href="#aranceles">Registro documental <b>$49.000</b></a>
+<a href="#aranceles">Asistencia DNDA <b>$85.000</b></a>
+<a href="#aranceles">Ver todos los servicios →</a>
+<a href="#editorial">Editorial ACSA →</a>
+<a href="#repositorio">Biblioteca pública →</a>
+<p>Registro privado de ediciones. La constancia documental no acredita autoría ni aprobación clínica y no sustituye a la DNDA.</p></div></section>
+<section id="editorial"><h2 class="title">Editorial ACSA</h2><p>Elegí el trabajo que necesita tu original. Cada servicio tiene su propio presupuesto e informe.</p>
+<h2>Revisión técnica</h2><p>Un especialista asignado revisa las fuentes y el contenido. Solo un dictamen favorable habilita el distintivo académico para esa edición registrada.</p><a class="gold" data-plan="Revisión técnica" href="#login-area">Pedir revisión</a>
+<h2>Corrección editorial</h2><p>Corrección de estilo y revisión del texto maquetado. Publicar bajo el sello ACSA requiere un acuerdo editorial aparte y una publicación efectiva.</p><a class="gold" data-plan="Editorial ACSA" href="#login-area">Pedir corrección</a>
+<p>Al contratar, autorizá la derivación en Mis obras. Podés cerrar el acceso desde el expediente.</p><a href="#aranceles">Calcular un presupuesto →</a></section>
+<section id="verificar"><h2 class="title">Verificar una obra</h2><p>Escaneá el QR con la cámara de tu celular o ingresá el identificador de la constancia publicada.</p><form id="find"><label>Código ROPI<input name="code" placeholder="ROPI-…" required maxlength="100"></label><button>Verificar edición</button></form><div id="verification" hidden></div></section>
+<section id="aranceles"><h2>Presentar una edición</h2><p>La presentación no genera cobros. Los servicios se cotizan por separado. La recepción y el registro documental no acreditan autoría, aprobación clínica ni aval de ACSA. No sustituyen la inscripción ante la DNDA.</p>
 <p><a href="https://www.argentina.gob.ar/servicio/deposito-en-custodia-de-obra-inedita-no-musical">Obras inéditas</a> · <a href="https://www.argentina.gob.ar/servicio/registrar-la-edicion-de-un-libro-o-libro-electronico">Ediciones publicadas</a></p>
-<h2 id="aranceles">Elegí el respaldo para tu obra</h2>
+<h2>Elegí el respaldo para tu obra</h2>
 <p>Precios por edición en pesos argentinos. Cada opción incluye el registro documental. Si solo querés identificar y verificar una edición, elegí la primera.</p>
 <div class="rates">
 <div class="rate"><h3>Registro documental</h3><strong>$49.000</strong>
@@ -34,18 +40,18 @@ article{border-top:2px solid #d2b176;padding:1em 0;overflow-wrap:anywhere}articl
 </div>
 <label>Calculá un estimado según la extensión, incluidos los espacios<input type="number" min="1" max="5000000" id="size" placeholder="Ej. 100000"></label><p id="estimate" aria-live="polite"></p>
 <p>Valores de diciembre de 2026. Se redondea al millar superior. Vas a ver el alcance y el importe final en tu expediente antes de aceptar y pagar. Verificá beneficiario e importe antes de confirmar en Mercado Pago.</p>
-<h2 id="login-area">Iniciar presentación</h2><p id="login"><a href="/#cuenta">Ingresá o creá tu cuenta en REGISA</a> y volvé a Obras.</p>
+</section><section id="login-area"><h2 class="title">Nueva obra</h2><p id="login"><a href="/#cuenta">Ingresá o creá tu cuenta en REGISA</a> y volvé a Obras.</p>
 <form id="deposit" hidden>
-<label>Título<input required name="title" minlength="3" maxlength="200"></label>
+<div id="step"></div><progress value="1" max="3"></progress><fieldset><legend>Datos de la obra</legend><label>Título<input required name="title" minlength="3" maxlength="200"></label>
 <label>Autoría tal como figura en la obra<input required name="author" minlength="3" maxlength="160"></label>
 <label>Edición y año<input required name="edition" maxlength="60" placeholder="Primera edición, 2026"></label>
 <label>Categoría<select name="category" id="category"></select></label>
 <label>Servicio solicitado<select name="service"><option>Registro</option><option>Revisión técnica</option><option>Editorial ACSA</option><option>Asistencia DNDA</option></select></label>
-<label>Original en PDF · hasta 25 MB<input name="pdf" type="file" required accept="application/pdf"></label>
+</fieldset><fieldset hidden><legend>Subí tu original</legend><label class="upload"><strong>PDF</strong><span id="filename">Elegir archivo</span>Hasta 25 MB<input name="pdf" type="file" required accept="application/pdf"></label><p>Tu PDF es privado. Solo se comparte con ACSA si autorizás la derivación.</p></fieldset><fieldset hidden><legend>Revisá tu presentación</legend><p id="summary"></p>
 <label><input type="checkbox" required> Declaro que soy titular o tengo autorización para presentar esta obra. No contiene datos identificables de pacientes ni información confidencial de terceros. Autorizo su conservación y revisión privada por REGISA según el <a href="/reglamento.html">reglamento</a>.</label>
 <label><input type="checkbox" name="visible"> Autorizo publicar título, autoría, edición, categoría, fecha de registro, identificador y huella digital una vez registrada, con enlace y QR verificables. El PDF seguirá privado.</label>
-<button>Presentar para revisión</button></form>
-<p>Retirar una obra desactiva la ficha pública y conserva el expediente privado. Para solicitar eliminación, contactá a REGISA.</p>
-<div id="mine"></div></section>
-<section id="repositorio"><h2>Repositorio público</h2><p>Últimas 100 ediciones con publicación autorizada. Para verificar una edición específica, usá su QR o enlace.</p><div id="list"></div></section>
-</main><script type="module" src="/assets/obras.mjs?v=2"></script></body></html>
+</fieldset><p id="chosen"></p><button type="button" id="back" hidden>Atrás</button><button type="button" id="next">Continuar →</button><button id="submit-work" hidden>Presentar para revisión</button></form>
+</section><section id="mine"><h2 class="title">Mis obras</h2><p id="mine-login"><a href="/#cuenta">Ingresá para ver tus expedientes</a></p><div id="records"></div><p>Retirar una obra desactiva la ficha pública y conserva el expediente privado. Para solicitar eliminación, contactá a REGISA.</p>
+</section>
+<section id="repositorio"><h2 class="title">Biblioteca pública</h2><label>Buscar por título o autor<input id="search" type="search"></label><p>Últimas 100 ediciones con publicación autorizada. Para verificar una edición específica, usá su QR o enlace.</p><div id="list"></div></section>
+<nav class="dock"><a href="#inicio">Inicio</a><a href="#mine">Mis obras</a><a href="#repositorio">Biblioteca</a><a href="#verificar">Verificar</a></nav></main><script type="module" src="/assets/ropi-nav.mjs"></script><script type="module" src="/assets/obras.mjs?v=3"></script></body></html>

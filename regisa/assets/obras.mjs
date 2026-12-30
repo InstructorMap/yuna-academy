@@ -1,3 +1,5 @@
+import {tracking,marks} from './ropi-bridge.mjs';
+const entries=new Map();
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
 const db=createClient("https://mlqnagmbbtmcounefmvz.supabase.co","sb_publishable_1PZCiOgKGRJfOPAxBRrWWA_5gWzRhWq",{auth:{storageKey:"regisa-auth-v2",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
 const $=id=>document.getElementById(id);
@@ -16,9 +18,10 @@ function button(parent,label,fn){
  b.disabled=true;try{await fn()}catch{alert('No se pudo completar la operación. Verificá la sesión y el estado del expediente.')}finally{b.disabled=false}};
 }
 async function certificate(parent,w){
- const a=node(parent,'article');node(a,'h2','REGISA · Constancia privada de registro documental');
+ const a=node(parent,'article');const seal=node(a,'img');seal.src='/assets/ropi.webp';seal.alt='Sello ROPI';seal.className='seal';node(a,'h2','REGISA · Constancia privada de registro documental');
  node(a,'h3',w.title);node(a,'p',[w.author_name,kinds[w.category-1],w.edition,'ROPI-'+w.id,'Registro en Argentina · '+day(w.issued),'SHA-256 · '+w.digest].join('\n'));
  node(a,'p','Esta constancia identifica la edición depositada. No acredita titularidad, inscripción ante la DNDA ni aprobación técnica, médica o académica.');
+ await marks(a,w,db);
  if(w.publish!==false){
  node(a,'a',url(w)).href=url(w);
  try{const m=await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');const q=(m.default||m)(0,'M');q.addData(url(w));q.make();const img=node(a,'img');img.src=q.createDataURL(4,4);img.alt='QR de verificación';img.style.display='block'}catch{node(a,'p','QR no disponible. Usá el enlace de verificación.')}
@@ -70,8 +73,9 @@ function budget(a,w,own,role){
  }
 }
 async function card(w,uid,role){
- const a=node($('mine'),'article'),own=w.owner_id===uid;
- node(a,'h3',w.title+' · '+w.state);
+ const a=node($('records'),'article'),own=w.owner_id===uid;
+ const cover=node(a,'div');cover.className='book';node(cover,'span','ROPI').className='cover';node(cover,'h3',w.title+' · '+w.state);
+ if(!w.withdrawn)tracking(a,w,entries.get(w.id),own,db,button);
  node(a,'p',[w.author_name,kinds[w.category-1],w.edition,w.service,day(w.received),w.id,w.publish?'Publicación autorizada':'Privada','SHA-256 · '+w.digest].join('\n'));
  if(w.report)node(a,'p','Informe privado · '+day(w.reviewed)+'\n'+w.report);
  if(w.state==='Registrada')await certificate(a,w);
@@ -96,17 +100,20 @@ async function start(){
  await verify();
  const rows=check(await db.rpc('ropi_lookup',{}));
  if(!rows.length)node($('list'),'p','Todavía no hay ediciones públicas.');
- for(const w of rows)node(node($('list'),'p'),'a',w.title+' · '+w.author_name+' · '+w.edition).href=url(w);
+ for(const w of rows){const l=node($('list'),'a');l.href=url(w);node(l,'span','ROPI').className='cover';node(l,'span',w.title+' · '+w.author_name+' · '+w.edition);node(l,'span','→')}
  msg('');
  if(!user)return;
  const staff=check(await db.from('regisa_staff').select('role').eq('user_id',user.id).eq('active',true).maybeSingle());
+ const cases=check(await db.rpc('ropi_cases',{campus:false}));
+ for(const item of cases.cases)entries.set(item.id,item);
+ $('mine-login').hidden=true;
  const works=check(await db.from('regisa_works').select('*').order('received',{ascending:false}));
- $('login').hidden=true;$('deposit').hidden=false;
- node($('mine'),'h2',staff?'Expedientes de obras':'Mis presentaciones');
- if(staff)node($('mine'),'a','← Volver al administrador de REGISA').href='/admin.html';
- if(!works.length)node($('mine'),'p','Todavía no hay expedientes de obras.');
+ $('login').hidden=true;
+ if(staff)document.querySelector('#mine .title').textContent='Expedientes de obras';
+ if(staff)node($('records'),'a','← Volver al administrador de REGISA').href='/admin.html';
+ if(!works.length)node($('records'),'p','Todavía no hay expedientes de obras.');
  for(const w of works)await card(w,user.id,staff?.role);
- if(location.hash==='#mine')$('mine').scrollIntoView();
+
  $('deposit').onsubmit=async e=>{
  e.preventDefault();const f=e.target,data=new FormData(f),pdf=data.get('pdf'),b=f.querySelector('button');
  if(pdf.size>26214400||await pdf.slice(0,5).text()!=='%PDF-')return msg('Elegí un PDF válido de hasta 25 MB.');
@@ -121,6 +128,7 @@ async function start(){
  sessionStorage.removeItem(planKey);location.hash='mine';location.reload();
  }catch{msg('No se confirmó la presentación. Revisá Mis presentaciones antes de reintentar.')}finally{b.disabled=false}
  };
+ $('deposit').hidden=false;
 }
 db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.reload()});
 start().catch(()=>msg('No se pudieron cargar los expedientes. Revisá tu sesión y volvé a intentar.'));
