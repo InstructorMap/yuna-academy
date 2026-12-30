@@ -8,21 +8,33 @@ button{background:#093652;color:white;padding:12px 16px;border:0;border-radius:9
 article{border-top:2px solid #d2b176;padding:1em 0;overflow-wrap:anywhere}article p{white-space:pre-wrap}
 #status:not(:empty){position:sticky;top:0;padding:12px;background:#fff2ce}
 @media print{body *{visibility:hidden}article.print,article.print *{visibility:visible}article.print{position:absolute;inset:0;padding:2cm}article.print button{display:none}}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin:20px 0}.rate{border:1px solid #ccdce2;border-top:4px solid #bc9344;border-radius:14px;padding:20px;background:#f7fafb}.rate h3{margin:0;line-height:1.3}.rate strong{display:block;font-size:1.45em;margin:.45em 0;color:#005a79}.rate p{font-size:.94em;margin:.6em 0}.rate a{font-weight:700}#estimate:not(:empty){background:#e8f4f5;padding:16px;border-radius:12px}#mine,#aranceles{scroll-margin-top:24px}
 </style></head><body><main>
 <nav><a href="/">REGISA</a> / Obras y producción intelectual</nav>
-<header><small>ROPI · REGISTRO PRIVADO</small><h1>Obras y producción intelectual</h1><p>Presentá un libro, manual o trabajo académico. Cada edición tiene su propio expediente. El PDF queda reservado al titular de la cuenta y al equipo autorizado.</p><a href="#presentar">Presentar obra</a><a href="#repositorio">Consultar repositorio</a></header>
+<header><small>ROPI · REGISTRO PRIVADO</small><h1>Obras y producción intelectual</h1><p>Presentá un libro, manual o trabajo académico. Cada edición tiene su propio expediente. El PDF queda reservado al titular de la cuenta y al equipo autorizado.</p><a href="#aranceles">Servicios y precios</a><a href="#login-area">Presentar obra</a><a href="#repositorio">Consultar repositorio</a></header>
 <p role="status" id="status">Cargando…</p>
 <section id="verification" hidden></section>
 <section id="presentar"><h2>Presentar una edición</h2><p>La presentación no genera cobros. Los servicios se cotizan por separado. La recepción y el registro documental no acreditan autoría, aprobación clínica ni aval de ACSA. No sustituyen la inscripción ante la DNDA.</p>
 <p><a href="https://www.argentina.gob.ar/servicio/deposito-en-custodia-de-obra-inedita-no-musical">Obras inéditas</a> · <a href="https://www.argentina.gob.ar/servicio/registrar-la-edicion-de-un-libro-o-libro-electronico">Ediciones publicadas</a></p>
-<h2>Aranceles por edición · pesos argentinos</h2>
-<p><strong>Registro documental · $39.000.</strong> Incluye control del archivo, huella digital, constancia y, con autorización, ficha y QR. Sin renovación anual.</p>
-<p><strong>Registro y asistencia DNDA · $69.000.</strong> Incluye orientación y control de documentación para una presentación. Tasas, ISBN y envíos aparte. Podés realizar el trámite oficial directamente.</p>
-<p><strong>Registro y revisión técnica · desde $159.000.</strong> Hasta 20.000 caracteres con espacios, con informe de un especialista sujeto a disponibilidad. Por cada 1.000 adicionales, $6.000. La complejidad clínica, tablas y protocolos requieren presupuesto previo. El pago no garantiza aval.</p>
-<p><strong>Editorial ACSA · $39.000 de registro más $4.900 por 1.000 caracteres con espacios</strong> para corrección de estilo y revisión del texto maquetado. Diseño, diagramación, impresión, distribución y publicación se presupuestan aparte.</p>
+<h2 id="aranceles">Elegí el respaldo para tu obra</h2>
+<p>Precios por edición en pesos argentinos. Cada opción incluye el registro documental. Si solo querés identificar y verificar una edición, elegí la primera.</p>
+<div class="rates">
+<div class="rate"><h3>Registro documental</h3><strong>$49.000</strong>
+<p>Para conservar el original y mostrar qué edición presentaste. El equipo controla el archivo y registra su huella digital, que permite detectar cambios en el PDF.</p>
+<p>Incluye expediente privado, constancia imprimible y, si lo autorizás, ficha pública con QR. Sin renovación anual.</p><a href="#login-area" data-plan="Registro">Elegir registro →</a></div>
+<div class="rate"><h3>Registro y asistencia DNDA</h3><strong>$85.000</strong>
+<p>Para preparar una presentación ante la Dirección Nacional del Derecho de Autor. Los $36.000 adicionales cubren la identificación del trámite según el estado de publicación y la revisión de los documentos para una presentación.</p>
+<p>El titular realiza el trámite. Tasas oficiales, ISBN y envíos aparte. Podés hacerlo directamente sin contratar este servicio.</p><a href="#login-area" data-plan="Asistencia DNDA">Elegir asistencia →</a></div>
+<div class="rate"><h3>Registro y revisión técnica</h3><strong>Desde $195.000</strong>
+<p>Para manuales, protocolos y trabajos especializados. Incluye lectura por un especialista y un informe privado con observaciones sobre fuentes, coherencia y puntos que requieren corrección.</p>
+<p>Hasta 20.000 caracteres con espacios. Cada 1.000 adicionales cuestan $7.000. Antes de aceptar, confirmá el profesional, el alcance y los costos especiales por tablas o protocolos clínicos. Sujeto a disponibilidad. El dictamen puede ser desfavorable.</p><a href="#login-area" data-plan="Revisión técnica">Solicitar revisión →</a></div>
+<div class="rate"><h3>Corrección editorial ACSA</h3><strong>$49.000 + $5.800</strong>
+<p>Al registro se suman $5.800 por cada 1.000 caracteres con espacios. El trabajo incluye dos etapas, la corrección de estilo y la revisión del texto ya maquetado para detectar errores en la versión final.</p>
+<p>Diseño, maquetación, impresión, distribución y publicación se cotizan aparte. No incluye revisión clínica.</p><a href="#login-area" data-plan="Editorial ACSA">Solicitar corrección →</a></div>
+</div>
 <label>Calculá un estimado según la extensión, incluidos los espacios<input type="number" min="1" max="5000000" id="size" placeholder="Ej. 100000"></label><p id="estimate" aria-live="polite"></p>
 <p>Valores de diciembre de 2026. Se redondea al millar superior. Vas a ver el alcance y el importe final en tu expediente antes de aceptar y pagar. Verificá beneficiario e importe antes de confirmar en Mercado Pago.</p>
-<p id="login"><a href="/#cuenta">Ingresá o creá tu cuenta en REGISA</a> y volvé a Obras.</p>
+<h2 id="login-area">Iniciar presentación</h2><p id="login"><a href="/#cuenta">Ingresá o creá tu cuenta en REGISA</a> y volvé a Obras.</p>
 <form id="deposit" hidden>
 <label>Título<input required name="title" minlength="3" maxlength="200"></label>
 <label>Autoría tal como figura en la obra<input required name="author" minlength="3" maxlength="160"></label>
@@ -36,4 +48,4 @@ article{border-top:2px solid #d2b176;padding:1em 0;overflow-wrap:anywhere}articl
 <p>Retirar una obra desactiva la ficha pública y conserva el expediente privado. Para solicitar eliminación, contactá a REGISA.</p>
 <div id="mine"></div></section>
 <section id="repositorio"><h2>Repositorio público</h2><p>Últimas 100 ediciones con publicación autorizada. Para verificar una edición específica, usá su QR o enlace.</p><div id="list"></div></section>
-</main><script type="module" src="/assets/obras.mjs"></script></body></html>
+</main><script type="module" src="/assets/obras.mjs?v=2"></script></body></html>

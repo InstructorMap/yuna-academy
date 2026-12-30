@@ -34,10 +34,18 @@ async function verify(){
  if(result.data?.length)await certificate(v,result.data[0]);else node(v,'p',result.error?'No se pudo verificar.':'No hay una ficha pública vigente para este enlace.');
 }
 window.addEventListener('hashchange',verify);
+const planKey='ropi-service';
+const serviceSelect=$('deposit').elements.service;
+function choose(plan){
+ if(Array.from(serviceSelect.options).some(o=>o.value===plan))serviceSelect.value=plan;
+}
+for(const a of document.querySelectorAll('[data-plan]'))a.onclick=()=>{choose(a.dataset.plan);sessionStorage.setItem(planKey,a.dataset.plan)};
+choose(sessionStorage.getItem(planKey));
+serviceSelect.onchange=()=>sessionStorage.setItem(planKey,serviceSelect.value);
 const money=n=>'$'+n.toLocaleString('es-AR');
 $('size').oninput=()=>{
  const n=Math.ceil(Number($('size').value)/1000);
- $('estimate').textContent=n>0&&$('size').validity.valid?'Revisión técnica con registro: '+money(159000+6000*Math.max(0,n-20))+' · Corrección integral con registro: '+money(39000+n*4900):'';
+ $('estimate').textContent=n>0&&$('size').validity.valid?'Revisión técnica con registro: '+money(195000+7000*Math.max(0,n-20))+' · Corrección integral con registro: '+money(49000+n*5800):'';
 };
 function budget(a,w,own,role){
  const admin=!own&&role==='admin';
@@ -55,7 +63,7 @@ function budget(a,w,own,role){
  }else{
  if(own&&w.quote_ars)button(a,'Aceptar presupuesto',()=>send('Aceptar',w.quote_ars,w.scope));
  if(admin)button(a,'Cotizar',()=>{
- const total=Number(prompt('Importe final ARS según extensión y servicio',w.quote_ars||({'Registro':39000,'Revisión técnica':159000,'Asistencia DNDA':69000}[w.service]||'')));
+ const total=Number(prompt('Importe final ARS según extensión y servicio',w.quote_ars||({'Registro':49000,'Revisión técnica':195000,'Asistencia DNDA':85000}[w.service]||'')));
  if(!total)return;
  const scope=prompt('Alcance, plazos, responsable, exclusiones y condiciones de cancelación',w.scope||'');
  if(scope)return send('Cotizar',total,scope)});
@@ -95,7 +103,10 @@ async function start(){
  const works=check(await db.from('regisa_works').select('*').order('received',{ascending:false}));
  $('login').hidden=true;$('deposit').hidden=false;
  node($('mine'),'h2',staff?'Expedientes de obras':'Mis presentaciones');
+ if(staff)node($('mine'),'a','← Volver al administrador de REGISA').href='/admin.html';
+ if(!works.length)node($('mine'),'p','Todavía no hay expedientes de obras.');
  for(const w of works)await card(w,user.id,staff?.role);
+ if(location.hash==='#mine')$('mine').scrollIntoView();
  $('deposit').onsubmit=async e=>{
  e.preventDefault();const f=e.target,data=new FormData(f),pdf=data.get('pdf'),b=f.querySelector('button');
  if(pdf.size>26214400||await pdf.slice(0,5).text()!=='%PDF-')return msg('Elegí un PDF válido de hasta 25 MB.');
@@ -107,7 +118,7 @@ async function start(){
  const work=crypto.randomUUID();
  check(await storage.upload(user.id+'/'+work+'.pdf',pdf,{contentType:'application/pdf'}));
  check(await db.rpc('ropi_submit',{work,title_in:data.get('title').trim(),author_in:data.get('author').trim(),edition_in:data.get('edition').trim(),category_in:Number(data.get('category')),sha,visible:data.has('visible'),requested:data.get('service'),consent:true}));
- location.hash='mine';location.reload();
+ sessionStorage.removeItem(planKey);location.hash='mine';location.reload();
  }catch{msg('No se confirmó la presentación. Revisá Mis presentaciones antes de reintentar.')}finally{b.disabled=false}
  };
 }
