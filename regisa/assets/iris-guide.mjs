@@ -47,10 +47,25 @@ const launcher=document.createElement("button"),panel=document.createElement("di
  const engine=globalThis.IRISCore?.create({name:"REGISA"});
  let session=engine?.freshSession(),selected=null,turn=0,shown=[];
 
- const animate=name=>{panel.dataset.phase=name};
+ const face=el("face"),mini=launcher.querySelector("img"),motion=matchMedia("(prefers-reduced-motion: reduce)");
+ const poses={welcome:"bienvenida",idle:"reposo",reposo:"reposo",listening:"escuchando",waiting:"escuchando",thinking:"pensando",speaking:"respondiendo",answer:"respondiendo"};
+ const asset=key=>"/assets/iris/"+key+".webp";
+ let timer,seq=0;
+ face.style.maskImage="linear-gradient(black 76%,transparent 100%)";
+ const miniPose=()=>{mini.src=motion.matches?photo:asset("reposo")};
+ mini.onerror=()=>{if(mini.src!==photo)mini.src=photo};miniPose();
+ const animate=name=>{
+ clearTimeout(timer);const ticket=++seq;panel.dataset.phase=name;
+ if(motion.matches||!panel.open){face.src=photo;return}
+ const next=new Image();next.onload=()=>{if(ticket!==seq||!panel.open)return;face.src=next.src;
+ if(name==="welcome"||name==="answer")timer=setTimeout(()=>animate("idle"),name==="welcome"?2100:2750)};
+ next.onerror=()=>{if(ticket!==seq)return;if(name==="idle")face.src=photo;else animate("idle")};
+ next.src=asset(poses[name]||"reposo")
+ };
+ motion.addEventListener("change",()=>{miniPose();animate(panel.dataset.phase||"idle")});
  const voice=globalThis.IRISVoice?.create({isActive:()=>panel.open,onTranscript:t=>ask(t),onState:({active,state,message})=>{
  talk.setAttribute("aria-label",active?"Detener voz":"Hablar con IRIS");talk.setAttribute("aria-pressed",String(active));status.textContent=message;
- animate(state)
+ animate(state==="speaking"&&message?.startsWith("Preparando")?"thinking":state)
  }});
  talk.disabled=!voice?.available;
  const idle=()=>{status.textContent=voice?.available?"Tocá el micrófono para hablar":"Voz no disponible. Podés escribir."};
@@ -64,12 +79,12 @@ const launcher=document.createElement("button"),panel=document.createElement("di
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&panel.open)stop()});
  window.addEventListener("pagehide",stop);
  async function ask(t,profile){
- expand(false);const id=++turn;voice?.pause();say("Vos · "+t);menu();go.href="#certificarme";go.textContent="Ver admisión";
+ expand(false);const id=++turn;voice?.pause();animate("thinking");say("Vos · "+t);menu();go.href="#certificarme";go.textContent="Ver admisión";
  const q=norm(t),result=engine?.turn(t,session);session=result?.session;const intent=result?.intent||"";
- const reply=msg=>{if(id!==turn||!panel.open)return;say(msg);if(voice?.isActive())voice.speak(msg);else animate("reposo")};
+ const reply=msg=>{if(id!==turn||!panel.open)return;say(msg);if(voice?.isActive())voice.speak(msg);else animate("answer")};
  const route=(href,title,msg)=>{go.href=href;go.textContent=title;reply(msg)};
  handoff(selected?.title||"certificaciones");void arm("question");
- if(/guiame|como sigo|que hago|siguiente paso/.test(q)){const msg=guide();if(voice?.isActive())voice.speak(msg);return}
+ if(/guiame|como sigo|que hago|siguiente paso/.test(q)){const msg=guide();if(voice?.isActive())voice.speak(msg);else animate("answer");return}
  if(/documentos|expediente|credenciales|mis pagos/.test(q)){const k=q.includes("credencial")?"credenciales":q.includes("pago")?"pagos":"documentos";return route("#"+k,"Ir a "+k,"Accedé a tu cuenta para consultar "+k+". No compartas datos privados acá.")}
  if(/^(detener voz|deja de escuchar|silencio)$/.test(q))return stop();
  if(!profile){
@@ -103,7 +118,7 @@ const launcher=document.createElement("button"),panel=document.createElement("di
  }catch{reply("No pude consultar el perfil. Podés volver a intentar o continuar por WhatsApp.")}
  }
 
- launcher.onclick=()=>{log.replaceChildren();menu();guide();idle();panel.showModal();document.documentElement.classList.add("iris-open");void arm("open")};
+ launcher.onclick=()=>{log.replaceChildren();menu();guide();idle();panel.showModal();animate("welcome");document.documentElement.classList.add("iris-open");void arm("open")};
  close.onclick=()=>panel.close();go.onclick=()=>{if(!home&&go.getAttribute("href").startsWith("#"))go.href="/"+go.getAttribute("href");panel.close()};wa.onclick=()=>{stop();void arm("whatsapp")};
  form.onsubmit=e=>{e.preventDefault();let t=form.elements[0].value.trim();form.reset();if(t)ask(t)};
  handoff("certificaciones");document.body.append(launcher,panel);

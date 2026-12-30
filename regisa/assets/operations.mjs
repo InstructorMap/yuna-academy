@@ -488,4 +488,4 @@ async function showCredential(v){
 $("print-card").onclick=()=>window.print();$("close-card").onclick=()=>$("credential-modal").close();
 if(new URL(location.href).searchParams.has("payment_return"))showStatus("Regresaste de Mercado Pago. Ingresá o actualizá la cuenta; la confirmación depende del proveedor, no de esta pantalla.");
 
-import("./iris-guide.mjs?v=1").then(({mountRegisaIris})=>mountRegisaIris({db,catalogPromise,home:true,getCatalog:()=>({catalogRows,catalogReady,release})}));
+import("./iris-guide.mjs?v=2").then(({mountRegisaIris})=>mountRegisaIris({db,catalogPromise,home:true,getCatalog:()=>({catalogRows,catalogReady,release})}));
