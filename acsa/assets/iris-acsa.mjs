@@ -19,7 +19,7 @@ const body=E("div","","acsa-iris-body"),reply=E("p","","acsa-iris-reply");reply.
 const talk=E("button","Hablar"),msg=E("p","","acsa-iris-note");talk.type="button";talk.setAttribute("aria-pressed","false");msg.setAttribute("role","status");
 body.append(visual,reply,options,form,talk,msg,E("p","Orientación general. No ingreses datos personales, claves ni información de pacientes. Solo se comparte lo que envíes en la sección del equipo. Si usás voz, tu navegador puede procesar el audio en línea.","acsa-iris-note"));dlg.append(header,body);document.body.append(launch,dlg);if(inline){launch.hidden=false;inline.hidden=false;}
 const updateTeam=followUp({body,dlg,stop:()=>voice?.stop()});
-function state(s){avatar.src=image(({advertencia:"pensando",despedida:"bienvenida"})[s]||s)}
+let poseTimer;function state(s){clearTimeout(poseTimer);avatar.src=image(({advertencia:"pensando",despedida:"bienvenida"})[s]||s);if(["bienvenida","respondiendo","despedida","advertencia"].includes(s)&&!voice?.isActive())poseTimer=setTimeout(()=>state("reposo"),2500)}
 const targets={"challenge-route":"/editorial/piloto.html#desafio","store-route":"/editorial/index.html#coleccion","benefits-route":"/beneficios.html","flexible-route":"/flexible.html","rewards-route":"/rewards.html","catalog-route":"/programas.html","campus-route":"/alumno.html","payments-route":"/mis-pagos.html","tariffs-route":"/aranceles.html","gda-route":"/gda-legajo.html","gda-verify-route":"/gda-verificar.html","verify-route":"/verificar-certificado.html","contact-route":"/#contacto"};
 function render(result,spoken=false){updateTeam(result);const c=result.course;
  const routes=courseRoutes(c?.id);
@@ -29,7 +29,7 @@ function render(result,spoken=false){updateTeam(result);const c=result.course;
  targets.whatsapp="https://wa.me/5492213642475?text="+encodeURIComponent("Hola, vengo de IRIS de ACSA. Quisiera asesoramiento"+(c?" sobre "+c.title:" sobre las formaciones")+".");
  reply.textContent=result.text;dlg.scrollTop=0;options.replaceChildren();for(const [id,label] of result.choices){if(targets[id]){const a=E("a",label);a.href=targets[id];if(id==="whatsapp"){a.target="_blank";a.rel="noopener noreferrer";a.className="acsa-iris-contact";a.onclick=()=>voice.stop()}options.append(a)}else{const b=E("button",label);b.type="button";b.dataset.irisQuestion=id==="team-consult"?"team":"preset";b.onclick=()=>choose(id);options.append(b)}}state(result.intent==="private-input"?"advertencia":result.intent==="farewell"?"despedida":"respondiendo");if(spoken&&voice?.isActive())voice.speak(result.text)}
 function choose(id){if(id==="team-consult"){updateTeam.open();body.querySelector("details")?.scrollIntoView();return}if(id.startsWith("ask-")){if(!knowledge.courses)return render({intent:"wait",text:"Estoy actualizando el catálogo. Volvé a elegir el curso en unos segundos.",choices:[["education-catalog","Elegir formación"],["whatsapp","Consultar por WhatsApp"]]});return query(knowledge.courses.find(c=>c.id===id.slice(4))?.title||id.slice(4))}session=engine.advanceSession(session,id);render(commercialReply(engine.answer(id,session,knowledge),"",knowledge),true)}
-function query(q){const result=engine.turn(q,session,knowledge);session=result.session;render(commercialReply(result,q,knowledge),true)}
+function query(q){if(/c[oó]mo sigo|qu[eé] hago ahora|siguiente paso/i.test(q)){reply.textContent=dlg.irisGuide();if(voice?.isActive())voice.speak(reply.textContent);return}const result=engine.turn(q,session,knowledge);session=result.session;render(commercialReply(result,q,knowledge),true)}
 voice=voiceCore.create({enabled:true,isActive:()=>dlg.open,onTranscript:query,onState:({active,state:s,message})=>{talk.setAttribute("aria-pressed",String(active));talk.textContent=active?"Detener voz":"Hablar";msg.textContent=message;state(({listening:"escuchando",thinking:"pensando",speaking:"respondiendo",waiting:"escuchando",idle:"reposo"})[s]||"reposo")}});
 talk.hidden=!voice.available;talk.onclick=()=>{if(voice.isActive())voice.stop();else voice.start()};form.onsubmit=e=>{e.preventDefault();if(voice.isActive())voice.stop();query(input.value.trim());input.value=""};close.onclick=()=>dlg.close();dlg.addEventListener("close",()=>{voice.stop();input.value="";state("reposo")});document.addEventListener("visibilitychange",()=>{if(document.hidden&&voice.isActive())voice.stop()});
 const picker=E("select");picker.setAttribute("aria-label","Elegir formación");picker.hidden=true;body.insertBefore(picker,reply);
@@ -47,7 +47,7 @@ async function openIris(){
  dlg.showModal();state("bienvenida");populate();
  if(context)query(knowledge.courses.find(c=>c.id===context.id)?.title||context.title);
  else render(commercialReply(engine.answer("home",session,knowledge),"",knowledge));
- const loaded=await Promise.allSettled([db.rpc("acsa_catalog_public"),db.rpc("acsa_iris_installments")]);
+ state("bienvenida");const loaded=await Promise.allSettled([db.rpc("acsa_catalog_public"),db.rpc("acsa_iris_installments")]);
  if(ticket!==epoch||!dlg.open)return;
  const courses=loaded[0].value?.data,plans=loaded[1].value?.data;
  knowledge={courses:mergeCourses(courses),plans:Object.fromEntries((Array.isArray(plans)?plans:[]).map(p=>[p.course_id,p.installments]))};
@@ -89,7 +89,7 @@ function irisStage({dlg,launch,body,head,title,close,face,mini,reply,options,for
  dlg.classList.add("irisStage");launch.classList.add("irisOrb");launch.setAttribute("aria-label","Consultá a IRIS");face.classList.add("irFace");form.classList.add("irEntry");
  const make=(tag,t)=>{const x=document.createElement(tag);if(t)x.textContent=t;return x};
  const h=make("header"),b=make("b"),main=make("main"),foot=make("footer"),read=make("button"),guideBtn=make("button"),drawer=make("div"),log=make("div"),more=make("button"),notice=make("small");
- if(logo)b.append(logo);b.append(title);title.style.cssText="font:inherit;letter-spacing:normal;color:white";close.textContent="←";close.setAttribute("aria-label","Volver");read.setAttribute("aria-label","Leer respuesta");h.append(close,b,read);
+ if(logo)b.append(logo);title.textContent=title.textContent.replace(/^IRIS · /,"");b.append(title);title.style.cssText="font:inherit;letter-spacing:normal;color:white";close.textContent="←";close.setAttribute("aria-label","Volver");read.setAttribute("aria-label","Leer respuesta");h.append(close,b,read);
  log.id="ir-log";log.append(reply);guideBtn.id="ir-next";drawer.className="irDrawer";drawer.hidden=true;form.hidden=true;
  const extra=[...body.children].filter(x=>x!==options&&x!==form&&x!==picker&&x!==status&&x!==mic&&!x.contains(mic)&&!x.classList.contains("iris-visual")&&!x.classList.contains("acsa-iris-visual"));
  body.replaceChildren();if(picker)drawer.append(picker);drawer.append(options,...extra);
@@ -115,7 +115,7 @@ function irisStage({dlg,launch,body,head,title,close,face,mini,reply,options,for
  const observer=new MutationObserver(sync);observer.observe(status,{subtree:true,childList:true,characterData:true});observer.observe(mic,{attributes:true,attributeFilter:["aria-pressed"]});
  new MutationObserver(()=>{log.scrollTop=0;sync()}).observe(reply,{childList:true,characterData:true,subtree:true});
  drawer.addEventListener("click",e=>{if(e.target.closest("button")&&options.contains(e.target)&&!e.target.closest('[data-iris-question="team"]'))expand(false)});
- function refresh(){const [hint,label,act]=guide();guideBtn.textContent=label;guideBtn.onclick=act;guideBtn.title=hint;return hint}
+ dlg.irisGuide=()=>{const [hint,label]=guide();return [hint,label].filter(Boolean).join(" · ")};const again=make("button","Cómo sigo");again.onclick=()=>{stop();reply.textContent=dlg.irisGuide();expand(false)};drawer.prepend(again);function refresh(){const [hint,label,act]=guide();guideBtn.textContent=label;guideBtn.onclick=act;guideBtn.title=hint;return hint}
  new MutationObserver(()=>{if(dlg.open){document.documentElement.classList.add("iris-open");form.hidden=true;expand(false);sync();const hint=refresh();if(hint)reply.textContent=hint;dlg.scrollTop=0}}).observe(dlg,{attributes:true,attributeFilter:["open"]});
  dlg.addEventListener("close",()=>{quiet();document.documentElement.classList.remove("iris-open");form.reset()});
  expand(false);sync();
