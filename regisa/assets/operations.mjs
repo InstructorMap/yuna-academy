@@ -487,3 +487,47 @@ async function showCredential(v){
 }
 $("print-card").onclick=()=>window.print();$("close-card").onclick=()=>$("credential-modal").close();
 if(new URL(location.href).searchParams.has("payment_return"))showStatus("Regresaste de Mercado Pago. Ingresá o actualizá la cuenta; la confirmación depende del proveedor, no de esta pantalla.");
+
+async function mountRegisaIris(){
+ const arm=async event_name=>{
+  try{const response=await fetch("https://udvpgthitdxtkicenits.supabase.co/rest/v1/rpc/regisa_iris_channel",{method:"POST",headers:{apikey:"sb_publishable_2EBzLcm4zN7BysxQevjqig_-zcda2N_","Content-Type":"application/json"},body:JSON.stringify({event_name}),keepalive:true});
+  return response.ok && await response.json()===true}catch{return false}
+ };
+ if(!$("inicio")||!await arm("status"))return;
+ const launcher=document.createElement("button"),panel=document.createElement("dialog");
+ launcher.textContent="✦  Consultá a IRIS";
+ launcher.style.cssText="position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:999;background:#113656;color:white;border:1px solid #abc5d1;border-radius:32px;padding:12px 18px;font:bold 15px system-ui;box-shadow:0 5px 20px #00183133;cursor:pointer";
+ panel.style.cssText="margin:auto;padding:20px;width:min(390px,94vw);max-height:85dvh;overflow:auto;background:white;color:#123452;border:none;border-radius:20px;font:15px/1.5 system-ui";
+ panel.setAttribute("aria-label","IRIS de REGISA");
+ panel.innerHTML='<style>dialog[data-iris]::backdrop{background:#071f3c77}dialog[data-iris] button,dialog[data-iris] input{background:#edf4f8;color:#113656;padding:9px;border:1px solid #ccdee8;border-radius:10px;margin:3px;font:inherit;cursor:pointer}dialog[data-iris] a{color:#136449;font-weight:bold;display:block;padding:8px 0}</style><button style="float:right" aria-label="Cerrar">×</button><strong>IRIS · REGISA</strong><div aria-live="polite" style="max-height:30dvh;overflow:auto;margin:14px 0"></div><form style="display:flex"><input aria-label="Consulta" placeholder="Ej. precio de enfermería" style="min-width:0;flex:1;font-size:16px" required maxlength="150"><button>Enviar</button></form><section></section><a href="#certificarme">Ver admisión</a><a target="_blank" rel="noopener noreferrer">Continuar por WhatsApp ↗</a><small>No ingreses datos personales. Solo se cuentan interacciones. Vos decidís si enviás el mensaje.</small>';
+ panel.dataset.iris="";
+ const [close,log,form,options,go,wa]=[panel.querySelector("button"),panel.querySelector("div"),panel.querySelector("form"),panel.querySelector("section"),...panel.querySelectorAll("a")];
+ const say=t=>{const line=document.createElement("p");line.textContent=t;log.append(line);log.scrollTop=log.scrollHeight};
+ const handoff=subject=>wa.href="https://wa.me/5492213642475?text="+encodeURIComponent("Hola, vengo de REGISA. Quisiera consultar sobre "+subject+".");
+ const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ function choice(name,fn){let b=document.createElement("button");b.textContent=name;b.onclick=fn;options.append(b)}
+ function menu(){options.replaceChildren();for(const label of ["Perfiles y aranceles","Requisitos","Renovación","Instituciones","Verificar"])choice(label,()=>ask(label))}
+ async function ask(t,profile){
+ say("Vos · "+t);menu();go.href="#certificarme";go.textContent="Ver admisión";handoff("certificaciones");const q=norm(t);
+ void arm("question");
+ if(/institu|convenio|empresa/.test(q)&&!profile){void arm("institution");handoff("convenios institucionales");go.href="#instituciones";go.textContent="Ver instituciones";return say("Podés solicitar una reunión para evaluar un convenio. Contanos por WhatsApp qué formación ofrece tu institución.")}
+ if(/verific|validar/.test(q)&&!profile){go.href="#verificar";go.textContent="Validar credencial";return say("Ingresá el código en el verificador para consultar autenticidad y vigencia. La certificación privada no habilita el ejercicio profesional.")}
+ if(/requisit|document|inscrib|admision/.test(q))say("Prepará certificados, analíticos y antecedentes del perfil. La admisión documental es gratuita. La certificación requiere revisión y aprobación de la evaluación.");
+ await catalogPromise;
+ if(!catalogReady)return say("No pude consultar los perfiles. Podés pedir ayuda por WhatsApp.");
+ if(profile){
+ handoff(profile.title);
+ if(!release.intake_open||!profile.intake_open)return say("La admisión de este perfil está cerrada.");
+ if(release.commercial_open){const {data}=await db.from("regisa_programs").select("price_cents,renewal_cents").eq("target",profile.target).eq("enabled",true).maybeSingle();
+ if(data&&data.price_cents!=null&&data.renewal_cents!=null)return say(profile.title+" · Admisión gratuita. Evaluación "+pesos(data.price_cents)+" · Renovación "+pesos(data.renewal_cents)+".")}
+ return say("Admisión gratuita. No pude confirmar aranceles vigentes para este perfil.")}
+ const words=q.split(/[^a-z0-9]+/).filter(w=>w.length>2);
+ const rows=catalogRows.filter(r=>words.some(w=>norm(r.title).includes(w)&&!["los","las","del","para","por","que","una","con"].includes(w)));
+ if(!rows.length){go.href="#disciplinas";go.textContent="Explorar catálogo";return say("Escribí el nombre de tu formación para consultar evaluación y renovación, o elegí un perfil del catálogo.")}
+ say("Elegí el perfil para consultar sus aranceles. Si falta el tuyo, probá con un nombre más específico.");options.replaceChildren();rows.slice(0,6).forEach(r=>choice(r.title,()=>ask(r.title,r)));choice("Volver",menu)
+ }
+ launcher.onclick=()=>{panel.showModal();void arm("open")};close.onclick=go.onclick=()=>panel.close();wa.onclick=()=>void arm("whatsapp");
+ form.onsubmit=e=>{e.preventDefault();let t=form.elements[0].value.trim();form.reset();if(t)ask(t)};
+ say("Hola, soy IRIS. ¿Qué formación querés certificar?");menu();handoff("certificaciones");document.body.append(launcher,panel)
+}
+mountRegisaIris();
