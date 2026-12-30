@@ -29,7 +29,7 @@ jobs:
           if os.environ['GITHUB_EVENT_NAME'] == 'push':
               for attempt in range(20):
                   try:
-                      if read(base+key+'.txt').strip()==key and 'perfil-paramedico-deportivo.html' in read(base+'sitemap.xml'): break
+                      if read(base+key+'.txt').strip()==key and 'obras.html' in read(base+'sitemap.xml'): break
                   except OSError: pass
                   time.sleep(6)
               else: raise RuntimeError('Deployment not ready')

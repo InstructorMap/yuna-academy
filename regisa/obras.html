@@ -1,0 +1,39 @@
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Registro privado de libros, manuales y tesis | REGISA ROPI</title>
+<meta name="description" content="Presentá obras técnicas y académicas para revisión documental privada. Consultá fichas de ediciones registradas con autorización de sus autores.">
+<link rel="canonical" href="https://regisa.com.ar/obras.html"><link rel="stylesheet" href="/assets/profile.css">
+<style>
+label{display:block;margin:1em 0}input:not([type=checkbox]),select,textarea{display:block;width:100%;padding:12px;border:1px solid #91a9ba;border-radius:8px;font:inherit;box-sizing:border-box}
+button{background:#093652;color:white;padding:12px 16px;border:0;border-radius:9px;font:inherit;cursor:pointer;margin:.3em .4em .3em 0}button:disabled{opacity:.6}
+article{border-top:2px solid #d2b176;padding:1em 0;overflow-wrap:anywhere}article p{white-space:pre-wrap}
+#status:not(:empty){position:sticky;top:0;padding:12px;background:#fff2ce}
+@media print{body *{visibility:hidden}article.print,article.print *{visibility:visible}article.print{position:absolute;inset:0;padding:2cm}article.print button{display:none}}
+</style></head><body><main>
+<nav><a href="/">REGISA</a> / Obras y producción intelectual</nav>
+<header><small>ROPI · REGISTRO PRIVADO</small><h1>Obras y producción intelectual</h1><p>Presentá un libro, manual o trabajo académico. Cada edición tiene su propio expediente. El PDF queda reservado al titular de la cuenta y al equipo autorizado.</p><a href="#presentar">Presentar obra</a><a href="#repositorio">Consultar repositorio</a></header>
+<p role="status" id="status">Cargando…</p>
+<section id="verification" hidden></section>
+<section id="presentar"><h2>Presentar una edición</h2><p>La presentación no genera cobros. Los servicios se cotizan por separado. La recepción y el registro documental no acreditan autoría, aprobación clínica ni aval de ACSA. No sustituyen la inscripción ante la DNDA.</p>
+<p><a href="https://www.argentina.gob.ar/servicio/deposito-en-custodia-de-obra-inedita-no-musical">Obras inéditas</a> · <a href="https://www.argentina.gob.ar/servicio/registrar-la-edicion-de-un-libro-o-libro-electronico">Ediciones publicadas</a></p>
+<h2>Aranceles por edición · pesos argentinos</h2>
+<p><strong>Registro documental · $39.000.</strong> Incluye control del archivo, huella digital, constancia y, con autorización, ficha y QR. Sin renovación anual.</p>
+<p><strong>Registro y asistencia DNDA · $69.000.</strong> Incluye orientación y control de documentación para una presentación. Tasas, ISBN y envíos aparte. Podés realizar el trámite oficial directamente.</p>
+<p><strong>Registro y revisión técnica · desde $159.000.</strong> Hasta 20.000 caracteres con espacios, con informe de un especialista sujeto a disponibilidad. Por cada 1.000 adicionales, $6.000. La complejidad clínica, tablas y protocolos requieren presupuesto previo. El pago no garantiza aval.</p>
+<p><strong>Editorial ACSA · $39.000 de registro más $4.900 por 1.000 caracteres con espacios</strong> para corrección de estilo y revisión del texto maquetado. Diseño, diagramación, impresión, distribución y publicación se presupuestan aparte.</p>
+<label>Calculá un estimado según la extensión, incluidos los espacios<input type="number" min="1" max="5000000" id="size" placeholder="Ej. 100000"></label><p id="estimate" aria-live="polite"></p>
+<p>Valores de diciembre de 2026. Se redondea al millar superior. Vas a ver el alcance y el importe final en tu expediente antes de aceptar y pagar. Verificá beneficiario e importe antes de confirmar en Mercado Pago.</p>
+<p id="login"><a href="/#cuenta">Ingresá o creá tu cuenta en REGISA</a> y volvé a Obras.</p>
+<form id="deposit" hidden>
+<label>Título<input required name="title" minlength="3" maxlength="200"></label>
+<label>Autoría tal como figura en la obra<input required name="author" minlength="3" maxlength="160"></label>
+<label>Edición y año<input required name="edition" maxlength="60" placeholder="Primera edición, 2026"></label>
+<label>Categoría<select name="category" id="category"></select></label>
+<label>Servicio solicitado<select name="service"><option>Registro</option><option>Revisión técnica</option><option>Editorial ACSA</option><option>Asistencia DNDA</option></select></label>
+<label>Original en PDF · hasta 25 MB<input name="pdf" type="file" required accept="application/pdf"></label>
+<label><input type="checkbox" required> Declaro que soy titular o tengo autorización para presentar esta obra. No contiene datos identificables de pacientes ni información confidencial de terceros. Autorizo su conservación y revisión privada por REGISA según el <a href="/reglamento.html">reglamento</a>.</label>
+<label><input type="checkbox" name="visible"> Autorizo publicar título, autoría, edición, categoría, fecha de registro, identificador y huella digital una vez registrada, con enlace y QR verificables. El PDF seguirá privado.</label>
+<button>Presentar para revisión</button></form>
+<p>Retirar una obra desactiva la ficha pública y conserva el expediente privado. Para solicitar eliminación, contactá a REGISA.</p>
+<div id="mine"></div></section>
+<section id="repositorio"><h2>Repositorio público</h2><p>Últimas 100 ediciones con publicación autorizada. Para verificar una edición específica, usá su QR o enlace.</p><div id="list"></div></section>
+</main><script type="module" src="/assets/obras.mjs"></script></body></html>
