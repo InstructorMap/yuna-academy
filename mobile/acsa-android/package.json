@@ -1,6 +1,6 @@
 {
   "name": "acsa-android",
-  "version": "0.4.2",
+  "version": "0.6.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -21,3 +21,4 @@
     "@capacitor/cli": "7.4.4"
   }
 }
+

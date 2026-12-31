@@ -1,5 +1,5 @@
 // Educational scene coordinates in meters; approximate placement, not an electrode placement guide.
-export const CONTACTS=Object.freeze([{x:-.12,z:-.40,y:1.04},{x:.12,z:-.30,y:1.04},{x:-.09,z:-.06,y:1.02}].map(Object.freeze));
+export const CONTACTS=Object.freeze([{x:-.082,z:-.445,y:1.04},{x:.079,z:-.434,y:1.04},{x:-.065,z:-.232,y:1.02}].map(Object.freeze));
 export function orientedContact(p,flipped=false){return {x:flipped?-p.x:p.x,y:p.y,z:flipped?-p.z:p.z}}
 export function contactHeight(hit,fallback){return Number.isFinite(hit)&&hit>=.79&&hit<=1.30?hit+.007:fallback}
 export function leadRoute(start,join,side){const x=side*.39;return [start,[start[0]+side*.032,start[1]+.025,start[2]-.025],[x,Math.max(.94,start[1]-.015),start[2]-.075],[x,.84,start[2]-.17],[join[0],join[1],join[2]]]}

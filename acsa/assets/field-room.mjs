@@ -1,17 +1,17 @@
-import {KIT} from "./field-kit.mjs?v=1";
+import {KIT} from "./field-kit.mjs?v=2";
 import {pinchInput,validMatrix,boundedDrop} from "./hand-input.mjs";
 import {projectDepthPoint} from "./spatial-integration.mjs?v=1";
-import {CLINICAL_TOOLS,canConfirmContact,eligibleContact} from "./clinical-interaction.mjs?v=1";
+import {CLINICAL_TOOLS,contactZone,contactAction,canConfirmContact,eligibleContact} from "./clinical-interaction.mjs?v=2";
 import {createVisionEngine,HAND_EDGES} from "./vision-engine.mjs?v=1";
 const names={...Object.fromEntries(Object.entries(KIT).map(([id,t])=>[id,t.name])),bag:"Bolso",radio:"Radio",defib:"Desfibrilador",gauze:"Gasas",bandage:"Venda",tourniquet:"Torniquete"};
 const isSupply=id=>Object.hasOwn(CLINICAL_TOOLS,id)||Object.hasOwn(KIT,id);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,enter,leave,markers,portable,pickers,props,
- snapshotTool,moveTool,restoreMoved,highlight,onSelect,onXRAction,getState,view,xr,immersive,stopXR,change,notice}){
+ snapshotTool,moveTool,restoreMoved,highlight,onSelect,onXRAction,getState,view,station,xr,immersive,stopXR,change,notice}){
  const canvas=renderer.domElement,ray=new T.Raycaster(),v3=()=>new T.Vector3(),plane=new T.Plane(),bg=scene.background,fog=scene.fog;
  let mode="3d",session=0,listener=null,plugin=null,anchored=false,tracked=false,lastFrame=0,anchorCandidate=false;
- let pending=null;
+ let pending=null,stationIndex=0;
  let active=null,armed=null,contact=null,ptr=null,orientation=null,base=null,yaw=0,pitch=0,dragLook=null,angle=0,firstPose=null;
  let rectKey="",stream=null,video,vision,raf=0,lastVision=0,opening=false,cabinState=null;
  let message="",watchdog=0,disposed=false,latestHand=0,stableSince=0,stale=false;
@@ -23,7 +23,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  const resetNotice=()=>{message="";notice("")};
  const spatial=()=>mode==="native"||mode==="camera";
  const running=()=>getState()?.phase==="running"&&!xr()&&(!spatial()||tracked&&anchored&&arRoot.visible);
- const state=()=>({mode,anchored,tracked,anchorCandidate,armed,contact,holding:active?.id||null,vision:!!vision?.ready});
+ const state=()=>({mode,anchored,tracked,anchorCandidate,armed,contact,holding:active?.id||null,station:stationIndex,vision:!!vision?.ready});
  const report=()=>change(state());
  const pos=o=>o.getWorldPosition(v3());
  const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};
@@ -110,7 +110,8 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!running()||!Object.hasOwn(names,id))return {ok:false,detail:spatial()?"Colocá a Daniel y reanudá el caso.":"Iniciá o reanudá el caso para mover material."};
   resetInput();resetNotice();if(isSupply(id))placeSupply(id);
   armed=id;highlight(id);report();
-  const detail=names[id]+" en mano. Tocá el destino para soltar o arrastrá el objeto.";
+  const zone=contactZone(id),label=({head:"cabeza",chest:"tórax",hand:"mano",arm:"brazo",leg:"extremidad"})[zone];
+  const detail=names[id]+" en mano. "+(label?"Zona virtual de contacto: "+label+". ":"")+"Tocá el destino para soltar o arrastrá el objeto.";
   signal(detail);return {ok:true,detail}
  }
  function grab(id,p,source){
@@ -137,8 +138,8 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
    if(!hand||hand.distanceTo(measured)>=1.6){resetInput();signal("Se perdió la profundidad de la mano. Volvé a tomar el objeto.");return}
    delta=hand.clone().sub(measured)
   }
-  const over=ray.intersectObject(markers.leg,false)[0];
-  if(Object.hasOwn(CLINICAL_TOOLS,id)&&over&&!measured)delta=pos(markers.leg).sub(origin);
+  const zone=contactZone(id),target=zone&&markers[zone],over=target&&ray.intersectObject(target,false)[0];
+  if(over&&!measured)delta=pos(target).sub(origin);
   let dest=origin.clone().add(delta);
   if(spatial()&&!over&&explicit&&!measured){
    const floor=new T.Plane(new T.Vector3(0,1,0),-arRoot.position.y-offsets[id]);
@@ -149,11 +150,11 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!boundedDrop(local,spatial()))return reject("Fuera de la escena");
   const placed=spatial()?arRoot.localToWorld(local):local;
   // A portable case cannot be dropped inside the patient's body or another case.
-  const collision=(!isSupply(id)||KIT[id])&&(["head","chest","leg"].some(k=>pos(markers[k]).distanceTo(placed)<.27)||
+  const collision=(!isSupply(id)||KIT[id])&&(["head","chest","leg","arm","hand"].some(k=>markers[k]&&k!==zone&&!(target&&pos(target).distanceTo(placed)<.22)&&pos(markers[k]).distanceTo(placed)<.27)||
    ["bag","radio","defib",...Object.keys(KIT)].some(k=>k!==id&&portable[k]?.[0]?.visible!==false&&portable[k]&&pos(portable[k][0]).distanceTo(placed)<.18));
   if(collision)return reject("Espacio ocupado");
   active.invalid=false;active.moved=true;moveTool(items,placed.sub(origin));scene.updateMatrixWorld(true);
-  signal(names[id]+(isSupply(id)&&touching(id)&&getState().bleeding?" · Sobre la lesión. Soltá para revisar el contacto.":" · Destino libre. Soltá para colocar."))
+  signal(names[id]+(isSupply(id)&&canConfirmContact(getState(),id,touching(id),running())?" · Contacto con zona virtual. Soltá para revisar.":" · Destino libre. Soltá para colocar."))
  }
  function drop(p){
   if(!active)return;
@@ -161,18 +162,18 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!running()||active.invalid){resetInput();signal("Movimiento cancelado. Elegí un espacio libre dentro de la escena.");return}
   active=null;controls.enabled=mode==="3d";ptr=null;
   if(!moved&&!explicit&&!isSupply(id)){onSelect(id);report();return}
-  if(isSupply(id)&&touching(id)&&getState().bleeding){
-   pending=items;contact=id;signal(names[id]+" junto a la lesión. ¿Registrás el contacto simulado?")
+  if(isSupply(id)&&canConfirmContact(getState(),id,touching(id),running())){
+   pending=items;contact=id;signal(names[id]+" en contacto con la zona virtual. ¿Registrás la acción simulada?")
   }else signal(names[id]+(KIT[id]?" en posición. Práctica de manipulación sin efecto clínico.":" colocado."));
   report()
  }
- function touching(id){return eligibleContact(id,pos(props[id]),pos(markers.leg))}
+ function touching(id){const z=markers[contactZone(id)];return !!(z&&props[id]&&eligibleContact(id,pos(props[id]),pos(z)))}
  function confirm(){
   const id=contact;if(!id)return;
   if(!id||!canConfirmContact(getState(),id,touching(id),running())){resetInput();signal("Contacto vencido. Volvé a colocar el material.");return}
   const backup=pending;pending=null;contact=null;report();
   let r;
-  try{r=onXRAction("control",{tool:id,source:spatial()?"ar-contact":"screen-contact"})}catch{r={ok:false,detail:"No se pudo registrar el contacto."}}
+  try{r=onXRAction(contactAction(id),{tool:id,source:spatial()?"ar-contact":"screen-contact"})}catch{r={ok:false,detail:"No se pudo registrar el contacto."}}
   if(!r?.ok){pending=backup;resetInput()}
   signal(r?.detail||"No se confirmó el contacto.");
  }
@@ -191,7 +192,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  }
  function pointerDown(e){
   if(contact){signal("Confirmá o cancelá el contacto antes de mover otro objeto.");return}
-  if(xr()||!e.isPrimary||ptr!==null||active||!running())return;
+  if(xr()||!e.isPrimary||ptr!==null||active||(!running()&&mode!=="360"))return;
   const p=point(e),id=armed||pick(p);
   if(id&&Object.hasOwn(names,id)&&grab(id,p,"touch")){
    ptr=e.pointerId;
@@ -234,7 +235,14 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(!base){base=q.clone().invert();signal("Girá el celular o arrastrá la vista.")}
   orientation=base.clone().multiply(q)
  }
- function center(){base=null;orientation=null;pitch=-.43;yaw=.25}
+ function positionStation(index=stationIndex){
+  const pose=station?.(index);base=null;orientation=null;
+  if(!pose){pitch=-.43;yaw=.25;camera.position.set(.69,1.54,1.35);return}
+  stationIndex=pose.index;camera.zoom=1;camera.updateProjectionMatrix();camera.position.set(...pose.position);pitch=pose.pitch;yaw=pose.yaw;
+  camera.quaternion.setFromEuler(new T.Euler(pitch,yaw,0,"YXZ"));camera.updateMatrixWorld(true)
+ }
+ function center(){positionStation()}
+ function stepStation(delta){if(mode!=="360"||active||armed||contact||ptr!==null||!Number.isFinite(delta))return false;positionStation(stationIndex+Math.sign(delta));report();signal(["Vista general","Lateral","Cabecera","Lado opuesto"][stationIndex]+" · Puesto "+(stationIndex+1)+" de "+(station?.(stationIndex)?.count||4)+" · Mirá alrededor o seleccioná un objeto.");return true}
  function viewport(){
   const {top,left,width,height}=host.getBoundingClientRect();return {left,top,width,height,viewport:innerWidth}
  }
@@ -245,7 +253,7 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
  }
  function nativeFrame(d){
   if(mode!=="native")return;
-  if(d.error){exit();signal("Seguimiento interrumpido. Seguís en 3D.");return}
+  if(d.error){exit();signal(String(d.error).startsWith("camera_")?"Falló el video de RA. Volviste a 3D. Podés elegir RA y Cámara sin anclaje.":"Seguimiento interrumpido. Seguís en 3D.");return}
   lastFrame=performance.now();clearTimeout(watchdog);
   const was=tracked,placed=anchored,can=anchorCandidate;
   tracked=!!(d.tracked&&validMatrix(d.view)&&validMatrix(d.projection));
@@ -345,8 +353,8 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
    if(!ok)signal(kind==="vr"?"Visor VR no disponible. Elegí 360° para usar el celular.":"RA web no disponible. Elegí Cámara para usar el fondo real sin anclaje.");return
   }
   if(kind==="360"){
-   mode=kind;controls.enabled=false;center();camera.position.set(.69,1.54,1.35);
-   document.documentElement.classList.add("case-360");report();signal("Arrastrá para mirar alrededor. Centrar restablece la vista.");
+   mode=kind;controls.enabled=false;stationIndex=0;center();
+   document.documentElement.classList.add("case-360");report();signal("Puesto 1 de 4 · Arrastrá para mirar alrededor.");
    try{const D=window.DeviceOrientationEvent;
     if(typeof D?.requestPermission==="function"&&await D.requestPermission()!=="granted")return;
     if(token===session)window.addEventListener("deviceorientation",orient)
@@ -388,14 +396,14 @@ export function createFieldRoom({T,host,renderer,camera,controls,scene,arRoot,en
   if(xr())return;
   if(s.phase==="finished"||s.phase==="ready"){if(mode!=="3d"||plugin||opening)exit(true);else if(active||armed||contact||Object.values(props).some(p=>p.visible)){resetEquipment();resetNotice()}}
   else if(s.phase!=="running"&&(active||armed||contact)){resetInput();resetNotice()}
-  if(contact&&!s.bleeding){resetInput();signal("El estado cambió. Contacto cancelado.")}
+  if(contact&&!canConfirmContact(s,contact,touching(contact),running())){resetInput();signal("El estado cambió. Contacto cancelado.")}
  }
  function dispose(){
   disposed=true;window.removeEventListener("blur",interrupt);window.removeEventListener("keydown",escape);document.removeEventListener("visibilitychange",hidden);
   if(!xr())exit(true);handCanvas.remove();aim.remove();
   for(const [event,cb] of Object.entries(listeners))canvas.removeEventListener(event,cb,true);
  }
- return {start,tick,choose,center,anchor,confirm,sync,dispose,suspend,storeCabin,resumeCabin,reset:()=>{resetEquipment();resetNotice()},cancel:()=>{resetInput();signal("Movimiento cancelado.")},
+ return {start,tick,choose,center,stepStation,anchor,confirm,sync,dispose,suspend,storeCabin,resumeCabin,reset:()=>{resetEquipment();resetNotice()},cancel:()=>{resetInput();signal("Movimiento cancelado.")},
   get active(){return mode!=="3d"},get camera(){return spatial()},get holdClock(){return !!(opening||spatial()&&(!tracked||!arRoot.visible))},get state(){return state()}}
 }
 

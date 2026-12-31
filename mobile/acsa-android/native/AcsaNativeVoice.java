@@ -121,14 +121,22 @@ public class AcsaNativeVoice extends Plugin {
    voices.sort(Comparator.<Voice>comparingInt(v->"AR".equals(v.getLocale().getCountry())?0:1).thenComparing(Comparator.comparingInt(Voice::getQuality).reversed()).thenComparing(Voice::getName));
    if(voices.isEmpty()){finishSpeech("unavailable");return;}
    String who=call.getString("who","system");int index="sophia".equals(who)?1:"patient".equals(who)?2:0;
-   if(tts.setVoice(voices.get(index%voices.size()))!=TextToSpeech.SUCCESS){finishSpeech("unavailable");return;}
+   boolean selected=false;
+   for(int offset=0;offset<voices.size();offset++){
+    try{
+     if(tts.setVoice(voices.get((index+offset)%voices.size()))==TextToSpeech.SUCCESS){selected=true;break;}
+    }catch(RuntimeException ignored){}
+   }
+   if(!selected){finishSpeech("unavailable");return;}
    tts.setSpeechRate((float)call.getDouble("rate",1.0).doubleValue());tts.setPitch((float)call.getDouble("pitch",1.0).doubleValue());
    speechId=id(call);String message=call.getString("text","");
    if(message.trim().isEmpty()||message.length()>TextToSpeech.getMaxSpeechInputLength()){finishSpeech("error");return;}
    if(tts.speak(message,TextToSpeech.QUEUE_FLUSH,null,speechId)!=TextToSpeech.SUCCESS)finishSpeech("error");
   }catch(RuntimeException e){finishSpeech("error");}
  }
- @PluginMethod public void speak(PluginCall call){ui(()->{cancelSpeechInternal();if(destroyed){JSObject out=new JSObject();out.put("result","cancelled");call.resolve(out);return;}speechCall=call;if(tts==null&&!ttsFailed)initVoice();else playSpeech();});}
+ @PluginMethod public void speak(PluginCall call){ui(()->{cancelSpeechInternal();if(destroyed){JSObject out=new JSObject();out.put("result","cancelled");call.resolve(out);return;}speechCall=call;
+ if(ttsFailed){if(tts!=null)tts.shutdown();tts=null;ttsReady=false;ttsFailed=false;}
+ if(tts==null&&!ttsFailed)initVoice();else playSpeech();});}
  @PluginMethod public void cancelSpeech(PluginCall call){ui(()->{if(matches(speechCall,call))cancelSpeechInternal();call.resolve();});}
  @Override protected void handleOnStop(){ui(()->{completeRecognition("aborted",null);cancelSpeechInternal();});}
  @Override protected void handleOnDestroy(){ui(()->{destroyed=true;completeRecognition("aborted",null);cancelSpeechInternal();if(tts!=null){tts.shutdown();tts=null;}});}

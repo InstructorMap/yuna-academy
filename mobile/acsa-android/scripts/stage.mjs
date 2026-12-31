@@ -1,3 +1,4 @@
+import {manifest} from "./release-manifest.mjs";
 import {isPublicAppFile} from "./stage-policy.mjs";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
@@ -13,6 +14,6 @@ for(const f of ["mobile-status.html","mobile-bridge.mjs"])await copyFile(resolve
 if(process.env.GITHUB_ACTIONS==="true"){
  execFileSync("python3",["scripts/case-voices.py"],{cwd:here,stdio:"inherit",timeout:540000,env:{PATH:process.env.PATH,HOME:process.env.HOME,LANG:"C.UTF-8",OMP_NUM_THREADS:"2",OPENBLAS_NUM_THREADS:"1"}});
 }
-const cfg=process.env.ACSA_GOOGLE_SERVICES_JSON;let fcmConfigured=false;if(cfg){const json=JSON.parse(cfg);fcmConfigured=json.client?.some(c=>c.client_info?.android_client_info?.package_name==="ar.com.acsaedu.app")===true;if(!fcmConfigured)throw Error("Firebase config is not for ACSA Android");}const sha=execFileSync("git",["rev-parse","HEAD"],{cwd:repo,encoding:"utf8"}).trim();await writeFile(resolve(dest,"mobile-build.json"),JSON.stringify({version:JSON.parse(await readFile(resolve(here,"package.json"),"utf8")).version,commit:sha,files:selected.length,fcmConfigured},null,2));
+const cfg=process.env.ACSA_GOOGLE_SERVICES_JSON;let fcmConfigured=false;if(cfg){const json=JSON.parse(cfg);fcmConfigured=json.client?.some(c=>c.client_info?.android_client_info?.package_name==="ar.com.acsaedu.app")===true;if(!fcmConfigured)throw Error("Firebase config is not for ACSA Android");}const sha=execFileSync("git",["rev-parse","HEAD"],{cwd:repo,encoding:"utf8"}).trim();await writeFile(resolve(dest,"mobile-build.json"),JSON.stringify({version:JSON.parse(await readFile(resolve(here,"package.json"),"utf8")).version,commit:sha,files:selected.length,fcmConfigured,criticalAssets:await manifest(dest)},null,2));
 console.log("ACSA frontend staged:",selected.length,"tracked files; source",sha);
 
