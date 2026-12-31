@@ -1,0 +1,54 @@
+/* The purchase links must never inherit the mobile header menu positioning. */
+nav.purchase-links{position:static;flex-direction:row;white-space:normal;box-shadow:none}
+.home-fold>summary,.home-mobile-contact,#more-courses{display:none}
+#descubrir .current-regisa{width:88px;height:88px;object-fit:contain;aspect-ratio:1}
+@media(min-width:761px){#nav a.home-mobile-contact{display:none!important}}
+@media(max-width:760px){
+  body.acsa-identity-page .top,.season-strip>span,.hero .facts,.hero .stats div:nth-child(n+3),.hero .stats svg{display:none}
+  body.acsa-identity-page #nav .home-mobile-contact{display:inline-flex}
+  .acsa-identity-page .season-strip{padding:5px 10px;gap:4px 10px;font-size:12px}
+  .season-strip button{min-height:32px}
+  .hero .hero-grid{padding:20px 0}
+  .hero .tag{font-size:12px}
+  .hero h1{font-size:clamp(32px,9vw,42px);line-height:1.04;margin:13px 0}
+  .hero .mode{font-size:14px;padding:6px 12px}
+  .hero .hero-copy p{margin:12px 0;font-size:15px;line-height:1.4}
+  .hero .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hero .actions .btn{min-height:46px;white-space:normal;text-align:center;padding:8px;font-size:14px;line-height:1.25}
+  .hero .actions .btn:first-child{grid-column:1/-1;font-size:16px}
+  .hero .stats{display:flex;gap:20px;margin-top:14px}
+  .hero .stats div{padding:0;border:none;background:none;font-size:0;backdrop-filter:none}
+  .hero .stats b{font-size:15px}
+  #areas .area{height:108px;min-height:108px}
+  #catalogo{padding:20px 0;scroll-margin-top:72px}
+  #catalogo .section-head{margin-bottom:6px;gap:4px 12px}
+  #catalogo h2,#descubrir h2{font-size:22px;line-height:1.2}
+  #catalogo .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #catalogo.preview .course:nth-of-type(n+5),#catalogo .type{display:none}
+  #catalogo .course img{height:88px}
+  #catalogo .course .body{padding:10px}
+  #catalogo .course h3{font-size:15px;overflow-wrap:anywhere}
+  #catalogo .filters>*{width:100%;min-width:0;font-size:16px}
+  #catalogo .wrap>p{margin:7px 0;font-size:14px}
+  #all{min-height:44px}
+  #more-courses:not([hidden]){display:block;background:#092b50;color:white;min-height:46px;border:0;border-radius:10px;width:100%;margin-top:12px;font-weight:700}
+  #descubrir{padding:18px 0}
+  #descubrir .wrap>p,#descubrir .disc-card p{display:none}
+  #descubrir .disc-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+  #descubrir .disc-card{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:12px 14px}
+  #descubrir .disc-card:has(img){grid-template-columns:58px minmax(0,1fr);column-gap:12px}
+  #descubrir .disc-card img{grid-column:1;grid-row:1/4;width:58px;height:58px;aspect-ratio:1;align-self:center;margin:0}
+  #descubrir .disc-card:has(img)>:not(img){grid-column:2}
+  #descubrir .disc-card h3{margin:0;font-size:16px}
+  #descubrir .disc-card a{font-size:14px;padding:5px 0}
+  .home-fold{background:white;border-bottom:1px solid #d9e3ed;scroll-margin-top:76px}
+  .home-fold>summary{display:list-item;padding:16px;color:#092b50;font-weight:700;cursor:pointer}
+  .home-fold>summary::marker{color:#13736c}
+  .home-fold .discovery-home,.home-fold .about{padding-block:14px}
+  .home-fold .disc-card img{height:120px}
+  nav.purchase-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px!important;gap:4px!important;font-size:13px;line-height:1.35!important}
+  nav.purchase-links a{display:grid;align-items:center;min-height:44px;padding:4px}
+  nav.purchase-links a:nth-child(3){grid-column:1/-1}
+  body.acsa-identity-page button#acsa-iris-launch.irisOrb{width:46px;height:46px;bottom:calc(8px + env(safe-area-inset-bottom));right:8px}
+  #contacto{padding-bottom:70px}
+}
