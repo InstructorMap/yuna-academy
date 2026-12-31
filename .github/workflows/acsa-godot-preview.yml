@@ -56,6 +56,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -f acsa/assets/daniel-lying-flat-3d-person.glb ]; then cp acsa/assets/daniel-lying-flat-3d-person.glb mobile/acsa-godot/daniel.glb; ls -l mobile/acsa-godot/daniel.glb; fi
+          cp acsa/assets/apollo-estado-neutral.png mobile/acsa-godot/apollo.png
+          cp acsa/assets/sophia-estado-neutral.png mobile/acsa-godot/sophia.png
           for pair in apollo:apollo-articulado sophia:sophia-articulada; do
             src="acsa/assets/${pair#*:}.glb"
             if test -f "$src"; then cp "$src" "mobile/acsa-godot/${pair%:*}.glb"; ls -l "$src"; else echo "Missing $src"; fi

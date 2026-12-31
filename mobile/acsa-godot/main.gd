@@ -107,6 +107,12 @@ func _ready() -> void:
 	reset_case()
 
 func build_cabin() -> void:
+	block(cabin,Vector3(0,2.29,0),Vector3(2.45,.06,4.65),white)
+	block(cabin,Vector3(1.22,1.41,0),Vector3(.10,1.73,4.65),white)
+	for z in [-1.4,0.0,1.4]:
+		block(cabin,Vector3(1.15,1.48,z),Vector3(.035,.76,1.23),blue)
+		block(cabin,Vector3(1.12,1.48,z),Vector3(.035,.68,1.15),material(Color("#445e70"),.24,.35))
+
 	block(cabin, Vector3(0,-0.07,0), Vector3(2.45,0.14,4.65), dark, true)
 	block(cabin, Vector3(-1.22,1.12,0), Vector3(0.10,2.3,4.65), white, true)
 	block(cabin, Vector3(0,1.12,-2.32), Vector3(2.45,2.3,0.10), white, true)
@@ -347,7 +353,7 @@ func say(line):
 			speaking=who
 			speak_left=2.3
 			animate(who,"Guide")
-	if voice and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+	if voice and OS.get_environment("SHOT")=="" and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		var ids=DisplayServer.tts_get_voices_for_language("es")
 		if ids.size(): DisplayServer.tts_speak(line,ids[0],80,1.0,1.0,0,true)
 
@@ -377,6 +383,7 @@ func reset_case():
 	resolved_at=-1
 	actor="Apollo"
 	team_btn.text=actor
+	team_btn.icon=portraits.get(actor)
 	review.mouse_filter=Control.MOUSE_FILTER_STOP
 	review.scroll_to_line(0)
 	mode="ready"
@@ -414,6 +421,7 @@ func order(raw):
 	if "sophia" in t or "sofia" in t or "sofía" in t: actor="Sophia"
 	elif "apollo" in t or "apolo" in t: actor="Apollo"
 	team_btn.text=actor
+	team_btn.icon=portraits.get(actor)
 	if "pulso" in t or "presion arterial" in t or "frecuencia cardiaca" in t:
 		act("pressure" if "presion" in t else "pulse")
 		return
@@ -561,12 +569,22 @@ var observed={}
 var checked=false
 var resolved_at=-1
 var zones={}
+var leads={}
+var portraits={}
 var lite=false
 var speaking=""
 var speak_left=0.0
 var team_btn: Button
 var zone_pos={"talk":Vector3(-.05,1.16,-.74),"chest":Vector3(-.06,1.115,-.35),"leg":Vector3(.065,1.03,.44),"arm":Vector3(.29,.98,-.05),"monitor":Vector3(-.69,1.03,-1.4)}
 func build_crew():
+	for who in ["Apollo","Sophia"]:
+		var portrait="res://"+who.to_lower()+".png"
+		if ResourceLoader.exists(portrait): portraits[who]=load(portrait)
+	team_btn.add_theme_constant_override("icon_max_width",48)
+	team_btn.expand_icon=true
+	team_btn.custom_minimum_size.x=165
+	team_btn.icon=portraits.get(actor)
+
 	for who in ["Apollo","Sophia"]:
 		var path="res://"+who.to_lower()+".glb"
 		if not ResourceLoader.exists(path): continue
@@ -594,6 +612,12 @@ func build_crew():
 			players[who]=player
 			animate(who,"Idle")
 	for id in zone_pos:
+		var lead=Line2D.new()
+		lead.width=2.5
+		lead.default_color=Color("#7af4dc")
+		lead.visible=false
+		hud.add_child(lead)
+		leads[id]=lead
 		var b=btn(hud,{"talk":"Hablar","chest":"Tórax","leg":"Pierna","arm":"Brazo","monitor":"Monitor"}[id],touch_zone.bind(id),true)
 		b.visible=false
 		b.add_theme_font_size_override("font_size",17)
@@ -618,9 +642,21 @@ func update_team(delta):
 		var pos=zone_pos[id]
 		var b=zones[id]
 		b.visible=active and ((menu=="exam" and id!="arm") or (menu=="site" and id in ["arm","leg"])) and not camera.is_position_behind(pos)
+		var lead=leads[id]
+		lead.visible=false
 		if b.visible:
-			b.position=camera.unproject_position(pos)-b.size*.5
-			if b.position.y<84 or b.position.y+b.size.y>status.global_position.y-12: b.visible=false
+			var anchor=camera.unproject_position(pos)
+			var viewport=get_viewport().get_visible_rect().size
+			if anchor.y<85 or anchor.y>status.global_position.y-12 or anchor.x<10 or anchor.x>viewport.x-10:
+				b.visible=false
+				continue
+			var left=id in ["monitor","chest","leg"]
+			var row=0 if id in ["monitor","talk"] else (1 if id in ["chest","arm"] else 2)
+			var x=viewport.x*(.32 if left else .68)
+			var y=lerpf(134,status.global_position.y-65,row*.5)
+			b.position=Vector2(x,y)-b.size*.5
+			lead.points=PackedVector2Array([anchor,Vector2(x,y)])
+			lead.visible=true
 
 func touch_zone(id):
 	if not active: return
@@ -645,6 +681,7 @@ func tap(event):
 func change_actor():
 	actor="Sophia" if actor=="Apollo" else "Apollo"
 	team_btn.text=actor
+	team_btn.icon=portraits.get(actor)
 	if mode=="running": say(actor+" · Te escucho.")
 
 func summary():
