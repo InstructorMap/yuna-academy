@@ -2,6 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
     {
+      "src": "^/$",
+      "has": [{"type": "host", "value": "editorial.acsaedu.com.ar"}],
+      "status": 307,
+      "headers": {"Location": "https://acsaedu.com.ar/editorial/index.html"}
+    },
+    {
       "src": "/(?:database|server|edge|tests?|scripts)(?:/.*)?$",
       "status": 404
     },
