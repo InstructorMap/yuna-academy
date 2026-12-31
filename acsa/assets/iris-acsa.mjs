@@ -1,7 +1,7 @@
 import {followUp} from "./iris-followup.mjs?v=3";
 /* ACSA channel adapter for existing ASARI ARM IRIS. Shared core, voice and original approved visual pack. */
 import {db} from "./student-client.mjs?v=1";
-import {advisor} from "./iris-acsa-commercial.mjs?v=10";
+import {advisor} from "./iris-acsa-commercial.mjs?v=11";
 import {PUBLIC_COURSES,courseContext,courseRoutes,mergeCourses} from "./iris-course-context.mjs?v=1";
 let commercialReply=advisor();
 const context=courseContext(location.pathname,location.search,location.hash);
@@ -20,13 +20,17 @@ const talk=E("button","Hablar"),msg=E("p","","acsa-iris-note");talk.type="button
 body.append(visual,reply,options,form,talk,msg,E("p","Orientación general. No ingreses datos personales, claves ni información de pacientes. Solo se comparte lo que envíes en la sección del equipo. Si usás voz, tu navegador puede procesar el audio en línea.","acsa-iris-note"));dlg.append(header,body);document.body.append(launch,dlg);if(inline){launch.hidden=false;inline.hidden=false;}
 const updateTeam=followUp({body,dlg,stop:()=>voice?.stop()});
 let poseTimer;function state(s){clearTimeout(poseTimer);avatar.src=image(({advertencia:"pensando",despedida:"bienvenida"})[s]||s);if(["bienvenida","respondiendo","despedida","advertencia"].includes(s)&&!voice?.isActive())poseTimer=setTimeout(()=>state("reposo"),2500)}
-const targets={"challenge-route":"/editorial/piloto.html#desafio","store-route":"/editorial/index.html#coleccion","benefits-route":"/beneficios.html","flexible-route":"/flexible.html","rewards-route":"/rewards.html","catalog-route":"/programas.html","campus-route":"/alumno.html","payments-route":"/mis-pagos.html","tariffs-route":"/aranceles.html","gda-route":"/gda-legajo.html","gda-verify-route":"/gda-verificar.html","verify-route":"/verificar-certificado.html","contact-route":"/#contacto"};
+const targets={"authors-route":"/editorial/autores.html","ropi-route":"https://regisa.com.ar/obras.html","challenge-route":"/editorial/piloto.html#desafio","store-route":"/editorial/index.html#coleccion","benefits-route":"/beneficios.html","flexible-route":"/flexible.html","rewards-route":"/rewards.html","catalog-route":"/programas.html","campus-route":"/alumno.html","payments-route":"/mis-pagos.html","tariffs-route":"/aranceles.html","gda-route":"/gda-legajo.html","gda-verify-route":"/gda-verificar.html","verify-route":"/verificar-certificado.html","contact-route":"/#contacto"};
 function render(result,spoken=false){updateTeam(result);const c=result.course;
+ result.links?.forEach(([,href],i)=>{targets["press-"+i]=href});
+ dlg.pressLink=result.links?.[0];
  const routes=courseRoutes(c?.id);
  targets["tariffs-route"]=routes.tariffs;
+ if(c&&!result.links)dlg.pressLink=["Ver aranceles del curso",routes.tariffs];
+ dlg.refreshStep?.();
  targets["campus-route"]=routes.campus;
  targets["catalog-route"]=routes.catalog;
- targets.whatsapp="https://wa.me/5492213642475?text="+encodeURIComponent("Hola, vengo de IRIS de ACSA. Quisiera asesoramiento"+(c?" sobre "+c.title:" sobre las formaciones")+".");
+ targets.whatsapp="https://wa.me/5492213642475?text="+encodeURIComponent("Hola, vengo de IRIS de ACSA. Quisiera asesoramiento"+(result.links?" sobre Editorial ACSA":c?" sobre "+c.title:" sobre las formaciones")+".");
  reply.textContent=result.text;dlg.scrollTop=0;options.replaceChildren();for(const [id,label] of result.choices){if(targets[id]){const a=E("a",label);a.href=targets[id];if(id==="whatsapp"){a.target="_blank";a.rel="noopener noreferrer";a.className="acsa-iris-contact";a.onclick=()=>voice.stop()}options.append(a)}else{const b=E("button",label);b.type="button";b.dataset.irisQuestion=id==="team-consult"?"team":"preset";b.onclick=()=>choose(id);options.append(b)}}state(result.intent==="private-input"?"advertencia":result.intent==="farewell"?"despedida":"respondiendo");if(spoken&&voice?.isActive())voice.speak(result.text)}
 function choose(id){if(id==="team-consult"){updateTeam.open();body.querySelector("details")?.scrollIntoView();return}if(id.startsWith("ask-")){if(!knowledge.courses)return render({intent:"wait",text:"Estoy actualizando el catálogo. Volvé a elegir el curso en unos segundos.",choices:[["education-catalog","Elegir formación"],["whatsapp","Consultar por WhatsApp"]]});return query(knowledge.courses.find(c=>c.id===id.slice(4))?.title||id.slice(4))}session=engine.advanceSession(session,id);render(commercialReply(engine.answer(id,session,knowledge),"",knowledge),true)}
 function query(q){if(/c[oó]mo sigo|qu[eé] hago ahora|siguiente paso/i.test(q)){reply.textContent=dlg.irisGuide();if(voice?.isActive())voice.speak(reply.textContent);return}const result=engine.turn(q,session,knowledge);session=result.session;render(commercialReply(result,q,knowledge),true)}
@@ -35,11 +39,11 @@ talk.hidden=!voice.available;talk.onclick=()=>{if(voice.isActive())voice.stop();
 const picker=E("select");picker.setAttribute("aria-label","Elegir formación");picker.hidden=true;body.insertBefore(picker,reply);
 picker.onchange=()=>{if(picker.value){query(picker.value);picker.value=""}};
 let epoch=0;
-dlg.addEventListener("close",()=>{epoch++;reply.textContent="";options.replaceChildren();session=engine.freshSession();commercialReply=advisor()});
+dlg.addEventListener("close",()=>{epoch++;dlg.pressLink=null;reply.textContent="";options.replaceChildren();session=engine.freshSession();commercialReply=advisor()});
 function populate(){
  picker.replaceChildren(new Option("Elegí un curso para consultar", ""));
  for(const c of knowledge.courses)picker.add(new Option(c.title,c.title));
- picker.hidden=false;
+ picker.hidden=location.pathname.includes("/editorial/");
 }
 async function openIris(){
  if(dlg.open)return;
@@ -112,6 +116,7 @@ function irisStage({dlg,launch,body,head,title,close,face,mini,reply,options,for
  micBtn.onclick=()=>{quiet();form.hidden=true;expand(false);mic.click();sync()};
  el("text").onclick=()=>{quiet();stop();form.hidden=!form.hidden;expand(false);if(!form.hidden)form.querySelector("input").focus()};
  more.onclick=()=>expand(drawer.hidden);wa.onclick=()=>{stop();quiet()};
+ dlg.refreshStep=refresh;
  const observer=new MutationObserver(sync);observer.observe(status,{subtree:true,childList:true,characterData:true});observer.observe(mic,{attributes:true,attributeFilter:["aria-pressed"]});
  new MutationObserver(()=>{log.scrollTop=0;sync()}).observe(reply,{childList:true,characterData:true,subtree:true});
  drawer.addEventListener("click",e=>{if(e.target.closest("button")&&options.contains(e.target)&&!e.target.closest('[data-iris-question="team"]'))expand(false)});
@@ -122,6 +127,9 @@ function irisStage({dlg,launch,body,head,title,close,face,mini,reply,options,for
 }
 launch.id="acsa-iris-launch";dlg.id="acsa-iris-dialog";
 function acsaStep(){
+ if(dlg.pressLink)return [reply.textContent,dlg.pressLink[0],()=>{const url=dlg.pressLink[1];dlg.close();location.assign(url)}];
+ if(location.pathname.endsWith("/editorial/panel.html"))return ["Acá podés enviar una propuesta gratuita y consultar presupuestos y regalías. Ingresá con tu cuenta ACSA.","Comparar planes","/editorial/autores.html#publicar"];
+ if(location.pathname.endsWith("/editorial/autores.html"))return ["¿Querés publicar, corregir un borrador o pedir una revisión técnica? Preguntame por los planes y precios.","Enviar propuesta","/editorial/panel.html#proponer"];
  const path=location.pathname.split("/").pop(),hash=location.hash;
  const steps={
  "alumno.html":["Ingresá al campus para continuar con tu formación.","Ver mis pagos","/mis-pagos.html"],
@@ -137,7 +145,7 @@ function acsaStep(){
  "biblioteca.html":["Elegí el material que querés consultar desde tu biblioteca.","Ver colección","/editorial/index.html"],
  "gda-legajo.html":["Revisá los requisitos de tu legajo en la plataforma.","Volver al legajo",""],
  "gda-verificar.html":["Usá el verificador para consultar el documento.","Volver al verificador",""]};
- const row=context?["","Ver aranceles del curso",courseRoutes(context.id).tariffs]:location.pathname.includes("/editorial/")?["¿Buscás material de estudio? Consultá la colección o abrí tu biblioteca.","Mi biblioteca","/editorial/biblioteca.html"]:steps[path]||[hash==="#contacto"?"Elegí un canal para comunicarte con el equipo.":"¿Qué formación querés conocer?","Explorar cursos","/programas.html"];
+ const row=context?["","Ver aranceles del curso",courseRoutes(context.id).tariffs]:location.pathname.includes("/editorial/")?["¿Querés publicar una obra o comprar un libro? Te puedo orientar sobre planes, regalías y la tienda.","Para autores","/editorial/autores.html"]:steps[path]||[hash==="#contacto"?"Elegí un canal para comunicarte con el equipo.":"¿Qué formación querés conocer?","Explorar cursos","/programas.html"];
  return [row[0],row[1],()=>{dlg.close();if(row[2])location.assign(row[2])}]
 }
 irisStage({dlg,launch,body,head:header,title,close,face:avatar,mini,reply,options,form,mic:talk,status:msg,stop:()=>voice.stop(),guide:acsaStep,contact:()=>targets.whatsapp,rest:image("reposo"),picker});

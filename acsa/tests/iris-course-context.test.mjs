@@ -15,7 +15,7 @@ for(const c of PUBLIC_COURSES){
  assert.equal(courseContext(c.path,"?course=invalid","#fake"),c);
  assert.equal(courseRoutes(c.id).tariffs,"/aranceles.html?course="+c.id);
  assert.equal(courseRoutes(c.id).catalog,c.path);
- const page=read(c.path.slice(1));assert.match(page,/data-iris-course-help/);assert.match(page,/iris-acsa\.mjs\?v=14/);
+ const page=read(c.path.slice(1));assert.match(page,/data-iris-course-help/);assert.match(page,/iris-acsa\.mjs\?v=21/);
  const a=advisor(),k={courses:PUBLIC_COURSES,plans:{}},r=engine.turn(c.title,engine.freshSession(),k);
  const response=a(r,c.title,k);assert.equal(response.course?.id,c.id,c.title);assert.match(response.text,/horas/);
  assert(response.choices.some(([id])=>id==="tariffs-route"));assert(response.choices.some(([id])=>id==="team-consult"));

@@ -1,3 +1,4 @@
+import {editorialGuide} from "./iris-editorial.mjs?v=1";
 // ACSA public guidance. Private messages never become URLs or analytics.
 const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const aliases={paramedico:"paramedico|paramedicos",deportivo:"deportiv",roe:"radio ?operador",tecc:"tactic",pap:"psicologic",rcp:"primeros auxilios|dea",pru:"primer respondiente",geriatria:"geriat",obstetricia:"obstetr",pediatria:"pediatr|neonat",imv:"multiples victimas",sva:"soporte vital",instructor:"instructor",ciencias:"ciencias de la salud"};
@@ -10,15 +11,17 @@ function match(q,rows){
 }
 export function advisor(){
  let course;
+ const editorial=editorialGuide(globalThis.location?.pathname);
  return (result,query="",knowledge={})=>{
  const q=norm(query),rows=knowledge.courses||[],intent=result.intent;
  if(intent==="private-input"||/\d{6,}|@/.test(query))return {intent:"private-input",text:"Por seguridad, no ingreses datos personales, contraseñas ni información de pacientes. Podés preguntar por el nombre de un curso.",choices:[["home","Volver al inicio"]]};
- if(/editorial|audiolibro|pocket|desafio|ebook|libros?\b/.test(q))return {intent:"editorial",text:"Probá el desafío gratuito de 10 preguntas o explorá la colección digital en revisión académica. Para comprar necesitás una cuenta ACSA. No hace falta cursar.",choices:[["challenge-route","Probar desafío"],["store-route","Ver colección"],["home","Inicio"]]};
+ const info=editorial(query);
+ if(info)return {intent:"editorial",text:info.text,links:info.links,choices:[...info.links.map(([label],i)=>["press-"+i,label]),["whatsapp","Consultar por WhatsApp"],["home","Inicio"]]};
  if(/partners?|afiliado|comision/.test(q))return {intent:"partners",text:"Podés solicitar el ingreso al piloto de Partners. La aprobación es individual. Las comisiones requieren cobros verificados y al menos 15 días de retención. Los partners aprobados con saldo disponible pueden solicitar retiros desde $20.000 ARS. La transferencia requiere revisión manual.",choices:[["benefits-route","Conocer el programa"],["home","Inicio"]]};
  if(/flexib|pagar por partes|pago por partes|pagar.*bloque|pago.*bloque|fraccion|desbloque|10 mil|10000/.test(q))return {intent:"flexible",course,text:"Con el plan flexible de Paramédico, abonás una inscripción de $75.000 y después avanzás a tu ritmo, con bloques desde $10.000. Cada módulo tiene tres bloques de $10.000 y tres de $15.000. La GDA son $75.000 al finalizar. Esta modalidad es sin descuento ni Coins. IRIS orienta: no confirma pagos ni habilita material. Consultá la disponibilidad en Mi plan.",choices:[["flexible-route","Ver plan flexible de Paramédico"],["tariffs-route","Ver otros aranceles"],["home","Volver al inicio"]]};
  if(/rewards|\bcoins?\b|embajador|recomend|referid/.test(q))return {intent:"rewards",course,text:"Los alumnos habilitados pueden compartir su enlace desde Rewards. Quien recibe la invitación puede registrar la recomendación con una inscripción pendiente. La emisión depende de metas verificadas, recaudación y presupuesto aprobado. Podés usar saldo disponible en cuotas elegibles hasta el 20 %.",choices:[["rewards-route","Abrir ACSA Rewards"],["tariffs-route","Ver aranceles"],["home","Volver al inicio"]]};
  const found=match(q,rows);
- if(["home","farewell"].includes(intent)&&!found&&!q.match(/curso|cuota|precio|whatsapp/)){course=null;return intent==="home"?{...result,choices:[...result.choices,["rewards-route","ACSA Rewards"],["flexible-route","Paramédico · plan flexible"],["whatsapp","Hablar con ACSA por WhatsApp"]]}:result}
+ if(["home","farewell"].includes(intent)&&!found&&!q.match(/curso|cuota|precio|whatsapp/)){course=null;return intent==="home"?{...result,choices:[...result.choices,["authors-route","Publicar con ACSA"],["store-route","Tienda editorial"],["ropi-route","Registrar una obra"],["rewards-route","ACSA Rewards"],["flexible-route","Paramédico · plan flexible"],["whatsapp","Hablar con ACSA por WhatsApp"]]}:result}
  if(found)course=found;
  if((/que cursos|ver cursos|otro curso|cambiar curso/.test(q))&&!found)course=null;
  const c=course,n=c&&knowledge.plans?.[c.id];
@@ -38,7 +41,7 @@ export function advisor(){
  if(intent==="individual"||/anot|inscri|matricul|requisit/.test(q))return answer((c?"Para inscribirte en "+c.title+", ingresá":"Ingresá")+" con tu cuenta verificada o creala en Mi campus. Elegí la formación, revisá el plan y seguí a Mercado Pago. Confirmá el estado en Mis obligaciones antes de repetir un pago.",[fees,login]);
  if(c&&(found||/duracion|dura|horas|temario|modulos|programa/.test(q)))return answer(c.title+" · "+Number(c.hours).toLocaleString("es-AR")+" horas. "+plan+"En el programa podés consultar los módulos y los requisitos.",[catalog,fees]);
  if(intent==="education-catalog"||/curso|formacion|catalogo|programas/.test(q))return answer("¿Qué te interesa estudiar? Podés elegir una formación o escribir su nombre.",[["ask-paramedico","Paramédico Profesional"],["ask-rcp","RCP y DEA"],["ask-roe","Radiooperador de Emergencias"],catalog]);
- if(intent==="institution"||intent==="unrecognized"||result.choices.some(([id])=>id==="contact-route"))return answer("Puedo orientarte sobre cursos, inscripción, cuotas y certificados. También podés consultar directamente al equipo.",[catalog,fees]);
+ if(intent==="institution"||intent==="unrecognized"||result.choices.some(([id])=>id==="contact-route"))return answer("Puedo orientarte sobre cursos, inscripción, cuotas, certificados, libros y publicaciones. También podés consultar directamente al equipo.",[catalog,fees]);
  return result;
  };
 }

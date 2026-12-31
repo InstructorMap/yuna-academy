@@ -1,3 +1,4 @@
+import {editorialGuide} from "./iris-editorial.mjs?v=1";
 export async function mountRegisaIris({db,prices,catalogPromise,getCatalog,home}){
  const pesos=c=>new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0}).format(c/100);
  const arm=async event_name=>{
@@ -28,6 +29,7 @@ const launcher=document.createElement("button"),panel=document.createElement("di
  el("text").onclick=()=>{stop();form.hidden=!form.hidden;expand(false);if(!form.hidden)form.elements[0].focus()};
  let last="",muted=false;
  const say=t=>{if(!t.startsWith("Vos · "))last=t;const line=document.createElement("p");line.textContent=t;log.append(line);log.scrollTop=log.scrollHeight;requestAnimationFrame(()=>{if(log.lastChild?.offsetHeight>log.clientHeight)log.scrollTop=log.scrollHeight-log.lastChild.offsetHeight-10})};
+ let editorial;
  function step(){
  if(document.body.dataset.ropi){
  const h=location.hash;
@@ -49,7 +51,7 @@ const launcher=document.createElement("button"),panel=document.createElement("di
   const handoff=subject=>wa.href="https://wa.me/5492213642475?text="+encodeURIComponent("Hola, vengo de REGISA. Quisiera consultar sobre "+subject+".");
  const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  function choice(name,fn){let b=document.createElement("button");b.textContent=name;b.onclick=fn;options.append(b)}
- function menu(){options.replaceChildren();for(const label of document.body.dataset.ropi?["Presentar obra","Precios","Editorial ACSA","Mi expediente","Verificar edición","WhatsApp"]:["Cómo sigo","Documentos","Mis pagos","Mis credenciales","Perfiles y aranceles","Requisitos","Renovación","Instituciones","Verificar"])choice(label,()=>ask(label))}
+ function menu(){options.replaceChildren();for(const label of document.body.dataset.ropi?["Presentar obra","Precios ROPI","Publicar con ACSA","Planes editoriales","Regalías","Revisión técnica","Corrección editorial","Mi expediente","Verificar edición","WhatsApp"]:["Cómo sigo","Documentos","Mis pagos","Mis credenciales","Perfiles y aranceles","Requisitos","Renovación","Instituciones","Verificar","ROPI","Editorial ACSA"])choice(label,()=>ask(label))}
 
  const engine=globalThis.IRISCore?.create({name:"REGISA"});
  let session=engine?.freshSession(),selected=null,turn=0,shown=[];
@@ -91,12 +93,18 @@ const launcher=document.createElement("button"),panel=document.createElement("di
  const reply=msg=>{if(id!==turn||!panel.open)return;say(msg);if(voice?.isActive())voice.speak(msg);else animate("answer")};
  const route=(href,title,msg)=>{go.href=href;go.textContent=title;reply(msg)};
  handoff(selected?.title||document.body.dataset.profile||(document.body.dataset.ropi?"obras y publicaciones ROPI":"certificaciones"));void arm("question");
- if(document.body.dataset.ropi&&!/whatsapp|asesor|humano|silencio|detener voz/.test(q)){
- if(/precio|arancel|costo|pago|cuanto/.test(q))return route('/obras.html#aranceles','Calcular importe','El registro cuesta 49 mil pesos. Para revisión y corrección consultá los precios en Editorial ACSA.');
- if(/verific|qr/.test(q))return route('/obras.html#verificar','Verificar','Ingresá el código de una edición pública.');
- if(/acsa|editorial|tecnic/.test(q))return route('https://acsaedu.com.ar/editorial/autores.html','Ver ACSA','La revisión técnica y la corrección editorial son servicios diferentes. El registro no implica aval académico.');
- if(/expediente|estado|seguimiento/.test(q))return route('/obras.html#mine','Mis obras','Consultá el estado y las acciones pendientes en Mis obras.');
- return route('/obras.html#login-area','Presentar obra','Ingresá con tu cuenta de REGISA. Prepará título, autoría, edición y el archivo PDF.');
+ if(intent==="private-input"||/@|\d{7,}/.test(t))return route("/","REGISA","No compartas datos personales, claves ni información de pacientes en el chat.");
+ if(!profile&&!/whatsapp|asesor|humano|silencio|detener voz/.test(q)){
+ const info=editorial(t);
+ if(info){
+ handoff("Editorial ACSA y registro de obras ROPI");
+ for(const [label,url] of info.links.slice(1))choice(label,()=>{panel.close();location.assign(url)});
+ const [label,url]=info.links[0];
+ return route(url,label,info.text);
+ }
+ if(document.body.dataset.ropi&&/curso|cursar|estudiar|capacitacion/.test(q))return route("https://acsaedu.com.ar/programas.html","Ver cursos ACSA","En el catálogo de ACSA podés elegir tu formación y consultar aranceles. Para certificación de competencias, entrá en REGISA.");
+ if(document.body.dataset.ropi&&/perfil|certifica|competencia|matricula|credencial|renova/.test(q))return route("/#disciplinas","Ver perfiles","En REGISA podés explorar los perfiles de certificación y sus requisitos.");
+ if(document.body.dataset.ropi&&!/guiame|como sigo|que hago|siguiente paso/.test(q))return route("/obras.html#login-area","Presentar obra","Ingresá con tu cuenta REGISA. Prepará título, autoría, edición y PDF. También puedo orientarte sobre precios, publicación y regalías.");
  }
  if(/guiame|como sigo|que hago|siguiente paso/.test(q)){const msg=guide();if(voice?.isActive())voice.speak(msg);else animate("answer");return}
  if(/documentos|expediente|credenciales|mis pagos/.test(q)){const k=q.includes("credencial")?"credenciales":q.includes("pago")?"pagos":"documentos";return route("#"+k,"Ir a "+k,"Accedé a tu cuenta para consultar "+k+". No compartas datos privados acá.")}
@@ -132,7 +140,7 @@ const launcher=document.createElement("button"),panel=document.createElement("di
  }catch{reply("No pude consultar el perfil. Podés volver a intentar o continuar por WhatsApp.")}
  }
 
- launcher.onclick=()=>{log.replaceChildren();menu();guide();idle();panel.showModal();animate("welcome");document.documentElement.classList.add("iris-open");void arm("open")};
+ launcher.onclick=()=>{editorial=editorialGuide(document.body.dataset.ropi?"obras.html":"");log.replaceChildren();menu();guide();idle();panel.showModal();animate("welcome");document.documentElement.classList.add("iris-open");void arm("open")};
  close.onclick=()=>panel.close();go.onclick=()=>{if(!home&&go.getAttribute("href").startsWith("#"))go.href="/"+go.getAttribute("href");panel.close()};wa.onclick=()=>{stop();void arm("whatsapp")};
  form.onsubmit=e=>{e.preventDefault();let t=form.elements[0].value.trim();form.reset();if(t)ask(t)};
  handoff(document.body.dataset.profile||(document.body.dataset.ropi?"obras y publicaciones ROPI":"certificaciones"));document.body.append(launcher,panel);
