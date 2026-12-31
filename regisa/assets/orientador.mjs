@@ -33,9 +33,9 @@ $('form').onsubmit=e=>{
  out.focus()
 };
 function demo(){
- const match=$('codigo').value.trim().toUpperCase()==='DEMO-001';
- $('respuesta').textContent=match?'Coincidencia de ejemplo · Persona ficticia 01 · Gestión administrativa · Sin vigencia ni validez. No se consultó el registro real.':'Código de práctica incorrecto. Usá DEMO-001 o abrí el verificador real.';
+ const match=$('codigo').value.trim().toUpperCase()==='EJEMPLO-001';
+ $('respuesta').textContent=match?'Coincidencia de ejemplo · Persona ficticia 01 · Gestión administrativa · Sin vigencia ni validez. No se consultó el registro real.':'Código de práctica incorrecto. Usá EJEMPLO-001 o abrí el verificador real.';
 }
 $('demo').onsubmit=e=>{e.preventDefault();demo()};
 $('codigo').oninput=()=>{$('respuesta').textContent=''};
-if(location.hash==='#ejemplo'){$('codigo').value='DEMO-001';demo()}
+if(location.hash==='#ejemplo'){$('codigo').value='EJEMPLO-001';demo()}

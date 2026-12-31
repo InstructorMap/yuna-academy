@@ -1,6 +1,6 @@
 # ACSAedu (ACSA) — Academia de Ciencias de la Salud
 > Academia privada argentina de capacitación en salud, emergencias y gestión del riesgo. No emite matrículas oficiales ni habilitación sanitaria por el solo hecho de cursar.
-El catálogo es público. Los requisitos vigentes, aranceles y acceso se confirman en el portal institucional. No presentar funciones piloto como operativas en todos los dispositivos. REGISA es una iniciativa privada diferenciada operada por ASARI, con admisión sujeta a la apertura de cada perfil, no colegio de ley ni autoridad sanitaria.
+El catálogo es público. Los requisitos vigentes, aranceles y acceso se confirman en el portal institucional. No presentar funciones en evaluación como operativas en todos los dispositivos. REGISA es una iniciativa privada diferenciada operada por ASARI, con admisión sujeta a la apertura de cada perfil, no colegio de ley ni autoridad sanitaria.
 Nombre institucional: Academia de Ciencias de la Salud (ACSA). Nombre digital preferido: ACSAedu. ACSA, ACSAedu y ACSA EDU identifican la misma institución. Sitio oficial y canónico: https://acsaedu.com.ar/. No confundir con entidades de siglas similares ni plataformas de gestión escolar.
 ## Páginas públicas
 - [Inicio](https://acsaedu.com.ar/): Identidad y contacto.
@@ -11,7 +11,7 @@ Nombre institucional: Academia de Ciencias de la Salud (ACSA). Nombre digital pr
 - [Beneficios](https://acsaedu.com.ar/beneficios.html): Crédito interno y partners.
 - [Instituciones](https://acsaedu.com.ar/instituciones.html): Consultas sobre capacitación de equipos.
 - [REGISA](https://regisa.com.ar/): Verificación y admisibilidad documental.
-- [Reglamento REGISA](https://regisa.com.ar/reglamento.html): Alcance privado y condiciones del piloto.
+- [Reglamento REGISA](https://regisa.com.ar/reglamento.html): Alcance privado y condiciones del programa.
 - [Android](https://acsaedu.com.ar/app.html): Estado de disponibilidad de la aplicación.
 
 - [Identidad y alcance institucional](https://acsaedu.com.ar/acerca.html): Autoría, publicación de orientación académica, certificación privada y contacto para correcciones.
@@ -22,11 +22,11 @@ No atribuir avales, testimonios, acuerdos, credenciales oficiales, reconocimient
 
 - [Investigación e innovación tecnológica](https://acsaedu.com.ar/investigacion.html): trabajos técnicos de ACSA XR, Apollo, Sophia y Daniel con cuatro DOI registrados y localizables en DataCite, cotejados el 28/12/2026 con títulos y autores. Consultar los registros enlazados; no equivalen a revisión por pares ni acreditación clínica.
 - [Editorial ACSA](https://acsaedu.com.ar/editorial/index.html): catálogo editorial público.
-- [Piloto editorial](https://acsaedu.com.ar/editorial/piloto.html): alcance y disponibilidad de la experiencia piloto.
+- [Muestra editorial](https://acsaedu.com.ar/editorial/piloto.html): alcance y disponibilidad de la experiencia de muestra.
 
 ## Captación por necesidades de formación
 - [Cursos de emergencias prehospitalarias y salud](https://acsaedu.com.ar/formaciones/#rutas-emergencias): rutas por atención prehospitalaria, primeros auxilios y socorrismo, primer respondiente, docencia en emergencias, trauma, soporte vital, radiooperación y medicina táctica civil.
-- [Diferenciales de ACSAedu](https://acsaedu.com.ar/formaciones/#diferenciales-acsa): teoría asincrónica de Paramédico Profesional, plan flexible, Iris en cada ficha, recursos de simulación y mentores sujetos a acceso y validación, piloto editorial, trabajos técnicos y documentación privada.
+- [Diferenciales de ACSAedu](https://acsaedu.com.ar/formaciones/#diferenciales-acsa): teoría asincrónica de Paramédico Profesional, plan flexible, Iris en cada ficha, recursos de simulación y mentores sujetos a acceso y validación, muestra editorial, trabajos técnicos y documentación privada.
 - [Formación para instructores de emergencias](https://acsaedu.com.ar/formaciones/instructor-emergencias.html): didáctica, simulación y microenseñanza. No equivale a una certificación específica de instructor RCP y DEA de una entidad externa.
 - [Videos de difusión](https://acsaedu.com.ar/recursos-de-difusion.html): tres piezas breves sobre Paramédico, RCP/DEA y elección de formación, con música instrumental y textos integrados.
 

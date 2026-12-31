@@ -28,12 +28,17 @@ async function certificate(parent,w){
  }
  button(a,'Imprimir o guardar PDF',()=>{document.querySelectorAll('.print').forEach(e=>e.classList.remove('print'));a.classList.add('print');window.print()});
 }
+let checkVersion=0;
 async function verify(){
+ const version=++checkVersion;
  const v=$('verification');v.replaceChildren();v.hidden=true;
  if(!location.hash.startsWith('#obra='))return;
  v.hidden=false;v.scrollIntoView();
- const work=location.hash.slice(6);
- const result=/^[0-9a-f-]{36}$/.test(work)?await db.rpc('ropi_lookup',{work}):{};
+ const work=location.hash.slice(6).toLowerCase();
+ let result;
+ try{result=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(work)?await db.rpc('ropi_lookup',{work}):{}}
+ catch{result={error:true}}
+ if(version!==checkVersion)return;
  if(result.data?.length)await certificate(v,result.data[0]);else node(v,'p',result.error?'No se pudo verificar.':'No hay una ficha pública vigente para este enlace.');
 }
 window.addEventListener('hashchange',verify);
@@ -106,9 +111,11 @@ async function card(w,uid,role){
 async function start(){
  const user=check(await db.auth.getSession()).session?.user;
  await verify();
+ try{
  const rows=check(await db.rpc('ropi_lookup',{}));
  if(!rows.length)node($('list'),'p','Todavía no hay ediciones públicas.');
  for(const w of rows){const l=node($('list'),'a');l.href=url(w);node(l,'span','ROPI').className='cover';node(l,'span',w.title+' · '+w.author_name+' · '+w.edition);node(l,'span','→')}
+ }catch{node($('list'),'p','No pudimos cargar la biblioteca. Volvé a intentarlo.')}
  msg('');
  if(!user)return;
  const staff=check(await db.from('regisa_staff').select('role').eq('user_id',user.id).eq('active',true).maybeSingle());
@@ -123,18 +130,20 @@ async function start(){
  for(const w of works)await card(w,user.id,staff?.role);
 
  $('deposit').onsubmit=async e=>{
- e.preventDefault();const f=e.target,data=new FormData(f),pdf=data.get('pdf'),b=f.querySelector('button');
+ e.preventDefault();const f=e.target,data=new FormData(f),pdf=data.get('pdf'),b=$('submit-work');
+ if(b.disabled)return;
+ b.disabled=true;$('back').disabled=true;
+ try{
  if(pdf.size>26214400||await pdf.slice(0,5).text()!=='%PDF-')return msg('Elegí un PDF válido de hasta 25 MB.');
  if(['title','author','edition'].some(k=>data.get(k).trim().length<(k==='edition'?1:3)))return msg('Revisá los datos de la edición.');
- b.disabled=true;msg('Verificando el original…');
- try{
+ msg('Verificando el original…');
  const sha=await hash(pdf);
  if(works.some(w=>w.owner_id===user.id&&w.digest===sha))return msg('Ya presentaste este mismo archivo.');
  const work=crypto.randomUUID();
  check(await storage.upload(user.id+'/'+work+'.pdf',pdf,{contentType:'application/pdf'}));
  check(await db.rpc('ropi_submit',{work,title_in:data.get('title').trim(),author_in:data.get('author').trim(),edition_in:data.get('edition').trim(),category_in:Number(data.get('category')),sha,visible:data.has('visible'),requested:data.get('service'),consent:true}));
  sessionStorage.removeItem(planKey);location.hash='mine';location.reload();
- }catch{msg('No se confirmó la presentación. Revisá Mis presentaciones antes de reintentar.')}finally{b.disabled=false}
+ }catch{msg('No se confirmó la presentación. Revisá Mis presentaciones antes de reintentar.')}finally{b.disabled=false;$('back').disabled=false}
  };
  $('deposit').hidden=false;
 }

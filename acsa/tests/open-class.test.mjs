@@ -31,8 +31,8 @@ for(const id of targets)for(const goal of ['cv','private','license','check']){
  for(const [,dest] of html.matchAll(/href="\/([^"]+\.html)"/g))assert.ok(map.includes('/'+dest+'</loc>'),dest);
  if(goal==='license')assert.ok(html.includes('no otorga matrícula'));
 }
-for(const code of ['DEMO-001','incorrecto']){
+for(const code of ['EJEMPLO-001','incorrecto']){
  elements.codigo.value=code;elements.demo.onsubmit(event);
- assert.equal(elements.respuesta.textContent.includes('Coincidencia'),code==='DEMO-001')
+ assert.equal(elements.respuesta.textContent.includes('Coincidencia'),code==='EJEMPLO-001')
 }
 console.log('PASS: 48 quotes, 56 orientation paths, two demo codes');

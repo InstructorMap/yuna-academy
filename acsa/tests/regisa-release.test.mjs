@@ -21,7 +21,7 @@ for(const path of ['../../regisa/index.html','../../regisa/admin.html']){
    regisa_profile_catalog:[{kind:'specialty',target:'test',discipline:'Oficios',title:'Prueba',intake_open:mode!=='empty'}],regisa_programs:[]};
    return {select(){return this},order(){return this},eq(){return this},then(resolve){resolve(mode==='error'&&table==='regisa_profile_catalog'?{error:new Error('simulated')}:{data:data[table]})}}
   }};
-  await runInNewContext(part+'\nrefreshPublicCatalog()',{db,$,node:()=>new Element(),targets:{},document:{createDocumentFragment:()=>new Element()},requireOk:r=>{if(r.error)throw r.error;return r.data}});
+  await runInNewContext(part+'\nrefreshPublicCatalog()',{URLSearchParams,location:{search:""},profilePaths:{},db,$,node:()=>new Element(),targets:{},document:{createDocumentFragment:()=>new Element()},requireOk:r=>{if(r.error)throw r.error;return r.data}});
   const blocked=['closed','error','missing'].includes(mode);
   assert.equal($('apply-cta').hidden,blocked||mode==='empty',mode);
   assert.equal($('lead-form').hidden,blocked);

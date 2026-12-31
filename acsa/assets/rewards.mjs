@@ -35,7 +35,7 @@ function paintLevels(){
   const art=g.basis==="attributed"?"chain":limit===3?"silver":limit===5?"gold":limit===10?"platinum":"target";
   text.append(el("b",g.label),el("small",done+" de "+limit+(g.basis==="attributed"?" invitaciones verificadas":" referidos efectivos")));
   if(limit>0){const bar=el("progress");bar.max=limit;bar.value=done;bar.setAttribute("aria-label","Progreso de "+g.label);text.append(bar)}
-  text.append(el("span",g.awarded?"Acreditado":g.enabled?(done>=limit?"En revisión":"Hasta "+formatAC(g.coin_cents)+" AC"):"Próximamente","rw-goal-status"));row.append(el("span","","rw-art "+art),text);$("goals").append(row)}
+  text.append(el("span",g.awarded?"Acreditado":g.enabled?(done>=limit?"En revisión":"Hasta "+formatAC(g.coin_cents)+" AC"):"Sin habilitar","rw-goal-status"));row.append(el("span","","rw-art "+art),text);$("goals").append(row)}
  if(!$("goals").children.length)$("goals").append(el("p","Todavía no tenés objetivos disponibles.","rw-small"));
 }
 function paintWallet(){
@@ -75,7 +75,7 @@ async function loadCode(ticket){
  if(uuid(r.data?.code)){code=r.data.code;link=referralUrl(location.href,code,"paramedico");$("link").value=link;qrCode(link);$("copy").disabled=false;$("share").disabled=false}
  else $("create-code").disabled=false;
 }
-function flexView(f){if(!f||f.mode!=="flexible"||!Array.isArray(f.modules)||!f.modules.length)return;$("flex-card").hidden=false;const root=$("flex-plan");root.replaceChildren(el("p","Inscripción completa: "+formatARS(f.registration_cents)),el("p",f.modules.length+" módulos · "+formatARS(f.module_cents)+" por módulo"),el("p",f.checkout_enabled?"Modalidad disponible · consultá tu cuenta.":"Inscripciones próximamente."));const b=el("div","","rw-flex-blocks");for(const x of f.modules[0].blocks||[])b.append(el("span","Bloque "+x.sequence+" · "+formatARS(x.cents)));root.append(b)}
+function flexView(f){if(!f||f.mode!=="flexible"||!Array.isArray(f.modules)||!f.modules.length)return;$("flex-card").hidden=false;const root=$("flex-plan");root.replaceChildren(el("p","Inscripción completa: "+formatARS(f.registration_cents)),el("p",f.modules.length+" módulos · "+formatARS(f.module_cents)+" por módulo"),el("p",f.checkout_enabled?"Modalidad disponible · consultá tu cuenta.":"Inscripciones cerradas."));const b=el("div","","rw-flex-blocks");for(const x of f.modules[0].blocks||[])b.append(el("span","Bloque "+x.sequence+" · "+formatARS(x.cents)));root.append(b)}
 async function load(){
  const ticket=++epoch;
  hidePrivate();$("signin").hidden=true;status("Comprobando cuenta verificada…");inviteUI();
@@ -89,7 +89,7 @@ async function load(){
  catalog=Array.isArray(c.value?.data)?c.value.data:[];
  if(s.status!=="fulfilled"||p.status!=="fulfilled"){status("No pudimos consultar todos tus beneficios. Volvé a intentarlo.",true);$("payment-details").hidden=true;$("no-payment").hidden=false;inviteUI();return}
  snapshot=s.value;progress=p.value;paintWallet();paintLevels();inviteUI();
- status(snapshot.checkout_enabled?"Tus beneficios muestran datos de tu cuenta.":"Próximamente podrás ganar y usar tus Coins.");
+ status(snapshot.checkout_enabled?"Tus beneficios muestran datos de tu cuenta.":"El canje de Coins no está disponible para tu cuenta.");
  if(f.status==="fulfilled")flexView(f.value);
  await loadCode(ticket);
 }
