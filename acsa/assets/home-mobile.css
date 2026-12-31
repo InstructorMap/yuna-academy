@@ -49,6 +49,6 @@ nav.purchase-links{position:static;flex-direction:row;white-space:normal;box-sha
   nav.purchase-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px!important;gap:4px!important;font-size:13px;line-height:1.35!important}
   nav.purchase-links a{display:grid;align-items:center;min-height:44px;padding:4px}
   nav.purchase-links a:nth-child(3){grid-column:1/-1}
-  body.acsa-identity-page button#acsa-iris-launch.irisOrb{width:46px;height:46px;bottom:calc(8px + env(safe-area-inset-bottom));right:8px}
+  body.acsa-identity-page button#acsa-iris-launch.irisOrb{width:46px!important;height:46px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;right:8px!important}
   #contacto{padding-bottom:70px}
 }
