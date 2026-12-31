@@ -55,18 +55,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [ -f acsa/assets/daniel-lying-flat-3d-person.glb ]; then cp acsa/assets/daniel-lying-flat-3d-person.glb mobile/acsa-godot/daniel.glb; ls -l mobile/acsa-godot/daniel.glb; fi
           node --test mobile/acsa-godot/bridge/bridge.test.mjs
           godot --headless --path mobile/acsa-godot --editor --import --quit
           godot --headless --path mobile/acsa-godot --script tests/smoke.gd
+          godot --headless --path mobile/acsa-godot --script tests/case.gd
       - name: Export and verify separate preview APK
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/acsa"
-          godot --headless --path mobile/acsa-godot --export-debug Android "$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev1-debug.apk"
-          apk="$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev1-debug.apk"
+          godot --headless --path mobile/acsa-godot --export-debug Android "$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev2-debug.apk"
+          apk="$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev2-debug.apk"
           test -s "$apk"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.hyperreal.preview'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.hyperreal.dos'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
       - uses: actions/upload-artifact@v4
         with:

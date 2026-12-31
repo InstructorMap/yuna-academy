@@ -1,24 +1,8 @@
-# ACSA HyperReal XR · preparación D1
+# ACSA HyperReal 0.7.0-dev2
+Android ARM64 · Godot 4.8 Compatibility. Paquete de depuración independiente ar.com.acsaedu.hyperreal.dos. El certificado efímero de CI cambia en cada compilación.
 
-Base: rama acsa-xr-clinica-d2, versión Android 0.6.2. Este proyecto aislado no reemplaza la APK original ni modifica el campus, Supabase, Neuralab o los casos.
+Caso local de diez minutos. La evolución de FC, PA, FR y saturación sigue el modelo sintético de trauma de acsa/assets/physiology.mjs sin oxígeno suplementario. La selección de zona representa un resultado predefinido, no evalúa técnica ni indica tratamiento. Se puede explorar, conectar monitor, seleccionar material y zona, reevaluar, pausar, cerrar y revisar la secuencia. Registro en memoria, se pierde al repetir o salir.
 
-## Estado
-- Godot 4.8, renderer Compatibility, escena original de ambulancia de geometría provisional, materiales PBR parametrizados, luces, sombras seleccionables y controles táctiles.
-- Renderiza respiración, sangrado y monitor a partir de estado recibido del motor ACSA original; sin motor clínico paralelo. No presenta diagnóstico ni datos de monitor sin conectar.
-- Puente de desarrollo restringido a loopback; un caso sintético, sin credenciales ni información personal. No desplegar como API pública.
-- No son modelos humanos de alta fidelidad. No hay aún manipulación clínica física, rig esquelético de personajes, tela, audio espacial ni reconocimiento de voz. La conexión Android autónoma, Supabase y Neuralab quedan pendientes; el APK de prueba es inicialmente una vista técnica 3D, no un simulador clínico autónomo.
+La voz depende del sintetizador español del dispositivo. Para dictar, usar Orden y el micrófono del teclado, que podría utilizar servicios de terceros. Usar solo datos ficticios. Sin escucha continua. El puente Node anterior es únicamente para desarrollo. Sin acceso a datos del campus, Neuralab ni Supabase desde esta APK. Sin simulación de tela o manipulación física de herramientas.
 
-## Prueba local (desde raíz del repo)
-```sh
-node --test mobile/acsa-godot/bridge/bridge.test.mjs
-godot --headless --path mobile/acsa-godot --editor --import --quit
-godot --headless --path mobile/acsa-godot --script tests/smoke.gd
-node mobile/acsa-godot/bridge/server.mjs
-# En otro terminal:
-godot --path mobile/acsa-godot
-```
-
-## Android
-Workflow aislado de la rama acsa-godot-hyperreal-d1: valida, importa y exporta APK de depuración arm64 con identidad independiente (ar.com.acsaedu.hyperreal.preview), sin reemplazar la app 0.6.2. Una firma de depuración **no** equivale a la firma institucional ASARI. No publicar ni distribuir a alumnos.
-
-El objetivo de 30 FPS sostenidos y el funcionamiento en el Nubia Neo 2 requieren prueba física (no se certifican con headless). La APK no se considera entregada hasta que el artefacto de CI esté disponible y se verifique su paquete y firma.
+Desde mobile/acsa-godot ejecutar godot --headless --script tests/case.gd y godot --headless --script tests/smoke.gd. El flujo de CI intenta incorporar el GLB local de Daniel. Validar orientación, iluminación, sonido, área segura y rendimiento en dispositivo.

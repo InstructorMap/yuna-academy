@@ -9,15 +9,9 @@ var hud: CanvasLayer
 var status: Label
 var monitor: Label
 var fps_label: Label
-var request: HTTPRequest
-var poll: Timer
-var command_buttons: Array[Button] = []
-var connected := false
 var breath_rate := 0.0
 var phase := 0.0
 var active := false
-var pending_action := false
-var base_url := "http://127.0.0.1:8765"
 var key_light: DirectionalLight3D
 var blue: StandardMaterial3D
 var steel: StandardMaterial3D
@@ -72,7 +66,7 @@ func group(n: String) -> Node3D:
 func _ready() -> void:
 	blue = material(Color("#21445c"), 0.8)
 	steel = material(Color("#a5b2bd"), 0.35, 0.72)
-	white = material(Color("#dae1e3"), 0.42)
+	white = material(Color("#94a7b0"), 0.42)
 	dark = material(Color("#26313b"), 0.84)
 	skin = material(Color("#ad795b"), 0.68)
 	fabric = material(Color("#415569"), 0.9)
@@ -88,36 +82,28 @@ func _ready() -> void:
 	env.background_color = Color("#14232d")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#d6e5f1")
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 0.45
 	world.environment = env
 	add_child(world)
 	key_light = DirectionalLight3D.new()
 	add_child(key_light)
 	key_light.rotation_degrees = Vector3(-66,-25,0)
-	key_light.light_energy = 1.15
+	key_light.light_energy = 0.42
 	key_light.shadow_enabled = true
 	for z in [-1.35, 0.95]:
 		var lamp := OmniLight3D.new()
 		cabin.add_child(lamp)
 		lamp.position = Vector3(0,2.0,z)
 		lamp.omni_range = 4.5
-		lamp.light_energy = 1.3
+		lamp.light_energy = 0.32
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.name = "Camera3D"
 	camera.fov = 68
 	overview()
 	build_hud()
-	request = HTTPRequest.new()
-	add_child(request)
-	request.timeout = 3.0
-	request.request_completed.connect(on_reply)
-	poll = Timer.new()
-	add_child(poll)
-	poll.wait_time = 1.0
-	poll.timeout.connect(fetch_state)
-	poll.start()
-	fetch_state()
+	decorate()
+	reset_case()
 
 func build_cabin() -> void:
 	block(cabin, Vector3(0,-0.07,0), Vector3(2.45,0.14,4.65), dark, true)
@@ -144,6 +130,7 @@ func build_patient() -> void:
 	for z in [-0.67,0.67]:
 		block(patient, Vector3(-0.05,0.49,z), Vector3(0.08,0.38,0.08), steel)
 	block(patient, Vector3(-0.05,0.73,0.05), Vector3(0.62,0.15,1.98), blue, true)
+	var first_part = patient.get_child_count()
 	chest = oval(patient, Vector3(-0.05,0.92,-0.34), Vector3(0.45,0.29,0.63), fabric)
 	oval(patient, Vector3(-0.05,0.93,-0.83), Vector3(0.24,0.23,0.30), skin)
 	for sign_value in [-1,1]:
@@ -151,6 +138,7 @@ func build_patient() -> void:
 		oval(patient, Vector3(-0.05+sign_value*0.24,0.90,0.13), Vector3(0.11,0.11,0.18), skin)
 		oval(patient, Vector3(-0.05+sign_value*0.11,0.90,0.46), Vector3(0.20,0.23,0.69), dark)
 		block(patient, Vector3(-0.05+sign_value*0.11,0.87,0.86), Vector3(0.16,0.17,0.23), dark)
+	for i in range(first_part,patient.get_child_count()): parts.append(patient.get_child(i))
 	bleeding = oval(patient,Vector3(0.07,1.015,0.42),Vector3(0.10,0.016,0.15),material(Color("#8d1820")))
 	bleeding.visible = false
 
@@ -170,108 +158,328 @@ func build_equipment() -> void:
 	block(equipment,Vector3(0.92,0.82,-1.48),Vector3(0.09,0.12,0.09),steel)
 
 func overview() -> void:
-	camera.position = Vector3(1.4,1.95,2.6)
-	camera.look_at(Vector3(-0.24,0.72,-0.25))
+	camera.position = Vector3(1.03,1.89,1.75)
+	camera.look_at(Vector3(-0.22,0.93,-0.15))
 
 func close_view() -> void:
-	camera.position = Vector3(0.85,1.62,0.9)
+	camera.position = Vector3(0.68,1.68,0.38)
 	camera.look_at(Vector3(-0.05,0.9,-0.44))
 
 func set_quality(high: bool) -> void:
 	key_light.shadow_enabled = high
 	get_viewport().scaling_3d_scale = 1.0 if high else 0.75
 
-func button(parent: Container, caption: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = caption
-	b.custom_minimum_size = Vector2(0,48)
+var parts := []
+var human: Node3D
+var band: MeshInstance3D
+var display: Label3D
+var mode := "ready"
+var menu := ""
+var elapsed := 0
+var loss := 0.0
+var comp := 0.0
+var debt := 0.0
+var hr := 108.0
+var sbp := 104.0
+var dbp := 70.0
+var rr := 24.0
+var sat := 97.0
+var loss_active := true
+var monitoring := false
+var remaining := 0
+var tool := ""
+var target := ""
+var logbook := []
+var timer := 0.0
+var actions: HFlowContainer
+var voice := true
+var review: RichTextLabel
+var command: LineEdit
+var beat: AudioStreamPlayer3D
+var beat_time := 0.0
+var warning_sent := false
+var handed := false
+
+func decorate():
+	var trim = material(Color("#068f91"),0.45)
+	for z in [-1.4,0.0,1.4]:
+		block(cabin,Vector3(-1.06,1.72,z),Vector3(.24,.41,1.34),blue)
+		for d in [-.33,.33]:
+			block(cabin,Vector3(-.925,1.72,z+d),Vector3(.035,.35,.625),white)
+			block(cabin,Vector3(-.90,1.62,z+d),Vector3(.02,.022,.21),steel)
+		block(cabin,Vector3(-1.15,1.27,z),Vector3(.025,.095,1.4),trim)
+	for x in [-.55,.55]:
+		block(cabin,Vector3(x,1.38,-2.24),Vector3(.96,.73,.06),blue)
+		block(cabin,Vector3(x,1.38,-2.19),Vector3(.84,.61,.03),material(Color("#31495b"),.22,.24))
+		block(cabin,Vector3(x,.76,-2.23),Vector3(1.09,.11,.05),trim)
+	for x in [-.39,.29]:
+		block(patient,Vector3(x,.93,-.28),Vector3(.024,.024,.77),steel)
+		for z in [-.65,.09]:
+			block(patient,Vector3(x,.82,z),Vector3(.024,.24,.024),steel)
+	block(patient,Vector3(-.05,.82,-.77),Vector3(.49,.06,.36),white)
+	for z in [-.15,.15]:
+		block(equipment,Vector3(-.71,.83,z),Vector3(.04,.25,.05),white)
+	block(equipment,Vector3(-.70,.83,0),Vector3(.03,.28,.035),white)
+	block(equipment,Vector3(-.70,.83,0),Vector3(.03,.035,.21),white)
+	display=Label3D.new()
+	equipment.add_child(display)
+	display.position=Vector3(-.695,.98,-1.4)
+	display.rotation.y=PI/2
+	display.pixel_size=.00125
+	display.font_size=26
+	display.modulate=Color("#62ffbc")
+	band=oval(patient,Vector3(.06,.916,.42),Vector3(.225,.24,.105),white)
+	band.visible=false
+	if ResourceLoader.exists("res://daniel.glb"):
+		human=load("res://daniel.glb").instantiate()
+		patient.add_child(human)
+		var bounds=AABB()
+		for m in human.find_children("*","MeshInstance3D",true,false):
+			var box = patient.global_transform.affine_inverse()*m.global_transform*m.get_aabb()
+			bounds=box if not bounds.has_volume() else bounds.merge(box)
+		if bounds.size.z > max(bounds.size.x,bounds.size.y) and bounds.size.z>.01:
+			var k=1.82/bounds.size.z
+			human.scale*=k
+			human.position=Vector3(-.05,.81,.01)-Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z)*k
+			for p in parts: p.visible=false
+		else:
+			human.visible=false
+	beat=AudioStreamPlayer3D.new()
+	equipment.add_child(beat)
+	beat.position=display.position
+	var audio=AudioStreamWAV.new()
+	audio.format=AudioStreamWAV.FORMAT_16_BITS
+	audio.mix_rate=22050
+	var bytes=PackedByteArray()
+	bytes.resize(3200)
+	for i in 1600: bytes.encode_s16(i*2,int(6000*sin(TAU*810*i/22050.0)*sin(PI*i/1600.0)))
+	audio.data=bytes
+	beat.stream=audio
+
+func panel(node: Control):
+	var box=StyleBoxFlat.new()
+	box.bg_color=Color("#0a2335ed")
+	box.set_corner_radius_all(14)
+	box.set_content_margin_all(12)
+	node.add_theme_stylebox_override("panel",box)
+
+func btn(parent,caption,cb,accent=false):
+	var b=Button.new()
+	b.text=caption
+	b.custom_minimum_size=Vector2(0,58)
+	b.add_theme_font_size_override("font_size",21)
+	for state in ["normal","hover","pressed","focus"]:
+		var box=StyleBoxFlat.new()
+		box.bg_color=Color("#097971" if accent else "#163955") if state=="normal" else Color("#186c83")
+		box.set_corner_radius_all(11)
+		box.content_margin_left=17
+		box.content_margin_right=17
+		b.add_theme_stylebox_override(state,box)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
 
-func build_hud() -> void:
-	hud = CanvasLayer.new()
+func build_hud():
+	hud=CanvasLayer.new()
+	hud.name="HUD"
 	add_child(hud)
-	hud.name = "HUD"
-	var margin := MarginContainer.new()
+	var margin=MarginContainer.new()
 	hud.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left","right","top","bottom"]:
-		margin.add_theme_constant_override("margin_"+side,16)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var layout := VBoxContainer.new()
-	margin.add_child(layout)
-	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var top := HBoxContainer.new()
-	layout.add_child(top)
-	var title := Label.new()
-	title.text = "ACSA · HyperReal XR | Prueba técnica"
-	title.add_theme_font_size_override("font_size",24)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(title)
-	fps_label = Label.new()
+	for side in ["left","right","top","bottom"]: margin.add_theme_constant_override("margin_"+side,24)
+	var col=VBoxContainer.new()
+	margin.add_child(col)
+	col.add_theme_constant_override("separation",9)
+	var top=HBoxContainer.new()
+	col.add_child(top)
+	fps_label=Label.new()
+	fps_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	fps_label.add_theme_font_size_override("font_size",22)
+	fps_label.add_theme_constant_override("outline_size",7)
 	top.add_child(fps_label)
-	status = Label.new()
-	status.text = "Motor clínico no conectado · modo visual"
-	layout.add_child(status)
-	monitor = Label.new()
-	monitor.text = "Monitor desconectado"
-	layout.add_child(monitor)
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layout.add_child(spacer)
-	var view := HBoxContainer.new()
-	layout.add_child(view)
-	button(view,"Vista general",overview)
-	button(view,"Paciente",close_view)
-	button(view,"Lite",set_quality.bind(false))
-	button(view,"HD",set_quality.bind(true))
-	button(view,"Reconectar",fetch_state)
-	var actions := HBoxContainer.new()
-	layout.add_child(actions)
-	for item in [["Iniciar","start"],["Cabeza","cabeza"],["Tórax","torax"],["Extremidad","extremidad"],["Monitor","monitor_on"],["Reevaluar","reevaluar"],["Finalizar","finish"]]:
-		var b := button(actions,item[0],send_action.bind(item[1]))
-		b.disabled = true
-		command_buttons.append(b)
+	btn(top,"Cabina",overview)
+	btn(top,"Paciente",close_view)
+	btn(top,"Lite",set_quality.bind(false))
+	btn(top,"HD",set_quality.bind(true))
+	var sound=btn(top,"Voz activa",func(): pass)
+	sound.pressed.connect(func():
+		voice=not voice
+		sound.text="Voz activa" if voice else "Sin voz"
+		if not voice and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH): DisplayServer.tts_stop())
+	monitor=Label.new()
+	monitor.add_theme_font_size_override("font_size",25)
+	monitor.add_theme_constant_override("outline_size",8)
+	monitor.modulate=Color("#9bffda")
+	col.add_child(monitor)
+	review=RichTextLabel.new()
+	review.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	review.add_theme_font_size_override("normal_font_size",23)
+	col.add_child(review)
+	var bottom=PanelContainer.new()
+	col.add_child(bottom)
+	panel(bottom)
+	var inner=VBoxContainer.new()
+	bottom.add_child(inner)
+	status=Label.new()
+	status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	status.add_theme_font_size_override("font_size",23)
+	inner.add_child(status)
+	actions=HFlowContainer.new()
+	inner.add_child(actions)
+	command=LineEdit.new()
+	command.placeholder_text="Escribí o dictá una orden con el teclado y pulsá Intro"
+	command.custom_minimum_size.y=56
+	command.add_theme_font_size_override("font_size",22)
+	command.text_submitted.connect(order)
+	inner.add_child(command)
 
-func fetch_state() -> void:
-	if request == null or request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
-		return
-	pending_action = false
-	if request.request(base_url+"/state") != OK:
-		disconnected()
+func say(line):
+	status.text=line
+	if voice and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+		var ids=DisplayServer.tts_get_voices_for_language("es")
+		if ids.size(): DisplayServer.tts_speak(line,ids[0],80,1.0,1.0,0,true)
 
-func send_action(action: String) -> void:
-	if not connected or request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
-		return
-	pending_action = true
-	if request.request(base_url+"/action",["Content-Type: application/json"],HTTPClient.METHOD_POST,JSON.stringify({"action":action})) != OK:
-		disconnected()
+func buttons():
+	for b in actions.get_children():
+		actions.remove_child(b)
+		b.queue_free()
+	command.visible=mode=="running" and menu=="order"
+	var choices=[["Iniciar caso","start"]]
+	if mode=="running":
+		choices=[["Explorar","exam"],["Equipo","kit"],["Reevaluar","reeval"],["Orden","order"],["Pausa","pause"],["Entrega","finish"]]
+		match menu:
+			"exam": choices=[["Escena","scene"],["Hablar","talk"],["Tórax","chest"],["Piernas","leg"],["Historia","sample"],["Volver","back"]]
+			"kit": choices=[["Monitor","monitor"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
+			"site": choices=[["Pierna","Pierna"],["Brazo","Brazo"],["Cancelar","back"]]
+			"finish": choices=[["Confirmar entrega","end"],["Volver","back"]]
+			"order": choices=[["Volver","back"]]
+	elif mode=="paused": choices=[["Continuar","resume"],["Finalizar","end"]]
+	elif mode=="done": choices=[["Repetir caso","reset"]]
+	for c in choices: btn(actions,c[0],act.bind(c[1]),c==choices[0])
+	if command.visible: command.grab_focus()
 
-func disconnected() -> void:
-	connected = false
-	active = false
-	breath_rate = 0.0
-	bleeding.visible = false
-	status.text = "Motor clínico no conectado · solo vista 3D"
-	monitor.text = "Monitor desconectado"
-	for b in command_buttons:
-		b.disabled = true
+func reset_case():
+	mode="ready"
+	menu=""
+	elapsed=0
+	timer=0
+	loss=0
+	comp=0
+	debt=0
+	hr=108
+	sbp=104
+	dbp=70
+	rr=24
+	sat=97
+	remaining=0
+	monitoring=false
+	loss_active=true
+	warning_sent=false
+	logbook.clear()
+	review.text=""
+	review.remove_theme_stylebox_override("normal")
+	band.visible=false
+	overview()
+	refresh()
+	buttons()
+	say("Guardia móvil  •  Adulto trasladado tras un incidente vial. Evaluá la situación. Simulación educativa.")
 
-func on_reply(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
-	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
-		disconnected()
+func order(raw):
+	var t=raw.to_lower().strip_edges().replace("ó","o").replace("á","a")
+	command.clear()
+	if t.begins_with("no ") or " no " in t:
+		say("Orden cancelada.")
 		return
-	var data = JSON.parse_string(body.get_string_from_utf8())
-	if not data is Dictionary or not data.get("state") is Dictionary:
-		disconnected()
-		return
-	connected = true
-	apply_state(data.state)
-	status.text = str(data.get("detail","Motor clínico 0.6.2 conectado · práctica local"))
-	for b in command_buttons:
-		b.disabled = false
+	for k in ["torniquete","vendaje","compresion","monitor","reeval","pierna","torax","hablar","escena","historia"]:
+		if k in t:
+			act({"torniquete":"Torniquete","vendaje":"Vendaje","compresion":"Compresión","pierna":"leg","torax":"chest","hablar":"talk","escena":"scene","historia":"sample"}.get(k,k))
+			return
+	say("No identifiqué la acción. Usá Explorar o Equipo.")
+
+func record(line):
+	logbook.append("%03d s   %s" % [elapsed,line])
+	say(line)
+
+func act(id):
+	if id=="reset" and mode=="done": reset_case(); return
+	if id=="start" and mode=="ready":
+		mode="running"
+		record("Sophia · Paciente en camilla. Te escucho.")
+	elif id=="resume" and mode=="paused":
+		mode="running"
+		say("Caso reanudado.")
+	elif id=="end" and mode in ["running","paused"]:
+		mode="done"
+		if remaining: logbook.append("Maniobra interrumpida.")
+		remaining=0
+		var bg=StyleBoxFlat.new()
+		bg.bg_color=Color("#092237f5")
+		bg.set_content_margin_all(18)
+		review.add_theme_stylebox_override("normal",bg)
+		review.text="Registro de la práctica   •   %d s\n%s\n\n%s" % [elapsed,"Sangrado activo" if loss_active else "Sangrado contenido en la simulación","\n".join(logbook)]
+		say("Caso cerrado. Revisá la secuencia con tu instructor. La técnica no se califica.")
+	elif mode!="running": return
+	else:
+		match id:
+			"pause": mode="paused"; menu=""; say("Caso en pausa.")
+			"exam","kit","finish","order":
+				menu=id
+				say({"exam":"Elegí qué observar.","kit":"Elegí el material.","finish":"¿Cerrar el caso y revisar la intervención?","order":"Podés pedir monitor, exploración de tórax o una maniobra."}[id])
+			"back": menu=""; say("Seguís a cargo del caso.")
+			"monitor": monitoring=true; menu=""; record("Sophia · Monitor conectado.")
+			"scene": record("Cabina detenida. Se ve material suelto junto a la camilla.")
+			"talk": record("Daniel · Me llamo Daniel. Me siento débil." if stress()<.55 else ("Daniel responde con confusión." if stress()<.82 else "Sin respuesta verbal."))
+			"sample": record("Daniel · No recuerdo alergias. Venía en moto." if stress()<.55 else "No se obtiene una historia fiable.")
+			"leg": record("Se observa sangrado en la pierna." if loss_active else "Sin sangrado visible en este momento.")
+			"chest": close_view(); record("Apollo · Frecuencia respiratoria de %d por minuto." % roundi(rr))
+			"reeval": menu=""; record(("Persiste el sangrado." if loss_active else "Sin nuevo sangrado visible.")+" Frecuencia respiratoria de %d." % roundi(rr))
+			"Torniquete","Compresión","Vendaje":
+				if remaining: say("Apollo está ocupado."); return
+				tool=id
+				menu="site"
+				say("Apollo · ¿En qué zona aplico el material?")
+			"Pierna","Brazo":
+				if menu!="site" or remaining: return
+				target=id
+				remaining=12
+				menu=""
+				record("Apollo · "+tool+" en "+target.to_lower()+" en curso.")
+	refresh()
+	buttons()
+
+func stress():
+	return clampf(loss*.75+debt*.35+comp*.15,0,1)
+
+# ACSA trauma surrogate/1, local single-case port of acsa/assets/physiology.mjs
+func tick():
+	if mode!="running": return
+	elapsed+=1
+	if remaining>0:
+		remaining-=1
+		if remaining==0:
+			if target=="Pierna" and loss_active:
+				loss_active=false
+				band.visible=true
+				record("Apollo · Sangrado contenido en esta simulación. Reevaluá.")
+			else: record("Apollo · "+("Persiste el sangrado." if loss_active else "Sin cambios visibles."))
+	if loss_active: loss=minf(1,loss+.003)
+	comp=lerpf(comp,minf(loss*1.65,1),.055)
+	debt=clampf(debt+maxf(0,loss-.35)*.0025-(0.0 if loss_active else maxf(0,.35-loss)*.001),0,1)
+	hr=lerpf(hr,108+34*comp+14*loss-30*clampf((loss-.72)/.28,0,1),.075)
+	sbp=lerpf(sbp,104-46*loss-12*debt+5*comp,.075)
+	dbp=lerpf(dbp,70-32*loss-7*debt+3*comp,.075)
+	sat=lerpf(sat,97-4*loss-3*debt,.075)
+	rr=lerpf(rr,24+9*loss+5*debt,.075)
+	if stress()>.55 and not warning_sent:
+		warning_sent=true
+		record("Sophia · Cambió la respuesta de Daniel.")
+	if elapsed>=600: act("end")
+	refresh()
+
+func refresh():
+	apply_state({"phase":mode,"rr":rr,"hr":hr,"spo2":sat,"bleeding":loss_active,"equipment":{"monitor":monitoring}})
+	display.text="FC %d\nSpO₂ %d" % [roundi(hr),roundi(sat)] if monitoring and active else ""
+	if monitoring and active: monitor.text+="    PA %d/%d" % [roundi(sbp),roundi(dbp)]
 
 func apply_state(state: Dictionary) -> void:
 	active = state.get("phase") == "running"
@@ -280,11 +488,25 @@ func apply_state(state: Dictionary) -> void:
 	if state.get("equipment",{}).get("monitor",false) and active:
 		monitor.text = "FC %d   SpO₂ %d%%   FR %d" % [state.get("hr",0),state.get("spo2",0),state.get("rr",0)]
 	else:
-		monitor.text = "Monitor desconectado"
+		monitor.text = ""
 
 func _process(delta: float) -> void:
 	if chest != null:
 		phase += delta*breath_rate*TAU/60.0
 		chest.scale.y = 0.29*(1.0+0.04*sin(phase)) if active and breath_rate > 0 else 0.29
 	if fps_label != null:
-		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+		fps_label.text = "ACSA    %02d:%02d    %d FPS   %s" % [elapsed/60,elapsed%60,Engine.get_frames_per_second(),str(remaining)+" s" if remaining else ""]
+	if active:
+		timer+=delta
+		while timer>=1.0 and mode=="running":
+			timer-=1.0
+			tick()
+		if monitoring:
+			beat_time-=delta
+			if beat_time<=0:
+				beat.play()
+				beat_time=60/hr
+	if human and human.visible: human.scale.y=human.scale.x*(1+.018*sin(phase) if active else 1.0)
+
+func _notification(what):
+	if what==NOTIFICATION_APPLICATION_PAUSED and mode=="running": act("pause")
