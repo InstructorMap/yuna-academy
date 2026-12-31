@@ -32,6 +32,10 @@ export function createCrew({snapshot,execute,record,notify,speak,now=Date.now}) 
       if(ctx.source==="voice" && ctx.isCurrent())await speak(message,actor?.startsWith("a")?"apollo":actor?.startsWith("s")?"sophia":"system");
       return true;
     }
+    if(pending && (now()>pending.until||pending.events!==s.events.filter(e=>e.action!=="crew_result").length)){
+      const expired=now()>pending.until;reset();
+      return reply(expired?"La orden venció. Repetila para continuar.":"Cambió el caso. Volvé a indicar la intervención.");
+    }
     if(pending&&/^(paso a paso|por pasos|guiame)$/.test(q)&&!pending.description){
       pending.parts=[];return reply("¿En qué región lo aplicarías?",pending.actor);
     }
@@ -42,10 +46,10 @@ export function createCrew({snapshot,execute,record,notify,speak,now=Date.now}) 
       const job=pending;reset();
       if(/^(cancelar|cancela|no|no lo hagas|cancelar comando)$/.test(q))return reply("Orden cancelada.");
       if(/^(pausa|detener voz|reiniciar|finalizar)/.test(q))return false;
-      if(job.events!==s.events.filter(e=>e.action!=="crew_result").length)return reply("Cambió el caso. Volvé a indicar la intervención.");
-      if(now()>job.until)return reply("La orden venció. Repetila para continuar.");
+      
+      
       if(job.description){
-        if(!/^(si|confirmo|confirmar|si confirmo|dale)$/.test(q))return reply("Orden descartada. Podés dar otra indicación.");
+        if(!/^(si|confirmo|confirmar|si confirmo|dale|ok|de acuerdo|si hacelo|adelante)$/.test(q))return reply("Orden descartada. Podés dar otra indicación.");
         const result=execute("control",{source:"voice-plan",tool:job.tool,description:job.description,actor:job.actor});
         return reply(result.detail,job.actor);
       }
@@ -68,9 +72,11 @@ export function createCrew({snapshot,execute,record,notify,speak,now=Date.now}) 
       return reply(arrival(s.scenario)+" Mirá alrededor y decí «En la escena observo», seguido de tu descripción.");
     const observation=raw.match(/^\s*(?:en la escena observo|registro en la escena|observo en la escena)[:, ]+(.+)/i);
     if(observation)return reply(record(observation[1])?"Observación de escena registrada.":"No se pudo registrar la observación.");
-    const order=q.match(/^(?:controla|controlar|controlo|detene|frena|contene|trata|aplica|coloca|usa|pone)(?: (?:la hemorragia|el sangrado))?(?: con)? (?:un |una |el |la )?(torniquete|vendaje israeli|compresion(?: directa)?)$/);
+    const order=q.match(/^(?:controla|controlar|controlo|detene|frena|contene|trata|aplica|coloca|usa|pone)(?: (?:(?:la )?hemorragia|(?:el )?sangrado))?(?: con)? (?:un |una |el |la )?(torniquete|vendaje israeli|compresion(?: directa)?)$/);
     if(order){
-      pending={events:s.events.filter(e=>e.action!=="crew_result").length,actor:name,tool:order[1].replace("israeli","israelí").replace("compresion","compresión"),until:now()+90000};
+      if(!s.bleeding)return reply("No hay sangrado activo en esta simulación. La orden no se inició.");
+      if(s.attempts.some(a=>a.end>s.t))return reply("Ya hay una maniobra en curso.");
+      pending={events:s.events.filter(e=>e.action!=="crew_result").length,actor:name||"apollo",tool:order[1].replace("israeli","israelí").replace("compresion","compresión"),until:now()+90000};
       return reply("¿Dónde y cómo lo aplicarías? Decí paso a paso para responder por partes. Describí también cómo verificarías el resultado. Podés decir cancelar.");
     }
     const id=actions.find(([pattern])=>pattern.test(q))?.[1];

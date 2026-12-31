@@ -1,0 +1,103 @@
+name: ACSA XR 0.6.2 preview
+on:
+  push:
+    branches: [acsa-xr-clinica-d2]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ACSA_SIGNED: 'false'
+    defaults:
+      run:
+        working-directory: mobile/acsa-android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+      - name: Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Install pinned Capacitor
+        run: npm install --no-audit --no-fund
+      - name: Test bridge and stage frontend
+        run: |
+          npm test
+          npm run android:prepare
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compile selected APK
+        working-directory: mobile/acsa-android/android
+        run: |
+          set -euo pipefail
+          if [ "$ACSA_SIGNED" = true ]; then task=assembleRelease; else task=assembleDebug; fi
+          for attempt in 1 2 3; do
+            if ./gradlew "$task" --no-daemon 2>&1 | tee "$RUNNER_TEMP/acsa-gradle.log"; then exit 0; fi
+            if ! grep -Eq 'status code 429|Too Many Requests|Read timed out|Connection reset' "$RUNNER_TEMP/acsa-gradle.log" || [ "$attempt" = 3 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
+      - name: Verify bundled assets and application identity
+        run: |
+          set -euo pipefail
+          if [ "$ACSA_SIGNED" = true ]; then
+            apk=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          else
+            apk=android/app/build/outputs/apk/debug/app-debug.apk
+          fi
+          test -f "$apk"
+          node scripts/verify-apk.mjs "$apk" www
+          unzip -p "$apk" assets/public/assets/pantalla_de_lanzamiento_acsa_en_azul_y_oro.png | cmp - www/assets/pantalla_de_lanzamiento_acsa_en_azul_y_oro.png
+          unzip -p "$apk" assets/public/assets/lanzamiento_de_acsa_app_en_android.png | cmp - www/assets/lanzamiento_de_acsa_app_en_android.png
+          for asset in assets/kokoro-core.mjs assets/kokoro-client.mjs assets/kokoro-worker.mjs editorial/index.html editorial/audio/capitulo-piloto-kokoro.mp3 editorial/materiales/ACSA_Manual_Capitulo_Piloto.pdf editorial/materiales/ACSA_Pocket_10_fichas_piloto.pdf; do
+            unzip -p "$apk" "assets/public/$asset" | cmp - "www/$asset"
+          done
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.app'"
+      - name: Store development APK and build metadata
+        if: env.ACSA_SIGNED != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: acsa-xr-d4-debug-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            mobile/acsa-android/android/app/build/outputs/apk/debug/app-debug.apk
+            mobile/acsa-android/www/mobile-build.json
+          if-no-files-found: error
+          retention-days: 14
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned Chromium harness
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/acsa-browser" playwright@1.56.1
+          "$RUNNER_TEMP/acsa-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser smoke test
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/acsa-browser/node_modules/playwright" node acsa/tests/browser/xr-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acsa-xr-browser-evidence
+          path: acsa-xr-browser-evidence/
+          if-no-files-found: warn

@@ -44,9 +44,7 @@ try{
    await page.goto(base+"/simulador.html?practice=hemorrhage-4");
    await page.getByRole("button",{name:"Recibir despacho",exact:true}).click({timeout:30000});
    const dialog=page.locator(".acsa-arrival[open]");
-   await dialog.locator("input").fill("Acceso delimitado; verificar riesgos del taller");
-   await dialog.getByRole("button",{name:"Registrar y revisar el acceso"}).click();
-   await dialog.getByRole("button",{name:"Confirmo el acceso e inicio el caso"}).click();
+   await dialog.getByRole("button",{name:"Explorar la escena"}).click();
    await page.locator("#ux-workspace").waitFor({state:"visible"});
    await waitText(page,"#room-status",/3\/3 · Escena 3D activa/);
    await waitText(page,"#phase",/En curso/);
@@ -102,6 +100,17 @@ try{
     }
    }
    await evidence("3d");
+   const weatherMenu=page.locator(".xr-menu");
+   await weatherMenu.locator("summary").click();
+   await weatherMenu.locator(".field-environment").selectOption("street");
+   await weatherMenu.getByRole("button",{name:"Siniestro nocturno"}).click();
+   await page.waitForTimeout(650);
+   await page.screenshot({path:resolve(out,label+"-night.png")});
+   await weatherMenu.locator("summary").click();
+   await weatherMenu.getByRole("button",{name:"Volver a calle diurna"}).click();
+   await weatherMenu.locator("summary").click();
+   await weatherMenu.locator(".field-environment").selectOption("ambulance");
+   await weatherMenu.locator("summary").click();
    assert.equal(await canvas.getAttribute("data-face"),"active");
    if(label==="390"||label==="844"){
     await menu();

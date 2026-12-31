@@ -88,3 +88,6 @@ html.case-native body.ux-active #ux-workspace.xr-live:not([hidden]),html.case-na
 
 /* The seated pair is already visible. Keep the name and speech controls. */
 #ux-workspace.xr-live:has(canvas[data-tutors="ready"]) .ux-mentor-presence img{display:none!important}
+.xr-live .xr-weather:not([hidden]){display:flex;flex-wrap:wrap;gap:6px}
+.xr-live .xr-weather button[aria-pressed=true]{border-color:var(--gold)}
+.xr-live .xr-weather[hidden],.xr-live .xr-weather button[hidden]{display:none!important}

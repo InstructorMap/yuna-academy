@@ -86,3 +86,28 @@ test("registro por pasos sin ejecución anticipada",async()=>{
  await send("sí");
  assert.equal(e.snapshot().attempts[0].description,"pierna. describo la venda. verifico el resultado");
 });
+test("La transferencia conserva el resultado y la reevaluación posterior",async()=>{
+ const {send,e}=run();
+ await send("Apollo, controlá hemorragia con torniquete");
+ await send("En la pierna describo el ajuste y verifico");await send("ok");
+ assert.equal(e.snapshot().attempts.length,1);
+ assert.equal(e.act("control").ok,false);
+ e.act("reevaluar");e.step(12);e.act("handover");
+ const {reportLines}=await import("../assets/crew-practice.mjs");
+ assert.match(reportLines(e.snapshot()).join(" "),/pendiente/);
+ assert(e.snapshot().clinical.handover.interventions.some(x=>x.action==="crew_result"));
+ e.act("reevaluar");assert.match(reportLines(e.snapshot()).join(" "),/registrada/);
+});
+test("Cancelar el caso interrumpe tareas sin inventar resultados",async()=>{
+ const {send,e}=run();
+ await send("Sofía, controlá el sangrado con compresión directa");
+ await send("Describo presión en la pierna");await send("de acuerdo");e.finish();
+ assert.match(e.snapshot().attempts[0].outcome,/interrumpida/);assert.equal(e.snapshot().bleeding,true);
+ assert.deepEqual(e.snapshot().tasks,{});
+});
+test("Orden vencida y caso sin sangrado",async()=>{
+ const {send,e,expire,speech}=run();
+ await send("Controlá con torniquete");expire();await send("paso a paso");assert.match(speech.at(-1)[0],/venció/);
+ e.act("control");await send("Controlá con torniquete");assert.match(speech.at(-1)[0],/No hay sangrado/);
+ assert.equal(e.snapshot().attempts.length,0);
+});

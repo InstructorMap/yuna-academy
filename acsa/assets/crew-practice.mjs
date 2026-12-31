@@ -20,7 +20,7 @@ export function reportLines(s){
  "Valoración primaria · "+Object.keys(s.clinical?.primary||{}).length+" regiones registradas",
  "Comunicación · "+s.dialogue.length+" intercambios",
  "Trabajo en equipo · "+s.assignments.length+" tareas asignadas",
- "Reevaluación tras la última intervención · "+(s.attempts.length?(s.events.slice(s.events.findLastIndex(e=>e.action==="crew_attempt")+1).some(e=>e.action==="reevaluar")?"registrada":"pendiente"):"sin intervención verbal")];
+ "Reevaluación tras la última intervención · "+(s.attempts.length?(s.attempts.at(-1).outcome==="en curso"||s.attempts.at(-1).outcome.startsWith("interrumpida")?"sin resultado":s.events.slice(s.events.findLastIndex(e=>e.action==="crew_result")+1).some(e=>e.action==="reevaluar")?"registrada":"pendiente"):"sin intervención verbal")];
  for(const a of s.attempts){
   const e=a.evidence;
   lines.push(a.start+" s · "+a.who+" · "+a.tool+" · "+a.description,

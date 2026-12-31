@@ -67,5 +67,5 @@ export function buildEnvironment(T,id,{box,mat,cyl}){
   b(.45,.35,.85,1.01,.18,-.95,m.blue);b(.08,.60,.85,1.19,.65,-.95,m.dark);
   b(.10,.10,3.9,-1.20,1.93,0,m.steel);
  }
- trolley();return g;
+ const n=g.children.length;trolley();for(const item of g.children.slice(n))item.userData.support=true;return g;
 }

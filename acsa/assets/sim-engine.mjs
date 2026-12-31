@@ -9,7 +9,11 @@ export function createEngine(scenario=null){
  const sample=()=>s.samples.push({t:s.t,...vitals(),stress:s.stress});reset();
  const start=scene=>{if(s.phase==="ready"){if(scene?.confirmation)s.scene={...scene};log("inicio","",s.scene?"Escena · "+s.scene.risk+". "+s.scene.confirmation+". Revisiones adicionales: "+s.scene.attempts+".":"");sample()}if(["ready","paused"].includes(s.phase))s.phase="running";return snap()};
  const pause=()=>{if(s.phase==="running")s.phase="paused";return snap()};
- const finish=()=>{if(["running","paused"].includes(s.phase)){s.phase="finished";log("fin");sample()}return snap()};
+ const finish=()=>{if(["running","paused"].includes(s.phase)){s.phase="finished";
+ for(const a of s.attempts)if(a.outcome==="en curso"){
+  a.outcome="interrumpida al finalizar el caso";log("crew_interrupted","",a.tool+" · "+a.outcome)
+ }
+ s.tasks={};log("fin");sample()}return snap()};
  function step(n=1){if(!Number.isInteger(n)||n<1||n>60)throw Error("invalid step");for(let i=0;i<n&&s.phase==="running";i++){s.t++;
  for(const a of s.attempts)if(a.end===s.t&&a.outcome==="en curso"){
   const model=a.evidence.model;
@@ -22,6 +26,10 @@ export function createEngine(scenario=null){
  function act(action,reason="",metadata=null){if(s.phase!=="running")return {ok:false,detail:"Iniciá o reanudá el caso."};if(typeof reason!=="string"||reason.length>1000||s.events.length>=200)return {ok:false,detail:"Acción no disponible."};
  if(scenario?.xr_model==="aed"&&["pulse_check","pressure_check","ventilate","ventilate_off","splint_apply","assess_b","assess_c","assess_e"].includes(action))return {ok:false,detail:"Práctica de reconocimiento del equipo, sin telemetría clínica."};
  if(metadata?.source==="voice-plan"&&action==="control"){
+  if(!s.bleeding)return {ok:false,detail:"Sin sangrado activo en el escenario."};
+  if(!["torniquete","vendaje israelí","compresión","compresión directa"].includes(metadata.tool)||typeof metadata.description!=="string"||!metadata.description.trim()||metadata.description.length>400)return {ok:false,detail:"Falta una descripción válida de la maniobra."};
+  const assigned=/^sof|^soph/.test(metadata.actor||"")?"sophia":"apollo";
+  if(s.tasks[assigned]?.end>s.t)return {ok:false,detail:"Estoy ocupado con otra tarea. Pedísela al otro compañero."};
   if(s.attempts.some(a=>a.end>s.t))return {ok:false,detail:"Hay una intervención en curso."};
   const task=beginTask(s,action,metadata);
   const a={...task,tool:metadata.tool,description:metadata.description,evidence:evidence(metadata.tool,metadata.description),outcome:"en curso"};
@@ -37,7 +45,7 @@ export function createEngine(scenario=null){
  if(["crew_pressure","crew_pulse"].includes(action)){
    if(scenario?.xr_model==="aed")return {ok:false,detail:"Sin telemetría en esta práctica."};
    const v=vitals();
-   const actor=/^apol/.test(metadata?.actor||"")?"apollo":"sophia";if(s.tasks[actor]?.end>s.t&&s.tasks[actor].action==="control")return {ok:false,detail:"Estoy realizando la maniobra. Pedile la medición al otro compañero."};s.assignments.push(beginTask(s,action,metadata));
+   const actor=/^apol/.test(metadata?.actor||"")?"apollo":"sophia";if(s.tasks[actor]?.end>s.t&&s.tasks[actor].action)return {ok:false,detail:"Estoy realizando la maniobra. Pedile la medición al otro compañero."};s.assignments.push(beginTask(s,action,metadata));
    const detail=action==="crew_pressure"?"Presión simulada "+v.sbp+" sobre "+v.dbp+".":"Frecuencia cardíaca simulada "+v.hr+" por minuto. La palpación radial no está modelada.";
    log(action,reason,detail);return {ok:true,detail};
  }
@@ -54,7 +62,7 @@ export function createEngine(scenario=null){
   if(["air","child","chest"].includes(model))details.torax=String(scenario.brief||"Observá el estado del paciente y registrá los hallazgos.").slice(0,280);
  }
  if(s.clinical.consciousness==="unresponsive"&&model!=="aed"){details.evaluar="Sin respuesta verbal simulada. Registrá los hallazgos observables.";details.cabeza=details.evaluar}
- if(!Object.hasOwn(details,action)||typeof reason!=="string"||reason.length>1000||s.events.length>=200)return {ok:false,detail:"Acción no disponible."};const change={monitor_on:["monitor",true],monitor_off:["monitor",false],oxygen_on:["oxygen",true],oxygen_off:["oxygen",false],defib_on:["defib",true],defib_off:["defib",false],bag_open:["bag",true],bag_close:["bag",false]}[action];if(change){if(s.equipment[change[0]]===change[1])return {ok:false,detail:"El equipo ya está en ese estado."};s.equipment[change[0]]=change[1]}if(action==="control"){if(!s.bleeding)return {ok:false,detail:"El evento ya está controlado."};s.bleeding=false}const tool=action==="control"&&["ar-contact","screen-contact","vr-contact"].includes(metadata?.source)?({tourniquet:"Torniquete",gauze:"Gasas",bandage:"Venda"})[metadata.tool]:null;log(action,reason.trim(),tool?details[action]+" Material virtual: "+tool+". Contacto y confirmación registrados; técnica no evaluada.":action==="extremidad"&&scenario&&!scenario.bleeding?"No se describe sangrado en esta extremidad.":action==="extremidad"?(s.bleeding?"Exploración ficticia: evento de sangrado activo.":"Exploración ficticia: evento de sangrado controlado; reevaluá la tendencia."):details[action]);sample();return {ok:true,detail:s.events[s.events.length-1].detail}}
+ if(!Object.hasOwn(details,action)||typeof reason!=="string"||reason.length>1000||s.events.length>=200)return {ok:false,detail:"Acción no disponible."};const change={monitor_on:["monitor",true],monitor_off:["monitor",false],oxygen_on:["oxygen",true],oxygen_off:["oxygen",false],defib_on:["defib",true],defib_off:["defib",false],bag_open:["bag",true],bag_close:["bag",false]}[action];if(change){if(s.equipment[change[0]]===change[1])return {ok:false,detail:"El equipo ya está en ese estado."};s.equipment[change[0]]=change[1]}if(action==="control"){if(s.attempts.some(a=>a.end>s.t))return {ok:false,detail:"Hay una maniobra en curso."};if(!s.bleeding)return {ok:false,detail:"El evento ya está controlado."};s.bleeding=false}const tool=action==="control"&&["ar-contact","screen-contact","vr-contact"].includes(metadata?.source)?({tourniquet:"Torniquete",gauze:"Gasas",bandage:"Venda"})[metadata.tool]:null;log(action,reason.trim(),tool?details[action]+" Material virtual: "+tool+". Contacto y confirmación registrados; técnica no evaluada.":action==="extremidad"&&scenario&&!scenario.bleeding?"No se describe sangrado en esta extremidad.":action==="extremidad"?(s.bleeding?"Exploración ficticia: evento de sangrado activo.":"Exploración ficticia: evento de sangrado controlado; reevaluá la tendencia."):details[action]);sample();return {ok:true,detail:s.events[s.events.length-1].detail}}
  function recordDialogue(who,topic,question,answer){if(s.phase!=="running"||!["patient","apollo","sophia"].includes(who)||typeof question!=="string"||typeof answer!=="string"||question.length>1000||answer.length>1600||s.dialogue.length>=100||s.events.length>=200)return false;s.dialogue.push({t:s.t,who,topic,question,answer});log("dialogo","",who.toUpperCase()+": "+question+" — "+answer);return true}
  function annotate(i,reason){if(!Number.isInteger(i)||!s.events[i]||["inicio","fin","dialogo"].includes(s.events[i].action)||typeof reason!=="string"||reason.length>1000||!reason.trim())return false;s.events[i].reason=reason.trim();return true}
  const presentation=()=>({phase:s.phase,t:s.t,rhythm:s.clinical.rhythm});

@@ -202,13 +202,19 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  const nightControls=document.createElement("span"),nightButton=document.createElement("button"),soundButton=document.createElement("button");
  nightButton.type=soundButton.type="button";nightControls.hidden=true;
  nightControls.append(nightButton,soundButton);
- document.getElementById("view-interior")?.parentElement?.append(nightControls);
+ nightControls.className="xr-weather";
+ (document.querySelector(".xr-menu .xr-sheet")||document.querySelector(".field-scene-bar")||document.getElementById("view-interior")?.parentElement)?.append(nightControls);
  function streetMode(){
   const street=activeEnvironment==="street",on=street&&nightMode;
-  nightControls.hidden=!street;nightButton.textContent=on?"Volver a calle diurna":"Siniestro nocturno";
+  nightControls.hidden=!street;nightButton.setAttribute("aria-pressed",String(on));nightButton.textContent=on?"Volver a calle diurna":"Siniestro nocturno";
   soundButton.hidden=!on;soundButton.textContent=rainAudio.active?"Silenciar lluvia":"Audio de lluvia";
-  if(on&&!night)night=nightRoad(THREE,nightGroup,{low:lowPower});
-  nightGroup.visible=on;rainAudio.set(on&&!arLayoutActive);
+  if(on&&!night){
+    night=nightRoad(THREE,nightGroup,{low:lowPower});
+    // Keep the original trolley under the monitor and defibrillator.
+    const day=environmentMeshes.get("street");
+    for(const item of day.children.filter(o=>o.userData.support))nightGroup.add(item.clone());
+  }
+  nightGroup.visible=on;rainAudio.set(on&&!arLayoutActive&&!disposed);
   const day=environmentMeshes.get("street");
   if(day)day.visible=street&&!on;
  }
@@ -308,7 +314,7 @@ export async function mountAmbulance(host,{onSelect,fieldNotice=()=>{},fieldChan
  renderer.domElement.addEventListener("pointerdown",pd);renderer.domElement.addEventListener("pointerup",pu);renderer.domElement.addEventListener("pointercancel",()=>down=null);
  function highlight(id){bedside.select(id);selected=id;if(id==="head"&&lastState?.phase==="running"&&!reduced.matches)headCue=1.8;for(const [k,o] of Object.entries(markers)){o.material.color.set(k===id?0xf8cb67:0x6bdcff);o.material.opacity=k===id?.25:.065}}
  let lastState=null,lastVitals=null;
- function sync(s,v,speed=1){if(s.phase==="ready"||lastState&&s.t<lastState.t){if(lastState&&(lastState.phase!=="ready"||s.t<lastState.t)){restoreMoved();hideClinicalTools()}faceSeconds=0;patientSpeaking=false;breathPhase=0;headCue=0;displayStress=0;patientAnimation?.reset();runtimeRig?.reset();lastPatientTurns=0}const turns=(s.dialogue||[]).filter(d=>d.who==="patient").length;if(s.phase==="running"&&turns>lastPatientTurns&&!reduced.matches)headCue=1.8;lastPatientTurns=turns;motionSpeed=THREE.MathUtils.clamp(Number(speed)||1,1,4);if(lastState&&s.t<lastState.t)placement.reset();lastState=s;lastVitals=v;
+ function sync(s,v,speed=1){nightButton.disabled=!!(xrSession||field?.active);if(s.phase==="ready"||lastState&&s.t<lastState.t){if(lastState&&(lastState.phase!=="ready"||s.t<lastState.t)){restoreMoved();hideClinicalTools()}faceSeconds=0;patientSpeaking=false;breathPhase=0;headCue=0;displayStress=0;patientAnimation?.reset();runtimeRig?.reset();lastPatientTurns=0}const turns=(s.dialogue||[]).filter(d=>d.who==="patient").length;if(s.phase==="running"&&turns>lastPatientTurns&&!reduced.matches)headCue=1.8;lastPatientTurns=turns;motionSpeed=THREE.MathUtils.clamp(Number(speed)||1,1,4);if(lastState&&s.t<lastState.t)placement.reset();lastState=s;lastVitals=v;
  const jobs={};
  if(s.phase==="running"&&!arLayoutActive&&currentView!=="exterior"&&currentView!=="tutors"){
   for(const task of Object.values(s.tasks||{}))if(task.end>s.t)jobs[task.who]={elapsed:s.t-task.start,left:task.end-s.t};
