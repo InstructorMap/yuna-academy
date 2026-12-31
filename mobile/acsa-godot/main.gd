@@ -103,6 +103,7 @@ func _ready() -> void:
 	overview()
 	build_hud()
 	decorate()
+	build_crew()
 	reset_case()
 
 func build_cabin() -> void:
@@ -158,14 +159,17 @@ func build_equipment() -> void:
 	block(equipment,Vector3(0.92,0.82,-1.48),Vector3(0.09,0.12,0.09),steel)
 
 func overview() -> void:
-	camera.position = Vector3(1.03,1.89,1.75)
-	camera.look_at(Vector3(-0.22,0.93,-0.15))
+	camera.position = Vector3(.88,1.93,1.76)
+	camera.look_at(Vector3(-0.16,1.07,-0.27))
 
 func close_view() -> void:
 	camera.position = Vector3(0.68,1.68,0.38)
 	camera.look_at(Vector3(-0.05,0.9,-0.44))
 
 func set_quality(high: bool) -> void:
+	lite=not high
+	for obj in crew.values(): obj.visible=high
+	for p in players.values(): p.active=high
 	key_light.shadow_enabled = high
 	get_viewport().scaling_3d_scale = 1.0 if high else 0.75
 
@@ -297,6 +301,7 @@ func build_hud():
 	fps_label.add_theme_font_size_override("font_size",22)
 	fps_label.add_theme_constant_override("outline_size",7)
 	top.add_child(fps_label)
+	team_btn=btn(top,"Apollo",change_actor,true)
 	btn(top,"Cabina",overview)
 	btn(top,"Paciente",close_view)
 	btn(top,"Lite",set_quality.bind(false))
@@ -315,6 +320,7 @@ func build_hud():
 	review.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	review.add_theme_font_size_override("normal_font_size",23)
 	col.add_child(review)
+	review.gui_input.connect(tap)
 	var bottom=PanelContainer.new()
 	col.add_child(bottom)
 	panel(bottom)
@@ -335,6 +341,12 @@ func build_hud():
 
 func say(line):
 	status.text=line
+	for who in crew:
+		if line.begins_with(who):
+			animate(speaking,"Idle")
+			speaking=who
+			speak_left=2.3
+			animate(who,"Guide")
 	if voice and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		var ids=DisplayServer.tts_get_voices_for_language("es")
 		if ids.size(): DisplayServer.tts_speak(line,ids[0],80,1.0,1.0,0,true)
@@ -345,6 +357,7 @@ func buttons():
 		b.queue_free()
 	command.visible=mode=="running" and menu=="order"
 	var choices=[["Iniciar caso","start"]]
+	if mode=="ready" and FileAccess.file_exists("user://ultimo.txt"): choices.append(["Último informe","last"])
 	if mode=="running":
 		choices=[["Explorar","exam"],["Equipo","kit"],["Reevaluar","reeval"],["Orden","order"],["Pausa","pause"],["Entrega","finish"]]
 		match menu:
@@ -359,6 +372,13 @@ func buttons():
 	if command.visible: command.grab_focus()
 
 func reset_case():
+	observed.clear()
+	checked=false
+	resolved_at=-1
+	actor="Apollo"
+	team_btn.text=actor
+	review.mouse_filter=Control.MOUSE_FILTER_STOP
+	review.scroll_to_line(0)
 	mode="ready"
 	menu=""
 	elapsed=0
@@ -387,8 +407,15 @@ func reset_case():
 func order(raw):
 	var t=raw.to_lower().strip_edges().replace("ó","o").replace("á","a")
 	command.clear()
-	if t.begins_with("no ") or " no " in t:
+	for ch in [",",".","¡","!","¿","?",";"]: t=t.replace(ch," ")
+	if (" "+t+" ").contains(" no ") or "cancel" in t or "deten" in t or "evita" in t:
 		say("Orden cancelada.")
+		return
+	if "sophia" in t or "sofia" in t or "sofía" in t: actor="Sophia"
+	elif "apollo" in t or "apolo" in t: actor="Apollo"
+	team_btn.text=actor
+	if "pulso" in t or "presion arterial" in t or "frecuencia cardiaca" in t:
+		act("pressure" if "presion" in t else "pulse")
 		return
 	for k in ["torniquete","vendaje","compresion","monitor","reeval","pierna","torax","hablar","escena","historia"]:
 		if k in t:
@@ -401,6 +428,9 @@ func record(line):
 	say(line)
 
 func act(id):
+	if mode=="ready" and id=="last": last_report(); return
+	if mode=="running" and id in ["scene","talk","chest","leg","sample","monitor"]: observed[id]=elapsed
+	if mode=="running" and id=="reeval" and resolved_at>=0 and remaining==0: checked=true
 	if id=="reset" and mode=="done": reset_case(); return
 	if id=="start" and mode=="ready":
 		mode="running"
@@ -417,6 +447,10 @@ func act(id):
 		bg.set_content_margin_all(18)
 		review.add_theme_stylebox_override("normal",bg)
 		review.text="Registro de la práctica   •   %d s\n%s\n\n%s" % [elapsed,"Sangrado activo" if loss_active else "Sangrado contenido en la simulación","\n".join(logbook)]
+		review.text=summary()+review.text
+		review.scroll_to_line(0)
+		var f=FileAccess.open("user://ultimo.txt",FileAccess.WRITE)
+		if f: f.store_string(review.text)
 		say("Caso cerrado. Revisá la secuencia con tu instructor. La técnica no se califica.")
 	elif mode!="running": return
 	else:
@@ -426,24 +460,29 @@ func act(id):
 				menu=id
 				say({"exam":"Elegí qué observar.","kit":"Elegí el material.","finish":"¿Cerrar el caso y revisar la intervención?","order":"Podés pedir monitor, exploración de tórax o una maniobra."}[id])
 			"back": menu=""; say("Seguís a cargo del caso.")
-			"monitor": monitoring=true; menu=""; record("Sophia · Monitor conectado.")
+			"monitor": monitoring=true; menu=""; record(actor+" · Monitor conectado.")
+			"pulse","pressure":
+				menu=""
+				record(actor+(" · Frecuencia cardíaca de %d por minuto." % roundi(hr) if id=="pulse" else " · Presión de %d sobre %d." % [roundi(sbp),roundi(dbp)]))
 			"scene": record("Cabina detenida. Se ve material suelto junto a la camilla.")
 			"talk": record("Daniel · Me llamo Daniel. Me siento débil." if stress()<.55 else ("Daniel responde con confusión." if stress()<.82 else "Sin respuesta verbal."))
 			"sample": record("Daniel · No recuerdo alergias. Venía en moto." if stress()<.55 else "No se obtiene una historia fiable.")
 			"leg": record("Se observa sangrado en la pierna." if loss_active else "Sin sangrado visible en este momento.")
-			"chest": close_view(); record("Apollo · Frecuencia respiratoria de %d por minuto." % roundi(rr))
+			"chest": close_view(); record(actor+" · Frecuencia respiratoria de %d por minuto." % roundi(rr))
 			"reeval": menu=""; record(("Persiste el sangrado." if loss_active else "Sin nuevo sangrado visible.")+" Frecuencia respiratoria de %d." % roundi(rr))
 			"Torniquete","Compresión","Vendaje":
-				if remaining: say("Apollo está ocupado."); return
+				if remaining: say(working+" · Hay una maniobra en curso."); return
 				tool=id
 				menu="site"
-				say("Apollo · ¿En qué zona aplico el material?")
+				overview()
+				say(actor+" · "+tool+". Confirmá la zona tocando al paciente.")
 			"Pierna","Brazo":
 				if menu!="site" or remaining: return
+				working=actor
 				target=id
 				remaining=12
 				menu=""
-				record("Apollo · "+tool+" en "+target.to_lower()+" en curso.")
+				record(working+" · "+tool+" en "+target.to_lower()+" en curso.")
 	refresh()
 	buttons()
 
@@ -457,11 +496,13 @@ func tick():
 	if remaining>0:
 		remaining-=1
 		if remaining==0:
+			resolved_at=elapsed
+			checked=false
 			if target=="Pierna" and loss_active:
 				loss_active=false
 				band.visible=true
-				record("Apollo · Sangrado contenido en esta simulación. Reevaluá.")
-			else: record("Apollo · "+("Persiste el sangrado." if loss_active else "Sin cambios visibles."))
+				record(working+" · Sangrado contenido en esta simulación. Reevaluá.")
+			else: record(working+" · "+("Persiste el sangrado." if loss_active else "Sin cambios visibles."))
 	if loss_active: loss=minf(1,loss+.003)
 	comp=lerpf(comp,minf(loss*1.65,1),.055)
 	debt=clampf(debt+maxf(0,loss-.35)*.0025-(0.0 if loss_active else maxf(0,.35-loss)*.001),0,1)
@@ -491,6 +532,7 @@ func apply_state(state: Dictionary) -> void:
 		monitor.text = ""
 
 func _process(delta: float) -> void:
+	update_team(delta)
 	if chest != null:
 		phase += delta*breath_rate*TAU/60.0
 		chest.scale.y = 0.29*(1.0+0.04*sin(phase)) if active and breath_rate > 0 else 0.29
@@ -510,3 +552,117 @@ func _process(delta: float) -> void:
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_PAUSED and mode=="running": act("pause")
+
+var crew={}
+var players={}
+var actor="Apollo"
+var working="Apollo"
+var observed={}
+var checked=false
+var resolved_at=-1
+var zones={}
+var lite=false
+var speaking=""
+var speak_left=0.0
+var team_btn: Button
+var zone_pos={"talk":Vector3(-.05,1.16,-.74),"chest":Vector3(-.06,1.115,-.35),"leg":Vector3(.065,1.03,.44),"arm":Vector3(.29,.98,-.05),"monitor":Vector3(-.69,1.03,-1.4)}
+func build_crew():
+	for who in ["Apollo","Sophia"]:
+		var path="res://"+who.to_lower()+".glb"
+		if not ResourceLoader.exists(path): continue
+		var pivot=group(who)
+		var obj=load(path).instantiate()
+		pivot.add_child(obj)
+		var bounds=AABB()
+		for m in obj.find_children("*","MeshInstance3D",true,false):
+			var box=pivot.global_transform.affine_inverse()*m.global_transform*m.get_aabb()
+			bounds=box if not bounds.has_volume() else bounds.merge(box)
+		if bounds.size.y<.01:
+			pivot.queue_free()
+			continue
+		var k=(1.78 if who=="Apollo" else 1.68)/bounds.size.y
+		obj.scale*=k
+		obj.position=-Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z)*k
+		pivot.position=Vector3(-.49 if who=="Apollo" else .36,0,-1.73)
+		pivot.rotation.y=.38 if who=="Apollo" else -.08
+		crew[who]=pivot
+		var player=obj.find_child("*",true,false)
+		var list=obj.find_children("*","AnimationPlayer",true,false)
+		if list.size():
+			player=list[0]
+			print(who," clips ",player.get_animation_list()," bounds ",bounds)
+			players[who]=player
+			animate(who,"Idle")
+	for id in zone_pos:
+		var b=btn(hud,{"talk":"Hablar","chest":"Tórax","leg":"Pierna","arm":"Brazo","monitor":"Monitor"}[id],touch_zone.bind(id),true)
+		b.visible=false
+		b.add_theme_font_size_override("font_size",17)
+		b.custom_minimum_size.y=44
+		b.reset_size()
+		zones[id]=b
+
+func animate(who,clip):
+	if not players.has(who): return
+	var p=players[who]
+	for key in p.get_animation_list():
+		if str(key).to_lower().ends_with(clip.to_lower()):
+			if clip=="Idle": p.get_animation(key).loop_mode=Animation.LOOP_LINEAR
+			p.play(key,.2)
+			return
+
+func update_team(delta):
+	if speak_left>0:
+		speak_left-=delta
+		if speak_left<=0: animate(speaking,"Idle")
+	for id in zones:
+		var pos=zone_pos[id]
+		var b=zones[id]
+		b.visible=active and ((menu=="exam" and id!="arm") or (menu=="site" and id in ["arm","leg"])) and not camera.is_position_behind(pos)
+		if b.visible:
+			b.position=camera.unproject_position(pos)-b.size*.5
+			if b.position.y<84 or b.position.y+b.size.y>status.global_position.y-12: b.visible=false
+
+func touch_zone(id):
+	if not active: return
+	if menu=="site":
+		if id in ["leg","arm"]: act("Pierna" if id=="leg" else "Brazo")
+	elif menu in ["","exam","kit"] and id in ["talk","chest","leg","monitor"]: act(id)
+
+func tap(event):
+	if not active or menu not in ["","exam","kit","site"]: return
+	if not (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed): return
+	var closest=""
+	var dist=65.0
+	for id in zone_pos:
+		if menu=="site" and id not in ["leg","arm"]: continue
+		if menu!="site" and id=="arm": continue
+		var d=camera.unproject_position(zone_pos[id]).distance_to(event.position)
+		if d<dist:
+			dist=d
+			closest=id
+	if closest!="": touch_zone(closest)
+
+func change_actor():
+	actor="Sophia" if actor=="Apollo" else "Apollo"
+	team_btn.text=actor
+	if mode=="running": say(actor+" · Te escucho.")
+
+func summary():
+	var missing=[]
+	for id in ["scene","talk","chest","leg","sample","monitor"]:
+		if not observed.has(id): missing.append({"scene":"escena","talk":"respuesta","chest":"tórax","leg":"pierna","sample":"historia","monitor":"monitor"}[id])
+	var line="Sin maniobra completada" if resolved_at<0 else "Última maniobra a los %d s · Reevaluación posterior %s" % [resolved_at,"registrada" if checked else "pendiente"]
+	return line+"\nSin registro: "+(", ".join(missing) if missing.size() else "ninguna de las seis observaciones")+"\nRegistro descriptivo · requiere revisión docente.\n\n"
+
+func last_report():
+	var f=FileAccess.open("user://ultimo.txt",FileAccess.READ)
+	if f==null: return
+	mode="done"
+	var bg=StyleBoxFlat.new()
+	bg.bg_color=Color("#092237f5")
+	bg.set_content_margin_all(18)
+	review.add_theme_stylebox_override("normal",bg)
+	review.text=f.get_as_text()
+	review.mouse_filter=Control.MOUSE_FILTER_STOP
+	status.text="Última práctica guardada en este dispositivo"
+	buttons()
