@@ -42,14 +42,22 @@ const serviceSelect=$('deposit').elements.service;
 function choose(plan){
  if(Array.from(serviceSelect.options).some(o=>o.value===plan))serviceSelect.value=plan;
 }
-for(const a of document.querySelectorAll('[data-plan]'))a.onclick=()=>{choose(a.dataset.plan);sessionStorage.setItem(planKey,a.dataset.plan)};
+for(const a of document.querySelectorAll('[data-plan]'))a.onclick=()=>{choose(a.dataset.plan);$("plan-preview").hidden=true;sessionStorage.setItem(planKey,a.dataset.plan)};
+const incoming=new URL(location.href);
+const requestedPlan=new Map([['revision','Revisión técnica'],['correccion','Editorial ACSA']]).get(incoming.searchParams.get('servicio'));
+if(requestedPlan){
+ sessionStorage.setItem(planKey,requestedPlan);
+ incoming.searchParams.delete('servicio');
+ history.replaceState(null,'',incoming);
+}
 choose(sessionStorage.getItem(planKey));
+if(['Revisión técnica','Editorial ACSA'].includes(serviceSelect.value)){
+ const preview=$('plan-preview');
+ preview.hidden=false;preview.textContent='Servicio elegido en ACSA · '+(serviceSelect.value==='Editorial ACSA'?'Corrección editorial':'Revisión técnica')+'. Registro incluido.';
+}
+serviceSelect.dispatchEvent(new Event('change',{bubbles:true}));
 serviceSelect.onchange=()=>sessionStorage.setItem(planKey,serviceSelect.value);
 const money=n=>'$'+n.toLocaleString('es-AR');
-$('size').oninput=()=>{
- const n=Math.ceil(Number($('size').value)/1000);
- $('estimate').textContent=n>0&&$('size').validity.valid?'Revisión técnica con registro: '+money(195000+7000*Math.max(0,n-20))+' · Corrección integral con registro: '+money(49000+n*5800):'';
-};
 function budget(a,w,own,role){
  const admin=!own&&role==='admin';
  const send=async(action,amount,detail)=>{
@@ -108,7 +116,7 @@ async function start(){
  for(const item of cases.cases)entries.set(item.id,item);
  $('mine-login').hidden=true;
  const works=check(await db.from('regisa_works').select('*').order('received',{ascending:false}));
- $('login').hidden=true;
+ $('login').hidden=true;$('plan-preview').hidden=true;
  if(staff)document.querySelector('#mine .title').textContent='Expedientes de obras';
  if(staff)node($('records'),'a','← Volver al administrador de REGISA').href='/admin.html';
  if(!works.length)node($('records'),'p','Todavía no hay expedientes de obras.');

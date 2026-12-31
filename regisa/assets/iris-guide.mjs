@@ -92,9 +92,9 @@ const launcher=document.createElement("button"),panel=document.createElement("di
  const route=(href,title,msg)=>{go.href=href;go.textContent=title;reply(msg)};
  handoff(selected?.title||document.body.dataset.profile||(document.body.dataset.ropi?"obras y publicaciones ROPI":"certificaciones"));void arm("question");
  if(document.body.dataset.ropi&&!/whatsapp|asesor|humano|silencio|detener voz/.test(q)){
- if(/precio|arancel|costo|pago|cuanto/.test(q))return route('/obras.html#aranceles','Calcular importe','El registro cuesta 49 mil pesos. Para revisión y corrección podés calcular un estimado según la extensión.');
+ if(/precio|arancel|costo|pago|cuanto/.test(q))return route('/obras.html#aranceles','Calcular importe','El registro cuesta 49 mil pesos. Para revisión y corrección consultá los precios en Editorial ACSA.');
  if(/verific|qr/.test(q))return route('/obras.html#verificar','Verificar','Ingresá el código de una edición pública.');
- if(/acsa|editorial|tecnic/.test(q))return route('/obras.html#editorial','Ver ACSA','La revisión técnica y la corrección editorial son servicios diferentes. El registro no implica aval académico.');
+ if(/acsa|editorial|tecnic/.test(q))return route('https://acsaedu.com.ar/editorial/autores.html','Ver ACSA','La revisión técnica y la corrección editorial son servicios diferentes. El registro no implica aval académico.');
  if(/expediente|estado|seguimiento/.test(q))return route('/obras.html#mine','Mis obras','Consultá el estado y las acciones pendientes en Mis obras.');
  return route('/obras.html#login-area','Presentar obra','Ingresá con tu cuenta de REGISA. Prepará título, autoría, edición y el archivo PDF.');
  }

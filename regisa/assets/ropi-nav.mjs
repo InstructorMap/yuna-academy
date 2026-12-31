@@ -2,6 +2,7 @@ const $=id=>document.getElementById(id), form=$('deposit'),fields=[...form.query
 let stage=0;
 function show(){
  const hash=location.hash.slice(1);
+ if(hash==='editorial'){location.replace('https://acsaedu.com.ar/editorial/autores.html');return}
  const id=hash.startsWith('obra=')?'verificar':hash==='presentar'?'login-area':hash;
  const active=document.querySelector('main>section[id="'+(id.match(/^[a-z-]+$/)?id:'inicio')+'"]')||$('inicio');
  for(const s of document.querySelectorAll('main>section'))s.hidden=s!==active;
