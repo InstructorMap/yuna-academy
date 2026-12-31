@@ -51,6 +51,14 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           SETTINGS
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare Android and ACSA voices
+        working-directory: mobile/acsa-godot
+        run: |
+          python -m pip install -q kokoro-onnx==0.4.9
+          OMP_NUM_THREADS=2 python prepare.py
       - name: Test original clinical engine adapter and scene
         shell: bash
         run: |
@@ -79,10 +87,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/acsa"
-          godot --headless --path mobile/acsa-godot --export-debug Android "$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev3-debug.apk"
-          apk="$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev3-debug.apk"
+          godot --headless --path mobile/acsa-godot --export-debug Android "$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev4-debug.apk"
+          apk="$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev4-debug.apk"
           test -s "$apk"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.hyperreal.tres'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.hyperreal.cuatro'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
       - uses: actions/upload-artifact@v4
         with:
