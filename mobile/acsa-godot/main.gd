@@ -176,6 +176,7 @@ func overview() -> void:
 	camera.look_at(Vector3(-0.12,1.09,-0.29))
 
 func team_view():
+	if lite: set_quality(true)
 	camera.position=Vector3(.17,1.59,-.26)
 	camera.look_at(Vector3(0,1.42,-1.8))
 
@@ -371,7 +372,7 @@ func say(line):
 	speech.stop()
 	clips.clear()
 	speak_left=0
-	if tts: DisplayServer.tts_stop()
+	if tts and OS.get_environment("SHOT")=="": DisplayServer.tts_stop()
 	if not voice or OS.get_environment("SHOT")!="": return
 	clips=phrase(line)
 	if clips.size() and clips.all(func(k): return ResourceLoader.exists("res://voice/"+k+".wav")):
@@ -911,7 +912,7 @@ func listen_tick(dt):
 
 func _exit_tree():
 	mic_off()
-	if tts: DisplayServer.tts_stop()
+	if tts and OS.get_environment("SHOT")=="": DisplayServer.tts_stop()
 
 var clips=[]
 var samples=PackedByteArray()
@@ -1026,6 +1027,7 @@ func detail():
 			block(n,Vector3(.097,.017,0),Vector3(.044,.012,.062),amber)
 
 func pick_material():
+	overview()
 	dragging=false
 	hand_tool.visible=true
 	for n in hand_tool.get_children(): n.visible=str(n.name)==tool

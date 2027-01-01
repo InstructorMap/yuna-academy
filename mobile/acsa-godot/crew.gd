@@ -10,6 +10,9 @@ var gesture=0.
 var female=false
 var owner_scene
 var mouth
+var cord=[]
+var swing=0.
+var velocity=0.
 var texture
 var face_mat
 func joint(p,v):
@@ -30,6 +33,7 @@ func slab(p,v,s,m):
 	return owner_scene.block(p,v,s,m)
 # Cross-sections from top to bottom. UV coordinates are measured on ACSA neutral portraits.
 func loft(parent,rows,mat,region=0):
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	var st=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var count=32
@@ -67,7 +71,7 @@ func face(skin,hair):
 	for section in [[.137,.022,.031,.036],[.121,.066,.075,.066],[.084,.086,.095,.126],[.045,.087,.101,.193],[.006,.082,.1,.282],[-.026,.081,.098,.36],[-.05,.075,.097,.411],[-.071,.067,.094,.45],[-.091,.051,.083,.49],[-.108,.028,.066,.519],[-.111,.004,.035,.52]]:
 		rows.append([section[0],section[1],section[2],c,section[1]*1.84,section[3]*factor*(1.0 if female else .8)])
 	loft(head,rows,face_mat,1)
-	jaw=joint(head,Vector3(0,-.058,.097))
+	jaw=joint(head,Vector3(0,-.056,.098))
 	mouth=shape(jaw,Vector3.ZERO,Vector3(.046,.002,.006),owner_scene.material(Color("#421e20")))
 	for side in [-1,1]:
 		shape(head,Vector3(.08*side,-.015,-.001),Vector3(.024,.054,.026),skin)
@@ -99,7 +103,23 @@ func build(a,who):
 	torso=joint(self,Vector3(0,.886,0))
 	shape(torso,Vector3(0,.035,0),Vector3(.422,.247,.291),navy)
 	loft(torso,[[.59,.078,.084],[.548,width,.115],[.467,width*1.1,.145],[.39,width*1.045,.155],[.24,.166,.128],[.156,.18,.132],[.088,.193,.14],[.045,.188,.133]],teal)
-	loft(torso,[[.548,width,.118,.51,.38,.534 if female else .58],[.47,width*1.1,.149,.51,.44,.72],[.39,width*1.05,.157,.51,.46,.87],[.31,width,.146,.51,.44,.975]],face_mat,2)
+	var seam=a.material(Color("#38485e"))
+	loft(torso,[[.613,.079,.084],[.565,.095,.105],[.53,.134,.124]],navy)
+	slab(torso,Vector3(0,.322,.154),Vector3(.009,.38,.01),black)
+	for side in [-1,1]:
+		slab(torso,Vector3(.055*side,.51,.128),Vector3(.075,.138,.021),navy).rotation.z=-side*.47
+		slab(torso,Vector3(.088*side,.335,.141),Vector3(.126,.109,.019),navy)
+		slab(torso,Vector3(.088*side,.39,.148),Vector3(.127,.027,.018),seam)
+		slab(torso,Vector3(.088*side,.273,.13),Vector3(.126,.019,.014),lime)
+		slab(torso,Vector3(.148*side,.539,.046),Vector3(.096,.024,.11),a.material(Color("#a12d3b"))).rotation.z=-side*.19
+	var radio_x=.126 if female else -.126
+	slab(torso,Vector3(radio_x,.465,.135),Vector3(.072,.088,.034),black)
+	for i in 5: slab(torso,Vector3(radio_x,.453+i*.009,.154),Vector3(.052,.004,.005),seam)
+	for i in 12:
+		cord.append(shape(torso,Vector3(radio_x+.013*sin(i*.34),.42-i*.012,.161),Vector3(.016,.018,.014),black))
+	var star=a.material(Color("#2865a4"))
+	for ang in [0.,PI/3,-PI/3]:
+		slab(torso,Vector3(-radio_x,.455,.142),Vector3(.024,.068,.009),star).rotation.z=ang
 	loft(torso,[[.135,.198,.148],[.08,.201,.147]],black)
 	slab(torso,Vector3(0,.11,.15),Vector3(.072,.047,.014),a.steel)
 	for side in [-1,1]:
@@ -117,23 +137,27 @@ func build(a,who):
 		for digit in 4:
 			shape(hand,Vector3(-side*.009,-.111,.031-digit*.021),Vector3(.026,.096-absf(1.-digit)*.009,.023),glove)
 		shape(hand,Vector3(-side*.032,-.069,.04),Vector3(.036,.088,.036),glove)
-	shape(torso,Vector3(0,.59,0),Vector3(.136,.218,.143),skin)
-	head=joint(torso,Vector3(0,.724,0))
+	shape(torso,Vector3(0,.59,0),Vector3(.104,.218,.117),skin)
+	head=joint(torso,Vector3(0,.714,0))
 	face(skin,hair)
 	var badge=Label3D.new()
 	torso.add_child(badge)
-	badge.position=Vector3(-.077,.357,.15)
+	badge.position=Vector3(-.078 if female else .078,.345,.157)
 	badge.text="ACSA"
 	badge.font_size=42
 	badge.pixel_size=.00065
 	scale=Vector3.ONE*(.96 if female else 1.02)
 func motion(dt,speaking,working,level=0.):
 	clock+=dt
+	var h=minf(dt,.032)
+	velocity+=((.019*gesture-swing)*105.-velocity*9.)*h
+	swing+=velocity*h
+	for i in cord.size(): cord[i].position.z=.161+swing*sin(i*PI/11.)
 	gesture=move_toward(gesture,1. if speaking or working else 0.,dt*2.4)
 	pose(head,.12+.036*sin(clock*2)+gesture*.06*sin(clock*6),.08*sin(clock*.86))
 	pose(torso,.014*sin(clock*2)+(.13 if working else 0.))
 	pose(jaw,level*.14)
-	rig.set_bone_pose_position(jaw.get_bone_idx(),Vector3(0,-.058-level*.004,.097))
+	rig.set_bone_pose_position(jaw.get_bone_idx(),Vector3(0,-.056-level*.004,.098))
 	mouth.scale.y=.001+level*.012
 	mouth.visible=level>.03
 	for i in 2:
