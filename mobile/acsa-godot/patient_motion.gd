@@ -6,6 +6,44 @@ var attached:=0
 var clock=0.
 var pivots=[]
 var eyes=[Vector3(-.093,1.144,-.736),Vector3(-.027,1.144,-.741)]
+var skin_face:MeshInstance3D
+var ranges=[]
+const MOVES=["LipRound","CheekTension","NasalFlare","MouthCorner"]
+func corrective(data):
+	var shapes=[]
+	var inv=frame.basis.inverse()
+	for k in MOVES.size():
+		var delta=PackedVector3Array()
+		var reach=0.
+		for v in data[Mesh.ARRAY_VERTEX]:
+			var p=frame*v
+			var x=p.x+.060
+			var z=p.z
+			var d=Vector3.ZERO
+			if p.y>1.09 and z<-.63 and z>-.77:
+				var side=signf(x)
+				var center=[Vector2(.014,-.682),Vector2(.039,-.711),Vector2(.013,-.702),Vector2(.024,-.682)][k]
+				var span=[Vector2(.019,.009),Vector2(.023,.021),Vector2(.008,.009),Vector2(.012,.013)][k]
+				var distance=(Vector2(absf(x),z)-center)/span
+				var weight=exp(-distance.length_squared())*smoothstep(1.09,1.135,p.y)
+				d=[Vector3(-.004*side,.003,0),Vector3(.001*side,.002,-.003),Vector3(.002*side,.001,0),Vector3(.002*side,-.0007,.003)][k]*weight
+				reach=maxf(reach,d.length())
+			delta.append(inv*d)
+		var shape=[]
+		shape.resize(Mesh.ARRAY_MAX)
+		shape[Mesh.ARRAY_VERTEX]=delta
+		if data[Mesh.ARRAY_NORMAL]!=null:
+			var normals=PackedVector3Array()
+			normals.resize(delta.size())
+			shape[Mesh.ARRAY_NORMAL]=normals
+		if data[Mesh.ARRAY_TANGENT]!=null:
+			var tangents=PackedFloat32Array()
+			tangents.resize(delta.size()*4)
+			shape[Mesh.ARRAY_TANGENT]=tangents
+		shapes.append(shape)
+		ranges.append(reach)
+	return shapes
+
 func setup(patient,human):
 	var meshes=human.find_children("*","MeshInstance3D",true,false)
 	if meshes.is_empty(): return
@@ -39,6 +77,10 @@ func setup(patient,human):
 		var kind=str(m.name)
 		var ocular="high-poly" in kind
 		var result=ArrayMesh.new()
+		if kind=="lie_man_body":
+			skin_face=m
+			result.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_RELATIVE
+			for key in MOVES: result.add_blend_shape(key)
 		for i in m.mesh.get_surface_count():
 			var a=m.mesh.surface_get_arrays(i)
 			var ids=PackedInt32Array()
@@ -104,12 +146,22 @@ func setup(patient,human):
 			if ocular: a[Mesh.ARRAY_TEX_UV]=uv
 			a[Mesh.ARRAY_BONES]=ids
 			a[Mesh.ARRAY_WEIGHTS]=weights
-			result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+			result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,corrective(a) if m==skin_face else [])
 			var mat=m.mesh.surface_get_material(i)
 			if ocular:
 				mat=mat.duplicate()
-				mat.roughness=.32
+				mat.roughness=.17
+				mat.metallic_specular=.65
 				mat.metallic=0.
+			if m==skin_face:
+				mat=mat.duplicate()
+				mat.roughness=.54
+				mat.metallic_specular=.33
+				mat.normal_scale=.78
+			if "casualsuit" in kind:
+				mat=mat.duplicate()
+				mat.roughness=.86
+				mat.normal_scale=1.16
 			result.surface_set_material(i,mat)
 		m.mesh=result
 		m.skin=binding
@@ -125,6 +177,9 @@ func breathe(angle,enabled,effort,level,rounding):
 	var volume=breath_wave(angle) if enabled else 0.
 	var belly=breath_wave(angle-.24) if enabled else 0.
 	var strain=clampf(effort,0.,1.)
+	if skin_face:
+		skin_face.set_blend_shape_value(0,clampf(level*rounding,0.,1.))
+		skin_face.set_blend_shape_value(2,volume*(.12+.88*strain))
 	pose(volume*(1.+.23*strain),level*(1.-.18*rounding))
 	var inv=frame.basis.inverse()
 	set_bone_pose_position(2,inv*Vector3.UP*.008*belly)
@@ -155,6 +210,9 @@ func expression(dt,running,stress,voice,pain=0.):
 	var fatigue=smoothstep(.45,.87,stress) if running else 0.
 	var look=attention*(.075*sin(1.4*t)+.095*voice)
 	var grimace=pain*attention*(.5+.5*sin(t*3.))
+	if skin_face:
+		skin_face.set_blend_shape_value(1,clampf(grimace+.21*voice,0.,1.))
+		skin_face.set_blend_shape_value(3,clampf(grimace+.27*fatigue,0.,1.))
 	set_bone_pose_position(4,get_bone_pose_position(4)+frame.basis.inverse()*Vector3(0,-.001,.003)*grimace)
 	pivot(5,Vector3(-.05,1.,-.628),Vector3.BACK,-look*.55+.046*grimace)
 	for i in 2: pivot(6+i,eyes[i],Vector3.BACK,-look)

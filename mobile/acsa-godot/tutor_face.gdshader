@@ -30,6 +30,10 @@ void vertex(){
 		float cheek = bell((abs(e)-vec2(12.,34.))/vec2(33.,19.))*step(0.,e.y);
 		VERTEX.y += .0028*eyes.w*brow+.0015*speech_pose.z*cheek;
 		VERTEX.x -= sign(p.x-269.)*.0019*speech_pose.z*brow;
+		float mobile_lid = bell(e/vec2(25.,9.));
+		VERTEX.y -= .0024*mobile_lid*eyes.z;
+		VERTEX.z += .0011*mobile_lid*eyes.z;
+		VERTEX.y += .0018*bell((abs(m)-vec2(40.,2.))/vec2(13.,9.))*eyes.w;
 		float rim = bell(m/vec2(44.,16.));
 		VERTEX.z += rim*.003*speech_pose.y;
 		VERTEX.x -= rim*m.x*.00016*speech_pose.y;
@@ -55,12 +59,24 @@ void fragment(){
 		float edge = mix(-12.*span-2.,bottom,eyes.z);
 		float lid = (1.-smoothstep(edge-1.,edge+1.,d.y))*smoothstep(-17.,-10.,d.y);
 		lid *= (1.-smoothstep(23.,32.,abs(d.x)))*smoothstep(0.,.23,eyes.z);
-		vec3 skin = textureLod(portrait,UV+vec2(0.,(16.-d.y)/1024.),.7).rgb;
-		base = mix(base,skin*(.84+.12*span),lid);
+		vec3 lid_color = textureLod(portrait,UV+vec2(0.,(16.-d.y)/1024.),.7).rgb;
+		base = mix(base,lid_color*(.84+.12*span),lid);
 		base *= 1.-.7*eyes.z*span*(1.-smoothstep(.4,2.,abs(d.y-edge)));
 	}
 	float open_mask = smoothstep(.05,1.3,gap-abs(line));
 	vec3 cavity = mix(vec3(.036,.006,.008),vec3(.21,.145,.12),smoothstep(.44,.93,-line/max(.1,gap)));
 	ALBEDO = mix(base,cavity,open_mask);
-	ROUGHNESS = .82-.32*iris*(1.-eyes.z);
+	float front = 1.-step(480.,p.x);
+	float wet = iris*(1.-eyes.z)*front;
+	float mouth = bell(m/vec2(39.,12.))*front;
+	float skin = front*smoothstep(102.,166.,p.y)*(1.-smoothstep(390.,430.,p.y));
+	float cheeks = bell((abs(d)-vec2(16.,46.))/vec2(37.,29.))*step(0.,d.y);
+	float pore = fract(sin(dot(floor(p*2.),vec2(12.9898,78.233)))*43758.5453)-.5;
+	pore *= 1.-smoothstep(.35,1.45,length(fwidth(p)));
+	ALBEDO *= vec3(1.)+skin*(vec3(.025,-.012,-.008)*cheeks+vec3(pore*.042));
+	ROUGHNESS = mix(.75,.56+.08*pore,skin)-.29*wet-.10*mouth;
+	SPECULAR = .31+.28*wet+.055*mouth;
+	// Corneal glint follows the iris and disappears with the eyelids.
+	vec2 glint=(d-eyes.xy-vec2(-3.,-2.))/vec2(1.6,1.35);
+	ALBEDO=mix(ALBEDO,vec3(.87,.90,.94),.56*wet*bell(glint));
 }

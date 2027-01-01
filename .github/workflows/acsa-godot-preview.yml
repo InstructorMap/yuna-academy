@@ -75,10 +75,7 @@ jobs:
           if [ -f acsa/assets/daniel-lying-flat-3d-person.glb ]; then cp acsa/assets/daniel-lying-flat-3d-person.glb mobile/acsa-godot/daniel.glb; ls -l mobile/acsa-godot/daniel.glb; fi
           cp acsa/assets/apollo-estado-neutral.png mobile/acsa-godot/apollo.png
           cp acsa/assets/sophia-estado-neutral.png mobile/acsa-godot/sophia.png
-          for pair in apollo:apollo-articulado sophia:sophia-articulada; do
-            src="acsa/assets/${pair#*:}.glb"
-            if test -f "$src"; then cp "$src" "mobile/acsa-godot/${pair%:*}.glb"; ls -l "$src"; else echo "Missing $src"; fi
-          done
+          (cd mobile/acsa-godot && python ../../acsa/assets/characters/build.py --godot)
           node --test mobile/acsa-godot/bridge/bridge.test.mjs
           godot --headless --path mobile/acsa-godot --editor --import --quit
           godot --headless --path mobile/acsa-godot --script tests/smoke.gd
@@ -99,6 +96,7 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/ultra.gd
           godot --headless --path mobile/acsa-godot --script tests/dev16.gd
           godot --headless --path mobile/acsa-godot --script tests/dev17.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev18.gd
       - name: Render crew
         if: env.BUILD_PREVIEW != 'true'
         run: SHOT="$RUNNER_TEMP/crew.png" LIBGL_ALWAYS_SOFTWARE=1 timeout 150 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/render.gd
@@ -120,6 +118,7 @@ jobs:
             ${{ runner.temp }}/patient.png
             ${{ runner.temp }}/contact.png
             ${{ runner.temp }}/face.png
+            ${{ runner.temp }}/study.png
             ${{ runner.temp }}/decision.png
             ${{ runner.temp }}/device.png
             ${{ runner.temp }}/review.png

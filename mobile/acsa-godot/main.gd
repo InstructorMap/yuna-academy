@@ -276,6 +276,7 @@ func select_graphics(index:int):
 var parts := []
 var human: Node3D
 var motion=preload("res://patient_motion.gd").new()
+var study_review=preload("res://review_session.gd").new()
 var practice=preload("res://reasoning.gd").new()
 var applied=preload("res://applied.gd").new()
 var display: Label3D
@@ -511,8 +512,10 @@ func buttons():
 		if not prior and lab.turns.size(): choices.append(["Neural Lab","lab"])
 		if not prior and campus.turns.size(): choices.append(["Guardar en legajo XR","campus"])
 		if not prior and lesson.events.size(): choices.append(["Cronología","timeline"])
+		if not prior: choices.append(["Repaso clínico","quiz"])
+		if menu=="study": choices=study_review.choices()
 		if menu=="timeline": choices=[["Anterior","prev_event"],["Siguiente","next_event"],["Informe","report"]]
-	for c in choices: btn(actions,c[0],act.bind(c[1]),c==choices[0] and menu!="reason")
+	for c in choices: btn(actions,c[0],act.bind(c[1]),c==choices[0] and menu not in ["reason","study"])
 	if mode=="running" and menu=="reason": btn(actions,"Pausa",act.bind("pause"))
 	if mode=="running": mic_button=btn(actions,mic_caption(),toggle_mic,listening)
 	if command.visible: command.grab_focus()
@@ -520,6 +523,7 @@ func buttons():
 func reset_case():
 	if lab.busy or campus.busy: return
 	frames_local.reset()
+	study_review.reset()
 	next_hud=0
 	command.clear()
 	lesson.reset()
@@ -674,6 +678,15 @@ func act(id):
 		mode="done"
 		show_text(lesson.history())
 		status.text="Historial local de este dispositivo"
+		buttons()
+		return
+	if mode=="done" and not prior and (id=="quiz" or (menu=="study" and id.begins_with("quiz"))):
+		study_review.screen(self,id)
+		return
+	if mode=="done" and menu=="study" and id=="report":
+		menu=""
+		status.text="Informe de la práctica"
+		show_text(saved_review)
 		buttons()
 		return
 	if mode=="done" and id in ["timeline","prev_event","next_event","report"] and lesson.events.size() and not prior:

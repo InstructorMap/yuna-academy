@@ -1,5 +1,5 @@
 """ACSA mobile tutor meshes in metres. Run with Python 3 + NumPy."""
-import json,struct
+import json,struct,sys
 from pathlib import Path
 from math import sin,cos,exp,pi,sqrt
 import numpy as np
@@ -89,7 +89,7 @@ def sculpt():
         keys=[[15,9,214,227],[24,64,169,287],[48,105,117,345],[85,136,87,398],[115,148,96,421],[153,151,103,437],[188,149,93,443],[219,136,95,443],[234,125,103,441],[264,120,96,429],[293,115,88,414],[328,110,87,383],[356,105,90,337],[380,92,91,278],[402,71,88,210],[418,44,94,166],[425,7,111,131]]
         cx,mid,ey,lip,nose=266,294,227,343,293
     table=np.array(keys)
-    heights=np.linspace(keys[0][0],keys[-1][0],75)
+    heights=np.linspace(keys[0][0],keys[-1][0],178)
     spans=np.array([np.interp(heights,table[:,0],col) for col in table[:,1:].T]).T
     unit=.000575 if female else .000595
     def make(start,end,N,front):
@@ -104,6 +104,17 @@ def sculpt():
                 -10*g(56,ey,31,17)+8*g(50,ey-24,42,13)+8*g(75,ey+41,31,25)
                 +9*g(0,lip,48,26)+4*g(0,lip-6,35,5)+5*g(0,lip+9,36,7)
                 -4*g(0,lip,39,3)+6*g(0,lip+50,38,20))
+            # Separate canthi, convex cornea, lid rims, philtrum and alar folds.
+            ex=abs(x)-(58 if female else 59)
+            ey0=ey-(2 if female else 0)+ex*(.019 if female else -.013)
+            aperture=max(0,1-(ex/29)**2)
+            dv=v-ey0
+            sculpt+=8.2*g(58,ey,23,13)+2.6*g(58,ey+13,33,7)
+            sculpt+=smooth(aperture*4)*(2.4*exp(-((dv+10*aperture)/3.1)**2)
+                +1.6*exp(-((dv-8*aperture)/2.5)**2)-1.6*exp(-((dv+15*aperture)/3.5)**2))
+            sculpt+=-5*g(14,nose+6,7,4)+2*g(7,lip-19,5,10)-1.7*g(0,lip-17,4,9)
+            sculpt-=2.8*g(43,lip,7,6)+1.7*g(26+.45*(v-nose),nose+24,6,28)
+            sculpt+=2.3*g(15,lip-7,12,5)-1.8*g(0,lip+21,28,5)
             depth=(b-f)*.5
             z=mid-(b+f)*.5+depth*c
             if c>0:
@@ -120,8 +131,25 @@ def sculpt():
             return (np.array([x*unit,y,z*unit])+offsets['Head'],tex,mix('Head','Jaw',amount))
         grid('Portrait',len(heights),N,vert)
     limit=pi*.337
-    make(-limit,limit,48,True)
-    make(limit,2*pi-limit,48,False)
+    make(-limit,limit,148,True)
+    make(limit,2*pi-limit,88,False)
+    # Tapered, curved hair ribbons follow the cranium in head space.
+    for strand in range(420):
+        a=(strand*2.399963)% (2*pi)-pi
+        top=keys[0][0]+8+(strand*19%42)
+        length=(35 if female else 26)+strand%17
+        def lock(j,i):
+            h=j/8
+            v=top+length*h
+            w,f,b=[np.interp(v,table[:,0],col) for col in table[:,1:].T]
+            angle=a+.36*h+.12*sin(h*pi+strand)+(.5-i)*.019*(1-h*.93)
+            u=sin(angle);c=cos(angle)
+            d=-1.8+(3.6+strand%7)*sin(pi*h)
+            z=mid-(b+f)*.5+((b-f)*.5+d)*c
+            z+=min(1,max(0,(160-v)/90))*(3*sin(angle*9+v*.017)+1.4*sin(angle*18))
+            point=np.array([(w+d)*u,ey-v-d*.56,z])*unit+offsets['Head']
+            return point,atlas(cx+u*w*.9,max(40,v)), 'Head'
+        grid('Portrait',9,1,lock)
     for s in [-1,1]:
         ball('Portrait','Head',(s*.073,-.02,0),(.016,.031,.018),20,
             lambda u,v,t:atlas((786 if female else 799)-27*cos(t),255-44*v))
@@ -154,7 +182,7 @@ def dress():
         ys=np.linspace(a[0,0],a[-1,0],num)
         return np.array([ys,*[np.interp(ys,a[::-1,0],col) for col in a[::-1,1:].T]]).T
     waist=.145 if female else .169
-    surface('Uniform','Spine',sample([[.605,.065,.067],[.58,.115,.09],[.54,width*.98,.121],[.495,width*1.04,.134],[.417,width,.14],[.32,width*.965,.131],[.224,waist,.113],[.16,waist+.012,.118],[.128,waist,.112],[.075,waist,.11]],38),40,jacket)
+    surface('Uniform','Spine',sample([[.605,.065,.067],[.58,.115,.09],[.54,width*.98,.121],[.495,width*1.04,.134],[.417,width,.14],[.32,width*.965,.131],[.224,waist,.113],[.16,waist+.012,.118],[.128,waist,.112],[.075,waist,.11]],68),76,jacket)
     surface('Navy','Spine',[(.618,.081,.082),(.601,.094,.094),(.562,.115,.11)],32,
         lambda p,t,j:([p[0],p[1]-.059*max(0,cos(t))**4,p[2]-.013],(0,0),'Spine'))
     surface('Rubber','Spine',[(.136,waist+.008,.114),(.131,waist+.014,.124),(.086,waist+.018,.126),(.082,waist+.013,.12)])
@@ -168,7 +196,7 @@ def dress():
             tex=atlas(1044+12*sin(t),161+min(200,abs(y)*510))
             w=smooth((-.206-y)/.086)
             return [x+sin(t)*d,y,z+cos(t)*d],tex,mix(a,b,w)
-        surface('Uniform',a,sample([[.063,.001,.001],[.047,.052,.064],[.015,.075,.083],[-.053,.078,.081],[-.168,.067,.074],[-.199,.067,.064],[-.228,.061,.061],[-.252,.061,.062],[-.28,.067,.061],[-.33,.06,.061],[-.407,.048,.05],[-.447,.042,.045]],36),24,sleeve)
+        surface('Uniform',a,sample([[.063,.001,.001],[.047,.052,.064],[.015,.075,.083],[-.053,.078,.081],[-.168,.067,.074],[-.199,.067,.064],[-.228,.061,.061],[-.252,.061,.062],[-.28,.067,.061],[-.33,.06,.061],[-.407,.048,.05],[-.447,.042,.045]],55),40,sleeve)
         for joint,y,w,r in [(a,-.153,.075,.082),(b,-.101,.063,.066),(b,-.189,.05,.052)]:
             mat='Rubber' if y==-.189 else 'Reflector'
             surface(mat,joint,[(y+.014,w-.002,r-.002),(y+.011,w,r),(y-.017,w-.003,r-.002)])
@@ -191,7 +219,7 @@ def dress():
         def pant(p,t,j):
             x,y,z=p;d=folds(p,t,.9)
             return [x+d*sin(t),y,z+d*cos(t)],atlas(1154+sin(t*2)*38,299+sin(y*6)*63),mix(thigh,shin,smooth((-y-.361)/.13))
-        surface('Uniform',thigh,sample([[.055,.085,.114],[-.043,.101,.126],[-.132,.103,.122],[-.333,.078,.092],[-.389,.077,.084],[-.427,.083,.095],[-.451,.077,.084],[-.51,.085,.09],[-.565,.082,.09],[-.692,.068,.073],[-.77,.063,.069]],36),24,pant)
+        surface('Uniform',thigh,sample([[.055,.085,.114],[-.043,.101,.126],[-.132,.103,.122],[-.333,.078,.092],[-.389,.077,.084],[-.427,.083,.095],[-.451,.077,.084],[-.51,.085,.09],[-.565,.082,.09],[-.692,.068,.073],[-.77,.063,.069]],56),40,pant)
         for y,m,w in [(-.207,'Reflector',.085),(-.211,'Metal',.086)]:
             hgt=.006 if m=='Metal' else .018
             surface(m,shin,[(y+hgt,w,w+.004),(y-hgt,w-.002,w+.002)])
@@ -231,11 +259,14 @@ def save(name):
         prims.append(dict(attributes=attrs,indices=array(f.flatten(),'<u2','SCALAR'),material=i))
         tris+=len(f)
     nodes.append(dict(name=name,mesh=0,skin=0))
-    doc=dict(asset=dict(version="2.0",generator="ACSA Tutor Studio 13"),scene=0,scenes=[dict(nodes=[0,len(nodes)-1])],nodes=nodes,meshes=[dict(name=name,primitives=prims)],skins=[dict(name=name+'Rig',skeleton=0,joints=list(joints.values()),inverseBindMatrices=bind)],materials=mats,images=[dict(bufferView=image,mimeType='image/jpeg')],textures=[dict(source=0)],accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(buf))])
+    doc=dict(asset=dict(version="2.0",generator="ACSA Tutor Studio 18"),scene=0,scenes=[dict(nodes=[0,len(nodes)-1])],nodes=nodes,meshes=[dict(name=name,primitives=prims)],skins=[dict(name=name+'Rig',skeleton=0,joints=list(joints.values()),inverseBindMatrices=bind)],materials=mats,images=[dict(bufferView=image,mimeType='image/jpeg')],textures=[dict(source=0)],accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(buf))])
     js=json.dumps(doc,separators=(',',':')).encode()
     js+=b' '*(-len(js)%4);buf+=b'\0'*(-len(buf)%4)
     out=struct.pack('<4sII',b'glTF',2,len(js)+len(buf)+28)+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(buf),b'BIN\0')+buf
     dest=base.parent/('sophia-articulada.glb' if female else 'apollo-articulado.glb')
+    if "--godot" in sys.argv:
+        dest=Path.cwd()/(name.lower()+".glb")
+    assert all(max(face)<65536 for data in sections.values() for face in data[4])
     dest.write_bytes(out);print(name,len(joints),tris,len(out))
 for female in [False,True]:
     width=.17 if female else .2
