@@ -4,12 +4,13 @@ func run():
 	var a=load("res://main.tscn").instantiate()
 	root.add_child(a)
 	await process_frame
-	for place in ["ambulance","street","home","helicopter","hospital","team"]:
+	for place in ["ambulance","street","home","helicopter","hospital","team","patient"]:
 		var index=a.CASES.find_custom(func(item): return item.environment==place)
 		a.choose(index)
 		a.act("start")
 		a.act("monitor")
 		if place=="team": a.team_view()
+		if place=="patient": a.close_view()
 		for i in 3: await process_frame
 		await RenderingServer.frame_post_draw
 		var err=root.get_texture().get_image().save_png(OS.get_environment("SHOT").replace("crew.png",place+".png"))

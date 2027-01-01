@@ -203,6 +203,7 @@ func set_quality(high: bool) -> void:
 
 var parts := []
 var human: Node3D
+var motion=preload("res://patient_motion.gd").new()
 var band: MeshInstance3D
 var display: Label3D
 var mode := "ready"
@@ -274,6 +275,7 @@ func decorate():
 			human.scale*=k
 			human.position=Vector3(-.05,.81,.01)-Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z)*k
 			for p in parts: p.visible=false
+			motion.setup(patient,human)
 		else:
 			human.visible=false
 	beat=AudioStreamPlayer3D.new()
@@ -666,8 +668,10 @@ func _process(delta: float) -> void:
 			if beat_time<=0:
 				beat.play()
 				beat_time=60/hr
-	if human and human.visible: human.scale.y=human.scale.x*(1+.018*sin(phase) if active else 1.0)
-	cable.end_point.y=1.114+.006*sin(phase)
+	if motion.attached:
+		var inhale=.5-.5*cos(phase) if active and breath_rate>0 else 0.
+		motion.pose(inhale,mouth_level if speaking=="Daniel" else 0.)
+	cable.end_point.y=1.108+(.013*(.5-.5*cos(phase)) if active and breath_rate>0 else 0.)
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_PAUSED and mode=="running": act("pause")
@@ -1338,8 +1342,7 @@ func finish_scene():
 		for d in [-.33,.33]:
 			if d>0: continue
 			panel3(props,Vector3(-.883,1.72,z+d),.613,.342,PI/2,0)
-	panel3(props,Vector3(0,1.123,-2.138),2.33,2.24,0,3)
-	panel3(props,Vector3(-1.0,1.08,-.68),1.05,.45,PI/2,5)
+	preload("res://cabin_trim.gd").new().build(self)
 	panel3(hd_layer,Vector3(-.669,.835,0),.54,.30,PI/2,2)
 	block(hd_layer,Vector3(-.92,.836,.273),Vector3(.41,.293,.021),material(Color("#932521")))
 	block(hd_layer,Vector3(-.92,.753,.29),Vector3(.394,.036,.018),material(Color("#d4ce36")))
