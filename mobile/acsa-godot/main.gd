@@ -887,7 +887,7 @@ func update_team(delta):
 	if mode!="paused":
 		var amplitude=volume_at_playhead()
 		mouth_level=lerpf(mouth_level,amplitude,1.-exp(-delta*(36. if amplitude>mouth_level else 22.)))
-		rounding=lerpf(rounding,spectral_shape*amplitude,1.-exp(-delta*18.))
+		rounding=lerpf(rounding,rounded_target,1.-exp(-delta*18.))
 	for who in crew:
 		var medic=crew[who]
 		if medic.has_method("motion") and (medic.visible or medic.travel>0.):
@@ -1108,10 +1108,11 @@ func _exit_tree():
 	if tts and OS.get_environment("SHOT")=="": DisplayServer.tts_stop()
 
 var clips=[]
-var samples=PackedByteArray()
+var track_bank={}
+var current_track=[]
 var mouth_level=0.
 var rounding=0.
-var spectral_shape=0.
+var rounded_target=0.
 func number_keys(n):
 	if n>199: return ["unavailable"]
 	if n<=29 or n==100: return ["n"+str(n)]
@@ -1154,35 +1155,28 @@ func next_clip():
 	mouth_level=0.
 	rounding=0.
 	speech.stream=load("res://voice/"+key+".wav")
-	samples=speech.stream.data
+	if track_bank.is_empty() and FileAccess.file_exists("res://voice/mouth.bin"):
+		track_bank=JSON.parse_string(FileAccess.get_file_as_string("res://voice/mouth.bin"))
+	current_track=track_bank.get(key,[])
 	speech.play()
 	speak_left=speech.stream.get_length()
 	speaking="Sophia" if key in ["intro","warn"] or key.begins_with("sophia") else ("Apollo" if key.begins_with("apollo") else "Daniel")
-# Short PCM envelope and relative high-frequency energy. No transcript or phoneme inference.
-func audio_shape(data,pos,rate):
-	spectral_shape=0.
-	var energy=0.
-	var change=0.
-	var n=0
-	var prior=0.
-	var stride=maxi(1,roundi(rate/12000.))
-	for i in range(pos,mini(pos+2*int(.024*rate),data.size()-1),2*stride):
-		var v=data.decode_s16(i)/32768.
-		energy+=v*v
-		if n: change+=(v-prior)*(v-prior)
-		prior=v
-		n+=1
-	if not n or energy/n<.000004: return 0.
-	spectral_shape=1.-smoothstep(.04,.58,change/energy)
-	return clampf(sqrt(energy/n)*8.,0.,1.)*(.56+.44*spectral_shape)
+# Curves are baked from the uncompressed recordings, before QOA import.
+func sample_track(track,seconds):
+	var k=maxf(0.,seconds*50.)
+	var i=floori(k)
+	if i+1>=track.size(): return Vector2.ZERO
+	var a=Vector2(track[i][0],track[i][1])
+	var b=Vector2(track[i+1][0],track[i+1][1])
+	return a.lerp(b,k-i)/255.
 
 func volume_at_playhead():
-	spectral_shape=0.
-	if not speech.playing or samples.is_empty(): return 0.
-	if speech.stream.format!=AudioStreamWAV.FORMAT_16_BITS or speech.stream.stereo: return 0.
-	var rate=speech.stream.mix_rate
-	var play_time=maxf(0.,speech.get_playback_position()+AudioServer.get_time_since_last_mix()-AudioServer.get_output_latency())
-	return audio_shape(samples,2*int(play_time*rate),rate)
+	rounded_target=0.
+	if not speech.playing: return 0.
+	var play_time=speech.get_playback_position()+AudioServer.get_time_since_last_mix()-AudioServer.get_output_latency()
+	var sample=sample_track(current_track,play_time)
+	rounded_target=sample.y
+	return sample.x
 
 var hand_tool:Node3D
 var dragging=false

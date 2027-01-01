@@ -31,20 +31,23 @@ func run():
 		if f.blink<.99 or f.gaze.x>=0.: quit(6); return
 		f.update(.2,f.next_blink+.27,Vector3.RIGHT,true,.7,.4)
 		if f.blink>.01 or f.gaze.x<=0. or f.focus<.5 or f.material.get_shader_parameter("speech_pose").x<.6: quit(7); return
-	var pcm=PackedByteArray()
-	pcm.resize(1200)
-	if a.audio_shape(pcm,0,24000)!=0.: quit(8); return
-	for hz in [220,3400]:
-		for i in 600: pcm.encode_s16(i*2,int(6200*sin(TAU*hz*i/24000.)))
-		if a.audio_shape(pcm,0,24000)<.1 or (a.spectral_shape>.5)!=(hz==220): quit(9); return
+	var curve=[[0,0],[255,102],[0,0]]
+	if not a.sample_track(curve,.01).is_equal_approx(Vector2(.5,.2)): quit(8); return
+	if not a.sample_track(curve,.06).is_zero_approx(): quit(9); return
 	if ResourceLoader.exists("res://voice/apollomonitor.wav"):
-		var wav=load("res://voice/apollomonitor.wav")
-		if wav.stereo or wav.format!=AudioStreamWAV.FORMAT_16_BITS: quit(10); return
+		a.voice=true
+		a.clips=["apollomonitor"]
+		a.next_clip()
+		if a.track_bank.size()<223 or a.current_track.is_empty(): quit(10); return
+		for name in a.track_bank:
+			var wav=load("res://voice/"+name+".wav")
+			if not wav or absf((a.track_bank[name].size()-1)*.02-wav.get_length())>.03: quit(11); return
 		var peak=0.
-		var bytes=wav.data
-		for pos in range(0,bytes.size(),1000): peak=maxf(peak,a.audio_shape(bytes,pos,wav.mix_rate))
-		print("Recorded speech peak ",peak)
+		for k in a.current_track: peak=maxf(peak,k[0]/255.)
+		print("Recorded speech peak ",peak," curves ",a.track_bank.size())
 		if peak<.25: quit(11); return
+		a.speech.stop()
+		a.voice=false
 	a._process(.04)
 	a.act("pause")
 	var frozen=[a.phase,rig.clock,rig.get_bone_pose(1),a.crew.Apollo.clock,a.cable.end_point.y]

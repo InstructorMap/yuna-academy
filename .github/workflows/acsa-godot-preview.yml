@@ -66,6 +66,7 @@ jobs:
           python -m pip install -q kokoro-onnx==0.4.9
           node catalog.mjs
           OMP_NUM_THREADS=2 python prepare.py
+          python speech_tracks.py
       - name: Test original clinical engine adapter and scene
         shell: bash
         run: |
