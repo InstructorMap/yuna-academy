@@ -13,13 +13,14 @@ func run():
 				a.actor=who
 				a.act(material)
 				a.act(site)
+				preload("res://tests/respond.gd").complete(a)
 				var m=a.crew[who]
 				for k in 82: a.update_team(.033)
 				if a.remaining!=12 or m.travel<1.: quit(1); return
 				for i in 2:
 					var h=m.hands[i]
 					var center=m.to_global(m.rig.get_bone_global_pose(h.get_bone_idx())*Vector3(0,-.055,0))
-					var aim=a.zone_pos.leg if site=="Pierna" else a.zone_pos.arm
+					var aim=a.applied.aim
 					var expected=aim+Vector3(.023,.046,(1 if i else -1)*(.048 if material=="Compresión" else .071))
 					if material!="Compresión":
 						expected.x+=.021*sin(m.clock*3.+PI*i)

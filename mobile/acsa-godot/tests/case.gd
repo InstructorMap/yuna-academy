@@ -10,14 +10,17 @@ func run():
 		return
 	a.act("start")
 	a.act("monitor")
+	preload("res://tests/respond.gd").complete(a)
 	for i in 60: a.tick()
 	if a.sbp >= 104 or not a.monitor.text.contains("FC"): quit(2); return
 	a.act("Torniquete")
 	a.act("Brazo")
+	preload("res://tests/respond.gd").complete(a)
 	for i in 12: a.tick()
 	if not a.loss_active: quit(3); return
 	a.act("Compresión")
 	a.act("Pierna")
+	preload("res://tests/respond.gd").complete(a)
 	for i in 12: a.tick()
 	if a.loss_active: quit(4); return
 	var prev = a.loss

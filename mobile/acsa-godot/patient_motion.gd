@@ -27,6 +27,8 @@ func setup(patient,human):
 			var i=get_bone_count()-1
 			set_bone_parent(i,0 if label in ["Shoulder","Hip"] else i-1)
 		pivots.append_array([Vector3(-.05+side*.205,.97,-.51),Vector3(-.05+side*.28,.921,-.232),Vector3(-.05+side*.328,.89,.029),Vector3(x,.93,.021),Vector3(x,.925,.41),Vector3(x,.865,.797)])
+	add_bone("LocalPressure")
+	set_bone_parent(21,18)
 	var binding=create_skin_from_rest_transforms()
 	for m in meshes:
 		if not m.global_transform.is_equal_approx(global_transform) or m.skin!=null: continue
@@ -77,8 +79,13 @@ func setup(patient,human):
 					var hip=smoothstep(.085,.18,p.z)
 					var knee=smoothstep(.35,.47,p.z)
 					var ankle=smoothstep(.745,.824,p.z)
-					ids.append_array([0,first+3,first+4,first+5])
-					weights.append_array([1.-hip,hip-knee,knee-ankle,ankle])
+					var press=smoothstep(.938,1.015,p.y)*(1.-smoothstep(.035,.117,Vector2(p.x-.07,p.z-.42).length()))
+					if press>0. and first==15:
+						ids.append_array([21,first+3,first+4,first+5])
+						weights.append_array([press,(1.-press)*(hip-knee),(1.-press)*(knee-ankle),ankle])
+					else:
+						ids.append_array([0,first+3,first+4,first+5])
+						weights.append_array([1.-hip,hip-knee,knee-ankle,ankle])
 				else:
 					ids.append_array([0,1,2,0])
 					weights.append_array([1.-upper-lower,upper,lower,0.])

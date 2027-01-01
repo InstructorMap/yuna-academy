@@ -8,6 +8,7 @@ func run():
 	a.act("start")
 	a.act("talk")
 	a.act("monitor")
+	preload("res://tests/respond.gd").complete(a)
 	await physics_frame
 	if not a.cable.visible or a.lab.turns.is_empty(): quit(2); return
 	a.order("Apollo, vendaje")
@@ -15,6 +16,7 @@ func run():
 	if a.remaining or a.menu=="site": quit(3); return
 	a.order("Sophia, compresión")
 	a.order("pierna")
+	preload("res://tests/respond.gd").complete(a)
 	if a.remaining!=12 or a.working!="Sophia": quit(4); return
 	a.act("pause")
 	if a.listening: quit(5); return

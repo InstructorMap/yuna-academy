@@ -23,6 +23,7 @@ func run():
 	if a.bridge.calls[-1]!=["es-ES",false]: quit(2); return
 	a.bridge.msg="Apollo monitor"
 	a.listen_tick(.1)
+	preload("res://tests/respond.gd").complete(a)
 	if not a.monitoring or a.mic_lang!=1: quit(3); return
 	a.listen_tick(1)
 	for i in range(1,a.MIC_LANGUAGES.size()):

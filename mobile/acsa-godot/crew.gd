@@ -223,6 +223,7 @@ func approach(dt,working):
 	if owner_scene.mode=="ready": travel=0.
 	var u=smoothstep(.13,.82,travel)
 	var aim=owner_scene.zone_pos["leg" if site=="Pierna" else "arm"]
+	if working and owner_scene.applied.device: aim=owner_scene.applied.aim-Vector3.UP*owner_scene.applied.depth
 	var start=base_pos
 	var side=Vector3(.52,.004,-1.32)
 	if female:

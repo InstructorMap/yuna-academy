@@ -7,8 +7,10 @@ func run():
 	if a.surfaces.size()!=9 or not a.surfaces[1].normal_texture: quit(1); return
 	a.act("start")
 	a.act("monitor")
+	preload("res://tests/respond.gd").complete(a)
 	a.act("Vendaje")
 	a.act("Pierna")
+	preload("res://tests/respond.gd").complete(a)
 	for i in 90: a.drape._physics_process(.033)
 	for p in a.drape.points:
 		if not p.is_finite() or p.x<.26 or p.y<.37: quit(2); return

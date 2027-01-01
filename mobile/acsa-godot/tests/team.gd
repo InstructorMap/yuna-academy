@@ -8,12 +8,14 @@ func run():
 	a.act("start")
 	a.touch_zone("talk")
 	a.touch_zone("monitor")
+	preload("res://tests/respond.gd").complete(a)
 	if not a.monitoring or not a.observed.has("talk"): quit(2); return
 	a.order("Sophia, no coloques el vendaje")
 	if a.remaining or a.menu=="site": quit(3); return
-	a.order("Sophia, colocá el vendaje en la pierna")
+	a.order("Sophia, compresión en la pierna")
 	if a.menu!="site" or a.remaining or a.actor!="Sophia": quit(4); return
 	a.touch_zone("leg")
+	preload("res://tests/respond.gd").complete(a)
 	if a.remaining!=12: quit(5); return
 	for i in 12: a.tick()
 	if a.loss_active or a.checked: quit(6); return

@@ -4,17 +4,30 @@ func run():
 	var a=load("res://main.tscn").instantiate()
 	root.add_child(a)
 	await process_frame
-	for place in ["ambulance","street","home","helicopter","hospital","team","patient","contact","face"]:
+	for place in ["ambulance","street","home","helicopter","hospital","team","patient","contact","face","decision","device","review"]:
 		var index=a.CASES.find_custom(func(item): return item.environment==place)
 		a.choose(index)
 		a.act("start")
 		a.act("monitor")
+		preload("res://tests/respond.gd").complete(a)
 		if place=="team": a.team_view()
 		if place=="patient": a.close_view()
-		if place=="contact":
-			a.act("Compresión")
+		if place in ["contact","decision","device","review"]:
+			a.act("Torniquete")
 			a.act("Pierna")
-			for k in 80: a.update_team(.033)
+			if place=="decision":
+				a.act("pick1")
+			else:
+				preload("res://tests/respond.gd").complete(a)
+				for k in 80: a.update_team(.033)
+				a.applied.advance(a,4.)
+				if place in ["device","review"]:
+					for k in 12: a.tick()
+					for k in 80: a.update_team(.033)
+					a.anatomy("bio_leg")
+					if place=="review":
+						a.act("reeval")
+						a.act("end")
 		if place=="face":
 			a.camera.position=Vector3(.17,1.514,-.484)
 			a.camera.look_at(a.zone_pos.talk)

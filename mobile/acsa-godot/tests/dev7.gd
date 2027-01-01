@@ -25,12 +25,11 @@ func run():
 		if a.evidence.size() or a.campus.turns.size(): quit(4); return
 	a.choose(0)
 	a.act("start")
-	for option in ["Sin ajuste","Continuo"]:
-		a.act("Vendaje")
-		a.act("tech")
-		a.act(option)
+	for option in [1,0]:
+		a.act("Compresión")
 		a.act("Pierna")
+		preload("res://tests/respond.gd").complete(a,[0,0,option,0,0])
 		for t in 12: a.tick()
-		if a.loss_active!=(option=="Sin ajuste"): quit(5); return
+		if a.loss_active!=(option==1): quit(5); return
 	print("DEV7 PASS 50 cases")
 	quit()

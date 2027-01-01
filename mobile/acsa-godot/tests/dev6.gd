@@ -19,6 +19,7 @@ func run():
 	e.pressed=false
 	e.position=a.camera.unproject_position(a.zone_pos.leg)
 	a._input(e)
+	preload("res://tests/respond.gd").complete(a)
 	if a.remaining!=12 or a.hand_tool.visible: quit(4); return
 	a.set_quality(false)
 	if a.props.visible: quit(5); return

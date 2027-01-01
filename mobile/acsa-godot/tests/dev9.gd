@@ -7,7 +7,7 @@ func run():
 	var rig=a.motion
 	if not a.bleeding.mesh is ArrayMesh: quit(7); return
 	print("Attached ",rig.attached)
-	if rig.attached!=7 or rig.get_bone_count()!=21: quit(1); return
+	if rig.attached!=7 or rig.get_bone_count()!=22: quit(1); return
 	var count=0
 	for m in a.human.find_children("*","MeshInstance3D",true,false):
 		if m.skin==null: continue
