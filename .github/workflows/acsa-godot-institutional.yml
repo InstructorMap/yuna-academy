@@ -1,0 +1,157 @@
+name: ACSA Godot private Dev17
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/acsa-godot-institutional.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.event.before == '3e0b45615b952485b04a14ff023c376008256d44'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GODOT_VERSION: '4.8-stable'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 3c057abe15136d134143b19b0061cc5fd35e1bce
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - name: Install SDK, Godot and official templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/templates"
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+          mv "$RUNNER_TEMP/templates/templates" "$HOME/.local/share/godot/export_templates/4.8.stable"
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname "CN=ACSA Preview" -keyalg RSA -keysize 2048 -validity 3650
+          cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          SETTINGS
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare Android and ACSA voices
+        working-directory: mobile/acsa-godot
+        run: |
+          python -m pip install -q kokoro-onnx==0.4.9
+          node catalog.mjs
+          OMP_NUM_THREADS=2 python prepare.py
+          python speech_tracks.py
+      - name: Test original clinical engine adapter and scene
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f acsa/assets/daniel-lying-flat-3d-person.glb ]; then cp acsa/assets/daniel-lying-flat-3d-person.glb mobile/acsa-godot/daniel.glb; ls -l mobile/acsa-godot/daniel.glb; fi
+          cp acsa/assets/apollo-estado-neutral.png mobile/acsa-godot/apollo.png
+          cp acsa/assets/sophia-estado-neutral.png mobile/acsa-godot/sophia.png
+          for pair in apollo:apollo-articulado sophia:sophia-articulada; do
+            src="acsa/assets/${pair#*:}.glb"
+            if test -f "$src"; then cp "$src" "mobile/acsa-godot/${pair%:*}.glb"; ls -l "$src"; else echo "Missing $src"; fi
+          done
+          node --test mobile/acsa-godot/bridge/bridge.test.mjs
+          godot --headless --path mobile/acsa-godot --editor --import --quit
+          godot --headless --path mobile/acsa-godot --script tests/smoke.gd
+          godot --headless --path mobile/acsa-godot --script tests/case.gd
+          godot --headless --path mobile/acsa-godot --script tests/team.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev4.gd
+          godot --headless --path mobile/acsa-godot --script tests/mic.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev6.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev7.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev8.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev9.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev10.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev11.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev12.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev13.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev14.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev15.gd
+          godot --headless --path mobile/acsa-godot --script tests/ultra.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev16.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev17.gd
+      - name: Export Android release
+        run: |
+          set -euo pipefail
+          sed -i 's|package/signed=true|package/signed=false|' mobile/acsa-godot/export_presets.cfg
+          godot --headless --path mobile/acsa-godot --export-release Android "$RUNNER_TEMP/ACSA.apk"
+          test -s "$RUNNER_TEMP/ACSA.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-private
+          path: ${{ runner.temp }}/ACSA.apk
+          retention-days: 1
+          if-no-files-found: error
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-private
+          path: input
+      - name: Check package identity
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging input/ACSA.apk > "$RUNNER_TEMP/package.txt"
+          grep -F "package: name='ar.com.acsaedu.hyperreal.ultra' versionCode='17' versionName='1.0.0-dev17'" "$RUNNER_TEMP/package.txt"
+          if grep -q application-debuggable "$RUNNER_TEMP/package.txt"; then exit 1; fi
+      - name: Sign private APK and compare certificate
+        env:
+          EMP_KEYSTORE_BASE64: ${{ secrets.EMP_KEYSTORE_BASE64 }}
+          EMP_KEYSTORE_PASSWORD: ${{ secrets.EMP_KEYSTORE_PASSWORD }}
+          EMP_KEY_ALIAS: ${{ secrets.EMP_KEY_ALIAS }}
+          EMP_KEY_PASSWORD: ${{ secrets.EMP_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$EMP_KEYSTORE_BASE64" && test -n "$EMP_KEYSTORE_PASSWORD" && test -n "$EMP_KEY_ALIAS" && test -n "$EMP_KEY_PASSWORD" || { echo 'Signing secrets are not configured in this repository.'; exit 1; }
+          umask 077
+          ks="$RUNNER_TEMP/acsa-signing.p12"
+          trap 'rm -f "$ks" "$RUNNER_TEMP/acsa-aligned.apk"' EXIT
+          printf '%s' "$EMP_KEYSTORE_BASE64" | base64 --decode > "$ks"
+          keytool -list -keystore "$ks" -storetype PKCS12 -storepass:env EMP_KEYSTORE_PASSWORD -alias "$EMP_KEY_ALIAS" >/dev/null
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk="input/ACSA.apk"
+          test -f "$apk"
+          mkdir -p signed-release
+          "$tools/zipalign" -f -P 16 4 "$apk" "$RUNNER_TEMP/acsa-aligned.apk"
+          "$tools/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-key-alias "$EMP_KEY_ALIAS" --ks-pass env:EMP_KEYSTORE_PASSWORD --key-pass env:EMP_KEY_PASSWORD --out signed-release/ACSA-Ultra-1.0.0-dev17.apk "$RUNNER_TEMP/acsa-aligned.apk"
+          expected="$(keytool -exportcert -keystore "$ks" -storetype PKCS12 -storepass:env EMP_KEYSTORE_PASSWORD -alias "$EMP_KEY_ALIAS" | sha256sum | cut -d' ' -f1)"
+          "$tools/apksigner" verify --verbose --print-certs signed-release/ACSA-Ultra-1.0.0-dev17.apk | tee "$RUNNER_TEMP/acsa-signature.txt"
+          actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/acsa-signature.txt")"
+          test "$actual" = "$expected" || { echo 'APK signer does not match authorized keystore'; exit 1; }
+          printf '%s\n' "$actual" > signed-release/ACSA-signing-certificate.sha256
+          "$tools/zipalign" -c -P 16 4 signed-release/ACSA-Ultra-1.0.0-dev17.apk
+          sha256sum signed-release/ACSA-Ultra-1.0.0-dev17.apk > signed-release/ACSA-Ultra-1.0.0-dev17.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acsa-ultra-signed
+          path: |
+            signed-release/*.apk
+            signed-release/*.sha256
+          retention-days: 14
+          if-no-files-found: error
+
