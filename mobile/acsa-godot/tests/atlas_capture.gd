@@ -21,6 +21,17 @@ func run():
 		if spec[0]=="13-fascia": a.act("atlas_window")
 		for j in 3: await process_frame
 		await RenderingServer.frame_post_draw
-		var err=root.get_texture().get_image().save_png(OS.get_environment("OUT")+"/"+spec[0]+".png")
+		var image=root.get_texture().get_image()
+		if spec[0]=="03-torax":
+			var exposed=0
+			var detail=0
+			for y in range(125,500,5):
+				for x in range(180,1356,5):
+					var color=image.get_pixel(x,y)
+					if color.r>.96 and color.g>.96 and color.b>.96: exposed+=1
+					if color.r>.28 and color.r>color.b: detail+=1
+			print("Atlas QA · white ",exposed," · bone ",detail)
+			if detail<500 or exposed>detail*.1: quit(9); return
+		var err=image.save_png(OS.get_environment("OUT")+"/"+spec[0]+".png")
 		if err: quit(err); return
 	quit()

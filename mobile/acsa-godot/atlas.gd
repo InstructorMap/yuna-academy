@@ -44,11 +44,10 @@ func build():
 		data[Mesh.ARRAY_INDEX]=f.get_buffer(12*nf).to_int32_array()
 		var mesh=ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
-		var mat=StandardMaterial3D.new()
-		mat.albedo_color=Color(info[2])
-		mat.roughness=.62 if info[0]=="bone" else .48
-		mat.metallic_specular=.22
-		mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+		var mat=ShaderMaterial.new()
+		mat.shader=preload("res://anatomy.gdshader")
+		var rgb=Color(info[2])
+		mat.set_shader_parameter("dye",Vector3(rgb.r,rgb.g,rgb.b))
 		var n=MeshInstance3D.new()
 		n.mesh=mesh
 		n.material_override=mat
@@ -75,12 +74,6 @@ func build():
 	board.position.y=-.45
 	add_child(board)
 	board.name="Backdrop"
-	var key=OmniLight3D.new()
-	add_child(key)
-	key.position=Vector3(.55,.84,-.4)
-	key.light_energy=.76
-	key.omni_range=2.7
-	key.light_color=Color("ffede3")
 	return true
 
 func open(a,id):
@@ -115,13 +108,11 @@ func open(a,id):
 
 func select(n):
 	if selection:
-		selection.material_override.emission_enabled=false
+		selection.material_override.set_shader_parameter("picked",false)
 	selection=n
 	solo=false
 	if n:
-		n.material_override.emission_enabled=true
-		n.material_override.emission=Color("ffb638")
-		n.material_override.emission_energy_multiplier=.31
+		n.material_override.set_shader_parameter("picked",true)
 
 func refresh(a):
 	for n in parts:
@@ -135,10 +126,17 @@ func refresh(a):
 		n.visible=n==selection if solo else show_part
 	var center=Vector3(0,0,VIEWS[region][0])
 	var distance=VIEWS[region][1]
+	if active_layer=="organ" and region==0:
+		center.z=-.4
+		distance=.69
 	if solo:
 		var box=selection.transform*bounds[selection]
 		center=box.get_center()
 		distance=maxf(.23,maxf(box.size.z*.74,maxf(box.size.x,box.size.y)*1.87))
+	# Preserve horizontal framing on 16:9 and wider mobile screens.
+	var viewport=a.get_viewport().get_visible_rect().size
+	var aspect=viewport.x/maxf(1.,viewport.y)
+	if not solo and region==0: distance*=maxf(1.,1.8/aspect)
 	var orbit=Basis(Vector3.BACK,angle)
 	var up=orbit*Vector3.RIGHT
 	var eye=orbit*Vector3.UP
@@ -148,7 +146,9 @@ func refresh(a):
 	var board=get_node("Backdrop")
 	board.basis=orbit
 	board.position=-eye*.54
-	caption=REGIONS[region]+" · "+LABELS[active_layer]+" · Tocá una estructura"
+	var title=LABELS[active_layer]
+	if active_layer=="tissue" and window_open: title="Sin recorte cutáneo · fascia y músculos"
+	caption=REGIONS[region]+" · "+title+" · Tocá una estructura"
 	if selection: caption=("Aislado · " if solo else "Selección · ")+str(selection.get_meta("label"))
 	a.status.text=caption
 
