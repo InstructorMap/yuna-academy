@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       export_android:
-        description: Build final Android package
+        description: Build Android test package
         type: boolean
         default: false
   push:
@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
+      BUILD_PREVIEW: ${{ (github.event_name == 'workflow_dispatch' && inputs.export_android) || (github.event_name == 'push' && github.event.before == 'bbf8c04eabcb0584af9ce22094c134ebe7dbd625' && github.event.head_commit.message == 'Package Dev15 Ultra for private Android testing') }}
       GODOT_VERSION: '4.8-stable'
     steps:
       - uses: actions/checkout@v4
@@ -97,8 +98,10 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/dev15.gd
           godot --headless --path mobile/acsa-godot --script tests/ultra.gd
       - name: Render crew
+        if: env.BUILD_PREVIEW != 'true'
         run: SHOT="$RUNNER_TEMP/crew.png" LIBGL_ALWAYS_SOFTWARE=1 timeout 150 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/render.gd
       - uses: actions/upload-artifact@v4
+        if: env.BUILD_PREVIEW != 'true'
         with:
           name: visual
           path: |
@@ -124,27 +127,29 @@ jobs:
             ${{ runner.temp }}/bone.png
             ${{ runner.temp }}/timeline.png
       - name: Capture scenes without Android export
+        if: env.BUILD_PREVIEW != 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/reel"
           REEL="$RUNNER_TEMP/reel" SHOT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 270 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 960x432 --script tests/scene_reel.gd
       - uses: actions/upload-artifact@v4
+        if: env.BUILD_PREVIEW != 'true'
         with:
           name: reel
           path: ${{ runner.temp }}/reel
           if-no-files-found: error
       - name: Export and verify separate preview APK
-        if: github.event_name == 'workflow_dispatch' && inputs.export_android
+        if: env.BUILD_PREVIEW == 'true'
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/acsa"
-          godot --headless --path mobile/acsa-godot --export-debug Android "$RUNNER_TEMP/acsa/ACSA-HyperReal-0.9.6-dev13-debug.apk"
-          apk="$RUNNER_TEMP/acsa/ACSA-HyperReal-0.9.6-dev13-debug.apk"
+          godot --headless --path mobile/acsa-godot --export-debug Android "$RUNNER_TEMP/acsa/ACSA-HyperReal-0.9.8-dev15-ultra-debug.apk"
+          apk="$RUNNER_TEMP/acsa/ACSA-HyperReal-0.9.8-dev15-ultra-debug.apk"
           test -s "$apk"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.hyperreal.trece'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.hyperreal.quince'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch' && inputs.export_android
+        if: env.BUILD_PREVIEW == 'true'
         with:
           name: acsa-hyperreal-preview-debug
           path: ${{ runner.temp }}/acsa/*.apk
