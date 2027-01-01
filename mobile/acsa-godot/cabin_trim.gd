@@ -2,12 +2,19 @@ extends RefCounted
 # Bake the modular trim once, grouped by finish.
 var batches=[]
 var source
+var flat=BoxMesh.new().get_mesh_arrays()
 func part(center:Vector3,size:Vector3,color:String,r=.008,finish=0,angle=0.):
 	var rot=Basis(Vector3.FORWARD,angle)
 	var batch=batches[finish]
 	var radius=minf(r,size[size.min_axis_index()]*.48)
 	var inner=size*.5-Vector3.ONE*radius
 	var tint=Color(color)
+	if size.length()>1.8 and radius<.04:
+		for i in flat[Mesh.ARRAY_INDEX]:
+			batch.set_normal(rot*flat[Mesh.ARRAY_NORMAL][i])
+			batch.set_color(tint)
+			batch.add_vertex(center+rot*(flat[0][i]*size))
+		return
 	for i in source[Mesh.ARRAY_INDEX]:
 		var v:Vector3=source[0][i]
 		var core=v.sign()*inner
@@ -15,7 +22,7 @@ func part(center:Vector3,size:Vector3,color:String,r=.008,finish=0,angle=0.):
 		batch.set_normal(rot*n)
 		batch.set_color(tint)
 		batch.add_vertex(center+rot*(core+radius*n))
-func build(a):
+func prepare():
 	var box=BoxMesh.new()
 	box.subdivide_width=2
 	box.subdivide_height=2
@@ -25,6 +32,8 @@ func build(a):
 		var st=SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		batches.append(st)
+func build(a):
+	prepare()
 	var seal="172b39"
 	var trim="a6bdca"
 	var white="d8e3e7"
@@ -66,6 +75,8 @@ func build(a):
 	for dim in [Vector3(.018,.135,.042),Vector3(.018,.042,.135)]: part(Vector3(-.551,.823,0),dim,white)
 	part(Vector3(-.85,1.026,0),Vector3(.057,.041,.34),seal,.019)
 	for z in [-.15,.15]: part(Vector3(-.85,.998,z),Vector3(.055,.081,.048),seal,.018)
+	commit(a,a.props)
+func commit(a,parent):
 	for i in 3:
 		var node=MeshInstance3D.new()
 		batches[i].index()
@@ -78,4 +89,54 @@ func build(a):
 			m.emission=Color("d7f2ff")
 			m.emission_energy_multiplier=1.25
 		node.material_override=m
-		a.props.add_child(node)
+		parent.add_child(node)
+
+func streetscape(a,parent):
+	prepare()
+	var ink="213243"
+	var curb="b6b6b1"
+	for i in range(-3,4):
+		var x=4.5*i
+		var z=-7.15-abs(i%3)*.56
+		var h=4.3+float((i+4)%3)*2.16
+		var facade=["ad795d","b8c5c0","d1b88e","9aabae"][(i+4)%4]
+		part(Vector3(x,h*.5,z),Vector3(4.47,h,3.45),facade,.037)
+		part(Vector3(x,h,z),Vector3(4.48,.23,3.65),curb)
+		for level in range(1,int((h-1.)/2.)):
+			for dx in [-1.,1.]:
+				var p=Vector3(x+dx,1.51+2.*level,z+1.74)
+				part(p,Vector3(1.4,1.34,.15),ink)
+				part(p+Vector3(0,0,.085),Vector3(1.29,1.23,.044),"59778a",.01,1)
+				part(p+Vector3(0,0,.121),Vector3(.052,1.23,.049),curb)
+				part(p+Vector3(0,-.665,.135),Vector3(1.55,.091,.27),curb)
+		part(Vector3(x,1.22,z+1.74),Vector3(4.13,2.44,.101),ink)
+		for k in [-1,0,1]:
+			part(Vector3(x+1.31*k,1.27,z+1.808),Vector3(1.22,2.22,.052),["4d6471","354e5b","48636c"][k+1],.01,1)
+		part(Vector3(x,2.41,z+2.16),Vector3(4.26,.25,1.18),"19666b" if i%2 else "974738")
+		part(Vector3(x,2.259,z+2.51),Vector3(3.91,.029,.085),"ffe4b5",.01,2)
+		part(Vector3(x,.091,-5.91),Vector3(4.49,.182,3.14),curb)
+		part(Vector3(x,.112,-4.32),Vector3(4.48,.221,.13),"dbb043")
+		part(Vector3(-8.1,h*.5,4.4*i),Vector3(4.8,h,4.37),facade)
+		for j in [-1,0,1]:
+			part(Vector3(-5.66,1.43,i*4.4+j*1.39),Vector3(.15,2.56,1.32),ink)
+			part(Vector3(-5.56,1.49,i*4.4+j*1.39),Vector3(.051,2.27,1.15),"42657a",.014,1)
+		part(Vector3(-5.53,2.83,i*4.4),Vector3(.74,.23,4.38),curb)
+	for x in [-4.,2.8]:
+		part(Vector3(x,1.96,-4.77),Vector3(.14,3.92,.14),ink,.063,1)
+		part(Vector3(x,3.94,-4.31),Vector3(.18,.17,1.17),ink)
+		part(Vector3(x,3.837,-4.1),Vector3(.16,.043,.65),"fff0ba",.01,2)
+	# Parked rescue van with recessed glazing and light bar
+	for z in [-1.78,1.22]:
+		for y in [.38]:
+			part(Vector3(-3.68,y,z),Vector3(.27,.71,.71),ink,.133)
+		part(Vector3(-3.525,.38,z),Vector3(.044,.35,.35),curb,.02,1)
+	part(Vector3(-4.38,1.03,-.35),Vector3(1.58,1.07,4.65),"dce3df",.12)
+	part(Vector3(-4.38,1.788,-.72),Vector3(1.55,.93,3.84),"e6e9e8",.13)
+	part(Vector3(-3.58,1.06,-.35),Vector3(.041,.27,4.39),"007877")
+	for z in [-1.89,-.69,.51]:
+		part(Vector3(-3.594,1.786,z),Vector3(.082,.687,1.055),ink,.039,1)
+	part(Vector3(-4.38,1.802,1.192),Vector3(1.42,.687,.101),"324e60",.044,1)
+	for x in [-4.86,-3.9]:
+		part(Vector3(x,2.303,.66),Vector3(.433,.141,.247),"1566c8",.061,1)
+		part(Vector3(x,1.012,1.985),Vector3(.413,.171,.082),"f7f2db",.039,2)
+	commit(a,parent)

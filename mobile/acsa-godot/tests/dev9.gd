@@ -6,7 +6,7 @@ func run():
 	await process_frame
 	var rig=a.motion
 	print("Attached ",rig.attached)
-	if rig.attached!=4 or rig.get_bone_count()!=5: quit(1); return
+	if rig.attached!=7 or rig.get_bone_count()!=21: quit(1); return
 	var count=0
 	for m in a.human.find_children("*","MeshInstance3D",true,false):
 		if m.skin==null: continue

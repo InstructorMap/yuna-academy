@@ -48,8 +48,8 @@ func block(parent: Node3D, pos: Vector3, size: Vector3, mat: Material, collision
 func oval(parent: Node3D, pos: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
-	sphere.radial_segments = 24
-	sphere.rings = 12
+	sphere.radial_segments = 12 if size.length()<.15 else 24
+	sphere.rings = 6 if size.length()<.15 else 12
 	mesh.mesh = sphere
 	mesh.material_override = mat
 	parent.add_child(mesh)
@@ -188,6 +188,13 @@ func team_view():
 	camera.look_at(Vector3(.12,1.40,-1.3))
 
 func close_view() -> void:
+	if camera.position.is_equal_approx(Vector3(.68,1.68,.38)) and remaining==0:
+		camera.position=Vector3(.17,1.514,-.484)
+		camera.look_at(zone_pos.talk)
+		return
+	if remaining:
+		procedure_view()
+		return
 	camera.position = Vector3(0.68,1.68,0.38)
 	camera.look_at(Vector3(-0.05,0.9,-0.44))
 
@@ -440,6 +447,9 @@ func reset_case():
 	review.mouse_filter=Control.MOUSE_FILTER_STOP
 	review.scroll_to_line(0)
 	mode="ready"
+	phase=0.
+	for m in crew.values():
+		if m.has_method("station"): m.travel=0.; m.position=m.base_pos; m.rotation.y=m.base_yaw
 	menu=""
 	elapsed=0
 	timer=0
@@ -589,6 +599,7 @@ func act(id):
 				target=id
 				techniques.append("%d s · %s · %s · %s"%[elapsed,tool,target,technique])
 				remaining=12
+				if not lite: procedure_view()
 				menu=""
 				record(working+" · "+tool+" en "+target.to_lower()+" en curso.")
 	var prompts={"talk":"¿Cómo te sentís?","sample":"¿Qué pasó? ¿Recordás alergias?","pulse":"Medí el pulso.","pressure":"Medí la presión arterial.","chest":"Observá el tórax.","monitor":"Conectá el monitor."}
@@ -608,6 +619,7 @@ func tick():
 	if remaining>0:
 		remaining-=1
 		if remaining==0:
+			if camera.position.x<0: overview()
 			resolved_at=elapsed
 			checked=false
 			if target=="Pierna" and loss_active and technique not in ["Sin ajuste","Intermitente"]:
@@ -668,10 +680,11 @@ func _process(delta: float) -> void:
 			if beat_time<=0:
 				beat.play()
 				beat_time=60/hr
-	if motion.attached:
+	if motion.attached and mode!="paused":
 		var inhale=.5-.5*cos(phase) if active and breath_rate>0 else 0.
 		motion.pose(inhale,mouth_level if speaking=="Daniel" else 0.)
-	cable.end_point.y=1.108+(.013*(.5-.5*cos(phase)) if active and breath_rate>0 else 0.)
+		motion.expression(delta,active,stress(),mouth_level if speaking=="Daniel" else 0.)
+	if mode!="paused": cable.end_point.y=1.108+(.013*(.5-.5*cos(phase)) if active and breath_rate>0 else 0.)
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_PAUSED and mode=="running": act("pause")
@@ -709,6 +722,7 @@ func build_crew():
 			medic.position=Vector3(-.363 if who=="Apollo" else .56,.004,-1.43 if who=="Apollo" else -1.17)
 			medic.rotation.y=.204 if who=="Apollo" else -.186
 			crew[who]=medic
+			medic.station()
 			continue
 		var pivot=group(who)
 		var obj=load(path).instantiate()
@@ -760,7 +774,7 @@ func update_team(delta):
 	mouth_level=lerpf(mouth_level,volume_at_playhead(),minf(delta*24.,1.))
 	for who in crew:
 		var medic=crew[who]
-		if medic.visible and medic.has_method("motion"):
+		if medic.has_method("motion") and (medic.visible or medic.travel>0.):
 			medic.motion(delta,speaking==who and speak_left>0,active and working==who and remaining>0,mouth_level if speaking==who else 0.)
 	if speak_left>0:
 		speak_left-=delta
@@ -1319,6 +1333,7 @@ func finish_scene():
 	shade(hd_layer,Vector3(-.05,.023,0),1.6,3.1)
 	for who in crew:
 		shade(hd_layer,crew[who].position+Vector3(0,.023,0),.89,.69)
+		if crew[who].has_method("station"): crew[who].shadow=hd_layer.get_child(-1)
 	shade(hd_layer,Vector3(-.05,.81,-.13),.72,2.02)
 	var fill=OmniLight3D.new()
 	hd_layer.add_child(fill)
@@ -1374,3 +1389,8 @@ func finish_scene():
 		trace.pixel_size=.00118
 		traces.append(trace)
 var traces=[]
+
+func procedure_view():
+	var p=zone_pos["leg" if target=="Pierna" else "arm"]
+	camera.position=Vector3(-.265,1.83,p.z+.91)
+	camera.look_at(p+Vector3(.135,.145,0))

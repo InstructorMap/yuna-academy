@@ -20,9 +20,8 @@ func setup(scene,place):
 		asphalt.uv1_scale=Vector3(14,14,14)
 		asphalt.albedo_color=Color("#a6a8ab")
 		box(0,-.008,0,29,.024,29,asphalt)
-		for i in [-1,0,1]:
-			a.panel3(self,Vector3(i*10.5,3.42,-6),10.51,7.,0,4)
-			a.panel3(self,Vector3(-6.1,3.42,i*10.5),10.51,7.,PI/2,4)
+		preload("res://cabin_trim.gd").new().streetscape(a,self)
+		a.shade(self,Vector3(-4.35,.021,-.31),3.12,6.45)
 		for i in range(-4,5):
 			box(-2,.01,i*2,.1,.02,1.15,a.white)
 		box(-4.94,.065,0,1.85,.13,12,grey)
@@ -56,9 +55,15 @@ func setup(scene,place):
 	for i in [-1,1]:
 		box(i*x*.49,1.55,back+.07,x*.76,1.2,.05,a.dark)
 		box(i*x*.49,1.55,back+.11,x*.69,1.09,.04,window)
-	var art=7 if air else (6 if place=="home" else 5)
-	a.panel3(self,Vector3(0,1.57,back+.16),2*x,3.18,0,art)
-	a.panel3(self,Vector3(-x+.32,1.6,-.66),4.85,3.15,PI/2,art)
+	for side in [-1.,1.]:
+		box(side*x*.49,1.55,back+.148,.048,1.1,.045,a.steel)
+		box(side*x*.49,.91,back+.19,x*.79,.072,.276,a.white)
+		box(side*x*.49,1.55,back+.153,x*.69,.045,.049,a.steel)
+		box(side*x*.49,2.28,back+.196,x*.81,.096,.253,a.dark)
+		for z in [-2.,0.,2.]:
+			box(side*x*.43,3.05,z,.36,.078,1.76,a.steel)
+			box(side*x*.43,3.,z,.286,.035,1.65,a.white)
+	box(0,.154,back+.072,2*x,.293,.082,a.dark)
 	if air:
 		for z in [-1.6,-.8,0,.8,1.6]:
 			box(-1.4,1.5,z,.15,3,.08,a.steel)

@@ -40,7 +40,7 @@ func loft(parent,rows,mat,region=0):
 	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	var st=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var count=32
+	var count=24 if not region else 32
 	for j in rows.size():
 		var row=rows[j]
 		for k in count+1:
@@ -147,6 +147,7 @@ func build(a,who):
 		elbows.append(elbow)
 		loft(elbow,[[.035,.058,.063],[-.012,.065,.067],[-.04,.061,.07],[-.062,.066,.071],[-.101,.059,.06],[-.171,.047,.05],[-.19,.053,.053],[-.214,.047,.048]],navy)
 		var hand=joint(elbow,Vector3(0,-.217,0))
+		hands.append(hand)
 		shape(hand,Vector3(0,-.04,0),Vector3(.082,.134,.108),glove)
 		for digit in 4:
 			shape(hand,Vector3(-side*.009,-.111,.031-digit*.021),Vector3(.026,.096-absf(1.-digit)*.009,.023),glove)
@@ -162,6 +163,7 @@ func build(a,who):
 	badge.pixel_size=.00065
 	scale=Vector3.ONE*(.96 if female else 1.02)
 func motion(dt,speaking,working,level=0.):
+	if owner_scene.mode=="paused": return
 	clock+=dt
 	var h=minf(dt,.032)
 	velocity+=((.019*gesture-swing)*105.-velocity*9.)*h
@@ -187,3 +189,71 @@ func motion(dt,speaking,working,level=0.):
 	for i in 2:
 		pose(arms[i],-.31-.18*lean-gesture*(.43 if working or i==0 else .09),(.24 if i==0 else -.24),(-1 if i==0 else 1)*.09)
 		pose(elbows[i],-.59-.12*sin(clock*1.3+i)-gesture*(.65+.19*sin(clock*4+i))*(1. if i==0 or working else .25))
+	approach(dt,working)
+
+var hands=[]
+var base_pos:Vector3
+var base_yaw:float
+var travel=0.
+var site="Pierna"
+var hand_error=0.
+var shadow
+func station():
+	base_pos=position
+	base_yaw=rotation.y
+func approach(dt,working):
+	if owner_scene.mode=="paused": return
+	if working: site=owner_scene.target
+	travel=move_toward(travel,float(working),dt*.46)
+	if owner_scene.mode=="ready": travel=0.
+	var u=smoothstep(0.,.82,travel)
+	var aim=owner_scene.zone_pos["leg" if site=="Pierna" else "arm"]
+	var start=base_pos
+	var side=Vector3(.52,.004,-1.32)
+	if female:
+		start=base_pos.lerp(Vector3(.15,.004,-1.83),smoothstep(0.,.28,owner_scene.crew.Apollo.travel))
+	position=start.lerp(side,smoothstep(0.,.36,u)).lerp(Vector3(.526,.004,aim.z),smoothstep(.36,1.,u))
+	rotation.y=lerp_angle(base_yaw,-PI/2,smoothstep(.48,1.,u))
+	if shadow: shadow.position=position+Vector3(0,.023,0)
+	var stride=sin(travel*TAU*4)*sin(PI*u)
+	for i in 2:
+		var step=stride*(1. if i else -1.)
+		pose(legs[i],-.33*step,0.,(-1 if i==0 else 1)*.028)
+		pose(knees[i],.38*maxf(step,0.))
+	var mix_amount=smoothstep(.69,1.,travel)
+	if mix_amount>0.:
+		pose(torso,lerpf(.23,.49 if site=="Pierna" else .24,mix_amount),0.,0.)
+		pose(head,.26*mix_amount)
+		for i in 2:
+			var offset=(1 if i else -1)*(.048 if owner_scene.tool=="Compresión" else .071)
+			var contact=aim+Vector3(.023,.046,offset)
+			if owner_scene.tool!="Compresión":
+				contact.x+=.021*sin(clock*3.+PI*i)
+				contact.y+=.02*(1.+cos(clock*3.+PI*i))
+			reach(i,contact,mix_amount)
+	else:
+		for hand in hands: pose(hand,0.)
+
+func reach(i,contact,blend):
+	# Two-link solver in rig coordinates. Hand extends 55 mm past the wrist.
+	var upper=arms[i].get_bone_idx()
+	var lower=elbows[i].get_bone_idx()
+	var wrist=hands[i].get_bone_idx()
+	var parent=rig.get_bone_global_pose(torso.get_bone_idx())
+	var start=parent*rig.get_bone_pose_position(upper)
+	var palm=Basis(Vector3.RIGHT,-PI*.5)
+	var goal=to_local(contact)-palm*Vector3(0,-.055,0)
+	var direction=(goal-start).normalized()
+	var d=clampf(start.distance_to(goal),.031,.4619)
+	var pole=Vector3(-1. if i==0 else 1.,-.45,-.25)
+	var across=(pole-direction*direction.dot(pole)).normalized()
+	var mid=(.245*.245-.217*.217+d*d)/(2.*d)
+	var bend=direction*mid+across*sqrt(maxf(0.,.245*.245-mid*mid))
+	var q1=Quaternion(Vector3.DOWN,bend.normalized())
+	var q2=Quaternion(Vector3.DOWN,(direction*d-bend).normalized())
+	var rotations=[parent.basis.get_rotation_quaternion().inverse()*q1,q1.inverse()*q2,q2.inverse()*palm.get_rotation_quaternion()]
+	for j in 3:
+		var bone=[upper,lower,wrist][j]
+		var initial=Quaternion.IDENTITY if j==2 else rig.get_bone_pose_rotation(bone)
+		rig.set_bone_pose_rotation(bone,initial.slerp(rotations[j],blend))
+	hand_error=to_global(rig.get_bone_global_pose(wrist)*Vector3(0,-.055,0)).distance_to(contact)

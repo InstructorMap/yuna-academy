@@ -3,6 +3,9 @@ extends Skeleton3D
 var frame:Transform3D
 var jaw_origin:Vector3
 var attached:=0
+var clock=0.
+var pivots=[]
+var eyes=[Vector3(-.092,1.144,-.746),Vector3(-.029,1.144,-.746)]
 func setup(patient,human):
 	var meshes=human.find_children("*","MeshInstance3D",true,false)
 	if meshes.is_empty(): return
@@ -13,17 +16,31 @@ func setup(patient,human):
 	for label in ["Rest","Thorax","Abdomen","Mandible","Brow"]:
 		add_bone(label)
 		if get_bone_count()>1: set_bone_parent(get_bone_count()-1,0)
+	for label in ["Neck","EyeL","EyeR","Lids"]:
+		add_bone(label)
+		set_bone_parent(get_bone_count()-1,0 if label=="Neck" else 5)
+	for i in [3,4]: set_bone_parent(i,5)
+	for side in [-1.,1.]:
+		var x=-.05+side*.109
+		for label in ["Shoulder","Elbow","Wrist","Hip","Knee","Ankle"]:
+			add_bone(label+("L" if side<0 else "R"))
+			var i=get_bone_count()-1
+			set_bone_parent(i,0 if label in ["Shoulder","Hip"] else i-1)
+		pivots.append_array([Vector3(-.05+side*.205,.97,-.51),Vector3(-.05+side*.28,.921,-.232),Vector3(-.05+side*.328,.89,.029),Vector3(x,.93,.021),Vector3(x,.925,.41),Vector3(x,.865,.797)])
 	var binding=create_skin_from_rest_transforms()
 	for m in meshes:
 		if not m.global_transform.is_equal_approx(global_transform) or m.skin!=null: continue
 		var kind=str(m.name)
-		if not (kind=="lie_man_body" or "casualsuit" in kind or "teeth" in kind or "eyebrow" in kind): continue
+		var ocular="high-poly" in kind
 		var result=ArrayMesh.new()
 		for i in m.mesh.get_surface_count():
 			var a=m.mesh.surface_get_arrays(i)
 			var ids=PackedInt32Array()
 			var weights=PackedFloat32Array()
+			var uv=a[Mesh.ARRAY_TEX_UV]
+			var index=-1
 			for v in a[Mesh.ARRAY_VERTEX]:
+				index+=1
 				var p=frame*v
 				var w=smoothstep(.85,1.067,p.y)*(1.-smoothstep(.157,.245,absf(p.x+.05)))
 				var upper=w*smoothstep(-.642,-.46,p.z)*(1.-smoothstep(-.245,-.04,p.z))
@@ -34,12 +51,47 @@ func setup(patient,human):
 				if not brow:
 					face=smoothstep(-.678,-.665,p.z)*(1.-smoothstep(-.653,-.612,p.z))*smoothstep(1.025,1.125,p.y)*(1.-smoothstep(.03,.072,absf(p.x+.06)))
 					if "teeth" in kind: face=smoothstep(-.689,-.678,p.z)
-				ids.append_array(PackedInt32Array([0,1,2,4 if brow else 3]))
-				weights.append_array(PackedFloat32Array([1.-upper-lower-face,upper,lower,face]))
+				var lateral=absf(p.x+.05)
+				var first=9 if p.x<-.05 else 15
+				var lid=smoothstep(1.134,1.154,p.y)*(1.-smoothstep(.009,.019,absf(lateral-.032)))*(1.-smoothstep(.005,.011,absf(p.z+.746)))
+				var head=1.-smoothstep(-.666,-.585,p.z)
+				var limb=smoothstep(.174,.235,lateral)*smoothstep(-.562,-.344,p.z)*(1.-smoothstep(.138,.225,p.z))
+				if ocular:
+					var side=0 if p.x<-.06 else 1
+					var d=p-eyes[side]
+					uv[index]=Vector2(.707,.30)+Vector2(d.x,d.z)*17.
+					ids.append_array([6+side,0,0,0])
+					weights.append_array([1.,0.,0.,0.])
+				elif head>0.:
+					if "eyelashes" in kind: lid=1.
+					var detail=8 if lid>face else (4 if brow else 3)
+					var amount=maxf(face,lid)
+					ids.append_array([0,5,detail,1])
+					weights.append_array([(1.-head)*(1.-upper),head*(1.-amount),head*amount,upper*(1.-head)])
+				elif limb>0.:
+					var elbow=smoothstep(-.297,-.176,p.z)
+					var wrist=smoothstep(-.025,.065,p.z)
+					ids.append_array([0,first,first+1,first+2])
+					weights.append_array([1.-limb,limb*(1.-elbow),limb*(elbow-wrist),limb*wrist])
+				elif p.z>.085:
+					var hip=smoothstep(.085,.18,p.z)
+					var knee=smoothstep(.35,.47,p.z)
+					var ankle=smoothstep(.745,.824,p.z)
+					ids.append_array([0,first+3,first+4,first+5])
+					weights.append_array([1.-hip,hip-knee,knee-ankle,ankle])
+				else:
+					ids.append_array([0,1,2,0])
+					weights.append_array([1.-upper-lower,upper,lower,0.])
+			if ocular: a[Mesh.ARRAY_TEX_UV]=uv
 			a[Mesh.ARRAY_BONES]=ids
 			a[Mesh.ARRAY_WEIGHTS]=weights
 			result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-			result.surface_set_material(i,m.mesh.surface_get_material(i))
+			var mat=m.mesh.surface_get_material(i)
+			if ocular:
+				mat=mat.duplicate()
+				mat.roughness=.32
+				mat.metallic=0.
+			result.surface_set_material(i,mat)
 		m.mesh=result
 		m.skin=binding
 		m.skeleton=m.get_path_to(self)
@@ -53,3 +105,22 @@ func pose(inhale:float,level:float):
 	set_bone_pose_rotation(3,q)
 	set_bone_pose_position(3,jaw_origin-q*jaw_origin)
 	set_bone_pose_position(4,inv*Vector3(0,.0005,-.0018)*level)
+
+func pivot(id,origin,axis,angle):
+	var p=frame.affine_inverse()*origin
+	var q=Quaternion((frame.basis.inverse()*axis).normalized(),angle)
+	set_bone_pose_rotation(id,q)
+	set_bone_pose_position(id,p-q*p)
+func expression(dt,running,stress,voice):
+	if running: clock+=dt
+	var t=clock if running else 0.
+	var attention=1.-smoothstep(.55,.82,stress) if running else 0.
+	var blink=1.-smoothstep(.016,.112,absf(fmod(t,4.37)-3.02))
+	var look=attention*(.075*sin(1.4*t)+.095*voice)
+	pivot(5,Vector3(-.05,1.,-.628),Vector3.BACK,-look*.55)
+	for i in 2: pivot(6+i,eyes[i],Vector3.BACK,-look)
+	set_bone_pose_position(8,frame.basis.inverse()*Vector3(0,.001,.006)*blink)
+	for j in 12:
+		var sign_side=-1. if j<6 else 1.
+		var angle=[.004,.013,.027,.002,.004,.012][j%6]*sin(t*1.54)*attention
+		pivot(9+j,pivots[j],Vector3.UP if j%6<3 else Vector3.RIGHT,angle*sign_side)
