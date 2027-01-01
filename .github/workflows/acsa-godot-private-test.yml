@@ -1,0 +1,47 @@
+name: ACSA Godot private test signature
+on:
+  push:
+    branches: [acsa-godot-hyperreal-d1]
+    paths: ['.github/workflows/acsa-godot-private-test.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  test-sign:
+    if: github.event.before == 'be4b6f5aac4d6b3c595ddf9a07ac4912e4e87763'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Retrieve pinned private release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18423781517/zip" > unsigned.zip
+          echo '6580efe4b70122cf20df297d0fefca33fc37dfb79559289d11edc3aaba36f87d  unsigned.zip' | sha256sum -c -
+          unzip -q unsigned.zip ACSA.apk
+      - name: Apply ephemeral private testing certificate
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging ACSA.apk > package.txt
+          grep -F "package: name='ar.com.acsaedu.hyperreal.ultra' versionCode='17' versionName='1.0.0-dev17'" package.txt
+          umask 077
+          ks="$RUNNER_TEMP/test.p12"
+          trap 'rm -f "$ks"' EXIT
+          export TEST_PASS="$(openssl rand -hex 32)"
+          keytool -genkeypair -noprompt -keystore "$ks" -storetype PKCS12 -storepass:env TEST_PASS -alias private-test -dname "CN=ACSA Dev17 Test Only" -keyalg RSA -keysize 3072 -validity 3650
+          "$tools/zipalign" -f -P 16 4 ACSA.apk aligned.apk
+          mkdir output
+          cd output
+          apk="ACSA-Ultra-1.0.0-dev17-prueba.apk"
+          "$tools/apksigner" sign --v4-signing-enabled false --ks "$ks" --ks-pass env:TEST_PASS --out "$apk" ../aligned.apk
+          "$tools/apksigner" verify --verbose --print-certs "$apk"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          sha256sum "$apk" > SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acsa-ultra-signed
+          path: output/
+          retention-days: 7
+          if-no-files-found: error
+
