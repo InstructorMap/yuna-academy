@@ -94,6 +94,7 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/dev12.gd
           godot --headless --path mobile/acsa-godot --script tests/dev13.gd
           godot --headless --path mobile/acsa-godot --script tests/dev14.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev15.gd
       - name: Render crew
         run: SHOT="$RUNNER_TEMP/crew.png" LIBGL_ALWAYS_SOFTWARE=1 timeout 150 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/render.gd
       - uses: actions/upload-artifact@v4
@@ -102,6 +103,8 @@ jobs:
           path: |
             ${{ runner.temp }}/ambulance.png
             ${{ runner.temp }}/street.png
+            ${{ runner.temp }}/rain.png
+            ${{ runner.temp }}/kit.png
             ${{ runner.temp }}/home.png
             ${{ runner.temp }}/hospital.png
             ${{ runner.temp }}/helicopter.png
@@ -119,10 +122,10 @@ jobs:
             ${{ runner.temp }}/vessel.png
             ${{ runner.temp }}/bone.png
             ${{ runner.temp }}/timeline.png
-      - name: Capture moving portraits without Android export
+      - name: Capture scenes without Android export
         run: |
           mkdir -p "$RUNNER_TEMP/reel"
-          REEL="$RUNNER_TEMP/reel" SHOT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 190 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 960x432 --script tests/portrait_reel.gd
+          REEL="$RUNNER_TEMP/reel" SHOT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 270 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 960x432 --script tests/scene_reel.gd
       - uses: actions/upload-artifact@v4
         with:
           name: reel

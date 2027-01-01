@@ -71,6 +71,7 @@ func _ready() -> void:
 	atlas.visible=false
 	lesson.read()
 	load_surfaces()
+	finishes=preload("res://scenery.gd").materials(self)
 	blue = material(Color("#21445c"), 0.8)
 	steel = material(Color("#a5b2bd"), 0.35, 0.72)
 	white = material(Color("#c4cace"), 0.42)
@@ -116,6 +117,7 @@ func _ready() -> void:
 	detail()
 	build_crew()
 	finish_scene()
+	preload("res://kit.gd").new().build(self)
 	add_child(cable)
 	cable.setup(self)
 	add_child(lab)
@@ -184,6 +186,25 @@ func build_equipment() -> void:
 	tank.position = Vector3(0.92,0.4,-1.48)
 	block(equipment,Vector3(0.92,0.82,-1.48),Vector3(0.09,0.12,0.09),steel)
 
+func toggle_rain():
+	if not room or room.location!="street" or lite: return
+	room.raining=not room.raining
+	room.quality(true)
+	weather_btn.text="Seco" if room.raining else "Lluvia"
+
+func view_cycle():
+	if not dragging and not remaining and (camera.position.is_equal_approx(Vector3(1.49,1.84,2.56)) or camera.position.is_equal_approx(Vector3(.51,1.81,2.137))):
+		camera.position=Vector3(-.065,1.36,-.55)
+		camera.look_at(Vector3(-.852,.902,-.83))
+		return
+	if not camera.position.is_equal_approx(Vector3(.69,1.62,1.84)) or remaining or dragging:
+		overview()
+		return
+	leave_atlas()
+	var wide=room.location in ["home","hospital","street"]
+	camera.position=Vector3(1.49,1.84,2.56) if wide else Vector3(.51,1.81,2.137)
+	camera.look_at(Vector3(-.49,1.22,-.66) if wide else Vector3(-.34,1.26,-.54))
+
 func overview() -> void:
 	leave_atlas()
 	camera.position = Vector3(.69,1.62,1.84)
@@ -221,6 +242,9 @@ func set_quality(high: bool) -> void:
 	lite=not high
 	get_viewport().msaa_3d=Viewport.MSAA_2X if high else Viewport.MSAA_DISABLED
 	hd_layer.visible=high
+	if room:
+		room.quality(high)
+		weather_btn.visible=high and room.location=="street"
 	if props: props.visible=high and cabin.visible
 	for obj in crew.values(): obj.visible=high
 	for p in players.values(): p.active=high
@@ -359,7 +383,9 @@ func build_hud():
 	fps_label.add_theme_constant_override("outline_size",7)
 	top.add_child(fps_label)
 	team_btn=btn(top,"Apollo",change_actor,true)
-	btn(top,"Cabina",overview)
+	btn(top,"Cabina",view_cycle)
+	weather_btn=btn(top,"Lluvia",toggle_rain)
+	weather_btn.visible=false
 	btn(top,"Tutores",team_view)
 	btn(top,"Paciente",close_view)
 	btn(top,"Lite",set_quality.bind(false))
@@ -1328,9 +1354,12 @@ func load_case():
 	cabin.visible=place=="ambulance"
 	props.visible=cabin.visible and not lite
 	if room: room.free()
+	if cable.is_inside_tree(): cable.reset_line()
 	room=preload("res://room.gd").new()
 	add_child(room)
 	room.setup(self,place)
+	weather_btn.visible=place=="street" and not lite
+	weather_btn.text="Lluvia"
 	if selected>=0:
 		loss_active=study.bleeding
 		advance_case()
@@ -1410,6 +1439,8 @@ func debrief():
 		campus.turns=[{"p_session":uid,"p_case":study.id,"p_evidence":s}]
 	return report+"\n"
 
+var finishes=[]
+var weather_btn
 var surfaces=[]
 var drape=preload("res://drape.gd").new()
 var hd_layer:Node3D

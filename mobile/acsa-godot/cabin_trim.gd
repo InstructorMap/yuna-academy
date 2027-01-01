@@ -1,11 +1,13 @@
 extends RefCounted
 # Bake the modular trim once, grouped by finish.
 var batches=[]
+var used=[false,false,false]
 var source
 var flat=BoxMesh.new().get_mesh_arrays()
 func part(center:Vector3,size:Vector3,color:String,r=.008,finish=0,angle=0.):
 	var rot=Basis(Vector3.FORWARD,angle)
 	var batch=batches[finish]
+	used[finish]=true
 	var radius=minf(r,size[size.min_axis_index()]*.48)
 	var inner=size*.5-Vector3.ONE*radius
 	var tint=Color(color)
@@ -78,6 +80,7 @@ func build(a):
 	commit(a,a.props)
 func commit(a,parent):
 	for i in 3:
+		if not used[i]: continue
 		var node=MeshInstance3D.new()
 		batches[i].index()
 		node.mesh=batches[i].commit()

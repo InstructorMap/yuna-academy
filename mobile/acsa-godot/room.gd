@@ -4,22 +4,20 @@ func box(x,y,z,w,h,d,m):
 	return a.block(self,Vector3(x,y,z),Vector3(w,h,d),m)
 func setup(scene,place):
 	a=scene
-	if place=="ambulance": return
-	var wood=a.material(Color("#986448"))
-	var window=a.material(Color("#6999aa"),.23,.33)
-	var grey=a.material(Color("#505965"))
-	var red=a.material(Color("#d94b32"))
-	var wall=a.material(Color("#bccfd2"))
-	var road=place=="street"
-	var air=place=="helicopter"
-	box(0,-.07,0,30,.14,30,grey if road or air else (wood if place=="home" else wall))
-	box(-.94,.34,-.68,.52,.68,2.06,a.blue)
-	box(-.94,.68,-.68,.56,.029,2.09,a.steel)
-	if road:
+	extra=Node3D.new()
+	extra.name="SceneryHD"
+	add_child(extra)
+	location=place
+	if place!="ambulance":
+		box(-.94,.34,-.68,.52,.68,2.06,a.blue)
+		box(-.94,.68,-.68,.56,.029,2.09,a.steel)
+	if place=="street":
+		var grey=a.material(Color("#505965"))
+		var red=a.material(Color("#d94b32"))
 		var asphalt=a.surfaces[8].duplicate()
 		asphalt.uv1_scale=Vector3(14,14,14)
 		asphalt.albedo_color=Color("#a6a8ab")
-		box(0,-.008,0,29,.024,29,asphalt)
+		roadway=box(0,-.008,0,29,.024,29,asphalt)
 		preload("res://cabin_trim.gd").new().streetscape(a,self)
 		a.shade(self,Vector3(-4.35,.021,-.31),3.12,6.45)
 		for i in range(-4,5):
@@ -45,42 +43,82 @@ func setup(scene,place):
 			stripe.position=Vector3(-2.55,.36,z)
 			stripe.material_override=a.white
 			add_child(stripe)
-		return
-	var x=1.5 if air else 3.4
-	var back=-2.35 if air else -3.9
-	box(0,1.6,back,2*x,.035+3.2,.1,grey if air else wall)
-	box(-x,1.6,0,.1,3.2,9,grey if air else wall)
-	box(x,1.6,0,.1,3.2,9,grey if air else wall)
-	box(0,3.15,0,2*x,.1,9,a.white)
-	for i in [-1,1]:
-		box(i*x*.49,1.55,back+.07,x*.76,1.2,.05,a.dark)
-		box(i*x*.49,1.55,back+.11,x*.69,1.09,.04,window)
-	for side in [-1.,1.]:
-		box(side*x*.49,1.55,back+.148,.048,1.1,.045,a.steel)
-		box(side*x*.49,.91,back+.19,x*.79,.072,.276,a.white)
-		box(side*x*.49,1.55,back+.153,x*.69,.045,.049,a.steel)
-		box(side*x*.49,2.28,back+.196,x*.81,.096,.253,a.dark)
-		for z in [-2.,0.,2.]:
-			box(side*x*.43,3.05,z,.36,.078,1.76,a.steel)
-			box(side*x*.43,3.,z,.286,.035,1.65,a.white)
-	box(0,.154,back+.072,2*x,.293,.082,a.dark)
-	if air:
-		for z in [-1.6,-.8,0,.8,1.6]:
-			box(-1.4,1.5,z,.15,3,.08,a.steel)
-			box(-1.395,1.5,z+.39,.075,.69,.64,window)
-		for i in [-1,1]:
-			box(i*.77,.54,-2,.62,.93,.26,a.dark)
-			box(i*.77,.62,-1.84,.1,.77,.046,red)
-	elif place=="home":
-		box(-2.64,.34,.1,.95,.6,2.4,wood)
-		box(-3.09,.73,.1,.3,1.09,2.45,a.fabric)
-		for i in [-1,0,1]: box(-2.58,.69,i*.79,.81,.23,.76,a.fabric)
-		box(-3.27,1.94,.1,.17,1.1,1.8,wood)
-		box(-3.16,1.94,.1,.08,.94,1.64,window)
-		box(0,.009,-.4,3.8,.015,3.6,a.fabric)
-	else:
-		for z in [-2.5,-1, .5,2]:
-			box(-3.31,1.26,z,.12,.21,1.49,a.blue)
-			box(-3.14,1.99,z,.49,.88,1.45,a.white)
-			box(-2.88,1.84,z,.04,.052,.57,a.steel)
-		for i in range(16): box(1.85,1.42,-3.5+i*.18,.08,2.5,.19,window if i%2 else wall)
+		dry=asphalt
+		setup_rain()
+	preload("res://scenery.gd").new().build_room(scene,self,place)
+	quality(not a.lite)
+
+var location=""
+var extra
+var roadway
+var dry
+var wet
+var drops
+var raining=false
+var clock=0.
+var beacon
+func setup_rain():
+	build_haze()
+	wet=ShaderMaterial.new()
+	wet.shader=preload("res://wet.gdshader")
+	wet.set_shader_parameter("pavement",dry.albedo_texture)
+	wet.set_shader_parameter("bumps",dry.normal_texture)
+	wet.set_shader_parameter("sky",a.finishes[3].albedo_texture)
+	drops=MultiMeshInstance3D.new()
+	var mm=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.use_custom_data=true
+	mm.mesh=QuadMesh.new()
+	mm.instance_count=630
+	mm.custom_aabb=AABB(Vector3(-6.,-.1,-6.),Vector3(12.,4.3,10.))
+	var rng=RandomNumberGenerator.new()
+	rng.seed=1515
+	for i in mm.instance_count:
+		mm.set_instance_transform(i,Transform3D.IDENTITY)
+		mm.set_instance_custom_data(i,Color(rng.randf(),rng.randf(),rng.randf(),rng.randf()))
+	drops.multimesh=mm
+	drops.material_override=ShaderMaterial.new()
+	drops.material_override.shader=preload("res://rain.gdshader")
+	drops.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	extra.add_child(drops)
+	beacon=OmniLight3D.new()
+	beacon.position=Vector3(-3.37,2.31,.79)
+	beacon.light_color=Color("317bff")
+	beacon.omni_range=3.7
+	extra.add_child(beacon)
+
+func quality(high):
+	extra.visible=high
+	if drops:
+		drops.visible=high and raining
+		haze.visible=high and raining
+		roadway.material_override=wet if drops.visible else dry
+	a.key_light.light_color=Color({"street":"dceaff","helicopter":"cbe3ff","home":"ffebd4"}.get(location,"ffffff"))
+	a.key_light.light_energy=(.44 if drops and drops.visible else .78) if location=="street" else .38
+
+func _process(dt):
+	if not drops or a.lite or a.mode=="paused": return
+	clock=fmod(clock+dt,3600.)
+	beacon.light_energy=.35+1.5*pow(.5+.5*sin(clock*4.),3.)
+	if drops.visible:
+		drops.material_override.set_shader_parameter("clock_s",clock)
+		haze.material_override.set_shader_parameter("seconds",clock)
+		wet.set_shader_parameter("clock_s",clock)
+
+var haze
+func build_haze():
+	haze=MultiMeshInstance3D.new()
+	var mm=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.use_custom_data=true
+	mm.mesh=QuadMesh.new()
+	mm.instance_count=21
+	mm.custom_aabb=AABB(Vector3(-5.,-.4,-3.),Vector3(3.,4.,3.))
+	for i in 21:
+		mm.set_instance_transform(i,Transform3D.IDENTITY)
+		mm.set_instance_custom_data(i,Color(i/21.,0.,0.))
+	haze.multimesh=mm
+	haze.material_override=ShaderMaterial.new()
+	haze.material_override.shader=preload("res://haze.gdshader")
+	haze.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	extra.add_child(haze)

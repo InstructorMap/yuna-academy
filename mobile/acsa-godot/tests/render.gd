@@ -4,13 +4,16 @@ func run():
 	var a=load("res://main.tscn").instantiate()
 	root.add_child(a)
 	await process_frame
-	for place in ["ambulance","street","home","helicopter","hospital","team","apollo","sophia","patient","contact","face","decision","device","review","organ","muscle","bone","vessel","timeline"]:
-		var index=a.CASES.find_custom(func(item): return item.environment==place)
+	for place in ["ambulance","street","rain","kit","home","helicopter","hospital","team","apollo","sophia","patient","contact","face","decision","device","review","organ","muscle","bone","vessel","timeline"]:
+		var index=a.CASES.find_custom(func(item): return item.environment==("street" if place=="rain" else place))
 		a.choose(index)
 		a.act("start")
 		a.act("monitor")
 		preload("res://tests/respond.gd").complete(a)
 		if place in ["organ","muscle","vessel","bone"]: a.act("layer_"+place)
+		if place in ["rain","kit","home","hospital","helicopter","street","ambulance"]: a.view_cycle()
+		if place=="rain": a.toggle_rain()
+		if place=="kit": a.view_cycle()
 		if place=="timeline":
 			a.act("scene")
 			a.act("x")

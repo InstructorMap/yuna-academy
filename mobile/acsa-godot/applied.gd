@@ -72,8 +72,15 @@ func start(a,answers):
 		lever=Node3D.new()
 		device.add_child(lever)
 		lever.position.y=.044
-		a.block(lever,Vector3.ZERO,Vector3(.125,.014,.014),dark)
-		a.block(lever,Vector3(.043,0,0),Vector3(.031,.016,.016),a.material(Color("#ed5037")))
+		var grip=preload("res://kit.gd").new()
+		grip.prepare()
+		grip.rod(Vector3.ZERO,.008,.125,Vector3.RIGHT,"101d25")
+		for j in range(-5,6):
+			grip.rod(Vector3(j*.011,0,0),.009,.004,Vector3.RIGHT,"ec5234" if j>2 else "334250")
+		grip.commit(a,lever)
+		for x in [-.036,.036]:
+			a.block(device,Vector3(x,.024,.022),Vector3(.016,.011,.01),steel)
+		a.block(device,Vector3(-.02,.025,0),Vector3(.016,.004,.046),gauze)
 	else:
 		roll=MeshInstance3D.new()
 		roll.mesh=CylinderMesh.new()
