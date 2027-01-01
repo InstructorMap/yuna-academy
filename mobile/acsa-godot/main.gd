@@ -257,8 +257,9 @@ func select_graphics(index:int):
 	vp.mesh_lod_threshold=0. if ultra else 1.
 	vp.texture_mipmap_bias=-.32 if ultra else 0.
 	fine_detail.visible=ultra
-	task_light.shadow_enabled=ultra
-	task_light.light_energy=.53 if ultra else .34
+	task_light.shadow_enabled=false
+	task_light.light_energy=.30 if ultra else .34
+	task_light.light_color=Color("ffede0" if ultra else "fff1e4")
 	key_light.directional_shadow_blend_splits=ultra
 	hd_layer.visible=high
 	if room:
@@ -1534,8 +1535,8 @@ func finish_scene():
 	preload("res://kit.gd").new().precision(self)
 	var fill=OmniLight3D.new()
 	task_light=fill
-	fill.shadow_bias=.045
-	fill.shadow_normal_bias=.8
+
+
 	hd_layer.add_child(fill)
 	fill.position=Vector3(.04,1.78,-.45)
 	fill.omni_range=2.45
