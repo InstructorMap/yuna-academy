@@ -95,6 +95,7 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/dev13.gd
           godot --headless --path mobile/acsa-godot --script tests/dev14.gd
           godot --headless --path mobile/acsa-godot --script tests/dev15.gd
+          godot --headless --path mobile/acsa-godot --script tests/ultra.gd
       - name: Render crew
         run: SHOT="$RUNNER_TEMP/crew.png" LIBGL_ALWAYS_SOFTWARE=1 timeout 150 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/render.gd
       - uses: actions/upload-artifact@v4

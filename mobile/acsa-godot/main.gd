@@ -110,7 +110,6 @@ func _ready() -> void:
 	add_child(camera)
 	camera.name = "Camera3D"
 	camera.fov = 54
-	get_viewport().msaa_3d=Viewport.MSAA_2X
 	overview()
 	build_hud()
 	decorate()
@@ -127,6 +126,7 @@ func _ready() -> void:
 	speech.finished.connect(next_clip)
 	tts=DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH)
 	reset_case()
+	select_graphics(2)
 
 func build_cabin() -> void:
 	block(cabin,Vector3(0,2.29,0),Vector3(2.45,.06,4.65),white)
@@ -212,7 +212,6 @@ func overview() -> void:
 
 func team_view():
 	leave_atlas()
-	if lite: set_quality(true)
 	var both=Vector3(.13,1.56,-.32)
 	var apollo=Vector3(-.243,1.63,-.86)
 	var sophia=Vector3(.45,1.54,-.6)
@@ -238,16 +237,34 @@ func close_view() -> void:
 	camera.position = Vector3(0.68,1.68,0.38)
 	camera.look_at(Vector3(-0.05,0.9,-0.44))
 
+var graphics=2
+var graphics_button:Button
+var task_light:OmniLight3D
+var fine_detail:Node3D
+const PROFILES=["Lite","HD","Ultra"]
+
 func set_quality(high: bool) -> void:
+	select_graphics(1 if high else 0)
+
+func select_graphics(index:int):
+	graphics=clampi(index,0,2)
+	var high=graphics>0
+	var ultra=graphics==2
 	lite=not high
-	get_viewport().msaa_3d=Viewport.MSAA_2X if high else Viewport.MSAA_DISABLED
+	graphics_button.text=PROFILES[graphics]+" ▾"
+	var vp=get_viewport()
+	vp.msaa_3d=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X][graphics]
+	vp.mesh_lod_threshold=0. if ultra else 1.
+	vp.texture_mipmap_bias=-.32 if ultra else 0.
+	fine_detail.visible=ultra
+	task_light.shadow_enabled=ultra
+	task_light.light_energy=.53 if ultra else .34
+	key_light.directional_shadow_blend_splits=ultra
 	hd_layer.visible=high
 	if room:
 		room.quality(high)
 		weather_btn.visible=high and room.location=="street"
 	if props: props.visible=high and cabin.visible
-	for obj in crew.values(): obj.visible=high
-	for p in players.values(): p.active=high
 	key_light.shadow_enabled = high
 	get_viewport().scaling_3d_scale = 1.0 if high else 0.75
 
@@ -388,8 +405,9 @@ func build_hud():
 	weather_btn.visible=false
 	btn(top,"Tutores",team_view)
 	btn(top,"Paciente",close_view)
-	btn(top,"Lite",set_quality.bind(false))
-	btn(top,"HD",set_quality.bind(true))
+	graphics_button=btn(top,"Ultra ▾",func(): select_graphics((graphics+2)%3))
+	graphics_button.custom_minimum_size.x=125
+	graphics_button.tooltip_text="Ultra → HD → Lite → Ultra"
 	var sound=btn(top,"Voz activa",func(): pass)
 	sound.pressed.connect(func():
 		voice=not voice
@@ -1510,7 +1528,14 @@ func finish_scene():
 		shade(hd_layer,crew[who].position+Vector3(0,.023,0),.89,.69)
 		if crew[who].has_method("station"): crew[who].shadow=hd_layer.get_child(-1)
 	shade(hd_layer,Vector3(-.05,.81,-.13),.72,2.02)
+	fine_detail=Node3D.new()
+	fine_detail.name="Ultra"
+	hd_layer.add_child(fine_detail)
+	preload("res://kit.gd").new().precision(self)
 	var fill=OmniLight3D.new()
+	task_light=fill
+	fill.shadow_bias=.045
+	fill.shadow_normal_bias=.8
 	hd_layer.add_child(fill)
 	fill.position=Vector3(.04,1.78,-.45)
 	fill.omni_range=2.45

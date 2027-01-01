@@ -78,3 +78,46 @@ func build(a):
 			rod(Vector3(x,.106,z),.081,.055,Vector3.RIGHT,ink)
 	part(Vector3(-.94,.221,-.685),Vector3(.461,.049,1.78),steel,.016,1)
 	commit(a,a.hd_layer)
+
+# Rounded hardware over the existing mounts. No changes to clinical anchors.
+func precision(a):
+	prepare()
+	var steel="c1cbd1"
+	var ink="182736"
+	var brass="b8965e"
+	for side in [-1.,1.]:
+		var x=-.05+side*.321
+		for z in [-.69,.14]:
+			var pivot=Vector3(x,.884,z)
+			rod(pivot,.043,.06,Vector3.RIGHT,ink,0,32)
+			rod(pivot,.031,.066,Vector3.RIGHT,steel,1,28)
+			rod(pivot,.014,.07,Vector3.RIGHT,ink,0,24)
+			for k in 6:
+				var t=TAU*k/6.
+				rod(pivot+Vector3(0,.023*sin(t),.023*cos(t)),.003,.069,Vector3.RIGHT,ink,0,8)
+		rod(Vector3(x,.913,-.275),.032,.44,Vector3.BACK,ink,0,32)
+		for j in 20:
+			rod(Vector3(x,.913,-.476+j*.021),.033,.005,Vector3.BACK,"405563",0,24)
+		for z in [-.74,.71]:
+			var hub=Vector3(-.05+side*.224,.108,z)
+			rod(hub,.073,.099,Vector3.RIGHT,ink,0,32)
+			rod(hub,.051,.11,Vector3.RIGHT,steel,1,24)
+			rod(hub,.022,.116,Vector3.RIGHT,ink,0,16)
+	var tank=Vector3(.92,0,-1.48)
+	for j in 14:
+		var t=TAU*j/14
+		rod(tank+Vector3(.04*cos(t),.892,.04*sin(t)),.006,.047,Vector3.UP,"0c5654",0,10)
+	for i in 7:
+		rod(tank+Vector3(.048+i*.008,.84,0),.026,.005,Vector3.RIGHT,brass,1,24)
+	# Layered rubber keypad surrounds and concentric bezel on the monitor.
+	var b=Basis(Vector3.UP,1.02)
+	var origin=Vector3(-.666,.974,-1.293)
+	for j in 5:
+		var key=origin+b*Vector3(-.163+j*.063,-.127,.039)
+		rod(key,.023,.006,b.z,ink,0,28)
+		rod(key+b.z*.006,.017,.008,b.z,"178781" if j==0 else "9fadb3",1,28)
+		rod(key+b.z*.012,.005,.004,b.z,ink,0,16)
+	for j in 18:
+		var t=TAU*j/18
+		rod(origin+b*Vector3(.158+.026*cos(t),-.126+.026*sin(t),.059),.002,.014,b.z,steel,1,8)
+	commit(a,a.fine_detail)
