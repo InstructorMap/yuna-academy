@@ -63,7 +63,13 @@ func group(n: String) -> Node3D:
 	add_child(obj)
 	return obj
 
+var atlas=preload("res://atlas.gd").new()
+var lesson=preload("res://lesson.gd").new()
+var saved_review=""
 func _ready() -> void:
+	add_child(atlas)
+	atlas.visible=false
+	lesson.read()
 	load_surfaces()
 	blue = material(Color("#21445c"), 0.8)
 	steel = material(Color("#a5b2bd"), 0.35, 0.72)
@@ -179,15 +185,18 @@ func build_equipment() -> void:
 	block(equipment,Vector3(0.92,0.82,-1.48),Vector3(0.09,0.12,0.09),steel)
 
 func overview() -> void:
+	leave_atlas()
 	camera.position = Vector3(.69,1.62,1.84)
 	camera.look_at(Vector3(-.12,1.06,-.31))
 
 func team_view():
+	leave_atlas()
 	if lite: set_quality(true)
 	camera.position=Vector3(.13,1.56,.12)
 	camera.look_at(Vector3(.12,1.40,-1.3))
 
 func close_view() -> void:
+	leave_atlas()
 	if camera.position.is_equal_approx(Vector3(.68,1.68,.38)) and remaining==0:
 		camera.position=Vector3(.17,1.514,-.484)
 		camera.look_at(zone_pos.talk)
@@ -407,15 +416,23 @@ func buttons():
 	for b in actions.get_children():
 		actions.remove_child(b)
 		b.queue_free()
-	command.visible=mode=="running" and menu=="order"
+	command.visible=mode=="running" and menu in ["order","explain"]
+	command.placeholder_text="Justificá tu decisión y pulsá Intro · solo local" if menu=="explain" else "Escribí o dictá una orden y pulsá Intro"
 	var choices=[["Iniciar caso","start"],["Biblioteca · 50","library"],["Al azar","random"]]
+	if mode=="ready":
+		choices.append(["Modo · "+lesson.MODES[lesson.mode],"switch_mode"])
+		if lesson.records.size(): choices.append(["Historial","history_local"])
 	if mode=="ready" and FileAccess.file_exists("user://ultimo.txt"): choices.append(["Último informe","last"])
 	if mode=="running":
 		choices=[["Explorar","exam"],["Equipo","kit"],["Reevaluar","reeval"],["Valoración","evaluate"],["Orden","order"],["Pausa","pause"],["Entrega","finish"]]
+		if lesson.mode==2: choices.append(["Instructor","director"])
 		match menu:
-			"exam": choices=[["Escena","scene"],["Hablar","talk"],["Tórax","chest"],["Piernas","leg"],["Anatomía","anatomy"],["SAMPLE","hist"],["Volver","back"]]
+			"director": choices=[["Carga moderada","load_mid"],["Carga alta","load_high"],["Retirar carga","load_off"],["Volver","back"]]
+			"layers": choices=[["Huesos","layer_bone"],["Músculos","layer_muscle"],["Órganos","layer_organ"],["Vasos","layer_vessel"],["Volver","back"]]
+			"explain": choices=[["Volver","back"]]
+			"exam": choices=[["Escena","scene"],["Hablar","talk"],["Tórax","chest"],["Piernas","leg"],["SAMPLE","hist"],["Volver","back"]]
 			"kit": choices=[["Monitor","monitor"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
-			"evaluate": choices=[["XABCDE","primary"],["SAMPLE","hist"],["OPQRST","pain"],["Secundaria","secondary"],["Pase","handover"],["Volver","back"]]
+			"evaluate": choices=[["XABCDE","primary"],["SAMPLE","hist"],["OPQRST","pain"],["Secundaria","secondary"],["Pase","handover"],["Justificar","explain"],["Volver","back"]]
 			"primary","hist","pain":
 				var keys={"primary":PRIMARY,"hist":HISTORY,"pain":PAIN}[menu]
 				choices=[]
@@ -423,21 +440,25 @@ func buttons():
 				choices.append(["Volver","evaluate"])
 			"site": choices=[["Pierna","Pierna"],["Brazo","Brazo"],["Cancelar","back"]]
 			"reason": choices=practice.options()
-			"anatomy": choices=[["Cabeza","bio_head"],["Tórax","bio_chest"],["Circulación","bio_flow"],["Miembros","bio_leg"],["Volver","back"]]
+			"anatomy": choices=[["Capas 3D","layer_organ"],["Cabeza","bio_head"],["Tórax","bio_chest"],["Circulación","bio_flow"],["Miembros","bio_leg"],["Volver","back"]]
 			"finish": choices=[["Confirmar entrega","end"],["Volver","back"]]
 			"order": choices=[["Volver","back"]]
+		if menu=="exam" and lesson.mode!=1: choices.insert(0,["Anatomía","anatomy"])
 	elif mode=="paused": choices=[["Continuar","resume"],["Finalizar","end"]]
 	elif mode=="done":
 		choices=[["Volver al inicio","reset"]]
 		if not prior and lab.turns.size(): choices.append(["Neural Lab","lab"])
 		if not prior and campus.turns.size(): choices.append(["Guardar en legajo XR","campus"])
-	for c in choices: btn(actions,c[0],act.bind(c[1]),c==choices[0])
+		if not prior and lesson.events.size(): choices.append(["Cronología","timeline"])
+		if menu=="timeline": choices=[["Anterior","prev_event"],["Siguiente","next_event"],["Informe","report"]]
+	for c in choices: btn(actions,c[0],act.bind(c[1]),c==choices[0] and menu!="reason")
 	if mode=="running" and menu=="reason": btn(actions,"Pausa",act.bind("pause"))
 	if mode=="running": mic_button=btn(actions,mic_caption(),toggle_mic,listening)
 	if command.visible: command.grab_focus()
 
 func reset_case():
 	if lab.busy or campus.busy: return
+	lesson.reset()
 	lab.turns.clear()
 	lab.complete=false
 	lab.outcome=""
@@ -485,9 +506,14 @@ func reset_case():
 	say("Guardia móvil  •  Adulto trasladado tras un incidente vial. Evaluá la situación. Simulación educativa.")
 
 func order(raw):
+	if mode=="running" and menu=="explain":
+		if raw.to_lower().strip_edges()=="cancelar": act("back")
+		else: lesson.explain(self,raw)
+		return
 	var t=raw.to_lower().strip_edges().replace("ó","o").replace("á","a").replace("í","i")
 	command.clear()
 	for ch in [",",".","¡","!","¿","?",";"]: t=t.replace(ch," ")
+	if atlas.visible and ("cancel" in t or "volver" in t): overview(); return
 	if (" "+t+" ").contains(" no ") or "cancel" in t or "deten" in t or "evita" in t:
 		practice.clear()
 		menu=""
@@ -506,6 +532,12 @@ func order(raw):
 	if menu=="site" and t.strip_edges() in ["pierna","brazo","la pierna","el brazo","en la pierna","en el brazo"]:
 		act("Pierna" if "pierna" in t else "Brazo")
 		return
+	if menu!="site" and mode=="running":
+		var questions={"que siente":"symptoms","que le pasa":"symptoms","desde cuando":"onset","donde le duele":"radiation","cuanto le duele":"severity","como es el dolor":"quality","que lo empeora":"provoking","toma algo":"medication","cuando comio":"meal","justificar":"explain","mostrar organos":"layer_organ","mostrar vasos":"layer_vessel","mostrar huesos":"layer_bone","mostrar musculos":"layer_muscle"}
+		for key in questions:
+			if key in t:
+				act(questions[key])
+				return
 	if "sophia" in t or "sofia" in t or "sofía" in t: actor="Sophia"
 	elif "apollo" in t or "apolo" in t: actor="Apollo"
 	team_btn.text=actor
@@ -529,10 +561,29 @@ func order(raw):
 	say("No identifiqué la acción. Usá Explorar o Equipo.")
 
 func record(line):
+	lesson.snapshot(self,line)
 	logbook.append("%03d s   %s" % [elapsed,line])
 	say(line)
 
 func act(id):
+	if mode=="ready" and id=="switch_mode":
+		lesson.mode=(lesson.mode+1)%3
+		buttons()
+		status.text=["Práctica · anatomía y razonamiento","Examen · sin atlas ni ayudas de anatomía","Instructor local · podés modificar la carga del escenario"][lesson.mode]
+		return
+	if mode=="ready" and id=="history_local":
+		prior=true
+		mode="done"
+		show_text(lesson.history())
+		status.text="Historial local de este dispositivo"
+		buttons()
+		return
+	if mode=="done" and id in ["timeline","prev_event","next_event","report"] and lesson.events.size() and not prior:
+		if id=="timeline": lesson.cursor=0
+		menu="" if id=="report" else "timeline"
+		show_text(saved_review if id=="report" else lesson.timeline({"next_event":1,"prev_event":-1}.get(id,0)))
+		buttons()
+		return
 	if mode=="ready" and id=="library": library(); return
 	if mode=="ready" and id=="random": choose(randi_range(0,49)); return
 	if mode=="done" and id=="campus": campus.open_report(); return
@@ -540,7 +591,31 @@ func act(id):
 		if menu=="reason" and id not in ["pause","end"]:
 			answer_step(id)
 			return
-		if id=="anatomy" or id.begins_with("bio_"):
+		if atlas.visible and not id.begins_with("layer_"):
+			overview()
+			if id=="back": anatomy("anatomy"); return
+		if id=="director" or id.begins_with("load_"):
+			if lesson.mode!=2: return
+			menu="director"
+			if id=="director": status.text="Estímulo reversible de simulación · modifica FC, PA, FR y SpO₂."
+			else: lesson.adjust(self,{"load_high":1.,"load_mid":.5,"load_off":0.}.get(id,0.))
+			buttons()
+			return
+		if id=="explain":
+			command.clear()
+			menu="explain"
+			status.text="¿Qué hallazgo motiva tu decisión y qué cambio esperás? Dictá o escribí. Evitá datos personales."
+			buttons()
+			return
+		if id=="anatomy" or id.begins_with("bio_") or id.begins_with("layer_"):
+			if lesson.mode==1: status.text="Atlas desactivado en examen."; return
+			if remaining: status.text="Esperá a que termine la maniobra."; return
+			if id.begins_with("layer_"):
+				menu="layers"
+				atlas.open(self,id.trim_prefix("layer_"))
+				status.text="Esquema 3D · "+atlas.caption
+				buttons()
+				return
 			anatomy(id)
 			return
 		if menu=="anatomy" and id=="back": overview()
@@ -593,7 +668,9 @@ func act(id):
 		bg.set_content_margin_all(18)
 		review.add_theme_stylebox_override("normal",bg)
 		review.text="Registro de la práctica   •   %d s\n%s\n\n%s" % [elapsed,"Sangrado activo" if loss_active else "Sangrado contenido en la simulación","\n".join(logbook)]
-		review.text=debrief()+(summary() if selected<0 else "")+review.text
+		review.text=lesson.summary(self)+debrief()+(summary() if selected<0 else "")+review.text
+		saved_review=review.text
+		lesson.save(self)
 		review.scroll_to_line(0)
 		var f=FileAccess.open("user://ultimo.txt",FileAccess.WRITE)
 		if f: f.store_string(review.text)
@@ -640,12 +717,13 @@ func act(id):
 	buttons()
 
 func stress():
-	if selected>=0: return burden
-	return clampf(loss*.75+debt*.35+comp*.15,0,1)
+	var base=burden if selected>=0 else clampf(loss*.75+debt*.35+comp*.15,0,1)
+	return clampf(maxf(base,lesson.strain)+lesson.load_level*.39,0.,1.)
 
 # ACSA trauma surrogate/1, local single-case port of acsa/assets/physiology.mjs
 func tick():
 	if mode!="running": return
+	lesson.restore(self)
 	elapsed+=1
 	var result_at_end=""
 	if remaining>0:
@@ -679,6 +757,7 @@ func tick():
 		dbp=lerpf(dbp,70-32*loss-7*debt+3*comp,.075)
 		sat=lerpf(sat,97-4*loss-3*debt,.075)
 		rr=lerpf(rr,24+9*loss+5*debt,.075)
+	lesson.step(self)
 	if result_at_end!="": practice.complete(self,result_at_end)
 	if stress()>.55 and not warning_sent and menu!="reason":
 		warning_sent=true
@@ -707,7 +786,9 @@ func apply_state(state: Dictionary) -> void:
 func _process(delta: float) -> void:
 	listen_tick(delta)
 	update_team(delta)
-	if active: applied.advance(self,delta)
+	if active:
+		applied.advance(self,delta)
+		atlas.update(self,delta)
 	if chest != null:
 		phase += delta*breath_rate*TAU/60.0
 		chest.scale.y = 0.29*(1.0+0.04*sin(phase)) if active and breath_rate > 0 else 0.29
@@ -725,8 +806,8 @@ func _process(delta: float) -> void:
 				beat_time=60/hr
 	if motion.attached and mode!="paused":
 		var inhale=.5-.5*cos(phase) if active and breath_rate>0 else 0.
-		motion.pose(inhale,mouth_level if speaking=="Daniel" else 0.)
-		motion.expression(delta,active,stress(),mouth_level if speaking=="Daniel" else 0.)
+		motion.pose(inhale*(1.+.23*lesson.effort),mouth_level if speaking=="Daniel" else 0.)
+		motion.expression(delta,active,stress(),mouth_level if speaking=="Daniel" else 0.,lesson.discomfort)
 	if mode!="paused": cable.end_point.y=1.108+(.013*(.5-.5*cos(phase)) if active and breath_rate>0 else 0.)
 
 func _notification(what):
@@ -1517,3 +1598,19 @@ func anatomy(id):
 		_:
 			status.text="Explorá anatomía funcional. Esta consulta no acredita la valoración del protocolo."
 	buttons()
+
+func leave_atlas():
+	if not atlas.visible: return
+	atlas.visible=false
+	if menu=="layers":
+		menu=""
+		status.text="Vista del caso"
+		buttons()
+func show_text(value):
+	var bg=StyleBoxFlat.new()
+	bg.bg_color=Color("#092237f5")
+	bg.set_content_margin_all(18)
+	review.add_theme_stylebox_override("normal",bg)
+	review.mouse_filter=Control.MOUSE_FILTER_STOP
+	review.text=value
+	review.scroll_to_line(0)

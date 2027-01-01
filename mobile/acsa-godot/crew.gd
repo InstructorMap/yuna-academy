@@ -165,7 +165,13 @@ func build(a,who):
 		hands.append(hand)
 		shape(hand,Vector3(0,-.04,0),Vector3(.082,.134,.108),glove)
 		for digit in 4:
-			shape(hand,Vector3(-side*.009,-.111,.031-digit*.021),Vector3(.026,.096-absf(1.-digit)*.009,.023),glove)
+			var knuckle=Node3D.new()
+			hand.add_child(knuckle)
+			knuckle.position=Vector3(-side*.009,-.074,.031-digit*.021)
+			var length=.044-absf(1.-digit)*.004
+			shape(knuckle,Vector3(0,-length*.5,0),Vector3(.023,length+.009,.021),glove)
+			var tip=shape(knuckle,Vector3(0,-length-.013,0),Vector3(.021,.039,.019),glove)
+			fingers.append([knuckle,tip,side,digit,length])
 		shape(hand,Vector3(-side*.032,-.069,.04),Vector3(.036,.088,.036),glove)
 	shape(torso,Vector3(0,.59,0),Vector3(.111,.228,.123),skin)
 	head=joint(torso,Vector3(0,.708,0))
@@ -206,6 +212,7 @@ func motion(dt,speaking,working,level=0.):
 		pose(elbows[i],-.59-.12*sin(clock*1.3+i)-gesture*(.65+.19*sin(clock*4+i))*(1. if i==0 or working else .25))
 	approach(dt,working)
 
+var fingers=[]
 var hands=[]
 var base_pos:Vector3
 var base_yaw:float
@@ -231,6 +238,11 @@ func approach(dt,working):
 	position=start.lerp(side,smoothstep(0.,.36,u)).lerp(Vector3(.526,.004,aim.z),smoothstep(.36,1.,u))
 	rotation.y=lerp_angle(base_yaw,-PI/2,smoothstep(.48,1.,u))
 	if shadow: shadow.position=position+Vector3(0,.023,0)
+	for digit in fingers:
+		var curl=.13+.05*digit[3]+smoothstep(.7,1.,travel)*(.12 if owner_scene.tool=="Compresión" else .49+.075*sin(clock*3.+digit[3]))
+		digit[0].rotation.z=-digit[2]*curl
+		digit[1].rotation.z=-digit[2]*curl*.75
+		digit[1].position=Vector3(0,-digit[4],0)+Basis(Vector3.BACK,digit[1].rotation.z)*Vector3(0,-.014,0)
 	var stride=sin(travel*TAU*4)*sin(PI*u)
 	for i in 2:
 		var step=stride*(1. if i else -1.)

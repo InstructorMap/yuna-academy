@@ -4,12 +4,18 @@ func run():
 	var a=load("res://main.tscn").instantiate()
 	root.add_child(a)
 	await process_frame
-	for place in ["ambulance","street","home","helicopter","hospital","team","patient","contact","face","decision","device","review"]:
+	for place in ["ambulance","street","home","helicopter","hospital","team","patient","contact","face","decision","device","review","organ","muscle","bone","vessel","timeline"]:
 		var index=a.CASES.find_custom(func(item): return item.environment==place)
 		a.choose(index)
 		a.act("start")
 		a.act("monitor")
 		preload("res://tests/respond.gd").complete(a)
+		if place in ["organ","muscle","vessel","bone"]: a.act("layer_"+place)
+		if place=="timeline":
+			a.act("scene")
+			a.act("x")
+			a.act("end")
+			a.act("timeline")
 		if place=="team": a.team_view()
 		if place=="patient": a.close_view()
 		if place in ["contact","decision","device","review"]:

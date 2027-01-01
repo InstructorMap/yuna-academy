@@ -118,15 +118,17 @@ func pivot(id,origin,axis,angle):
 	var q=Quaternion((frame.basis.inverse()*axis).normalized(),angle)
 	set_bone_pose_rotation(id,q)
 	set_bone_pose_position(id,p-q*p)
-func expression(dt,running,stress,voice):
+func expression(dt,running,stress,voice,pain=0.):
 	if running: clock+=dt
 	var t=clock if running else 0.
 	var attention=1.-smoothstep(.55,.82,stress) if running else 0.
 	var blink=1.-smoothstep(.016,.112,absf(fmod(t,4.37)-3.02))
 	var look=attention*(.075*sin(1.4*t)+.095*voice)
-	pivot(5,Vector3(-.05,1.,-.628),Vector3.BACK,-look*.55)
+	var grimace=pain*attention*(.5+.5*sin(t*3.))
+	set_bone_pose_position(4,get_bone_pose_position(4)+frame.basis.inverse()*Vector3(0,-.001,.003)*grimace)
+	pivot(5,Vector3(-.05,1.,-.628),Vector3.BACK,-look*.55+.046*grimace)
 	for i in 2: pivot(6+i,eyes[i],Vector3.BACK,-look)
-	set_bone_pose_position(8,frame.basis.inverse()*Vector3(0,.001,.006)*blink)
+	set_bone_pose_position(8,frame.basis.inverse()*Vector3(0,.001,.006)*maxf(blink,.43*grimace))
 	for j in 12:
 		var sign_side=-1. if j<6 else 1.
 		var angle=[.004,.013,.027,.002,.004,.012][j%6]*sin(t*1.54)*attention

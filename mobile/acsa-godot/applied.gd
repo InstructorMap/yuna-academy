@@ -45,6 +45,7 @@ func start(a,answers):
 			a.block(pad,Vector3(0,.004*i,0),Vector3(.099,.005,.113),gauze).rotation.y=.04*i
 		return
 	var tour=a.tool=="Torniquete"
+	var faces=garment(a) if leg else PackedVector3Array()
 	for i in (1 if tour else 5):
 		var strip=MeshInstance3D.new()
 		var ring=CylinderMesh.new()
@@ -58,6 +59,10 @@ func start(a,answers):
 		strip.material_override=dark if tour else gauze
 		strip.rotation.x=PI/2
 		strip.position=Vector3(.006,-radius+.006,(i-2)*.024 if not tour else 0.)
+		if not faces.is_empty():
+			strip.mesh=contour(faces,strip.position.z,ring.height,i*.0015)
+			strip.transform=Transform3D.IDENTITY
+			strip.material_override.cull_mode=BaseMaterial3D.CULL_DISABLED
 		device.add_child(strip)
 		wraps.append(strip)
 	if tour:
@@ -110,3 +115,36 @@ func resolve(success):
 	if roll: roll.visible=false
 	for item in wraps: item.visible=true
 	if lever: lever.rotation.y=0.
+
+# Sample each cross section from inside the trouser leg. Keep the first exit
+# so a ray cannot wrap around the other leg. Coordinates are patient-local.
+func garment(a):
+	var triangles=PackedVector3Array()
+	if not a.motion.attached: return triangles
+	for m in a.human.find_children("*","MeshInstance3D",true,false):
+		if not "casualsuit" in m.name: continue
+		var f=a.motion.frame*m.mesh.get_faces()
+		for j in range(0,f.size(),3):
+			if absf(f[j].z-aim.z)<.22 and absf(f[j].x-aim.x)<.22:
+				triangles.append_array(f.slice(j,j+3))
+	return triangles
+func contour(f,z,width,offset):
+	var st=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in 3:
+		var origin=Vector3(.071,.919,aim.z+z+(row-1)*width*.5)
+		for i in 32:
+			var angle=i*TAU/32.
+			var direction=Vector3(sin(angle),cos(angle),0)
+			var length=1.
+			for j in range(0,f.size(),3):
+				var hit=Geometry3D.ray_intersects_triangle(origin,direction,f[j],f[j+1],f[j+2])
+				if hit!=null: length=minf(length,origin.distance_to(hit))
+			if length>.143: length=.092
+			st.set_normal(direction)
+			st.add_vertex(origin-aim+direction*(length+.004+offset))
+			if row:
+				var k=row*32+i
+				var n=row*32+(i+1)%32
+				for idx in [k-32,n-32,k,k,n-32,n]: st.add_index(idx)
+	return st.commit()
