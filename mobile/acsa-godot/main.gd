@@ -283,6 +283,7 @@ func decorate():
 			human.position=Vector3(-.05,.81,.01)-Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z)*k
 			for p in parts: p.visible=false
 			motion.setup(patient,human)
+			motion.fit_marker(human,bleeding)
 		else:
 			human.visible=false
 	beat=AudioStreamPlayer3D.new()

@@ -19,6 +19,7 @@ var swing=0.
 var velocity=0.
 var texture
 var face_mat
+var profile_mat
 func joint(p,v):
 	var idx=rig.get_bone_count()
 	rig.add_bone("joint"+str(idx))
@@ -41,6 +42,9 @@ func loft(parent,rows,mat,region=0):
 	var st=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var count=24 if not region else 32
+	var back=SurfaceTool.new()
+	if region: back.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows3d=[]
 	for j in rows.size():
 		var row=rows[j]
 		for k in count+1:
@@ -60,18 +64,29 @@ func loft(parent,rows,mat,region=0):
 				if f<0: uv=Vector2(.5,.064 if region==1 else .87)
 				st.set_uv(uv)
 			st.add_vertex(v)
+			if region: rows3d.append(v)
 			if j and k:
 				var i=j*(count+1)+k
-				for t in [i-count-2,i-count-1,i,i-count-2,i,i-1]: st.add_index(t)
+				for t in [i-count-2,i-count-1,i,i-count-2,i,i-1]:
+					if region and (k<=8 or k>24):
+						back.add_vertex(rows3d[t])
+					else: st.add_index(t)
 	st.generate_normals()
 	if not region: st.generate_tangents()
 	var mesh=MeshInstance3D.new()
 	mesh.mesh=st.commit()
-	mesh.material_override=mat
+	if region:
+		back.generate_normals()
+		back.commit(mesh.mesh)
+		mesh.set_surface_override_material(0,mat)
+		mesh.set_surface_override_material(1,profile_mat)
+	else: mesh.material_override=mat
 	parent.add_child(mesh)
 	return mesh
 func face(skin,hair):
-	shape(head,Vector3(0,.018,-.027),Vector3(.177,.229,.164),hair)
+	profile_mat=hair.duplicate()
+	profile_mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	shape(head,Vector3(0,.043,-.023),Vector3(.184,.202,.182),hair)
 	if female:
 		shape(head,Vector3(0,-.029,-.115),Vector3(.12,.117,.119),hair)
 		shape(head,Vector3(0,-.125,-.115),Vector3(.082,.205,.075),hair)
@@ -79,7 +94,7 @@ func face(skin,hair):
 	var factor=1. if female else 1.5
 	var rows=[]
 	for section in [[.137,.022,.031,.036],[.121,.066,.075,.066],[.084,.086,.095,.126],[.045,.087,.101,.193],[.006,.082,.1,.282],[-.026,.081,.098,.36],[-.05,.075,.097,.411],[-.071,.067,.094,.45],[-.091,.051,.083,.49],[-.108,.028,.066,.519],[-.111,.004,.035,.52]]:
-		rows.append([section[0],section[1],section[2],c,section[1]*1.84,section[3]*factor*(1.0 if female else .8)])
+		rows.append([section[0],section[1],section[2],c,section[1]*(1.90 if female else 1.35),section[3]*factor*(1.0 if female else .8)])
 	loft(head,rows,face_mat,1)
 	jaw=joint(head,Vector3(0,-.056,.098))
 	mouth=shape(jaw,Vector3.ZERO,Vector3(.046,.002,.006),owner_scene.material(Color("#421e20")))
@@ -153,7 +168,7 @@ func build(a,who):
 			shape(hand,Vector3(-side*.009,-.111,.031-digit*.021),Vector3(.026,.096-absf(1.-digit)*.009,.023),glove)
 		shape(hand,Vector3(-side*.032,-.069,.04),Vector3(.036,.088,.036),glove)
 	shape(torso,Vector3(0,.59,0),Vector3(.111,.228,.123),skin)
-	head=joint(torso,Vector3(0,.741,0))
+	head=joint(torso,Vector3(0,.708,0))
 	face(skin,hair)
 	var badge=Label3D.new()
 	torso.add_child(badge)
@@ -206,12 +221,12 @@ func approach(dt,working):
 	if working: site=owner_scene.target
 	travel=move_toward(travel,float(working),dt*.46)
 	if owner_scene.mode=="ready": travel=0.
-	var u=smoothstep(0.,.82,travel)
+	var u=smoothstep(.13,.82,travel)
 	var aim=owner_scene.zone_pos["leg" if site=="Pierna" else "arm"]
 	var start=base_pos
 	var side=Vector3(.52,.004,-1.32)
 	if female:
-		start=base_pos.lerp(Vector3(.15,.004,-1.83),smoothstep(0.,.28,owner_scene.crew.Apollo.travel))
+		start=base_pos.lerp(Vector3(.15,.004,-1.83),smoothstep(0.,.22,owner_scene.crew.Apollo.travel))
 	position=start.lerp(side,smoothstep(0.,.36,u)).lerp(Vector3(.526,.004,aim.z),smoothstep(.36,1.,u))
 	rotation.y=lerp_angle(base_yaw,-PI/2,smoothstep(.48,1.,u))
 	if shadow: shadow.position=position+Vector3(0,.023,0)
@@ -223,7 +238,7 @@ func approach(dt,working):
 	var mix_amount=smoothstep(.69,1.,travel)
 	if mix_amount>0.:
 		pose(torso,lerpf(.23,.49 if site=="Pierna" else .24,mix_amount),0.,0.)
-		pose(head,.26*mix_amount)
+		pose(head,.175*mix_amount,-.22*mix_amount)
 		for i in 2:
 			var offset=(1 if i else -1)*(.048 if owner_scene.tool=="Compresión" else .071)
 			var contact=aim+Vector3(.023,.046,offset)

@@ -5,7 +5,7 @@ var jaw_origin:Vector3
 var attached:=0
 var clock=0.
 var pivots=[]
-var eyes=[Vector3(-.092,1.144,-.746),Vector3(-.029,1.144,-.746)]
+var eyes=[Vector3(-.093,1.144,-.736),Vector3(-.027,1.144,-.741)]
 func setup(patient,human):
 	var meshes=human.find_children("*","MeshInstance3D",true,false)
 	if meshes.is_empty(): return
@@ -53,13 +53,13 @@ func setup(patient,human):
 					if "teeth" in kind: face=smoothstep(-.689,-.678,p.z)
 				var lateral=absf(p.x+.05)
 				var first=9 if p.x<-.05 else 15
-				var lid=smoothstep(1.134,1.154,p.y)*(1.-smoothstep(.009,.019,absf(lateral-.032)))*(1.-smoothstep(.005,.011,absf(p.z+.746)))
+				var lid=smoothstep(1.134,1.154,p.y)*(1.-smoothstep(.009,.019,absf(lateral-.032)))*(1.-smoothstep(.005,.011,absf(p.z-eyes[0 if p.x<-.06 else 1].z)))
 				var head=1.-smoothstep(-.666,-.585,p.z)
 				var limb=smoothstep(.174,.235,lateral)*smoothstep(-.562,-.344,p.z)*(1.-smoothstep(.138,.225,p.z))
 				if ocular:
 					var side=0 if p.x<-.06 else 1
 					var d=p-eyes[side]
-					uv[index]=Vector2(.707,.30)+Vector2(d.x,d.z)*17.
+					uv[index]=Vector2(.707,.30)+Vector2(d.x,d.z)*18.
 					ids.append_array([6+side,0,0,0])
 					weights.append_array([1.,0.,0.,0.])
 				elif head>0.:
@@ -124,3 +124,45 @@ func expression(dt,running,stress,voice):
 		var sign_side=-1. if j<6 else 1.
 		var angle=[.004,.013,.027,.002,.004,.012][j%6]*sin(t*1.54)*attention
 		pivot(9+j,pivots[j],Vector3.UP if j%6<3 else Vector3.RIGHT,angle*sign_side)
+
+# Project the marker onto the garment once; avoid a floating solid over the jeans.
+func fit_marker(human,marker):
+	var faces=PackedVector3Array()
+	for m in human.find_children("*","MeshInstance3D",true,false):
+		if not "casualsuit" in m.name: continue
+		var all=frame*m.mesh.get_faces()
+		for i in range(0,all.size(),3):
+			if absf(all[i].z-.42)<.23 and absf(all[i].x-.07)<.19:
+				faces.append_array(all.slice(i,i+3))
+	if faces.is_empty(): return
+	var st=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ring in 6:
+		for j in 32:
+			var t=j*TAU/32.
+			var radius=.2*ring*(.89+.071*sin(3*t)+.06*cos(7*t)+.042*sin(13*t))
+			var p=Vector3(.07+.054*radius*cos(t),1.21,.42+.069*radius*sin(t))
+			var y=0.
+			for i in range(0,faces.size(),3):
+				var hit=Geometry3D.ray_intersects_triangle(p,Vector3.DOWN,faces[i],faces[i+1],faces[i+2])
+				if hit!=null: y=maxf(y,hit.y)
+			if y<.84: return
+			p.y=y+.002
+			st.set_color(Color("57191e").lerp(Color("99292d"),ring*.17))
+			st.add_vertex(p)
+			if ring:
+				var k=ring*32+j
+				var n=ring*32+(j+1)%32
+				for idx in [k-32,k,n]: st.add_index(idx)
+				if ring>1:
+					for idx in [n,n-32,k-32]: st.add_index(idx)
+	st.generate_normals()
+	var mat=StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo=true
+	mat.vertex_color_is_srgb=true
+	mat.roughness=.48
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	marker.material_override=mat
+	marker.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker.transform=Transform3D.IDENTITY
+	marker.mesh=st.commit()
