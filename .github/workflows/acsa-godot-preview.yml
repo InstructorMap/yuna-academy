@@ -61,6 +61,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/acsa-bp
+          key: bodyparts3d-4-ac7d9ab0b3d75b4c
+      - name: Prepare verified offline anatomy
+        working-directory: mobile/acsa-godot
+        run: |
+          python -m pip install -q numpy fast-simplification==0.1.12
+          python build_atlas.py
       - name: Prepare Android and ACSA voices
         working-directory: mobile/acsa-godot
         run: |
@@ -97,9 +106,21 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/dev16.gd
           godot --headless --path mobile/acsa-godot --script tests/dev17.gd
           godot --headless --path mobile/acsa-godot --script tests/dev18.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev19.gd
+      - name: Capture atlas
+        if: env.BUILD_PREVIEW != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/atlas"
+          OUT="$RUNNER_TEMP/atlas" SHOT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 240 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/atlas_capture.gd
+      - uses: actions/upload-artifact@v4
+        if: env.BUILD_PREVIEW != 'true'
+        with:
+          name: atlas
+          path: ${{ runner.temp }}/atlas
+          if-no-files-found: error
       - name: Render crew
         if: env.BUILD_PREVIEW != 'true'
-        run: SHOT="$RUNNER_TEMP/crew.png" LIBGL_ALWAYS_SOFTWARE=1 timeout 150 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/render.gd
+        run: SHOT="$RUNNER_TEMP/crew.png" LIBGL_ALWAYS_SOFTWARE=1 timeout 270 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/render.gd
       - uses: actions/upload-artifact@v4
         if: env.BUILD_PREVIEW != 'true'
         with:

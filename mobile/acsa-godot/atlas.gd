@@ -1,158 +1,214 @@
 extends Node3D
-# Schematic cutaway, separate from the patient mesh and collision hierarchy.
+# BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+# Selected, decimated and animated by ACSA. See ANATOMIA.md.
+const LABELS={"bone":"Esqueleto y cartílagos","muscle":"Grupos musculares","organ":"Vísceras y árbol bronquial","vessel":"Arterias rojas · Venas azules","tissue":"Piel parcial del muslo izquierdo y fascia"}
+const REGIONS=["Cuerpo","Cabeza","Tórax","Abdomen","Muslos","Piernas"]
+const VIEWS=[[0.,1.13],[-.752,.36],[-.43,.53],[-.15,.54],[.182,.58],[.63,.59]]
 var layers={}
+var parts=[]
 var lungs=[]
 var heart
+var diaphragm
 var pulse=0.
 var caption=""
-var mats={}
 var active_layer=""
-func paint(c):
-	if not mats.has(c):
-		var m=StandardMaterial3D.new()
-		m.albedo_color=Color(c)
-		m.roughness=.56
-		mats[c]=m
-	return mats[c]
-func add_mesh(p,g,pos,col):
-	var n=MeshInstance3D.new()
-	n.mesh=g
-	n.material_override=paint(col)
-	n.position=pos
-	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	p.add_child(n)
-	return n
-func bulb(p,pos,dim,col):
-	var g=SphereMesh.new()
-	g.radial_segments=16
-	g.rings=9
-	var n=add_mesh(p,g,pos,col)
-	n.scale=dim
-	return n
-func line(p,start,end,r,c):
-	var g=CylinderMesh.new()
-	g.radial_segments=9
-	g.top_radius=r
-	g.bottom_radius=r
-	g.height=start.distance_to(end)+r*.25
-	var n=add_mesh(p,g,(start+end)*.5,c)
-	n.quaternion=Quaternion(Vector3.UP,start.direction_to(end))
-func route(p,pts,r,c):
-	for j in range(1,pts.size()): line(p,pts[j-1],pts[j],r,c)
+var region=0
+var angle=0.
+var selection=null
+var solo=false
+var credit:Label
+var source_count=0
+var triangles=0
+var bounds={}
+var pickers={}
+var window_open=false
+
 func build():
+	var f=FileAccess.open("res://anatomy.bin",FileAccess.READ)
+	if not f or f.get_buffer(4).get_string_from_ascii()!="AC19": return false
 	position=Vector3(0,10,0)
-	var light=OmniLight3D.new()
-	add_child(light)
-	light.position=Vector3(.33,1.,-.27)
-	light.light_energy=.58
-	light.omni_range=2.4
-	var board=BoxMesh.new()
-	board.size=Vector3(4,.05,6)
-	add_mesh(self,board,Vector3(0,-.23,0),"0a2032")
-	for key in ["bone","muscle","organ","vessel"]:
-		var layer=Node3D.new()
-		add_child(layer)
-		layers[key]=layer
-	var bone=layers.bone
-	var muscle=layers.muscle
-	var organ=layers.organ
-	var vessel=layers.vessel
-	var ivory="eadac3"
-	var sinew="df846b"
-	var red="df4243"
-	var blue="338edd"
-	bulb(bone,Vector3(0,0,-.785),Vector3(.159,.156,.202),ivory)
-	bulb(bone,Vector3(0,.049,-.705),Vector3(.115,.109,.103),ivory)
-	for i in 25: bulb(bone,Vector3(0,-.047,-.675+i*.030),Vector3(.05,.04,.028),ivory)
-	line(bone,Vector3(0,.09,-.536),Vector3(0,.09,-.314),.014,ivory)
-	for s in [-1.,1.]:
-		bulb(bone,Vector3(.033*s,.076,-.755),Vector3(.043,.024,.04),"574b43")
-		for i in 10:
-			var z=-.534+i*.028
-			var w=s*(.091+.066*sin(.31*i))
-			var path=[]
-			for j in 9:
-				var angle=PI*j/8.
-				path.append(Vector3(w*sin(angle),-.074*cos(angle)+.012,z+.035*sin(angle)))
-			route(bone,path,.006,ivory)
-		var shoulder=Vector3(.206*s,0,-.544)
-		var elbow=Vector3(.278*s,0,-.232)
-		var wrist=Vector3(.338*s,0,.023)
-		route(bone,[Vector3(0,.083,-.534),shoulder,elbow],.015,ivory)
-		bulb(bone,Vector3(.072*s,-.013,.011),Vector3(.156,.122,.149),ivory)
-		var hip=Vector3(.11*s,0,.063)
-		var knee=Vector3(.108*s,0,.42)
-		var ankle=Vector3(.116*s,0,.797)
-		line(bone,hip,knee,.021,ivory)
-		for point in [shoulder,elbow,wrist,hip,knee,ankle]: bulb(bone,point,Vector3.ONE*.056,ivory)
-		for d in [-.017,.017]:
-			var dx=Vector3(d,0,0)
-			line(bone,knee+dx,ankle+dx,.011,ivory)
-			line(bone,elbow+dx,wrist+dx,.009,ivory)
-		bulb(bone,ankle+Vector3(0,.05,.04),Vector3(.077,.167,.107),ivory)
-		for j in 5:
-			line(bone,wrist+Vector3(.011*(j-2),0,0),wrist+Vector3(.021*(j-2),0,.14-.01*abs(j-2)),.006,ivory)
-		bulb(muscle,Vector3(s*.105,.106,-.441),Vector3(.203,.092,.192),"bf5345")
-		bulb(muscle,shoulder,Vector3(.118,.151,.15),sinew)
-		for j in 4: bulb(muscle,Vector3(s*.042,.089,-.298+.072*j),Vector3(.081,.07,.067),"cd604c")
-		for pair in [[shoulder,elbow],[elbow,wrist],[hip,knee],[knee,ankle]]:
-			var p=pair[0]
-			var q=pair[1]
-			for j in [-1,0,1]:
-				var b=bulb(muscle,(p+q)*.5+Vector3(j*.037,.04,0),Vector3(.054,.096,.92*p.distance_to(q)),sinew if j==0 else "ac4339")
-				b.quaternion=Quaternion(Vector3.BACK,p.direction_to(q))
-		var lung=bulb(organ,Vector3(.101*s,.07,-.411),Vector3(.156,.17,.288),"e08b86")
-		set_lung_angle(lung,s)
-		lungs.append(lung)
-		bulb(organ,Vector3(.043*s,.085,-.791),Vector3(.081,.096,.151),"ce8d9c")
-		line(organ,Vector3(0,.156,-.483),Vector3(.087*s,.156,-.416),.012,"c1dfdc")
-		bulb(organ,Vector3(.066*s,.029,-.129),Vector3(.056,.063,.104),"a34836")
-		for color in [red,blue]:
-			var x=.015 if color==red else -.015
-			var a=Vector3(x,.182,-.465)
-			route(vessel,[a,Vector3(s*.033+x,.178,-.615),Vector3(s*.035+x,.147,-.751)],.006,color)
-			route(vessel,[a,Vector3(s*.201,.17,-.536+x),Vector3(s*.275+x,.078,-.237),Vector3(s*.335+x,.073,.052)],.006,color)
-			route(vessel,[Vector3(x,.169,-.025),Vector3(s*.09+x,.13,.088),Vector3(s*.109+x,.087,.421),Vector3(s*.116+x,.072,.805)],.007,color)
-	for color in [red,blue]:
-		var x=.015 if color==red else -.015
-		line(vessel,Vector3(x,.182,-.465),Vector3(x,.169,-.025),.011,color)
-	line(organ,Vector3(0,.156,-.632),Vector3(0,.156,-.483),.015,"c1dfdc")
-	heart=bulb(organ,Vector3(.028,.169,-.367),Vector3(.108,.103,.131),"bc3038")
-	heart.rotation.y=.41
-	bulb(organ,Vector3(-.056,.111,-.235),Vector3(.215,.116,.125),"883f35")
-	bulb(organ,Vector3(.089,.119,-.217),Vector3(.087,.086,.119),"e5a996")
-	for j in 4: bulb(organ,Vector3(0,.103,-.139+j*.038),Vector3(.185,.047,.041),"c08065")
-	for layer in layers.values(): merge_static(layer)
-func set_lung_angle(lung,s):
-	lung.rotation.y=.10*s
-func open(a,id):
-	if layers.is_empty(): build()
-	visible=true
-	active_layer=id
-	for k in layers: layers[k].visible=k==id or k=="bone" or (id=="vessel" and k=="organ")
-	var cam=a.camera
-	cam.position=position+Vector3(-.046,1.28,0)
-	cam.look_at(position+Vector3(-.046,0,0),Vector3.RIGHT)
-	caption={"bone":"Huesos · cráneo, columna, caja torácica, pelvis y extremidades","muscle":"Músculos · pectorales, abdomen y grupos de las extremidades","organ":"Órganos · encéfalo, pulmones, corazón, hígado y tubo digestivo","vessel":"Circulación sistémica · arterias en rojo y venas en azul"}[id]
-	update(a,0.)
-func update(a,dt):
-	if not visible or layers.is_empty(): return
-	pulse=fmod(pulse+dt*a.hr/60.,1.)
-	heart.scale=Vector3(.108,.103,.131)*(1.-.11*pow(maxf(0.,sin(TAU*pulse)),3.))
-	for lung in lungs: lung.scale.y=.17+.016*(1.-cos(a.phase))
-func merge_static(layer):
-	var batches={}
-	for n in layer.get_children():
-		if n==heart or n in lungs: continue
-		var mat=n.material_override
-		if mat not in batches:
-			batches[mat]=SurfaceTool.new()
-			batches[mat].begin(Mesh.PRIMITIVE_TRIANGLES)
-		batches[mat].append_from(n.mesh,0,n.transform)
-		n.free()
-	for mat in batches:
+	for key in LABELS:
+		var root=Node3D.new()
+		add_child(root)
+		layers[key]=root
+	for j in f.get_32():
+		var size=f.get_32()
+		var nv=f.get_32()
+		var nf=f.get_32()
+		var center=Vector3(f.get_float(),f.get_float(),f.get_float())
+		var info=f.get_buffer(size).get_string_from_utf8().split("|")
+		var data=[]
+		data.resize(Mesh.ARRAY_MAX)
+		data[Mesh.ARRAY_VERTEX]=f.get_buffer(12*nv).to_vector3_array()
+		data[Mesh.ARRAY_NORMAL]=f.get_buffer(12*nv).to_vector3_array()
+		data[Mesh.ARRAY_INDEX]=f.get_buffer(12*nf).to_int32_array()
+		var mesh=ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+		var mat=StandardMaterial3D.new()
+		mat.albedo_color=Color(info[2])
+		mat.roughness=.62 if info[0]=="bone" else .48
+		mat.metallic_specular=.22
+		mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 		var n=MeshInstance3D.new()
-		layer.add_child(n)
-		n.mesh=batches[mat].commit()
+		n.mesh=mesh
 		n.material_override=mat
-		n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.position=center
+		n.set_meta("label",info[1])
+		n.set_meta("layer",info[0])
+		n.set_meta("role",info[3])
+		source_count+=int(info[4])
+		triangles+=nf
+		layers[info[0]].add_child(n)
+		parts.append(n)
+		bounds[n]=mesh.get_aabb()
+		match info[3]:
+			"heart": heart=n
+			"right","left": lungs.append(n)
+		if info[1]=="Diafragma": diaphragm=n
+	var board=MeshInstance3D.new()
+	board.mesh=BoxMesh.new()
+	board.mesh.size=Vector3(6,.01,6)
+	var bg=StandardMaterial3D.new()
+	bg.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	bg.albedo_color=Color("091f31")
+	board.material_override=bg
+	board.position.y=-.45
+	add_child(board)
+	board.name="Backdrop"
+	var key=OmniLight3D.new()
+	add_child(key)
+	key.position=Vector3(.55,.84,-.4)
+	key.light_energy=.76
+	key.omni_range=2.7
+	key.light_color=Color("ffede3")
+	return true
+
+func open(a,id):
+	if id not in LABELS: return
+	if layers.is_empty() and not build():
+		a.menu="anatomy"
+		a.status.text="Faltan los datos anatómicos de esta instalación."
+		return
+	if not credit:
+		credit=Label.new()
+		a.review.add_child(credit)
+		credit.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		credit.add_theme_font_size_override("font_size",14)
+		credit.add_theme_constant_override("outline_size",3)
+		credit.modulate=Color("c7dae4")
+		credit.text="BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International\nAdaptación ACSA · creativecommons.org/licenses/by/4.0/ · Modelo de referencia"
+		credit.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		visibility_changed.connect(func(): credit.visible=visible)
+	if not visible:
+		angle=0.
+		region=0
+		pulse=0.
+	if id=="tissue": region=4
+	elif active_layer=="tissue": region=0
+	visible=true
+	credit.visible=true
+	active_layer=id
+	window_open=false
+	select(null)
+	refresh(a)
+	update(a,0.)
+
+func select(n):
+	if selection:
+		selection.material_override.emission_enabled=false
+	selection=n
+	solo=false
+	if n:
+		n.material_override.emission_enabled=true
+		n.material_override.emission=Color("ffb638")
+		n.material_override.emission_energy_multiplier=.31
+
+func refresh(a):
+	for n in parts:
+		var k=n.get_meta("layer")
+		var show_part=k==active_layer
+		if active_layer in ["muscle","tissue"] and k=="bone": show_part=true
+		if active_layer=="tissue":
+			if k=="muscle": show_part=true
+			if n.get_meta("role")=="patch": show_part=not window_open
+		if active_layer=="vessel" and n==heart: show_part=true
+		n.visible=n==selection if solo else show_part
+	var center=Vector3(0,0,VIEWS[region][0])
+	var distance=VIEWS[region][1]
+	if solo:
+		var box=selection.transform*bounds[selection]
+		center=box.get_center()
+		distance=maxf(.23,maxf(box.size.z*.74,maxf(box.size.x,box.size.y)*1.87))
+	var orbit=Basis(Vector3.BACK,angle)
+	var up=orbit*Vector3.RIGHT
+	var eye=orbit*Vector3.UP
+	var target=global_position+center-up*distance*.035
+	a.camera.position=target+distance*eye
+	a.camera.look_at(target,up)
+	var board=get_node("Backdrop")
+	board.basis=orbit
+	board.position=-eye*.54
+	caption=REGIONS[region]+" · "+LABELS[active_layer]+" · Tocá una estructura"
+	if selection: caption=("Aislado · " if solo else "Selección · ")+str(selection.get_meta("label"))
+	a.status.text=caption
+
+func options():
+	var rows=[["Huesos","layer_bone"],["Músculos","layer_muscle"],["Órganos","layer_organ"],["Vasos","layer_vessel"],["Tejidos","layer_tissue"]]
+	if active_layer=="tissue": rows.append(["Cubrir" if window_open else "Retirar piel","atlas_window"])
+	rows.append(["Región ▸","atlas_region"])
+	rows.append(["Girar","atlas_turn"])
+	if selection: rows.append(["Conjunto" if solo else "Aislar","atlas_solo"])
+	rows.append(["Volver","back"])
+	return rows
+
+func navigate(a,id):
+	if not visible: return
+	match id:
+		"atlas_region":
+			region=(region+1)%REGIONS.size()
+			select(null)
+		"atlas_turn": angle=fposmod(angle+PI/4.,TAU)
+		"atlas_solo":
+			if selection: solo=not solo
+		"atlas_window":
+			if active_layer=="tissue":
+				window_open=not window_open
+				select(null)
+	refresh(a)
+	a.buttons()
+
+func pick(a,point):
+	if not visible: return
+	var origin=a.camera.project_ray_origin(point)
+	var direction=a.camera.project_ray_normal(point)
+	var best=null
+	var depth=INF
+	for n in parts:
+		if not n.visible: continue
+		var inv=n.global_transform.affine_inverse()
+		var local=inv*origin
+		var axis=(inv.basis*direction).normalized()
+		if bounds[n].intersects_ray(local,axis)==null: continue
+		if not pickers.has(n): pickers[n]=n.mesh.generate_triangle_mesh()
+		var hit=pickers[n].intersect_ray(local,axis)
+		if hit.is_empty(): continue
+		var dist=origin.distance_squared_to(n.global_transform*hit.position)
+		if dist<depth:
+			depth=dist
+			best=n
+	if best==selection and solo: return
+	select(best)
+	refresh(a)
+	a.buttons()
+
+func update(a,dt):
+	if not visible or not a.active: return
+	pulse=fposmod(pulse+dt*a.hr/60.,1.)
+	heart.scale=Vector3.ONE*(1.-.064*pow(maxf(0.,sin(TAU*pulse)),3.)) if a.hr>0 else Vector3.ONE
+	var wave=a.motion.breath_wave(a.phase) if a.breath_rate>0 else 0.
+	for lung in lungs: lung.scale=Vector3(1.+.014*wave,1.+.028*wave,1.+.035*wave)
+	diaphragm.position.z=bounds_diaphragm()+.012*wave
+
+func bounds_diaphragm():
+	if not diaphragm.has_meta("rest"): diaphragm.set_meta("rest",diaphragm.position.z)
+	return diaphragm.get_meta("rest")

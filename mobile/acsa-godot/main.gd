@@ -490,7 +490,7 @@ func buttons():
 		if lesson.mode==2: choices.append(["Instructor","director"])
 		match menu:
 			"director": choices=[["Carga moderada","load_mid"],["Carga alta","load_high"],["Retirar carga","load_off"],["Volver","back"]]
-			"layers": choices=[["Huesos","layer_bone"],["Músculos","layer_muscle"],["Órganos","layer_organ"],["Vasos","layer_vessel"],["Volver","back"]]
+			"layers": choices=atlas.options()
 			"explain": choices=[["Volver","back"]]
 			"exam": choices=[["Escena","scene"],["Hablar","talk"],["Tórax","chest"],["Piernas","leg"],["SAMPLE","hist"],["Volver","back"]]
 			"kit": choices=[["Monitor","monitor"],["Manguito","cuff"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
@@ -522,6 +522,7 @@ func buttons():
 
 func reset_case():
 	if lab.busy or campus.busy: return
+	leave_atlas()
 	frames_local.reset()
 	study_review.reset()
 	next_hud=0
@@ -626,7 +627,7 @@ func order(raw):
 		act("Pierna" if "pierna" in t else "Brazo")
 		return
 	if menu!="site" and mode=="running":
-		var questions={"que siente":"symptoms","que le pasa":"symptoms","desde cuando":"onset","cuanto le duele":"severity","como es el dolor":"quality","que lo empeora":"provoking","toma algo":"medication","cuando comio":"meal","justificar":"explain","mostrar organos":"layer_organ","mostrar vasos":"layer_vessel","mostrar huesos":"layer_bone","mostrar musculos":"layer_muscle"}
+		var questions={"que siente":"symptoms","que le pasa":"symptoms","desde cuando":"onset","cuanto le duele":"severity","como es el dolor":"quality","que lo empeora":"provoking","toma algo":"medication","cuando comio":"meal","justificar":"explain","mostrar tejidos":"layer_tissue","mostrar organos":"layer_organ","mostrar vasos":"layer_vessel","mostrar huesos":"layer_bone","mostrar musculos":"layer_muscle"}
 		for key in questions:
 			if key in t:
 				act(questions[key])
@@ -702,6 +703,9 @@ func act(id):
 		if menu=="reason" and id not in ["pause","end"]:
 			answer_step(id)
 			return
+		if atlas.visible and id.begins_with("atlas_"):
+			atlas.navigate(self,id)
+			return
 		if atlas.visible and not id.begins_with("layer_"):
 			overview()
 			if id=="back": anatomy("anatomy"); return
@@ -724,7 +728,6 @@ func act(id):
 			if id.begins_with("layer_"):
 				menu="layers"
 				atlas.open(self,id.trim_prefix("layer_"))
-				status.text="Esquema 3D · "+atlas.caption
 				buttons()
 				return
 			anatomy(id)
@@ -1030,6 +1033,10 @@ func touch_zone(id):
 	elif menu in ["","exam","kit"] and id in ["talk","chest","leg","monitor"]: act(id)
 
 func tap(event):
+	if active and atlas.visible and menu=="layers":
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+			atlas.pick(self,review.get_global_transform()*event.position)
+		return
 	if not active or menu not in ["","exam","kit","site"]: return
 	if not (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed): return
 	var closest=""
