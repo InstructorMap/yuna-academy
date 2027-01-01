@@ -26,6 +26,8 @@ func run():
 	R.complete(a,[0,0,0,1,0])
 	for i in 12: a.tick()
 	if a.loss_active or not a.applied.lever or a.practice.history.back().notes.is_empty(): quit(5); return
+	a.act("reeval")
+	if "fuera de secuencia" in a.practice.report(a): quit(12); return
 	for k in ["a","b","c","d","e","reeval","handover"]: a.act(k)
 	a.act("end")
 	if not "Objetivo →" in a.review.text or not "Secuencia registrada" in a.review.text: quit(6); return

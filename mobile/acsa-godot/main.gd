@@ -614,11 +614,16 @@ func act(id):
 			"sample": record("Daniel · No recuerdo alergias. Venía en moto." if stress()<.55 else "No se obtiene una historia fiable.")
 			"leg": record(practice.finding(self))
 			"chest": close_view(); record(actor+" · Frecuencia respiratoria de %d por minuto." % roundi(rr))
-			"reeval": menu=""; record(("Persiste el sangrado." if loss_active else "Sin nuevo sangrado visible.")+" Frecuencia respiratoria de %d." % roundi(rr))
+			"reeval":
+				menu=""
+				record(("Persiste el sangrado." if loss_active else "Sin nuevo sangrado visible.")+" Frecuencia respiratoria de %d." % roundi(rr))
+				if practice.history.size():
+					var h=practice.history.back()
+					status.text+="  •  Objetivo elegido: "+h.answers[3]+"  •  Resultado: "+h.result
 			"Torniquete","Compresión","Vendaje":
 				if remaining: say(working+" · Hay una maniobra en curso."); return
 				tool=id
-				technique="Sin detallar"
+				technique=""
 				menu="site"
 				overview()
 				say(actor+" · "+tool+". Confirmá la zona tocando al paciente.")
@@ -865,11 +870,7 @@ func change_actor():
 	elif mode=="running": say(actor+" · Te escucho.")
 
 func summary():
-	var missing=[]
-	for id in ["scene","talk","chest","leg","sample","monitor"]:
-		if not observed.has(id): missing.append({"scene":"escena","talk":"respuesta","chest":"tórax","leg":"pierna","sample":"historia","monitor":"monitor"}[id])
-	var line="Sin maniobra completada" if resolved_at<0 else "Última maniobra a los %d s · Reevaluación posterior %s" % [resolved_at,"registrada" if checked else "pendiente"]
-	return line+"\nSin registro: "+(", ".join(missing) if missing.size() else "ninguna de las seis observaciones")+"\nRegistro descriptivo · requiere revisión docente.\n\n"
+	return "Registro descriptivo · requiere revisión docente.\n\n"
 
 func last_report():
 	prior=true
@@ -1197,7 +1198,7 @@ var stopped_at=-1
 var temp_case=36.5
 var burden=0.
 var techniques=[]
-var technique="Sin detallar"
+var technique=""
 var prior=false
 func choose(n):
 	if mode!="ready" or lab.busy or campus.busy: return
@@ -1303,7 +1304,7 @@ func debrief():
 		if not k in evidence: pending.append({"scene":"Escena","reeval":"Reevaluación","handover":"Pase"}[k])
 	var title=study.get("title","Guardia móvil")
 	var report=title+" · Simulación formativa\nXABCDE %d/6   ·   SAMPLE %d/6   ·   OPQRST %d/6 (si corresponde)\n"%[s.primary_count,s.sample_count,s.opqrst_count]
-	report+="Sin registrar · "+(", ".join(pending) if pending else "ninguno de los puntos revisados")+"\n"
+	if pending.size(): report+="Sin registrar · "+", ".join(pending)+"\n"
 	for spec in [["SAMPLE",HISTORY],["OPQRST",PAIN]]:
 		var absent=[]
 		for code in spec[1]:

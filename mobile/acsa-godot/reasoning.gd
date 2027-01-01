@@ -93,9 +93,10 @@ func complete(a,result):
 	h.result=result
 	h.after=vitals(a)
 func review(a):
-	for h in history:
-		if h.end>=0 and h.check=="":
-			h.check="%d s · %s · %s"%[a.elapsed,finding(a),vitals(a)]
+	if history.is_empty(): return
+	var h=history.back()
+	if h.end>=0 and h.check=="":
+		h.check="%d s · %s · %s"%[a.elapsed,finding(a),vitals(a)]
 func trace(id):
 	var key={"reeval":"reevaluar","handover":"handover","scene":"scene","control":"control"}.get(id,"assess_"+id if id in ["x","a","b","c","d","e"] else "")
 	if key!="": sequence.append(key)
@@ -107,6 +108,12 @@ func report(a):
 	if sequence.is_empty() or sequence[0]!="scene": faults.append("seguridad de escena sin registro inicial")
 	for k in expected:
 		var label={"control":"Control de sangrado","reevaluar":"Reevaluación","handover":"Pase"}.get(k,k.replace("assess_","").to_upper())
+		if k=="reevaluar":
+			# An early local check is valid. It does not replace the general review.
+			var check=sequence.find(k,last+1)
+			if check<0: faults.append("Reevaluación general posterior pendiente")
+			else: last=check
+			continue
 		var idx=sequence.find(k)
 		if idx<0: faults.append(label+" pendiente")
 		elif idx<last: faults.append(label+" fuera de secuencia inicial")
@@ -117,6 +124,6 @@ func report(a):
 		for i in 5: out+=LABELS[i]+": "+h.answers[i]+"\n"
 		out+="Resultado: "+h.result+"\nAntes: "+h.before+"\n"
 		if h.end>=0: out+="Al finalizar (%d s): %s\n"%[h.end,h.after]
-		out+="Reevaluación: "+(h.check if h.check!="" else "pendiente")+"\n"
+		out+="Comprobación posterior: "+(h.check if h.check!="" else "pendiente")+"\n"
 		out+="Revisión: "+("respuestas acordes con la pauta" if h.notes.is_empty() else " · ".join(h.notes))+"\n"
 	return out+"Ejercicio sintético. La destreza manual requiere observación docente.\n"
