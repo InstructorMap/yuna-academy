@@ -128,7 +128,7 @@ jobs:
             ${{ runner.temp }}/vessel.png
             ${{ runner.temp }}/bone.png
             ${{ runner.temp }}/timeline.png
-      - name: Capture Dev16 clinical decisions without Android export
+      - name: Capture Dev17 clinical decisions and report without Android export
         if: env.BUILD_PREVIEW != 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/reel"
