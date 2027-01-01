@@ -8,7 +8,18 @@ var consent=CheckBox.new()
 var send=Button.new()
 var legajo=false
 var busy=false
+var scenario="daniel-trauma-v1"
+var session=""
+var offset=0
+var owner_id=""
 var turns=[]
+func reset_upload():
+	session=""
+	offset=0
+	owner_id=""
+	complete=false
+	outcome=""
+
 var complete=false
 var outcome=""
 func _ready():
@@ -37,9 +48,9 @@ func _ready():
 	visibility_changed.connect(func():
 		if not visible: password.clear(); email.clear(); consent.button_pressed=false)
 func open_report():
-	note.text="Solo diálogos predefinidos del caso actual. No se envían audio ni dictados. Requiere acceso habilitado."
+	note.text="Diálogos y decisiones predefinidas del caso actual. No se envían audio ni dictados. Requiere acceso habilitado."
 	if legajo: note.text="Se envían el caso, el tiempo y los indicadores. Sin diálogos ni audio."
-	if complete: note.text=outcome if outcome else "Envío en curso…"
+	if outcome!="": note.text=outcome
 	elif turns.is_empty(): note.text="Sin intercambios de esta práctica para enviar."
 	send.disabled=busy or complete or turns.is_empty()
 	popup_centered(Vector2i(680,450))
@@ -81,6 +92,7 @@ func sync():
 	var result=await call_lab("",credentials)
 	credentials.clear()
 	var token=result.get("access_token","")
+	var result_owner=result.get("user",{}).get("id","")
 	result.clear()
 	if token=="": finish_sync("No se pudo iniciar sesión. Revisá la red y tus datos."); return
 	if legajo:
@@ -89,23 +101,59 @@ func sync():
 		outcome="Práctica confirmada en tu legajo XR." if complete else "Campus sin confirmación. Revisá permisos y conexión."
 		finish_sync(outcome)
 		return
+	var account=result_owner
+	if account=="" or (owner_id!="" and owner_id!=account):
+		finish_sync("Usá la cuenta que inició esta práctica.")
+		return
 	var access=await call_lab(token,{"action":"access"})
 	if not access.get("allowed",false): finish_sync("Acceso no confirmado. Revisá los permisos del laboratorio."); return
-	var started=await call_lab(token,{"action":"start","consent":true})
-	var session=started.get("id","")
-	if not session: finish_sync("No se pudo iniciar la práctica remota."); return
-	var sent=0
-	complete=true
-	for item in turns:
-		var data=item.duplicate()
-		data.merge({"action":"turn","session":session,"engine":"local"})
-		var reply=await call_lab(token,data)
-		if not reply.get("id"): break
-		sent+=1
-		note.text="Guardados %d de %d" % [sent,turns.size()]
-	var verification=await call_lab(token,{"action":"history_turns","session":session})
-	var verified=verification.get("turns",[]).size()==turns.size()
-	var closed=await call_lab(token,{"action":"close","session":session})
-	outcome="Guardados %d de %d. %s" % [sent,turns.size(),"Cierre sin confirmar. Revisá el historial." if closed.is_empty() else "Sesión cerrada."]
-	if not verified: outcome+=" Historial sin verificar."
+	owner_id=account
+	await upload(token)
 	finish_sync(outcome)
+
+func verified_count(reply):
+	var rows=reply.get("turns",null)
+	if not rows is Array or rows.size()>mini(100,turns.size()-offset): return -1
+	for j in rows.size():
+		var item=turns[offset+j]
+		var row=rows[j]
+		if not row is Dictionary or row.get("case_second",-1)!=item.second: return -1
+		for key in ["agent","question","answer","topic"]:
+			if row.get(key)!=item[key]: return -1
+	return rows.size()
+
+func upload(token):
+	# The server exposes at most 100 turns per history request.
+	while offset<turns.size():
+		var count=mini(100,turns.size()-offset)
+		var sent=0
+		if session=="":
+			var started=await call_lab(token,{"action":"start","scenario":scenario,"consent":true})
+			session=started.get("id","")
+			if not session:
+				outcome="Sin inicio confirmado. Revisá la conexión."
+				return
+		else:
+			sent=verified_count(await call_lab(token,{"action":"history_turns","session":session}))
+			if sent<0:
+				outcome="No se pudo conciliar el historial. No se reenviaron datos."
+				return
+		while sent<count:
+			var data=turns[offset+sent].duplicate()
+			data.merge({"action":"turn","session":session,"engine":"local"})
+			var reply=await call_lab(token,data)
+			if not reply.get("id"): break
+			sent+=1
+			note.text="Procesados %d de %d"%[offset+sent,turns.size()]
+		var n=verified_count(await call_lab(token,{"action":"history_turns","session":session}))
+		if n!=count:
+			outcome="Envío pendiente. Reintentá con la misma cuenta antes de salir. Se verificará el historial."
+			return
+		var closed=await call_lab(token,{"action":"close","session":session})
+		if closed.get("ok")!=true:
+			outcome="Cierre pendiente. Reintentá antes de salir."
+			return
+		offset+=count
+		session=""
+	complete=true
+	outcome="Neural Lab · %d de %d intercambios verificados. Sesión cerrada."%[offset,turns.size()]

@@ -24,7 +24,13 @@ const BANK={
  ["¿Qué zona elegís para el oxímetro?","Dedo con perfusión adecuada","Sobre la ropa","Extremidad sin perfusión"],
  ["¿Cómo validás la señal?","Contrastar pulso y señal estable","Aceptar cualquier número","Ignorar el movimiento"],
  ["¿Qué resultado esperás?","Obtener valores y tendencias","Corregir la hipoxia","Detener el sangrado"],
- ["¿Cómo lo verificás?","Comparar con clínica y repetir","Solo mirar una cifra","Omitir la reevaluación"]]}
+ ["¿Cómo lo verificás?","Comparar con clínica y repetir","Solo mirar una cifra","Omitir la reevaluación"]],
+"Manguito":[
+ ["¿Por qué lo usás?","Medir la presión arterial","Medir la saturación","Corregir la presión"],
+ ["¿Dónde lo colocás en esta práctica?","Brazo descubierto y apoyado","Sobre la manga","Encima del codo"],
+ ["¿Cómo preparás la medición?","Tamaño adecuado y brazo a nivel cardíaco","El más chico disponible","Brazo en movimiento"],
+ ["¿Qué resultado esperás?","Una lectura de presión arterial","Un diagnóstico definitivo","Que se detenga el sangrado"],
+ ["¿Cómo lo verificás?","Revisar técnica y repetir si hay dudas","Ignorar diferencias","Usar solo la primera cifra"]]}
 const LABELS=["Indicación","Anatomía","Técnica","Objetivo","Verificación"]
 const VOICES=["why","where","how","goal","verify"]
 var rows=[]
@@ -77,7 +83,7 @@ func prompt():
 func vitals(a):
 	return "FC %d · PA %d/%d · FR %d · SpO₂ %d%%"%[roundi(a.hr),roundi(a.sbp),roundi(a.dbp),roundi(a.rr),roundi(a.sat)]
 func finish(a):
-	var indicated=current=="Monitor" or (site=="Pierna" and ((current=="Torniquete" and severity) or (current=="Compresión" and baseline) or (current=="Vendaje" and held and not baseline)))
+	var indicated=current in ["Monitor","Manguito"] or (site=="Pierna" and ((current=="Torniquete" and severity) or (current=="Compresión" and baseline) or (current=="Vendaje" and held and not baseline)))
 	var explanations=[]
 	var chosen=[]
 	for i in 5:
@@ -85,13 +91,16 @@ func finish(a):
 		if answers[i]!=0: explanations.append(LABELS[i]+" → "+rows[i][1])
 	if not indicated: explanations.append("Revisar indicación y zona según los hallazgos del caso.")
 	var effective=indicated and answers[1]==0 and answers[2]==0
-	history.append({"kind":current,"site":site,"start":a.elapsed,"before":vitals(a),"answers":chosen,"notes":explanations,"effective":effective,"result":"Interrumpida","after":"","check":"","end":-1,"actor":speaker})
+	history.append({"kind":current,"site":site,"start":a.elapsed,"before":vitals(a),"answers":chosen,"indices":answers.duplicate(),"indicated":indicated,"notes":explanations,"effective":effective,"result":"Interrumpida","after":"","check":"","end":-1,"actor":speaker})
 	return effective
 func complete(a,result):
 	var h=history.back()
 	h.end=a.elapsed
 	h.result=result
 	h.after=vitals(a)
+	var detail=[]
+	for i in 5: detail.append(LABELS[i]+" · "+h.answers[i])
+	a.lab.turns.append({"agent":h.actor.to_lower(),"question":"Simulación · "+h.kind+" · "+h.site+" · opciones elegidas","answer":" / ".join(detail)+" / Resultado observado · "+result,"second":a.elapsed,"topic":"procedimiento"})
 func review(a):
 	if history.is_empty(): return
 	var h=history.back()
@@ -114,7 +123,8 @@ func report(a):
 			if check<0: faults.append("Reevaluación general posterior pendiente")
 			else: last=check
 			continue
-		var idx=sequence.find(k)
+		var idx=sequence.find(k,last+1)
+		if idx<0: idx=sequence.find(k)
 		if idx<0: faults.append(label+" pendiente")
 		elif idx<last: faults.append(label+" fuera de secuencia inicial")
 		last=maxi(last,idx)
@@ -123,6 +133,10 @@ func report(a):
 		out+="\n%d s · %s · %s · %s\n"%[h.start,h.actor,h.kind,h.site]
 		for i in 5: out+=LABELS[i]+": "+h.answers[i]+"\n"
 		out+="Resultado: "+h.result+"\nAntes: "+h.before+"\n"
+		if h.end>=0:
+			out+="Pertinencia en el caso · "+("acorde" if h.indicated else "revisar herramienta o zona")+"\n"
+			out+="Ejecución simulada · "+("efectiva" if h.effective else "sin efecto buscado")+"\n"
+			if h.indices[3]!=0: out+="Contrastar el resultado elegido con el observado.\n"
 		if h.end>=0: out+="Al finalizar (%d s): %s\n"%[h.end,h.after]
 		out+="Comprobación posterior: "+(h.check if h.check!="" else "pendiente")+"\n"
 		out+="Revisión: "+("respuestas acordes con la pauta" if h.notes.is_empty() else " · ".join(h.notes))+"\n"

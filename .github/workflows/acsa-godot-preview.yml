@@ -97,6 +97,7 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/dev14.gd
           godot --headless --path mobile/acsa-godot --script tests/dev15.gd
           godot --headless --path mobile/acsa-godot --script tests/ultra.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev16.gd
       - name: Render crew
         if: env.BUILD_PREVIEW != 'true'
         run: SHOT="$RUNNER_TEMP/crew.png" LIBGL_ALWAYS_SOFTWARE=1 timeout 150 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/render.gd
@@ -126,15 +127,15 @@ jobs:
             ${{ runner.temp }}/vessel.png
             ${{ runner.temp }}/bone.png
             ${{ runner.temp }}/timeline.png
-      - name: Capture scenes without Android export
+      - name: Capture Dev16 clinical decisions without Android export
         if: env.BUILD_PREVIEW != 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/reel"
-          REEL="$RUNNER_TEMP/reel" SHOT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 270 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 960x432 --script tests/scene_reel.gd
+          REEL="$RUNNER_TEMP/reel" SHOT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 270 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/clinical_capture.gd
       - uses: actions/upload-artifact@v4
         if: env.BUILD_PREVIEW != 'true'
         with:
-          name: reel
+          name: clinical
           path: ${{ runner.temp }}/reel
           if-no-files-found: error
       - name: Export and verify separate preview APK

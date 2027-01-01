@@ -119,6 +119,7 @@ func _ready() -> void:
 	preload("res://kit.gd").new().build(self)
 	add_child(cable)
 	cable.setup(self)
+	clinical.setup(self)
 	add_child(lab)
 	campus.legajo=true
 	add_child(campus)
@@ -299,7 +300,9 @@ var review: RichTextLabel
 var command: LineEdit
 var beat: AudioStreamPlayer3D
 var beat_time := 0.0
-var warning_sent := false
+var clinical=preload("res://clinical.gd").new()
+const Dialogue=preload("res://dialogue.gd")
+var case_delay=0
 var handed := false
 
 func decorate():
@@ -486,8 +489,8 @@ func buttons():
 			"layers": choices=[["Huesos","layer_bone"],["Músculos","layer_muscle"],["Órganos","layer_organ"],["Vasos","layer_vessel"],["Volver","back"]]
 			"explain": choices=[["Volver","back"]]
 			"exam": choices=[["Escena","scene"],["Hablar","talk"],["Tórax","chest"],["Piernas","leg"],["SAMPLE","hist"],["Volver","back"]]
-			"kit": choices=[["Monitor","monitor"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
-			"evaluate": choices=[["XABCDE","primary"],["SAMPLE","hist"],["OPQRST","pain"],["Secundaria","secondary"],["Pase","handover"],["Justificar","explain"],["Volver","back"]]
+			"kit": choices=[["Monitor","monitor"],["Manguito","cuff"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
+			"evaluate": choices=[["XABCDE","primary"],["SAMPLE","hist"],["OPQRST","pain"],["Secundaria","secondary"],["Pase","handover"],["Tendencia","trend"],["Justificar","explain"],["Volver","back"]]
 			"primary","hist","pain":
 				var keys={"primary":PRIMARY,"hist":HISTORY,"pain":PAIN}[menu]
 				choices=[]
@@ -514,6 +517,7 @@ func buttons():
 func reset_case():
 	if lab.busy or campus.busy: return
 	lesson.reset()
+	lab.reset_upload()
 	lab.turns.clear()
 	lab.complete=false
 	lab.outcome=""
@@ -543,7 +547,7 @@ func reset_case():
 	remaining=0
 	monitoring=false
 	loss_active=true
-	warning_sent=false
+	case_delay=0
 	logbook.clear()
 	review.text=""
 	review.remove_theme_stylebox_override("normal")
@@ -556,6 +560,8 @@ func reset_case():
 		motion.clock=0.
 		motion.reset_bone_poses()
 	load_case()
+	lab.scenario=study.get("id","daniel-trauma-v1")
+	clinical.reset(self)
 	overview()
 	refresh()
 	buttons()
@@ -564,44 +570,70 @@ func reset_case():
 		return
 	say("Guardia móvil  •  Adulto trasladado tras un incidente vial. Evaluá la situación. Simulación educativa.")
 
+var suggested_site=""
 func order(raw):
 	if mode=="running" and menu=="explain":
 		if raw.to_lower().strip_edges()=="cancelar": act("back")
 		else: lesson.explain(self,raw)
 		return
-	var t=raw.to_lower().strip_edges().replace("ó","o").replace("á","a").replace("í","i")
+	var t=Dialogue.normalize(raw)
 	command.clear()
-	for ch in [",",".","¡","!","¿","?",";"]: t=t.replace(ch," ")
+	if mode!="running" or t.is_empty(): return
 	if atlas.visible and ("cancel" in t or "volver" in t): overview(); return
-	if (" "+t+" ").contains(" no ") or "cancel" in t or "deten" in t or "evita" in t:
+	if t in ["pausa","pausar","pausar caso"]: act("pause"); return
+	if t in ["repetir","repeti","otra vez","repeti la pregunta"]:
+		if menu=="reason": ask_step()
+		else: say(status.text)
+		return
+	if " no " in (" "+t+" ") or t in ["para","detener","detenete"] or "cancel" in t or t.begins_with("detene la orden") or "evita" in t:
 		practice.clear()
 		menu=""
 		buttons()
 		say("Orden cancelada.")
 		return
 	if menu=="reason":
-		var key=t.replace("opcion ","").strip_edges()
-		for i in 3:
-			if key in [["1","uno","una","primera"],["2","dos","segunda"],["3","tres","tercera"]][i] or key==str(practice.options()[i][0]).substr(4).to_lower().replace("ó","o").replace("á","a").replace("í","i"):
-				act("pick"+str(i))
-				return
-		if key=="atras": act("previous")
+		var slot=Dialogue.answer(self,t)
+		if slot>=0: act("pick"+str(slot))
+		elif t in ["atras","volver","anterior"]: act("previous")
 		else: ask_step()
 		return
+	if "sophia" in t or "sofia" in t: actor="Sophia"
+	elif "apollo" in t or "apolo" in t: actor="Apollo"
+	team_btn.text=actor
+	team_btn.icon=portraits.get(actor)
+	if menu=="site" and t in ["si","confirmo","correcto"] and suggested_site!="":
+		act(suggested_site)
+		return
+	if t in ["donde le duele","donde te duele","donde duele"] and menu!="site":
+		act("location")
+		return
+	if menu!="site" and not ("torniquete" in t or "vendaje" in t or "compresion" in t):
+		var intent=Dialogue.intent(t)
+		if intent!="":
+			act(intent)
+			return
 	if menu=="site" and t.strip_edges() in ["pierna","brazo","la pierna","el brazo","en la pierna","en el brazo"]:
 		act("Pierna" if "pierna" in t else "Brazo")
 		return
 	if menu!="site" and mode=="running":
-		var questions={"que siente":"symptoms","que le pasa":"symptoms","desde cuando":"onset","donde le duele":"radiation","cuanto le duele":"severity","como es el dolor":"quality","que lo empeora":"provoking","toma algo":"medication","cuando comio":"meal","justificar":"explain","mostrar organos":"layer_organ","mostrar vasos":"layer_vessel","mostrar huesos":"layer_bone","mostrar musculos":"layer_muscle"}
+		var questions={"que siente":"symptoms","que le pasa":"symptoms","desde cuando":"onset","cuanto le duele":"severity","como es el dolor":"quality","que lo empeora":"provoking","toma algo":"medication","cuando comio":"meal","justificar":"explain","mostrar organos":"layer_organ","mostrar vasos":"layer_vessel","mostrar huesos":"layer_bone","mostrar musculos":"layer_muscle"}
 		for key in questions:
 			if key in t:
 				act(questions[key])
 				return
-	if "sophia" in t or "sofia" in t or "sofía" in t: actor="Sophia"
-	elif "apollo" in t or "apolo" in t: actor="Apollo"
-	team_btn.text=actor
-	team_btn.icon=portraits.get(actor)
 	if t.strip_edges() in ["apollo","apolo","sophia","sofia","sofía"]: say("¿Qué necesitás?"); return
+	var ordered=[]
+	for term in ["torniquete","compresion","vendaje"]:
+		if term in t: ordered.append(term)
+	if ordered.size()>1 or (ordered.size() and "pierna" in t and "brazo" in t):
+		say("Necesito una sola maniobra y una zona. Repetí la orden.")
+		return
+	if ordered.size():
+		act({"torniquete":"Torniquete","compresion":"Compresión","vendaje":"Vendaje"}[ordered[0]])
+		if menu=="site":
+			suggested_site="Pierna" if "pierna" in t else ("Brazo" if "brazo" in t else "")
+			if suggested_site!="": say(actor+" · "+tool+" en "+suggested_site.to_lower()+". ¿Confirmás la zona?")
+		return
 	for keyword in {"via aerea":"a","circulacion":"c","exposicion":"e","neurolog":"d","valorar hemorragia":"x","valorar respiracion":"b","secundaria":"secondary","pase de guardia":"handover","alerg":"allergies","medicacion":"medication","antecedente":"history","ingesta":"meal","sintoma":"symptoms","que paso":"mechanism","intensidad":"severity","irradi":"radiation","cuando empezo":"onset"}:
 		if keyword in t:
 			act({"via aerea":"a","circulacion":"c","exposicion":"e","neurolog":"d","valorar hemorragia":"x","valorar respiracion":"b","secundaria":"secondary","pase de guardia":"handover","alerg":"allergies","medicacion":"medication","antecedente":"history","ingesta":"meal","sintoma":"symptoms","que paso":"mechanism","intensidad":"severity","irradi":"radiation","cuando empezo":"onset"}[keyword])
@@ -610,6 +642,7 @@ func order(raw):
 	if "alerg" in t or "antecedente" in t: act("sample"); return
 	if "respira" in t: act("chest"); return
 	if "sangr" in t and not ("compres" in t or "vendaje" in t or "torniquete" in t): act("leg"); return
+	if "manguito" in t or "tensiometro" in t: act("cuff"); return
 	if "pulso" in t or ("presion" in t and not "compresion" in t) or "frecuencia cardiaca" in t:
 		act("pressure" if "presion" in t else "pulse")
 		return
@@ -683,9 +716,12 @@ func act(id):
 			status.text="Elegí qué evaluar."
 			buttons()
 			return
-		if id=="monitor":
+		if id=="trend":
+			record(actor+" · "+clinical.trend(self))
+			return
+		if id in ["monitor","cuff"]:
 			if remaining: say("Hay una maniobra en curso."); return
-			practice.begin(self,"Monitor","Sensor")
+			practice.begin(self,"Manguito" if id=="cuff" else "Monitor","Brazo" if id=="cuff" else "Sensor")
 			ask_step()
 			return
 		if id=="reeval" and remaining:
@@ -703,7 +739,9 @@ func act(id):
 			record(study.patient_history.mechanism)
 			return
 	if mode=="done" and id=="lab": lab.open_report(); return
-	if id in ["pause","end"]: mic_off()
+	if id in ["pause","end"]:
+		clinical.alert.stop()
+		mic_off()
 	if mode=="ready" and id=="last": last_report(); return
 	if mode=="running" and id in ["scene","talk","chest","leg","sample","monitor"]: observed[id]=elapsed
 	if mode=="running" and id=="reeval" and resolved_at>=0 and remaining==0: checked=true
@@ -727,7 +765,7 @@ func act(id):
 		bg.set_content_margin_all(18)
 		review.add_theme_stylebox_override("normal",bg)
 		review.text="Registro de la práctica   •   %d s\n%s\n\n%s" % [elapsed,"Sangrado activo" if loss_active else "Sangrado contenido en la simulación","\n".join(logbook)]
-		review.text=lesson.summary(self)+debrief()+(summary() if selected<0 else "")+review.text
+		review.text=lesson.summary(self)+clinical.report(self)+debrief()+(summary() if selected<0 else "")+review.text
 		saved_review=review.text
 		lesson.save(self)
 		review.scroll_to_line(0)
@@ -758,6 +796,7 @@ func act(id):
 					status.text+="  •  Objetivo elegido: "+h.answers[3]+"  •  Resultado: "+h.result
 			"Torniquete","Compresión","Vendaje":
 				if remaining: say(working+" · Hay una maniobra en curso."); return
+				suggested_site=""
 				tool=id
 				technique=""
 				menu="site"
@@ -803,6 +842,8 @@ func tick():
 				practice.held=false
 				practice.maintained=true
 				result="Vendaje aplicado sobre el foco controlado. Reevaluá."
+			var consequence=clinical.outcome(self,h)
+			if consequence!="": result=consequence
 			result_at_end=result
 			applied.resolve(h.effective)
 			record(working+" · "+result)
@@ -818,9 +859,7 @@ func tick():
 		rr=lerpf(rr,24+9*loss+5*debt,.075)
 	lesson.step(self)
 	if result_at_end!="": practice.complete(self,result_at_end)
-	if stress()>.55 and not warning_sent and menu!="reason":
-		warning_sent=true
-		record("Sophia · Cambió la respuesta de Daniel.")
+	clinical.step(self)
 	if elapsed>=600: act("end")
 	refresh()
 
@@ -1170,11 +1209,21 @@ func number_keys(n):
 	if n%10: keys+=["and","n"+str(n%10)]
 	return keys
 func phrase(line):
-	if menu=="reason" and practice.current!="" and line==practice.prompt(): return [practice.speaker.to_lower()+practice.VOICES[practice.answers.size()]]
+	if menu=="reason" and practice.current!="" and line==practice.prompt():
+		var prefix=practice.speaker.to_lower()
+		var q=practice.answers.size()
+		var voice_keys=[prefix+practice.VOICES[q]]
+		if listening:
+			for slot in 3:
+				voice_keys.append(prefix+"n"+str(slot+1))
+				voice_keys.append(prefix+"opt"+str(practice.BANK.keys().find(practice.current))+str(q)+str(practice.index_for(slot)))
+		return voice_keys
 	if selected>=0:
+		if line.begins_with("Localización · Daniel · "): return ["loc"+str(selected)]
 		for field in study.patient_history:
 			if line.ends_with("Daniel · "+study.patient_history[field]):
 				return ["case"+str(selected)] if field in ["symptoms","quality"] else (["hist"+field] if field!="mechanism" else [])
+	if line.ends_with("¿Confirmás la zona?"): return [actor.to_lower()+("confleg" if suggested_site=="Pierna" else "confarm")]
 	var key=clip_key(line)
 	if key!="": return [key]
 	var who=actor.to_lower()
@@ -1392,7 +1441,7 @@ func advance_case():
 		rr=lerpf(rr,study.rr+9.*burden,.09)
 		temp_case=lerpf(temp_case,study.temp-.5*burden,.09)
 		return
-	var second=elapsed if stopped_at<0 else stopped_at
+	var second=clampi((elapsed if stopped_at<0 else stopped_at)-case_delay,0,600)
 	var i=int(second/5)
 	var first=study.timeline[i]
 	var next=study.timeline[mini(i+1,120)]
@@ -1408,8 +1457,8 @@ func collect(id):
 	if id in PRIMARY:
 		question=PRIMARY[id]
 		line={"x":practice.finding(self),"a":"Sin respuesta verbal." if stress()>=.82 else ("Dificultad para hablar." if study.get("clinical_profile")=="airway" else "Hay respuesta verbal."),"b":"FR %d · SpO₂ %d%%"%[roundi(rr),roundi(sat)],"c":"FC %d · PA %d/%d"%[roundi(hr),roundi(sbp),roundi(dbp)],"d":state,"e":"%.1f °C · %s"%[temp_case,"Lesión visible" if loss_active else "Sin sangrado visible"]}[id]
-	elif id in HISTORY or id in PAIN:
-		question=HISTORY.get(id,PAIN.get(id))
+	elif id in HISTORY or id in PAIN or id=="location":
+		question="Localización" if id=="location" else HISTORY.get(id,PAIN.get(id))
 		who="daniel"
 		line="Daniel · "+history[id] if stress()<.55 else "Historia no disponible por el estado del paciente."
 	elif id=="secondary":
@@ -1417,7 +1466,7 @@ func collect(id):
 		line="Registro secundario · "+state+" · %.1f °C · FR %d"%[temp_case,roundi(rr)]
 	elif id=="handover":
 		question="Pase de guardia"
-		line="Pase simulado · %s · FC %d · FR %d · PA %d/%d · %d intervenciones iniciadas"%[state,roundi(hr),roundi(rr),roundi(sbp),roundi(dbp),techniques.size()]
+		line=clinical.handover(self)
 	else: return false
 	evidence[id]=elapsed
 	count_actions+=1
@@ -1620,8 +1669,15 @@ func answer_step(id):
 	var effective=practice.finish(self)
 	actor=practice.speaker
 	count_actions+=1
-	if practice.current=="Monitor":
+	if practice.current=="Manguito":
+		var reading="Presión de %d sobre %d."%[roundi(sbp),roundi(dbp)] if effective else "Medición no validada. Revisá la colocación y la técnica."
+		if effective: evidence["pressure"]=elapsed
+		practice.complete(self,reading)
+		record(actor+" · "+reading)
+	elif practice.current=="Monitor":
 		monitoring=effective
+		if monitoring: clinical.capture(self)
+		else: clinical.samples.clear()
 		var msg="Monitor conectado." if monitoring else "Señal no validada. Revisá el sensor y repetí."
 		if monitoring:
 			evidence["monitor"]=elapsed

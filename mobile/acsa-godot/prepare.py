@@ -29,6 +29,16 @@ for who in ['apollo','sophia']:
 histories=json.loads(P("history.json").read_text())
 for i,h in enumerate(histories): lines["case"+str(i)]=["patient",h["symptoms"]]
 for key in ["allergies","medication","history","meal","onset","provoking","radiation","severity","timing"]: lines["hist"+key]=["patient",histories[0][key]]
+# Reuse the exact option bank, preserving the randomized order at playback.
+bank=json.loads(P("reasoning.gd").read_text().split("const BANK=",1)[1].split("const LABELS",1)[0])
+for who in ["apollo","sophia"]:
+ lines[who+"confleg"]=[who,"En la pierna. ¿Confirmás la zona?"]
+ lines[who+"confarm"]=[who,"En el brazo. ¿Confirmás la zona?"]
+ for kind,rows in enumerate(bank.values()):
+  for q,row in enumerate(rows):
+   for i,answer in enumerate(row[1:]):
+    lines[f"{who}opt{kind}{q}{i}"]=[who,answer.replace("5–7,5 cm","cinco a siete coma cinco centímetros")]
+for i,h in enumerate(histories): lines["loc"+str(i)]=["patient",h["location"]]
 folder=P(os.environ['RUNNER_TEMP'])
 (folder/'lines.json').write_text(json.dumps(lines))
 script=P("../acsa-android/scripts/case-voices.py")
