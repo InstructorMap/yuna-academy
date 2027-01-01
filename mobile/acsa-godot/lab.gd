@@ -6,6 +6,7 @@ var password=LineEdit.new()
 var note=Label.new()
 var consent=CheckBox.new()
 var send=Button.new()
+var legajo=false
 var busy=false
 var turns=[]
 var complete=false
@@ -23,6 +24,10 @@ func _ready():
 	password.secret=true
 	consent.text="Autorizo el envío de los intercambios simulados"
 	send.text="Ingresar y enviar a Neural Lab"
+	if legajo:
+		title="Campus ACSA · Legajo XR"
+		consent.text="Autorizo guardar indicadores en mi legajo"
+		send.text="Ingresar y guardar práctica"
 	send.pressed.connect(sync)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	for x in [note,email,password,consent,send]:
@@ -33,6 +38,7 @@ func _ready():
 		if not visible: password.clear(); email.clear(); consent.button_pressed=false)
 func open_report():
 	note.text="Solo diálogos predefinidos del caso actual. No se envían audio ni dictados. Requiere acceso habilitado."
+	if legajo: note.text="Se envían el caso, el tiempo y los indicadores. Sin diálogos ni audio."
 	if complete: note.text=outcome if outcome else "Envío en curso…"
 	elif turns.is_empty(): note.text="Sin intercambios de esta práctica para enviar."
 	send.disabled=busy or complete or turns.is_empty()
@@ -45,7 +51,7 @@ func call_lab(token,data):
 	var headers=PackedStringArray(["Content-Type: application/json","apikey: "+KEY])
 	var path="/auth/v1/token?grant_type=password"
 	if token!="":
-		path="/functions/v1/acsa-neural-training"
+		path="/rest/v1/rpc/acsa_xr_save_practice" if legajo else "/functions/v1/acsa-neural-training"
 		headers.append("Authorization: Bearer "+token)
 	if http.request(URL+path,headers,HTTPClient.METHOD_POST,JSON.stringify(data))!=OK:
 		http.queue_free()
@@ -54,6 +60,7 @@ func call_lab(token,data):
 	http.queue_free()
 	if reply[0]!=HTTPRequest.RESULT_SUCCESS or reply[1]<200 or reply[1]>=300: return {}
 	var body=JSON.parse_string(reply[3].get_string_from_utf8())
+	if legajo and body is String: return {"id":body}
 	return body if body is Dictionary else {}
 func finish_sync(message):
 	note.text=message
@@ -76,6 +83,12 @@ func sync():
 	var token=result.get("access_token","")
 	result.clear()
 	if token=="": finish_sync("No se pudo iniciar sesión. Revisá la red y tus datos."); return
+	if legajo:
+		var receipt=await call_lab(token,turns[0])
+		complete=receipt.get("id","")==turns[0].p_session
+		outcome="Práctica confirmada en tu legajo XR." if complete else "Campus sin confirmación. Revisá permisos y conexión."
+		finish_sync(outcome)
+		return
 	var access=await call_lab(token,{"action":"access"})
 	if not access.get("allowed",false): finish_sync("Acceso no confirmado. Revisá los permisos del laboratorio."); return
 	var started=await call_lab(token,{"action":"start","consent":true})
@@ -90,6 +103,9 @@ func sync():
 		if not reply.get("id"): break
 		sent+=1
 		note.text="Guardados %d de %d" % [sent,turns.size()]
+	var verification=await call_lab(token,{"action":"history_turns","session":session})
+	var verified=verification.get("turns",[]).size()==turns.size()
 	var closed=await call_lab(token,{"action":"close","session":session})
 	outcome="Guardados %d de %d. %s" % [sent,turns.size(),"Cierre sin confirmar. Revisá el historial." if closed.is_empty() else "Sesión cerrada."]
+	if not verified: outcome+=" Historial sin verificar."
 	finish_sync(outcome)

@@ -4,3 +4,6 @@ build/
 *.keystore
 android/
 voice/
+
+catalog.gd
+history.json

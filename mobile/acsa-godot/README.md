@@ -1,5 +1,5 @@
-# ACSA HyperReal 0.8.0-dev6
-Android ARM64 · Godot 4.8 Compatibility. Paquete de depuración independiente ar.com.acsaedu.hyperreal.seis. El certificado efímero de CI cambia en cada compilación.
+# ACSA HyperReal 0.9.0-dev7
+Android ARM64 · Godot 4.8 Compatibility. Paquete de depuración independiente ar.com.acsaedu.hyperreal.siete. El certificado efímero de CI cambia en cada compilación.
 
 Caso local de diez minutos. La evolución de FC, PA, FR y saturación sigue el modelo sintético de trauma de acsa/assets/physiology.mjs sin oxígeno suplementario. La selección de zona representa un resultado predefinido, no evalúa técnica ni indica tratamiento. Se puede explorar, conectar monitor, seleccionar material y zona, reevaluar, pausar, cerrar y revisar la secuencia. Último informe local en user://ultimo.txt, reemplazado al cerrar otro caso. El selector de compañero permite delegar mediciones y maniobras. Lite oculta a los compañeros.
 
@@ -12,3 +12,5 @@ En Explorar, tocar las etiquetas sobre Daniel o los controles inferiores. En Ord
 Dev5 mic: intenta seis variantes de español mediante el reconocedor local; si ninguna está disponible, ofrece el servicio de reconocimiento de Android con posible conexión a Internet, solo mediante consentimiento explícito por sesión. Se conserva el idioma que funciona durante la sesión, y se muestra Mic ON cuando el proveedor informa que está listo. El caso y los informes siguen locales salvo el envío voluntario a Neural Lab.
 
 Dev6. Tutores activa la vista HD. Los rostros usan las texturas oficiales sobre mallas originales, el esqueleto es procedural y la apertura de boca sigue la amplitud del audio. El material elegido se puede arrastrar desde la bandeja a la pierna o al brazo. Las prendas conservan geometría fija y el cable de la radio usa un resorte amortiguado. La conversación se limita a intenciones previstas. Los números del monitor se vocalizan con fragmentos locales según el perfil de cada tutor.
+
+Dev7 · Ejecutar node catalog.mjs antes de importar en Godot. Genera el catálogo desde clinical-cases.mjs y muestras cada cinco segundos del motor de perfiles. Mantiene 50 casos formativos y la guardia original. El paciente adulto y la camilla se reutilizan en cinco ambientaciones. La selección de continuidad de la maniobra es un ejercicio simplificado, sin validación asistencial. La progresión hemorrágica queda congelada al controlar el sangrado simulado. Los otros perfiles reproducen la trayectoria basal sin asistencia del motor. El legajo usa acsa_xr_save_practice con autorización del alumno y el mismo identificador al reintentar. Neural Lab es independiente y solicita confirmación. No usar datos reales ni asignar calificación clínica automática.

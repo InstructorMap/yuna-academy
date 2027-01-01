@@ -108,6 +108,8 @@ func _ready() -> void:
 	add_child(cable)
 	cable.setup(self)
 	add_child(lab)
+	campus.legajo=true
+	add_child(campus)
 	add_child(speech)
 	speech.finished.connect(next_clip)
 	tts=DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH)
@@ -186,7 +188,7 @@ func close_view() -> void:
 
 func set_quality(high: bool) -> void:
 	lite=not high
-	if props: props.visible=high
+	if props: props.visible=high and cabin.visible
 	for obj in crew.values(): obj.visible=high
 	for p in players.values(): p.active=high
 	key_light.shadow_enabled = high
@@ -389,24 +391,34 @@ func buttons():
 		actions.remove_child(b)
 		b.queue_free()
 	command.visible=mode=="running" and menu=="order"
-	var choices=[["Iniciar caso","start"]]
+	var choices=[["Iniciar caso","start"],["Biblioteca · 50","library"],["Al azar","random"]]
 	if mode=="ready" and FileAccess.file_exists("user://ultimo.txt"): choices.append(["Último informe","last"])
 	if mode=="running":
-		choices=[["Explorar","exam"],["Equipo","kit"],["Reevaluar","reeval"],["Orden","order"],["Pausa","pause"],["Entrega","finish"]]
+		choices=[["Explorar","exam"],["Equipo","kit"],["Reevaluar","reeval"],["Valoración","evaluate"],["Orden","order"],["Pausa","pause"],["Entrega","finish"]]
 		match menu:
-			"exam": choices=[["Escena","scene"],["Hablar","talk"],["Tórax","chest"],["Piernas","leg"],["Historia","sample"],["Volver","back"]]
+			"exam": choices=[["Escena","scene"],["Hablar","talk"],["Tórax","chest"],["Piernas","leg"],["SAMPLE","hist"],["Volver","back"]]
 			"kit": choices=[["Monitor","monitor"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
-			"site": choices=[["Pierna","Pierna"],["Brazo","Brazo"],["Cancelar","back"]]
+			"evaluate": choices=[["XABCDE","primary"],["SAMPLE","hist"],["OPQRST","pain"],["Secundaria","secondary"],["Pase","handover"],["Volver","back"]]
+			"primary","hist","pain":
+				var keys={"primary":PRIMARY,"hist":HISTORY,"pain":PAIN}[menu]
+				choices=[]
+				for k in keys: choices.append([("✓ " if k in evidence else "")+(k.to_upper()+" " if menu=="primary" else "")+keys[k],k])
+				choices.append(["Volver","evaluate"])
+			"site": choices=[["Pierna","Pierna"],["Brazo","Brazo"],["Técnica","tech"],["Cancelar","back"]]
+			"tech": choices=[["Continuo","Continuo"],["Intermitente","Intermitente"],["Sin ajuste","Sin ajuste"],["Volver","back"]]
 			"finish": choices=[["Confirmar entrega","end"],["Volver","back"]]
 			"order": choices=[["Volver","back"]]
 	elif mode=="paused": choices=[["Continuar","resume"],["Finalizar","end"]]
-	elif mode=="done": choices=[["Repetir caso","reset"],["Neural Lab","lab"]]
+	elif mode=="done":
+		choices=[["Volver al inicio","reset"]]
+		if not prior and lab.turns.size(): choices.append(["Neural Lab","lab"])
+		if not prior and campus.turns.size(): choices.append(["Guardar en legajo XR","campus"])
 	for c in choices: btn(actions,c[0],act.bind(c[1]),c==choices[0])
 	if mode=="running": mic_button=btn(actions,mic_caption(),toggle_mic,listening)
 	if command.visible: command.grab_focus()
 
 func reset_case():
-	if lab.busy: return
+	if lab.busy or campus.busy: return
 	lab.turns.clear()
 	lab.complete=false
 	lab.outcome=""
@@ -438,9 +450,13 @@ func reset_case():
 	review.text=""
 	review.remove_theme_stylebox_override("normal")
 	band.visible=false
+	load_case()
 	overview()
 	refresh()
 	buttons()
+	if selected>=0:
+		status.text="Despacho %02d · %s · %s"%[selected+1,PLACES[study.environment],study.patient_history.mechanism]
+		return
 	say("Guardia móvil  •  Adulto trasladado tras un incidente vial. Evaluá la situación. Simulación educativa.")
 
 func order(raw):
@@ -460,6 +476,10 @@ func order(raw):
 	team_btn.text=actor
 	team_btn.icon=portraits.get(actor)
 	if t.strip_edges() in ["apollo","apolo","sophia","sofia","sofía"]: say("¿Qué necesitás?"); return
+	for keyword in {"via aerea":"a","circulacion":"c","exposicion":"e","neurolog":"d","valorar hemorragia":"x","valorar respiracion":"b","secundaria":"secondary","pase de guardia":"handover","alerg":"allergies","medicacion":"medication","antecedente":"history","ingesta":"meal","sintoma":"symptoms","que paso":"mechanism","intensidad":"severity","irradi":"radiation","cuando empezo":"onset"}:
+		if keyword in t:
+			act({"via aerea":"a","circulacion":"c","exposicion":"e","neurolog":"d","valorar hemorragia":"x","valorar respiracion":"b","secundaria":"secondary","pase de guardia":"handover","alerg":"allergies","medicacion":"medication","antecedente":"history","ingesta":"meal","sintoma":"symptoms","que paso":"mechanism","intensidad":"severity","irradi":"radiation","cuando empezo":"onset"}[keyword])
+			return
 	if "como te" in t or "te llam" in t or "me escucha" in t: act("talk"); return
 	if "alerg" in t or "antecedente" in t: act("sample"); return
 	if "respira" in t: act("chest"); return
@@ -478,6 +498,30 @@ func record(line):
 	say(line)
 
 func act(id):
+	if mode=="ready" and id=="library": library(); return
+	if mode=="ready" and id=="random": choose(randi_range(0,49)); return
+	if mode=="done" and id=="campus": campus.open_report(); return
+	if mode=="running":
+		if id in ["primary","hist","pain","evaluate","tech"]:
+			menu=id
+			status.text="Registrá cómo querés aplicar el material." if id=="tech" else "Elegí qué evaluar."
+			buttons()
+			return
+		if id in ["Continuo","Intermitente","Sin ajuste"] and menu=="tech":
+			technique=id
+			menu="site"
+			pick_material()
+			buttons()
+			return
+		if collect(id): return
+		if id in ["scene","reeval","monitor","pulse","pressure","leg","chest","talk","sample","Pierna","Brazo"]:
+			count_actions+=1
+			evidence[id]=elapsed
+		if selected>=0 and id in ["talk","sample"]: collect("symptoms"); return
+		if selected>=0 and id=="scene":
+			observed[id]=elapsed
+			record(study.patient_history.mechanism)
+			return
 	if mode=="done" and id=="lab": lab.open_report(); return
 	if id in ["pause","end"]: mic_off()
 	if mode=="ready" and id=="last": last_report(); return
@@ -499,7 +543,7 @@ func act(id):
 		bg.set_content_margin_all(18)
 		review.add_theme_stylebox_override("normal",bg)
 		review.text="Registro de la práctica   •   %d s\n%s\n\n%s" % [elapsed,"Sangrado activo" if loss_active else "Sangrado contenido en la simulación","\n".join(logbook)]
-		review.text=summary()+review.text
+		review.text=debrief()+(summary() if selected<0 else "")+review.text
 		review.scroll_to_line(0)
 		var f=FileAccess.open("user://ultimo.txt",FileAccess.WRITE)
 		if f: f.store_string(review.text)
@@ -525,6 +569,7 @@ func act(id):
 			"Torniquete","Compresión","Vendaje":
 				if remaining: say(working+" · Hay una maniobra en curso."); return
 				tool=id
+				technique="Sin detallar"
 				menu="site"
 				overview()
 				say(actor+" · "+tool+". Confirmá la zona tocando al paciente.")
@@ -533,6 +578,7 @@ func act(id):
 				if menu!="site" or remaining: return
 				working=actor
 				target=id
+				techniques.append("%d s · %s · %s · %s"%[elapsed,tool,target,technique])
 				remaining=12
 				menu=""
 				record(working+" · "+tool+" en "+target.to_lower()+" en curso.")
@@ -543,6 +589,7 @@ func act(id):
 	buttons()
 
 func stress():
+	if selected>=0: return burden
 	return clampf(loss*.75+debt*.35+comp*.15,0,1)
 
 # ACSA trauma surrogate/1, local single-case port of acsa/assets/physiology.mjs
@@ -554,19 +601,22 @@ func tick():
 		if remaining==0:
 			resolved_at=elapsed
 			checked=false
-			if target=="Pierna" and loss_active:
+			if target=="Pierna" and loss_active and technique not in ["Sin ajuste","Intermitente"]:
+				stopped_at=elapsed
 				loss_active=false
 				band.visible=true
 				record(working+" · Sangrado contenido en esta simulación. Reevaluá.")
 			else: record(working+" · "+("Persiste el sangrado." if loss_active else "Sin cambios visibles."))
-	if loss_active: loss=minf(1,loss+.003)
-	comp=lerpf(comp,minf(loss*1.65,1),.055)
-	debt=clampf(debt+maxf(0,loss-.35)*.0025-(0.0 if loss_active else maxf(0,.35-loss)*.001),0,1)
-	hr=lerpf(hr,108+34*comp+14*loss-30*clampf((loss-.72)/.28,0,1),.075)
-	sbp=lerpf(sbp,104-46*loss-12*debt+5*comp,.075)
-	dbp=lerpf(dbp,70-32*loss-7*debt+3*comp,.075)
-	sat=lerpf(sat,97-4*loss-3*debt,.075)
-	rr=lerpf(rr,24+9*loss+5*debt,.075)
+	if selected>=0: advance_case()
+	else:
+		if loss_active: loss=minf(1,loss+.003)
+		comp=lerpf(comp,minf(loss*1.65,1),.055)
+		debt=clampf(debt+maxf(0,loss-.35)*.0025-(0.0 if loss_active else maxf(0,.35-loss)*.001),0,1)
+		hr=lerpf(hr,108+34*comp+14*loss-30*clampf((loss-.72)/.28,0,1),.075)
+		sbp=lerpf(sbp,104-46*loss-12*debt+5*comp,.075)
+		dbp=lerpf(dbp,70-32*loss-7*debt+3*comp,.075)
+		sat=lerpf(sat,97-4*loss-3*debt,.075)
+		rr=lerpf(rr,24+9*loss+5*debt,.075)
 	if stress()>.55 and not warning_sent:
 		warning_sent=true
 		record("Sophia · Cambió la respuesta de Daniel.")
@@ -754,6 +804,7 @@ func summary():
 	return line+"\nSin registro: "+(", ".join(missing) if missing.size() else "ninguna de las seis observaciones")+"\nRegistro descriptivo · requiere revisión docente.\n\n"
 
 func last_report():
+	prior=true
 	var f=FileAccess.open("user://ultimo.txt",FileAccess.READ)
 	if f==null: return
 	mode="done"
@@ -918,6 +969,7 @@ var clips=[]
 var samples=PackedByteArray()
 var mouth_level=0.
 func number_keys(n):
+	if n>199: return ["unavailable"]
 	if n<=29 or n==100: return ["n"+str(n)]
 	var keys=[]
 	if n>100:
@@ -928,6 +980,10 @@ func number_keys(n):
 	if n%10: keys+=["and","n"+str(n%10)]
 	return keys
 func phrase(line):
+	if selected>=0:
+		for field in study.patient_history:
+			if line.ends_with("Daniel · "+study.patient_history[field]):
+				return ["case"+str(selected)] if field in ["symptoms","quality"] else (["hist"+field] if field!="mechanism" else [])
 	var key=clip_key(line)
 	if key!="": return [key]
 	var who=actor.to_lower()
@@ -940,6 +996,7 @@ func phrase(line):
 		return [who+{"Vendaje":"band","Torniquete":"tour","Compresión":"press"}.get(tool,"band")+target.to_lower()]
 	if line.ends_with("Sin cambios visibles."): return [who+"same"]
 	var seq=[]
+	if line.begins_with("Pase simulado"): return []
 	if "Frecuencia cardíaca" in line: seq=["pulse"]+number_keys(roundi(hr))+["minute"]
 	elif "Presión de" in line: seq=["pa"]+number_keys(roundi(sbp))+["over"]+number_keys(roundi(dbp))
 	elif "Frecuencia respiratoria" in line:
@@ -1055,3 +1112,127 @@ func _input(event):
 					touch_zone(id)
 					return
 		pick_material()
+
+const CASES=preload("res://catalog.gd").ITEMS
+const PLACES={"ambulance":"Ambulancia","street":"Vía pública","home":"Domicilio","hospital":"Hospital","helicopter":"Helicóptero"}
+const PRIMARY={"x":"Hemorragia","a":"Vía aérea","b":"Respiración","c":"Circulación","d":"Respuesta","e":"Exposición"}
+const HISTORY={"symptoms":"Síntomas","allergies":"Alergias","medication":"Medicación","history":"Antecedentes","meal":"Ingesta","mechanism":"Evento"}
+const PAIN={"onset":"Inicio","provoking":"Factores","quality":"Carácter","radiation":"Irradiación","severity":"Intensidad","timing":"Tiempo"}
+var selected=-1
+var study={}
+var room
+var campus=preload("res://lab.gd").new()
+var evidence={}
+var count_actions=0
+var stopped_at=-1
+var temp_case=36.5
+var burden=0.
+var techniques=[]
+var technique="Sin detallar"
+var prior=false
+func choose(n):
+	if mode!="ready" or lab.busy or campus.busy: return
+	selected=n
+	study=CASES[n] if n>=0 else {}
+	reset_case()
+func library():
+	var pop=AcceptDialog.new()
+	pop.title="Casos ACSA · Elegí un despacho"
+	add_child(pop)
+	pop.get_ok_button().text="Volver"
+	var scroll=ScrollContainer.new()
+	pop.add_child(scroll)
+	var grid=GridContainer.new()
+	grid.columns=3
+	scroll.add_child(grid)
+	for n in range(-1,50):
+		var title="Guardia original" if n<0 else "%02d · %s"%[n+1,PLACES[CASES[n].environment]]
+		btn(grid,title,select_from.bind(n,pop),selected==n).custom_minimum_size=Vector2(247,62)
+	pop.visibility_changed.connect(func():
+		if not pop.visible: pop.queue_free())
+	pop.popup_centered(Vector2i(820,545))
+func select_from(n,pop):
+	pop.hide()
+	choose(n)
+func load_case():
+	evidence.clear()
+	techniques.clear()
+	count_actions=0
+	stopped_at=-1
+	burden=0.
+	prior=false
+	temp_case=36.5
+	campus.turns.clear()
+	campus.complete=false
+	campus.outcome=""
+	var place=study.get("environment","ambulance")
+	cabin.visible=place=="ambulance"
+	props.visible=cabin.visible and not lite
+	if room: room.free()
+	room=preload("res://room.gd").new()
+	add_child(room)
+	room.setup(self,place)
+	if selected>=0:
+		loss_active=study.bleeding
+		advance_case()
+func advance_case():
+	var second=elapsed if stopped_at<0 else stopped_at
+	var i=int(second/5)
+	var first=study.timeline[i]
+	var next=study.timeline[mini(i+1,120)]
+	var v=[]
+	for k in 7: v.append(lerpf(first[k],next[k],float(second%5)/5.))
+	hr=v[0]; sbp=v[1]; dbp=v[2]; sat=v[3]; rr=v[4]; temp_case=v[5]; burden=v[6]
+func collect(id):
+	var history=study.get("patient_history",CASES[3].patient_history)
+	var line=""
+	var question=""
+	var who=actor.to_lower()
+	var state="Alerta" if stress()<.55 else ("Respuesta confusa" if stress()<.82 else "Sin respuesta verbal")
+	if id in PRIMARY:
+		question=PRIMARY[id]
+		line={"x":"Sangrado visible en la pierna." if loss_active else "Sin sangrado externo visible.","a":"Sin respuesta verbal." if stress()>=.82 else ("Dificultad para hablar." if study.get("clinical_profile")=="airway" else "Hay respuesta verbal."),"b":"FR %d · SpO₂ %d%%"%[roundi(rr),roundi(sat)],"c":"FC %d · PA %d/%d"%[roundi(hr),roundi(sbp),roundi(dbp)],"d":state,"e":"%.1f °C · %s"%[temp_case,"Lesión visible" if loss_active else "Sin sangrado visible"]}[id]
+	elif id in HISTORY or id in PAIN:
+		question=HISTORY.get(id,PAIN.get(id))
+		who="daniel"
+		line="Daniel · "+history[id] if stress()<.55 else "Historia no disponible por el estado del paciente."
+	elif id=="secondary":
+		question="Valoración secundaria"
+		line="Registro secundario · "+state+" · %.1f °C · FR %d"%[temp_case,roundi(rr)]
+	elif id=="handover":
+		question="Pase de guardia"
+		line="Pase simulado · %s · FC %d · FR %d · PA %d/%d · %d intervenciones iniciadas"%[state,roundi(hr),roundi(rr),roundi(sbp),roundi(dbp),techniques.size()]
+	else: return false
+	evidence[id]=elapsed
+	count_actions+=1
+	record(question+" · "+line)
+	lab.turns.append({"agent":who,"question":question,"answer":line,"second":elapsed,"topic":"general"})
+	buttons()
+	return true
+func total(keys):
+	var n=0
+	for k in keys:
+		if k in evidence: n+=1
+	return n
+func stats():
+	return {"duration_s":elapsed,"primary_count":total(PRIMARY),"sample_count":total(HISTORY),"opqrst_count":total(PAIN),"secondary":"secondary" in evidence,"reevaluated":"reeval" in evidence,"handover":"handover" in evidence,"scene_checked":"scene" in evidence,"action_count":count_actions,"reasoned_count":0}
+func debrief():
+	var s=stats()
+	var pending=[]
+	for k in PRIMARY:
+		if not k in evidence and (k!="x" or study.get("bleeding",true)): pending.append(k.to_upper())
+	for k in ["scene","reeval","handover"]:
+		if not k in evidence: pending.append({"scene":"Escena","reeval":"Reevaluación","handover":"Pase"}[k])
+	var title=study.get("title","Guardia móvil")
+	var report=title+" · Simulación formativa\nXABCDE %d/6   ·   SAMPLE %d/6   ·   OPQRST %d/6 (si corresponde)\n"%[s.primary_count,s.sample_count,s.opqrst_count]
+	report+="Sin registrar · "+(", ".join(pending) if pending else "ninguno de los puntos revisados")+"\n"
+	for step in techniques: report+=step+"\n"
+	if selected>=0:
+		report+=study.mentor_guidance+"\n"
+		var bytes=Crypto.new().generate_random_bytes(16)
+		bytes[6]=(bytes[6]&15)|64
+		bytes[8]=(bytes[8]&63)|128
+		var h=bytes.hex_encode()
+		var uid="-".join([h.left(8),h.substr(8,4),h.substr(12,4),h.substr(16,4),h.right(12)])
+		campus.turns=[{"p_session":uid,"p_case":study.id,"p_evidence":s}]
+	return report+"\n"

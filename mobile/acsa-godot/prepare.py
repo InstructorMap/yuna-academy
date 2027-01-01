@@ -25,6 +25,9 @@ for who in ['apollo','sophia']:
   lines[who+'n'+str(n)]=[who,word]
  for n,word in zip(range(30,120,10),"treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento".split()):
   lines[who+'n'+str(n)]=[who,word]
+histories=json.loads(P("history.json").read_text())
+for i,h in enumerate(histories): lines["case"+str(i)]=["patient",h["symptoms"]]
+for key in ["allergies","medication","history","meal","onset","provoking","radiation","severity","timing"]: lines["hist"+key]=["patient",histories[0][key]]
 folder=P(os.environ['RUNNER_TEMP'])
 (folder/'lines.json').write_text(json.dumps(lines))
 script=P("../acsa-android/scripts/case-voices.py")
