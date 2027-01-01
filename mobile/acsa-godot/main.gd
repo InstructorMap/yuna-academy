@@ -64,9 +64,10 @@ func group(n: String) -> Node3D:
 	return obj
 
 func _ready() -> void:
+	load_surfaces()
 	blue = material(Color("#21445c"), 0.8)
 	steel = material(Color("#a5b2bd"), 0.35, 0.72)
-	white = material(Color("#94a7b0"), 0.42)
+	white = material(Color("#c4cace"), 0.42)
 	dark = material(Color("#26313b"), 0.84)
 	skin = material(Color("#ad795b"), 0.68)
 	fabric = material(Color("#415569"), 0.9)
@@ -79,32 +80,35 @@ func _ready() -> void:
 	var world := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#14232d")
+	env.background_color = Color("#b3d5e6")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#d6e5f1")
-	env.ambient_light_energy = 0.65
+	env.ambient_light_energy = 0.73
 	world.environment = env
 	add_child(world)
 	key_light = DirectionalLight3D.new()
 	add_child(key_light)
 	key_light.rotation_degrees = Vector3(-66,-25,0)
-	key_light.light_energy = 0.42
+	key_light.light_energy = 0.38
+	key_light.directional_shadow_max_distance=9.0
 	key_light.shadow_enabled = true
 	for z in [-1.35, 0.95]:
 		var lamp := OmniLight3D.new()
 		cabin.add_child(lamp)
 		lamp.position = Vector3(0,2.0,z)
 		lamp.omni_range = 4.5
-		lamp.light_energy = 0.47
+		lamp.light_energy = .61
+		lamp.light_color=Color("#fff3df")
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.name = "Camera3D"
-	camera.fov = 61
+	camera.fov = 54
 	overview()
 	build_hud()
 	decorate()
 	detail()
 	build_crew()
+	finish_scene()
 	add_child(cable)
 	cable.setup(self)
 	add_child(lab)
@@ -174,13 +178,13 @@ func build_equipment() -> void:
 	block(equipment,Vector3(0.92,0.82,-1.48),Vector3(0.09,0.12,0.09),steel)
 
 func overview() -> void:
-	camera.position = Vector3(.76,1.78,1.72)
-	camera.look_at(Vector3(-0.12,1.09,-0.29))
+	camera.position = Vector3(.69,1.62,1.84)
+	camera.look_at(Vector3(-.12,1.06,-.31))
 
 func team_view():
 	if lite: set_quality(true)
-	camera.position=Vector3(.17,1.59,-.26)
-	camera.look_at(Vector3(0,1.42,-1.8))
+	camera.position=Vector3(.13,1.56,.12)
+	camera.look_at(Vector3(.12,1.40,-1.3))
 
 func close_view() -> void:
 	camera.position = Vector3(0.68,1.68,0.38)
@@ -188,6 +192,7 @@ func close_view() -> void:
 
 func set_quality(high: bool) -> void:
 	lite=not high
+	hd_layer.visible=high
 	if props: props.visible=high and cabin.visible
 	for obj in crew.values(): obj.visible=high
 	for p in players.values(): p.active=high
@@ -626,6 +631,9 @@ func tick():
 func refresh():
 	apply_state({"phase":mode,"rr":rr,"hr":hr,"spo2":sat,"bleeding":loss_active,"equipment":{"monitor":monitoring}})
 	cable.visible=monitoring and active
+	if traces.size()==2:
+		traces[0].text="FR  %d"%roundi(rr) if cable.visible else ""
+		traces[1].text="%d/%d"%[roundi(sbp),roundi(dbp)] if cable.visible else ""
 	display.text="FC %d\nSpO₂ %d" % [roundi(hr),roundi(sat)] if monitoring and active else ""
 	if monitoring and active: monitor.text+="    PA %d/%d" % [roundi(sbp),roundi(dbp)]
 
@@ -657,6 +665,7 @@ func _process(delta: float) -> void:
 				beat.play()
 				beat_time=60/hr
 	if human and human.visible: human.scale.y=human.scale.x*(1+.018*sin(phase) if active else 1.0)
+	cable.end_point.y=1.114+.006*sin(phase)
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_PAUSED and mode=="running": act("pause")
@@ -691,8 +700,8 @@ func build_crew():
 			var medic=preload("res://crew.gd").new()
 			add_child(medic)
 			medic.build(self,who)
-			medic.position=Vector3(-.44 if who=="Apollo" else .45,0,-1.80)
-			medic.rotation.y=.36 if who=="Apollo" else -.1
+			medic.position=Vector3(-.363 if who=="Apollo" else .56,.004,-1.43 if who=="Apollo" else -1.17)
+			medic.rotation.y=.28 if who=="Apollo" else -.48
 			crew[who]=medic
 			continue
 		var pivot=group(who)
@@ -1236,3 +1245,112 @@ func debrief():
 		var uid="-".join([h.left(8),h.substr(8,4),h.substr(12,4),h.substr(16,4),h.right(12)])
 		campus.turns=[{"p_session":uid,"p_case":study.id,"p_evidence":s}]
 	return report+"\n"
+
+var surfaces=[]
+var drape=preload("res://drape.gd").new()
+var hd_layer:Node3D
+func load_surfaces():
+	var atlas=Image.new()
+	var err=atlas.load_jpg_from_buffer(FileAccess.get_file_as_bytes("res://interior.bin"))
+	assert(err==OK)
+	var xs=[0,.333,.667,1]
+	var ys=[0,.333,.667,1]
+	for i in 9:
+		var x=i%3
+		var y=int(i/3)
+		var rect=Rect2i(int(xs[x]*atlas.get_width())+6,int(ys[y]*atlas.get_height())+6,int((xs[x+1]-xs[x])*atlas.get_width())-12,int((ys[y+1]-ys[y])*atlas.get_height())-12)
+		var part=atlas.get_region(rect)
+		part.generate_mipmaps()
+		var m=material(Color.WHITE,.85 if i in [1,2,8] else .5)
+		m.albedo_texture=ImageTexture.create_from_image(part)
+		m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		if i in [1,8]:
+			part.clear_mipmaps()
+			part.convert(Image.FORMAT_L8)
+			part.bump_map_to_normal_map(1.8 if i==8 else .65)
+			part.generate_mipmaps()
+			m.normal_enabled=true
+			m.normal_texture=ImageTexture.create_from_image(part)
+			m.normal_scale=.55
+		if i in [3,4,5,6,7]:
+			m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		surfaces.append(m)
+func panel3(p,pos,w,h,yaw,index):
+	var mesh=MeshInstance3D.new()
+	mesh.mesh=QuadMesh.new()
+	mesh.mesh.size=Vector2(w,h)
+	mesh.material_override=surfaces[index]
+	mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh.rotation.y=yaw
+	mesh.position=pos
+	p.add_child(mesh)
+	return mesh
+func shade(p,pos,w,h):
+	var n=MeshInstance3D.new()
+	n.mesh=PlaneMesh.new()
+	n.mesh.size=Vector2(w,h)
+	var m=material(Color(0.015,.026,.045,.54))
+	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	var t=GradientTexture2D.new()
+	t.width=64
+	t.height=64
+	t.fill=GradientTexture2D.FILL_RADIAL
+	t.fill_from=Vector2(.5,.5)
+	t.fill_to=Vector2(1,.5)
+	t.gradient=Gradient.new()
+	t.gradient.colors=PackedColorArray([Color.WHITE,Color(1,1,1,0)])
+	m.albedo_texture=t
+	n.material_override=m
+	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.position=pos
+	p.add_child(n)
+func finish_scene():
+	hd_layer=group("Detail")
+	hd_layer.add_child(drape)
+	drape.setup(self)
+	shade(hd_layer,Vector3(-.05,.023,0),1.6,3.1)
+	for who in crew:
+		shade(hd_layer,crew[who].position+Vector3(0,.023,0),.89,.69)
+	shade(hd_layer,Vector3(-.05,.81,-.13),.72,2.02)
+	var frame=material(Color("#bfc8cd"),.26,.48)
+	var ink=material(Color("#132334"),.5)
+	for side in [-1,1]:
+		for z in [-.74,.71]:
+			var x=-.05+side*.224
+			oval(hd_layer,Vector3(x,.108,z),Vector3(.09,.204,.204),ink)
+			oval(hd_layer,Vector3(x,.108,z),Vector3(.103,.096,.096),frame)
+			block(hd_layer,Vector3(x,.244,z),Vector3(.044,.148,.044),frame)
+		block(hd_layer,Vector3(-.05+side*.317,.745,.012),Vector3(.024,.052,1.92),frame)
+		for z in [-.69,.14]:
+			block(hd_layer,Vector3(-.05+side*.321,.82,z),Vector3(.05,.188,.047),ink)
+		block(hd_layer,Vector3(-.05+side*.321,.91,-.275),Vector3(.044,.048,.889),frame)
+	for z in [-1.4,0.,1.4]:
+		for d in [-.33,.33]:
+			panel3(props,Vector3(-.883,1.72,z+d),.613,.342,PI/2,0)
+	panel3(props,Vector3(0,1.123,-2.138),2.33,2.24,0,3)
+	panel3(props,Vector3(-1.0,1.08,-.68),1.05,.45,PI/2,5)
+	panel3(hd_layer,Vector3(-.669,.835,0),.54,.30,PI/2,2)
+	panel3(hd_layer,Vector3(-.91,.835,.272),.411,.30,0,2)
+	var screen=Node3D.new()
+	equipment.add_child(screen)
+	screen.position=Vector3(-.666,.974,-1.293)
+	screen.rotation.y=1.02
+	block(screen,Vector3.ZERO,Vector3(.45,.324,.069),frame)
+	block(screen,Vector3(0,.016,.038),Vector3(.414,.246,.022),ink)
+	for i in 6:
+		oval(screen,Vector3(-.163+i*.063,-.127,.04),Vector3(.039,.031,.024),[blue,steel,steel,steel,blue,skin][i])
+	display.reparent(screen,false)
+	display.position=Vector3(.10,.018,.054)
+	display.rotation=Vector3.ZERO
+	display.pixel_size=.00101
+	display.font_size=27
+	for i in 2:
+		var trace=Label3D.new()
+		screen.add_child(trace)
+		trace.position=Vector3(-.093,.053-i*.079,.055)
+		trace.modulate=Color("#60fdb7" if i==0 else "#63d3ff")
+		trace.font_size=26
+		trace.pixel_size=.00118
+		traces.append(trace)
+var traces=[]

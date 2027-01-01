@@ -1,6 +1,10 @@
 extends Node3D
 var rig=Skeleton3D.new()
 var arms=[]
+var legs=[]
+var knees=[]
+var lean=0.
+var response=0.
 var elbows=[]
 var head
 var torso
@@ -44,6 +48,11 @@ func loft(parent,rows,mat,region=0):
 			var u=sin(ang)
 			var f=cos(ang)
 			var v=Vector3(row[1]*u,row[0],row[2]*f)
+			if not region:
+				var fold=.003*sin(ang*5.+v.y*41.)+.002*sin(v.y*107.+sin(ang*3.))
+				v.x+=fold*u
+				v.z+=fold*f
+				st.set_uv(Vector2(float(k)/count*2.,float(j)/(rows.size()-1)))
 			if region==1 and f>0:
 				v.z+=.018*exp(-u*u*26.-pow((v.y+.023)/.027,2))
 			if region:
@@ -84,17 +93,21 @@ func build(a,who):
 	face_mat.albedo_texture=texture
 	face_mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	var navy=a.material(Color("#18263c"))
-	var teal=a.material(Color("#24334c"))
+	var teal=a.surfaces[1]
+	navy=a.surfaces[1].duplicate()
+	navy.albedo_color=Color("#b5c0d7")
 	var lime=a.material(Color("#ccd4d8"),.37,.28)
 	var skin=a.material(Color("#be896d" if female else "#b47e5c"))
 	var black=a.material(Color("#171b22"))
 	var hair=a.material(Color("#35251e" if female else "#251b18"))
 	var glove=a.material(Color("#397fba"))
-	var width=.176 if female else .202
+	var width=.17 if female else .2
 	for side in [-1,1]:
 		var leg=joint(self,Vector3(side*.105,.91,0))
 		loft(leg,[[0,.098,.124],[-.1,.109,.128],[-.33,.09,.102],[-.41,.084,.091],[-.448,.089,.096],[-.46,.08,.09]],navy)
+		legs.append(leg)
 		var knee=joint(leg,Vector3(0,-.43,0))
+		knees.append(knee)
 		loft(knee,[[0,.083,.091],[-.09,.084,.099],[-.28,.072,.079],[-.34,.074,.08],[-.37,.063,.07]],navy)
 		slab(leg,Vector3(side*.089,-.24,.012),Vector3(.033,.135,.142),teal)
 		loft(knee,[[-.218,.08,.088],[-.255,.078,.085]],lime)
@@ -102,7 +115,7 @@ func build(a,who):
 		slab(knee,Vector3(0,-.457,.048),Vector3(.14,.036,.235),black)
 	torso=joint(self,Vector3(0,.886,0))
 	shape(torso,Vector3(0,.035,0),Vector3(.422,.247,.291),navy)
-	loft(torso,[[.59,.078,.084],[.548,width,.115],[.467,width*1.1,.145],[.39,width*1.045,.155],[.24,.166,.128],[.156,.18,.132],[.088,.193,.14],[.045,.188,.133]],teal)
+	loft(torso,[[.59,.07,.08],[.552,width*.78,.111],[.514,width*.99,.13],[.48,width*1.03,.145],[.435,width*1.035,.154],[.398,width,.155],[.346,width*.98,.151],[.296,width*.94,.139],[.242,width*.91,.135],[.217,width*.92,.134],[.194,width*.95,.138],[.175,width*.94,.13],[.146,width,.141],[.104,.188,.14],[.045,.182,.133]],teal)
 	var seam=a.material(Color("#38485e"))
 	loft(torso,[[.613,.079,.084],[.565,.095,.105],[.53,.134,.124]],navy)
 	slab(torso,Vector3(0,.322,.154),Vector3(.009,.38,.01),black)
@@ -126,12 +139,12 @@ func build(a,who):
 		slab(torso,Vector3(side*.16,.123,.091),Vector3(.073,.114,.066),black)
 		var pivot=joint(torso,Vector3(side*width,.48,0))
 		arms.append(pivot)
-		loft(pivot,[[.061,.02,.034],[.038,.071,.08],[-.024,.082,.092],[-.207,.067,.072],[-.268,.061,.061]],teal)
+		loft(pivot,[[.07,.018,.03],[.057,.055,.064],[.033,.076,.083],[-.018,.085,.091],[-.089,.078,.084],[-.166,.071,.082],[-.19,.068,.072],[-.204,.074,.077],[-.232,.063,.067],[-.26,.058,.062]],teal)
 		loft(pivot,[[-.122,.078,.085],[-.157,.076,.082]],lime)
 		slab(pivot,Vector3(side*.028,.036,.035),Vector3(.081,.027,.106),a.material(Color("#a12d3b")))
 		var elbow=joint(pivot,Vector3(0,-.245,0))
 		elbows.append(elbow)
-		loft(elbow,[[.022,.057,.063],[-.048,.065,.065],[-.191,.045,.048],[-.214,.05,.053]],navy)
+		loft(elbow,[[.035,.058,.063],[-.012,.065,.067],[-.04,.061,.07],[-.062,.066,.071],[-.101,.059,.06],[-.171,.047,.05],[-.19,.053,.053],[-.214,.047,.048]],navy)
 		var hand=joint(elbow,Vector3(0,-.217,0))
 		shape(hand,Vector3(0,-.04,0),Vector3(.082,.134,.108),glove)
 		for digit in 4:
@@ -154,12 +167,19 @@ func motion(dt,speaking,working,level=0.):
 	swing+=velocity*h
 	for i in cord.size(): cord[i].position.z=.161+swing*sin(i*PI/11.)
 	gesture=move_toward(gesture,1. if speaking or working else 0.,dt*2.4)
-	pose(head,.12+.036*sin(clock*2)+gesture*.06*sin(clock*6),.08*sin(clock*.86))
-	pose(torso,.014*sin(clock*2)+(.13 if working else 0.))
+	var sign_side=1. if female else -1.
+	response+=((float(working)-lean)*32.-response*10.)*h
+	lean+=response*h
+	var gaze=.18 if speaking else .39
+	pose(head,gaze+.025*sin(clock*2)+gesture*.045*sin(clock*6),sign_side*(-.29 if not speaking else .08)+.055*sin(clock*.86))
+	for i in 2:
+		pose(legs[i],-.055*lean,0.,(-1 if i==0 else 1)*.028)
+		pose(knees[i],.11*lean)
+	pose(torso,.061+.016*sin(clock*2)+.18*lean,-sign_side*(.12+.16*lean),.021*sin(clock*1.3))
 	pose(jaw,level*.14)
 	rig.set_bone_pose_position(jaw.get_bone_idx(),Vector3(0,-.056-level*.004,.098))
 	mouth.scale.y=.001+level*.012
 	mouth.visible=level>.03
 	for i in 2:
-		pose(arms[i],-.13-gesture*(.52 if working or i==0 else .07),0.,(-1 if i==0 else 1)*.13)
-		pose(elbows[i],-.32-gesture*(.65+.19*sin(clock*4+i))*(1. if i==0 or working else .25))
+		pose(arms[i],-.31-.18*lean-gesture*(.43 if working or i==0 else .09),(.24 if i==0 else -.24),(-1 if i==0 else 1)*.09)
+		pose(elbows[i],-.59-.12*sin(clock*1.3+i)-gesture*(.65+.19*sin(clock*4+i))*(1. if i==0 or working else .25))

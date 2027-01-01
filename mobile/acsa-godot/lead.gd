@@ -4,7 +4,7 @@ var points=[]
 var last=[]
 var pieces=[]
 var end_point=Vector3(-.13,1.114,-.36)
-var start=Vector3(-.705,.93,-1.36)
+var start=Vector3(-.607,.85,-1.26)
 var held=false
 func setup(a):
 	var mat=a.material(Color("#36c7bd"),.52)

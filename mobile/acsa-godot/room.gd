@@ -16,13 +16,17 @@ func setup(scene,place):
 	box(-.94,.34,-.68,.52,.68,2.06,a.blue)
 	box(-.94,.68,-.68,.56,.029,2.09,a.steel)
 	if road:
-		box(0,4,-12,34,10,.1,window)
-		box(-8,4,0,.1,10,30,window)
+		var asphalt=a.surfaces[8].duplicate()
+		asphalt.uv1_scale=Vector3(14,14,14)
+		asphalt.albedo_color=Color("#a6a8ab")
+		box(0,-.008,0,29,.024,29,asphalt)
+		for i in [-1,0,1]:
+			a.panel3(self,Vector3(i*10.5,3.42,-6),10.51,7.,0,4)
+			a.panel3(self,Vector3(-6.1,3.42,i*10.5),10.51,7.,PI/2,4)
 		for i in range(-4,5):
 			box(-2,.01,i*2,.1,.02,1.15,a.white)
-			box(i*2.6,1.57,-6,2.54,3.14,.6,wall if i%2 else wood)
-			box(i*2.6,1.62,-5.65,1.69,1.2,.05,window)
-			box(-4,1.55,i*2,1.2,3.1,1.95,wall)
+		box(-4.94,.065,0,1.85,.13,12,wall)
+		box(0,.065,-5.21,12,.13,1.5,wall)
 		for i in 5:
 			var z=-2.7+.91*i
 			box(-2.55,.035,z,.44,.07,.44,a.dark)
@@ -45,6 +49,9 @@ func setup(scene,place):
 	for i in [-1,1]:
 		box(i*x*.49,1.55,back+.07,x*.76,1.2,.05,a.dark)
 		box(i*x*.49,1.55,back+.11,x*.69,1.09,.04,window)
+	var art=7 if air else (6 if place=="home" else 5)
+	a.panel3(self,Vector3(0,1.57,back+.16),2*x,3.18,0,art)
+	a.panel3(self,Vector3(-x+.32,1.6,-.66),4.85,3.15,PI/2,art)
 	if air:
 		for z in [-1.6,-.8,0,.8,1.6]:
 			box(-1.4,1.5,z,.15,3,.08,a.steel)
