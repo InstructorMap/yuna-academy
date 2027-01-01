@@ -100,11 +100,51 @@ func face(skin,hair):
 	mouth=shape(jaw,Vector3.ZERO,Vector3(.046,.002,.006),owner_scene.material(Color("#421e20")))
 	for side in [-1,1]:
 		shape(head,Vector3(.08*side,-.015,-.001),Vector3(.024,.054,.026),skin)
+var digit_bones=[]
+var pony=-1
+func link(key):
+	var n=BoneAttachment3D.new()
+	rig.add_child(n)
+	n.set_bone_idx(rig.find_bone(key))
+	return n
+
+func bind_model(who):
+	var path="res://"+who.to_lower()+".glb"
+	if not ResourceLoader.exists(path): return false
+	var obj=load(path).instantiate()
+	var skeletons=obj.find_children("*","Skeleton3D",true,false)
+	var keys=["Head","Spine","Jaw"]
+	for h in ["R","L"]:
+		for key in ["Thigh","Shin","UpperArm","Forearm","Hand"]: keys.append(key+h)
+		for i in 5: keys.append_array(["Finger"+h+str(i),"Tip"+h+str(i)])
+	if skeletons.is_empty() or not keys.all(func(key): return skeletons[0].find_bone(key)>=0):
+		obj.free()
+		return false
+	add_child(obj)
+	rig.free()
+	rig=skeletons[0]
+	rig.reset_bone_poses()
+	torso=link("Spine")
+	head=link("Head")
+	jaw=link("Jaw")
+	pony=rig.find_bone("Ponytail")
+	for h in ["R","L"]:
+		legs.append(link("Thigh"+h))
+		knees.append(link("Shin"+h))
+		arms.append(link("UpperArm"+h))
+		elbows.append(link("Forearm"+h))
+		hands.append(link("Hand"+h))
+		for i in 5:
+			digit_bones.append([rig.find_bone("Finger"+h+str(i)),rig.find_bone("Tip"+h+str(i)),-1. if h=="R" else 1.,i])
+	scale=Vector3.ONE*(.96 if female else 1.02)
+	return true
+
 func build(a,who):
 	owner_scene=a
-	add_child(rig)
 	female=who=="Sophia"
 	texture=a.portraits.get(who)
+	if bind_model(who): return
+	add_child(rig)
 	face_mat=a.material(Color.WHITE,.81)
 	face_mat.albedo_texture=texture
 	face_mat.cull_mode=BaseMaterial3D.CULL_DISABLED
@@ -203,10 +243,14 @@ func motion(dt,speaking,working,level=0.):
 		pose(legs[i],-.055*lean,0.,(-1 if i==0 else 1)*.028)
 		pose(knees[i],.11*lean)
 	pose(torso,.061+.016*sin(clock*2)+.18*lean,-sign_side*(.058+.06*lean),.021*sin(clock*1.3))
-	pose(jaw,level*.14)
-	rig.set_bone_pose_position(jaw.get_bone_idx(),Vector3(0,-.056-level*.004,.098))
-	mouth.scale.y=.001+level*.012
-	mouth.visible=level>.03
+	if mouth:
+		pose(jaw,level*.14)
+		rig.set_bone_pose_position(jaw.get_bone_idx(),Vector3(0,-.056-level*.004,.098))
+		mouth.scale.y=.001+level*.012
+		mouth.visible=level>.03
+	else:
+		pose(jaw,clampf(level,0.,1.)*.105)
+		if pony>=0: rig.set_bone_pose_rotation(pony,Quaternion(Vector3.RIGHT,-.38*lean+swing*3.))
 	for i in 2:
 		pose(arms[i],-.31-.18*lean-gesture*(.43 if working or i==0 else .09),(.24 if i==0 else -.24),(-1 if i==0 else 1)*.09)
 		pose(elbows[i],-.59-.12*sin(clock*1.3+i)-gesture*(.65+.19*sin(clock*4+i))*(1. if i==0 or working else .25))
@@ -243,6 +287,10 @@ func approach(dt,working):
 		digit[0].rotation.z=-digit[2]*curl
 		digit[1].rotation.z=-digit[2]*curl*.75
 		digit[1].position=Vector3(0,-digit[4],0)+Basis(Vector3.BACK,digit[1].rotation.z)*Vector3(0,-.014,0)
+	for digit in digit_bones:
+		var curl=.13+.05*digit[3]+smoothstep(.7,1.,travel)*(.12 if owner_scene.tool=="Compresión" else .49+.075*sin(clock*3.+digit[3]))
+		rig.set_bone_pose_rotation(digit[0],Quaternion(Vector3.BACK,-digit[2]*curl))
+		rig.set_bone_pose_rotation(digit[1],Quaternion(Vector3.BACK,-digit[2]*curl*.75))
 	var stride=sin(travel*TAU*4)*sin(PI*u)
 	for i in 2:
 		var step=stride*(1. if i else -1.)

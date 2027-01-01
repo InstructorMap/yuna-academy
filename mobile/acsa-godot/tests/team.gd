@@ -24,6 +24,6 @@ func run():
 	if not a.checked or not a.review.text.contains("Sophia") or not FileAccess.file_exists("user://ultimo.txt"): quit(7); return
 	a.act("reset")
 	if a.checked or a.observed.size(): quit(8); return
-	if OS.get_environment("CHECK_CREW")=="1" and (a.crew.size()!=2 or a.players.size()!=2): quit(9); return
+	if OS.get_environment("CHECK_CREW")=="1" and (a.crew.size()!=2 or a.crew.values().any(func(c): return c.digit_bones.size()!=10)): quit(9); return
 	print("TEAM PASS ",a.crew.keys(),a.players.keys())
 	quit()

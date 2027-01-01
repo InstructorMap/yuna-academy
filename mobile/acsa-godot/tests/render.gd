@@ -4,7 +4,7 @@ func run():
 	var a=load("res://main.tscn").instantiate()
 	root.add_child(a)
 	await process_frame
-	for place in ["ambulance","street","home","helicopter","hospital","team","patient","contact","face","decision","device","review","organ","muscle","bone","vessel","timeline"]:
+	for place in ["ambulance","street","home","helicopter","hospital","team","apollo","sophia","patient","contact","face","decision","device","review","organ","muscle","bone","vessel","timeline"]:
 		var index=a.CASES.find_custom(func(item): return item.environment==place)
 		a.choose(index)
 		a.act("start")
@@ -16,7 +16,9 @@ func run():
 			a.act("x")
 			a.act("end")
 			a.act("timeline")
-		if place=="team": a.team_view()
+		if place in ["team","apollo","sophia"]:
+			a.overview()
+			for step in ["team","apollo","sophia"].find(place)+1: a.team_view()
 		if place=="patient": a.close_view()
 		if place in ["contact","decision","device","review"]:
 			a.act("Torniquete")

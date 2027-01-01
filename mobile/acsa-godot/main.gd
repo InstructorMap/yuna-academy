@@ -192,8 +192,18 @@ func overview() -> void:
 func team_view():
 	leave_atlas()
 	if lite: set_quality(true)
-	camera.position=Vector3(.13,1.56,.12)
-	camera.look_at(Vector3(.12,1.40,-1.3))
+	var both=Vector3(.13,1.56,-.32)
+	var apollo=Vector3(-.243,1.63,-.86)
+	var sophia=Vector3(.45,1.54,-.6)
+	if camera.position.is_equal_approx(both) and remaining==0:
+		camera.position=apollo
+		camera.look_at(Vector3(-.36,1.59,-1.39))
+	elif camera.position.is_equal_approx(apollo) and remaining==0:
+		camera.position=sophia
+		camera.look_at(Vector3(.56,1.50,-1.13))
+	else:
+		camera.position=both
+		camera.look_at(Vector3(.12,1.48,-1.3))
 
 func close_view() -> void:
 	leave_atlas()
@@ -838,39 +848,13 @@ func build_crew():
 	team_btn.icon=portraits.get(actor)
 
 	for who in ["Apollo","Sophia"]:
-		var path="res://"+who.to_lower()+".glb"
-		if not ResourceLoader.exists(path):
-			var medic=preload("res://crew.gd").new()
-			add_child(medic)
-			medic.build(self,who)
-			medic.position=Vector3(-.363 if who=="Apollo" else .56,.004,-1.43 if who=="Apollo" else -1.17)
-			medic.rotation.y=.204 if who=="Apollo" else -.186
-			crew[who]=medic
-			medic.station()
-			continue
-		var pivot=group(who)
-		var obj=load(path).instantiate()
-		pivot.add_child(obj)
-		var bounds=AABB()
-		for m in obj.find_children("*","MeshInstance3D",true,false):
-			var box=pivot.global_transform.affine_inverse()*m.global_transform*m.get_aabb()
-			bounds=box if not bounds.has_volume() else bounds.merge(box)
-		if bounds.size.y<.01:
-			pivot.queue_free()
-			continue
-		var k=(1.78 if who=="Apollo" else 1.68)/bounds.size.y
-		obj.scale*=k
-		obj.position=-Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z)*k
-		pivot.position=Vector3(-.49 if who=="Apollo" else .36,0,-1.73)
-		pivot.rotation.y=.38 if who=="Apollo" else -.08
-		crew[who]=pivot
-		var player=obj.find_child("*",true,false)
-		var list=obj.find_children("*","AnimationPlayer",true,false)
-		if list.size():
-			player=list[0]
-			print(who," clips ",player.get_animation_list()," bounds ",bounds)
-			players[who]=player
-			animate(who,"Idle")
+		var medic=preload("res://crew.gd").new()
+		add_child(medic)
+		medic.build(self,who)
+		medic.position=Vector3(-.363 if who=="Apollo" else .56,.004,-1.43 if who=="Apollo" else -1.17)
+		medic.rotation.y=.204 if who=="Apollo" else -.186
+		crew[who]=medic
+		medic.station()
 	for id in zone_pos:
 		var lead=Line2D.new()
 		lead.width=2.5
