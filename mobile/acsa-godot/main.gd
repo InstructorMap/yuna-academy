@@ -82,7 +82,7 @@ func _ready() -> void:
 	env.background_color = Color("#14232d")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#d6e5f1")
-	env.ambient_light_energy = 0.45
+	env.ambient_light_energy = 0.65
 	world.environment = env
 	add_child(world)
 	key_light = DirectionalLight3D.new()
@@ -95,19 +95,21 @@ func _ready() -> void:
 		cabin.add_child(lamp)
 		lamp.position = Vector3(0,2.0,z)
 		lamp.omni_range = 4.5
-		lamp.light_energy = 0.32
+		lamp.light_energy = 0.47
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.name = "Camera3D"
-	camera.fov = 68
+	camera.fov = 61
 	overview()
 	build_hud()
 	decorate()
+	detail()
 	build_crew()
 	add_child(cable)
 	cable.setup(self)
 	add_child(lab)
 	add_child(speech)
+	speech.finished.connect(next_clip)
 	tts=DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH)
 	reset_case()
 
@@ -170,8 +172,12 @@ func build_equipment() -> void:
 	block(equipment,Vector3(0.92,0.82,-1.48),Vector3(0.09,0.12,0.09),steel)
 
 func overview() -> void:
-	camera.position = Vector3(.88,1.93,1.76)
-	camera.look_at(Vector3(-0.16,1.07,-0.27))
+	camera.position = Vector3(.76,1.78,1.72)
+	camera.look_at(Vector3(-0.12,1.09,-0.29))
+
+func team_view():
+	camera.position=Vector3(.17,1.59,-.26)
+	camera.look_at(Vector3(0,1.42,-1.8))
 
 func close_view() -> void:
 	camera.position = Vector3(0.68,1.68,0.38)
@@ -179,6 +185,7 @@ func close_view() -> void:
 
 func set_quality(high: bool) -> void:
 	lite=not high
+	if props: props.visible=high
 	for obj in crew.values(): obj.visible=high
 	for p in players.values(): p.active=high
 	key_light.shadow_enabled = high
@@ -314,6 +321,7 @@ func build_hud():
 	top.add_child(fps_label)
 	team_btn=btn(top,"Apollo",change_actor,true)
 	btn(top,"Cabina",overview)
+	btn(top,"Tutores",team_view)
 	btn(top,"Paciente",close_view)
 	btn(top,"Lite",set_quality.bind(false))
 	btn(top,"HD",set_quality.bind(true))
@@ -321,7 +329,7 @@ func build_hud():
 	sound.pressed.connect(func():
 		voice=not voice
 		sound.text="Voz activa" if voice else "Sin voz"
-		if not voice: speech.stop()
+		if not voice: speech.stop(); clips.clear()
 		if not voice and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH): DisplayServer.tts_stop())
 	monitor=Label.new()
 	monitor.add_theme_font_size_override("font_size",25)
@@ -361,19 +369,21 @@ func say(line):
 			animate(who,"Guide")
 	suspend_mic()
 	speech.stop()
+	clips.clear()
+	speak_left=0
 	if tts: DisplayServer.tts_stop()
 	if not voice or OS.get_environment("SHOT")!="": return
-	var clip="res://voice/"+clip_key(line)+".wav"
-	if ResourceLoader.exists(clip):
-		speech.stream=load(clip)
-		speech.play()
-		speak_left=speech.stream.get_length()
+	clips=phrase(line)
+	if clips.size() and clips.all(func(k): return ResourceLoader.exists("res://voice/"+k+".wav")):
+		next_clip()
 		return
+	clips.clear()
 	if tts:
 		var ids=DisplayServer.tts_get_voices_for_language("es")
 		if ids.size(): DisplayServer.tts_speak(line,ids[0],80,1.0,1.0,0,true)
 
 func buttons():
+	if mode!="running" or menu!="site": hand_tool.visible=false; dragging=false
 	for b in actions.get_children():
 		actions.remove_child(b)
 		b.queue_free()
@@ -433,7 +443,7 @@ func reset_case():
 	say("Guardia móvil  •  Adulto trasladado tras un incidente vial. Evaluá la situación. Simulación educativa.")
 
 func order(raw):
-	var t=raw.to_lower().strip_edges().replace("ó","o").replace("á","a")
+	var t=raw.to_lower().strip_edges().replace("ó","o").replace("á","a").replace("í","i")
 	command.clear()
 	for ch in [",",".","¡","!","¿","?",";"]: t=t.replace(ch," ")
 	if (" "+t+" ").contains(" no ") or "cancel" in t or "deten" in t or "evita" in t:
@@ -448,7 +458,12 @@ func order(raw):
 	elif "apollo" in t or "apolo" in t: actor="Apollo"
 	team_btn.text=actor
 	team_btn.icon=portraits.get(actor)
-	if "pulso" in t or "presion arterial" in t or "frecuencia cardiaca" in t:
+	if t.strip_edges() in ["apollo","apolo","sophia","sofia","sofía"]: say("¿Qué necesitás?"); return
+	if "como te" in t or "te llam" in t or "me escucha" in t: act("talk"); return
+	if "alerg" in t or "antecedente" in t: act("sample"); return
+	if "respira" in t: act("chest"); return
+	if "sangr" in t and not ("compres" in t or "vendaje" in t or "torniquete" in t): act("leg"); return
+	if "pulso" in t or ("presion" in t and not "compresion" in t) or "frecuencia cardiaca" in t:
 		act("pressure" if "presion" in t else "pulse")
 		return
 	for k in ["torniquete","vendaje","compresion","monitor","reeval","pierna","torax","hablar","escena","historia"]:
@@ -512,6 +527,7 @@ func act(id):
 				menu="site"
 				overview()
 				say(actor+" · "+tool+". Confirmá la zona tocando al paciente.")
+				pick_material()
 			"Pierna","Brazo":
 				if menu!="site" or remaining: return
 				working=actor
@@ -675,10 +691,11 @@ func animate(who,clip):
 			return
 
 func update_team(delta):
+	mouth_level=lerpf(mouth_level,volume_at_playhead(),minf(delta*24.,1.))
 	for who in crew:
 		var medic=crew[who]
 		if medic.visible and medic.has_method("motion"):
-			medic.motion(delta,speaking==who and speak_left>0,active and working==who and remaining>0)
+			medic.motion(delta,speaking==who and speak_left>0,active and working==who and remaining>0,mouth_level if speaking==who else 0.)
 	if speak_left>0:
 		speak_left-=delta
 		if speak_left<=0: animate(speaking,"Idle")
@@ -895,3 +912,144 @@ func listen_tick(dt):
 func _exit_tree():
 	mic_off()
 	if tts: DisplayServer.tts_stop()
+
+var clips=[]
+var samples=PackedByteArray()
+var mouth_level=0.
+func number_keys(n):
+	if n<=29 or n==100: return ["n"+str(n)]
+	var keys=[]
+	if n>100:
+		keys.append("n110")
+		n-=100
+		if n<30: return keys+["n"+str(n)]
+	keys.append("n"+str(n-n%10))
+	if n%10: keys+=["and","n"+str(n%10)]
+	return keys
+func phrase(line):
+	var key=clip_key(line)
+	if key!="": return [key]
+	var who=actor.to_lower()
+	for w in crew:
+		if line.begins_with(w): who=w.to_lower()
+	var simple={"Elegí el material.":"kit","Elegí qué observar.":"exam","Podés pedir":"order","Orden cancelada":"cancel","No identifiqué":"repeat","Cabina detenida":"scene","Se observa":"bleed","Sin sangrado":"clear","Caso en pausa":"pause","Caso reanudado":"resume","Seguís a cargo":"back","¿Cerrar":"finish","Caso cerrado":"end","Sin respuesta":"quiet","Daniel responde":"confused","No se obtiene":"history","¿Qué necesitás?":"ask"}
+	for start in simple:
+		if line.begins_with(start): return [who+simple[start]]
+	if line.ends_with("en curso."):
+		return [who+{"Vendaje":"band","Torniquete":"tour","Compresión":"press"}.get(tool,"band")+target.to_lower()]
+	if line.ends_with("Sin cambios visibles."): return [who+"same"]
+	var seq=[]
+	if "Frecuencia cardíaca" in line: seq=["pulse"]+number_keys(roundi(hr))+["minute"]
+	elif "Presión de" in line: seq=["pa"]+number_keys(roundi(sbp))+["over"]+number_keys(roundi(dbp))
+	elif "Frecuencia respiratoria" in line:
+		if not " · " in line: seq.append("still" if loss_active else "clear")
+		seq+=["rr"]+number_keys(roundi(rr))+["minute"]
+	return seq.map(func(x): return who+x)
+func next_clip():
+	if clips.is_empty() or not voice: return
+	var key=clips.pop_front()
+	speech.stream=load("res://voice/"+key+".wav")
+	samples=speech.stream.data
+	speech.play()
+	speak_left=speech.stream.get_length()
+	speaking="Sophia" if key in ["intro","warn"] or key.begins_with("sophia") else ("Apollo" if key.begins_with("apollo") else "Daniel")
+func volume_at_playhead():
+	if not speech.playing or samples.is_empty(): return 0.
+	var pos=2*int(speech.get_playback_position()*speech.stream.mix_rate)
+	var peak=0.
+	for i in range(pos,mini(pos+1080,samples.size()-1),14):
+		peak=maxf(peak,absf(samples.decode_s16(i))/8000.)
+	return minf(peak,1.)
+
+var hand_tool:Node3D
+var dragging=false
+var drag_id=-1
+var props:Node3D
+func detail():
+	props=group("Interior")
+	var trim=material(Color("#c7d5dd"),.25,.55)
+	var rubber=material(Color("#152333"),.84)
+	var amber=material(Color("#e6c045"),.42)
+	var cyan=material(Color("#1bb898"),.34)
+	cyan.emission_enabled=true
+	cyan.emission=Color("#1a947e")
+	for z in [-1.4,0.,1.4]:
+		block(props,Vector3(-1.0,1.485,z),Vector3(.115,.024,1.26),trim)
+		block(props,Vector3(-1.0,1.47,z),Vector3(.067,.008,1.15),cyan)
+		for d in [-.33,.33]:
+			for side in [-1,1]:
+				block(props,Vector3(-.902,1.62,z+d+side*.097),Vector3(.054,.034,.024),rubber)
+		block(props,Vector3(-.956,2.12,z),Vector3(.046,.27,.048),trim)
+	for i in 3:
+		var z=-.84+i*.55
+		block(props,Vector3(.812,.867,z),Vector3(.068,.578,.508),material(Color("#274763"),.74))
+		block(props,Vector3(.774,.873,z),Vector3(.012,.55,.048),rubber)
+		block(props,Vector3(.755,.661,z),Vector3(.027,.071,.07),trim)
+	for z in [-.196,.196]:
+		block(props,Vector3(-.708,.824,z),Vector3(.037,.264,.031),rubber)
+		block(props,Vector3(-.916,.976,z),Vector3(.43,.026,.031),rubber)
+	block(props,Vector3(-.897,.994,0),Vector3(.049,.048,.412),rubber)
+	block(props,Vector3(-.698,.73,0),Vector3(.035,.037,.48),amber)
+	for z in [-1.56,-1.24]:
+		block(props,Vector3(-.87,1.129,z),Vector3(.045,.102,.033),rubber)
+	block(props,Vector3(-.87,1.181,-1.4),Vector3(.045,.038,.35),rubber)
+	for i in 6:
+		block(props,Vector3(-.733,.822,-1.56+i*.058),Vector3(.034,.042,.04),[cyan,amber,trim,trim,trim,rubber][i])
+	for z in [-.76,-.56,-.36]:
+		block(props,Vector3(-1.127,1.12,z),Vector3(.057,.112,.137),trim)
+		oval(props,Vector3(-1.09,1.12,z),Vector3(.068,.083,.083),rubber)
+		oval(props,Vector3(-1.062,1.12,z),Vector3(.041,.051,.051),cyan)
+	for x in [-.54,.54]:
+		block(props,Vector3(x,.56,-2.175),Vector3(.26,.044,.05),trim)
+		for ang in [0.,PI/3,-PI/3]:
+			block(props,Vector3(x,1.41,-2.157),Vector3(.076,.28,.008),white).rotation.z=ang
+	hand_tool=group("Material")
+	hand_tool.visible=false
+	for kind in ["Compresión","Vendaje","Torniquete"]:
+		var n=Node3D.new()
+		hand_tool.add_child(n)
+		n.name=kind
+		if kind=="Vendaje":
+			var roll=MeshInstance3D.new()
+			roll.mesh=CylinderMesh.new()
+			roll.scale=Vector3(.114,.083,.114)
+			roll.rotation.z=PI/2
+			roll.material_override=white
+			n.add_child(roll)
+			block(n,Vector3(0,-.04,.08),Vector3(.16,.009,.175),white)
+		elif kind=="Compresión":
+			for i in 4: block(n,Vector3(0,.009*i,0),Vector3(.15,.008,.134),white).rotation.y=.073*i
+		else:
+			block(n,Vector3.ZERO,Vector3(.24,.023,.065),rubber)
+			block(n,Vector3(0,.021,0),Vector3(.062,.028,.071),trim)
+			block(n,Vector3(0,.047,0),Vector3(.144,.021,.022),rubber)
+			block(n,Vector3(.097,.017,0),Vector3(.044,.012,.062),amber)
+
+func pick_material():
+	dragging=false
+	hand_tool.visible=true
+	for n in hand_tool.get_children(): n.visible=str(n.name)==tool
+	hand_tool.position=Vector3(-.58,1.115,.145)
+	status.text=tool+" · Arrastrá el material a la zona o confirmala por voz o botón."
+
+func _input(event):
+	if not active or menu!="site" or not hand_tool or not hand_tool.visible: return
+	if not (event is InputEventScreenTouch or event is InputEventScreenDrag): return
+	if event is InputEventScreenTouch and event.pressed:
+		if dragging or camera.unproject_position(hand_tool.position).distance_to(event.position)>72: return
+		drag_id=event.index
+		dragging=true
+		get_viewport().set_input_as_handled()
+		return
+	if not dragging or event.index!=drag_id: return
+	get_viewport().set_input_as_handled()
+	if event is InputEventScreenDrag:
+		hand_tool.position=camera.project_position(event.position,1.12)
+	else:
+		dragging=false
+		if not event.canceled:
+			for id in ["leg","arm"]:
+				if event.position.distance_to(camera.unproject_position(zone_pos[id]))<78:
+					touch_zone(id)
+					return
+		pick_material()

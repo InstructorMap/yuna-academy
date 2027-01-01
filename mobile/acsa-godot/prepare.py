@@ -16,6 +16,19 @@ lines={'intro':['sophia','Paciente en camilla. Te escucho.'],'warn':['sophia','C
 for who in ['apollo','sophia']:
  for key,line in {'monitor':'Monitor conectado.','yes':'Te escucho.','done':'Sangrado contenido en esta simulación. Reevaluá.','still':'Persiste el sangrado.','busy':'Hay una maniobra en curso.','zone':'Confirmá la zona tocando al paciente.'}.items():
   lines[who+key]=[who,line]
+ for key,line in {"ask":"¿Qué necesitás?","kit":"Elegí el material.","exam":"Elegí qué observar.","order":"Podés pedirme una medición o una maniobra.","cancel":"Orden cancelada.","repeat":"¿Podés repetir la orden?","scene":"Cabina detenida. Se ve material suelto junto a la camilla.","bleed":"Se observa sangrado en la pierna.","clear":"Sin sangrado visible en este momento.","pulse":"Frecuencia cardíaca.","rr":"Frecuencia respiratoria.","pa":"Presión arterial.","over":"Sobre","minute":"por minuto.","and":"y","same":"Sin cambios visibles.","pause":"Caso en pausa.","resume":"Caso reanudado.","back":"Seguís a cargo del caso.","finish":"¿Cerrar el caso y revisar la intervención?","end":"Caso cerrado. Revisá la secuencia con tu instructor.","quiet":"Sin respuesta verbal.","confused":"Daniel responde con confusión.","history":"No se obtiene una historia fiable."}.items():
+  lines[who+key]=[who,line]
+ for name,label in [('band','Vendaje'),('press','Compresión'),('tour','Torniquete')]:
+  for site in ['pierna','brazo']:
+   lines[who+name+site]=[who,label+' en '+site+' en curso.']
+ for n,word in enumerate("cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve".split()):
+  lines[who+'n'+str(n)]=[who,word]
+ for n,word in zip(range(30,120,10),"treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento".split()):
+  lines[who+'n'+str(n)]=[who,word]
 folder=P(os.environ['RUNNER_TEMP'])
 (folder/'lines.json').write_text(json.dumps(lines))
-subprocess.run(['python','../acsa-android/scripts/case-voices.py',str(folder),'voice'],check=True)
+script=P("../acsa-android/scripts/case-voices.py")
+# Pad short standalone number connectors before the existing validation.
+source=script.read_text().replace("        if rate!=24000","        if len(samples)<rate*.25 and len(samples)>0: samples=np.pad(samples,(0,int(rate*.26)-len(samples)))\n        if rate!=24000")
+(folder/"bake.py").write_text(source)
+subprocess.run(["python",str(folder/"bake.py"),str(folder),'voice'],check=True)

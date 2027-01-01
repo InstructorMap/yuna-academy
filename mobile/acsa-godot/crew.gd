@@ -1,80 +1,141 @@
 extends Node3D
+var rig=Skeleton3D.new()
 var arms=[]
-var head:Node3D
-var torso:Node3D
-var clock=0.0
-var gesture=0.0
+var elbows=[]
+var head
+var torso
+var jaw
+var clock=0.
+var gesture=0.
 var female=false
 var owner_scene
+var mouth
+var texture
+var face_mat
 func joint(p,v):
-	var n=Node3D.new()
-	p.add_child(n)
-	n.position=v
+	var idx=rig.get_bone_count()
+	rig.add_bone("joint"+str(idx))
+	if p!=self: rig.set_bone_parent(idx,p.get_bone_idx())
+	rig.set_bone_rest(idx,Transform3D(Basis.IDENTITY,v))
+	rig.set_bone_pose_position(idx,v)
+	var n=BoneAttachment3D.new()
+	rig.add_child(n)
+	n.set_bone_idx(idx)
 	return n
+func pose(p,x,y=0.,z=0.):
+	rig.set_bone_pose_rotation(p.get_bone_idx(),Quaternion.from_euler(Vector3(x,y,z)))
 func shape(p,v,s,m):
 	return owner_scene.oval(p,v,s,m)
 func slab(p,v,s,m):
 	return owner_scene.block(p,v,s,m)
+# Cross-sections from top to bottom. UV coordinates are measured on ACSA neutral portraits.
+func loft(parent,rows,mat,region=0):
+	var st=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count=32
+	for j in rows.size():
+		var row=rows[j]
+		for k in count+1:
+			var ang=(float(k)/count-.5)*TAU
+			var u=sin(ang)
+			var f=cos(ang)
+			var v=Vector3(row[1]*u,row[0],row[2]*f)
+			if region==1 and f>0:
+				v.z+=.018*exp(-u*u*26.-pow((v.y+.023)/.027,2))
+			if region:
+				var uv=Vector2(row[3]+row[4]*u,row[5])
+				if f<0: uv=Vector2(.5,.064 if region==1 else .87)
+				st.set_uv(uv)
+			st.add_vertex(v)
+			if j and k:
+				var i=j*(count+1)+k
+				for t in [i-count-2,i-count-1,i,i-count-2,i,i-1]: st.add_index(t)
+	st.generate_normals()
+	var mesh=MeshInstance3D.new()
+	mesh.mesh=st.commit()
+	mesh.material_override=mat
+	parent.add_child(mesh)
+	return mesh
+func face(skin,hair):
+	shape(head,Vector3(0,.018,-.027),Vector3(.177,.229,.164),hair)
+	if female:
+		shape(head,Vector3(0,-.029,-.115),Vector3(.12,.117,.119),hair)
+		shape(head,Vector3(0,-.125,-.115),Vector3(.082,.205,.075),hair)
+	var c=.505 if female else .52
+	var factor=1. if female else 1.5
+	var rows=[]
+	for section in [[.137,.022,.031,.036],[.121,.066,.075,.066],[.084,.086,.095,.126],[.045,.087,.101,.193],[.006,.082,.1,.282],[-.026,.081,.098,.36],[-.05,.075,.097,.411],[-.071,.067,.094,.45],[-.091,.051,.083,.49],[-.108,.028,.066,.519],[-.111,.004,.035,.52]]:
+		rows.append([section[0],section[1],section[2],c,section[1]*1.84,section[3]*factor*(1.0 if female else .8)])
+	loft(head,rows,face_mat,1)
+	jaw=joint(head,Vector3(0,-.058,.097))
+	mouth=shape(jaw,Vector3.ZERO,Vector3(.046,.002,.006),owner_scene.material(Color("#421e20")))
+	for side in [-1,1]:
+		shape(head,Vector3(.08*side,-.015,-.001),Vector3(.024,.054,.026),skin)
 func build(a,who):
 	owner_scene=a
+	add_child(rig)
 	female=who=="Sophia"
-	var navy=a.material(Color("#142f48"))
-	var teal=a.material(Color("#156171" if female else "#185481"))
-	var lime=a.material(Color("#bdd74c"))
-	var skin=a.material(Color("#c58c6c" if female else "#b67958"))
-	var black=a.material(Color("#201c1d"))
-	var hair=a.material(Color("#482e27" if female else "#30221f"))
-	var glove=a.material(Color("#2b9bb2"))
-	var width=.175 if female else .20
+	texture=a.portraits.get(who)
+	face_mat=a.material(Color.WHITE,.81)
+	face_mat.albedo_texture=texture
+	face_mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	var navy=a.material(Color("#18263c"))
+	var teal=a.material(Color("#24334c"))
+	var lime=a.material(Color("#ccd4d8"),.37,.28)
+	var skin=a.material(Color("#be896d" if female else "#b47e5c"))
+	var black=a.material(Color("#171b22"))
+	var hair=a.material(Color("#35251e" if female else "#251b18"))
+	var glove=a.material(Color("#397fba"))
+	var width=.176 if female else .202
 	for side in [-1,1]:
-		var leg=joint(self,Vector3(side*.106,.90,0))
-		shape(leg,Vector3(0,-.205,0),Vector3(.215,.54,.225),navy)
-		shape(leg,Vector3(0,-.61,0),Vector3(.182,.55,.185),navy)
-		shape(leg,Vector3(0,-.69,0),Vector3(.19,.074,.192),lime)
-		shape(leg,Vector3(0,-.836,.042),Vector3(.18,.132,.31),black)
-	torso=joint(self,Vector3(0,.87,0))
-	shape(torso,Vector3(0,.08,0),Vector3(.423,.286,.284),navy)
-	shape(torso,Vector3(0,.335,0),Vector3(width*2.41,.618,.298),teal)
-	shape(torso,Vector3(0,.152,0),Vector3(.412,.098,.29),black)
-	slab(torso,Vector3(0,.17,.147),Vector3(.072,.045,.012),a.steel)
-	slab(torso,Vector3(0,.36,.147),Vector3(.012,.33,.009),navy)
+		var leg=joint(self,Vector3(side*.105,.91,0))
+		loft(leg,[[0,.098,.124],[-.1,.109,.128],[-.33,.09,.102],[-.41,.084,.091],[-.448,.089,.096],[-.46,.08,.09]],navy)
+		var knee=joint(leg,Vector3(0,-.43,0))
+		loft(knee,[[0,.083,.091],[-.09,.084,.099],[-.28,.072,.079],[-.34,.074,.08],[-.37,.063,.07]],navy)
+		slab(leg,Vector3(side*.089,-.24,.012),Vector3(.033,.135,.142),teal)
+		loft(knee,[[-.218,.08,.088],[-.255,.078,.085]],lime)
+		shape(knee,Vector3(0,-.411,.041),Vector3(.159,.134,.281),black)
+		slab(knee,Vector3(0,-.457,.048),Vector3(.14,.036,.235),black)
+	torso=joint(self,Vector3(0,.886,0))
+	shape(torso,Vector3(0,.035,0),Vector3(.422,.247,.291),navy)
+	loft(torso,[[.59,.078,.084],[.548,width,.115],[.467,width*1.1,.145],[.39,width*1.045,.155],[.24,.166,.128],[.156,.18,.132],[.088,.193,.14],[.045,.188,.133]],teal)
+	loft(torso,[[.548,width,.118,.51,.38,.534 if female else .58],[.47,width*1.1,.149,.51,.44,.72],[.39,width*1.05,.157,.51,.46,.87],[.31,width,.146,.51,.44,.975]],face_mat,2)
+	loft(torso,[[.135,.198,.148],[.08,.201,.147]],black)
+	slab(torso,Vector3(0,.11,.15),Vector3(.072,.047,.014),a.steel)
 	for side in [-1,1]:
-		slab(torso,Vector3(side*.113,.42,.125),Vector3(.046,.235,.018),lime)
-		slab(torso,Vector3(side*.105,.31,.142),Vector3(.132,.104,.028),navy)
-		var pivot=joint(torso,Vector3(side*width,.505,0))
+		slab(torso,Vector3(side*.16,.123,.091),Vector3(.073,.114,.066),black)
+		var pivot=joint(torso,Vector3(side*width,.48,0))
 		arms.append(pivot)
-		pivot.rotation.z=side*.17
-		shape(pivot,Vector3(0,-.123,0),Vector3(.158,.364,.169),teal)
-		shape(pivot,Vector3(0,-.19,0),Vector3(.16,.055,.17),lime)
-		var elbow=joint(pivot,Vector3(0,-.26,0))
-		elbow.rotation.x=-.37
-		shape(elbow,Vector3(0,-.122,0),Vector3(.128,.335,.133),navy)
-		shape(elbow,Vector3(0,-.31,0),Vector3(.09,.17,.112),glove)
-		shape(elbow,Vector3(-side*.034,-.294,.052),Vector3(.045,.085,.048),glove)
-	shape(torso,Vector3(0,.598,0),Vector3(.133,.2,.145),skin)
-	head=joint(torso,Vector3(0,.758,0))
-	shape(head,Vector3.ZERO,Vector3(.226,.285,.239),skin)
-	shape(head,Vector3(0,.065,-.028),Vector3(.242,.197,.243),hair)
-	shape(head,Vector3(0,-.002,.113),Vector3(.036,.061,.039),skin)
-	shape(head,Vector3(0,-.064,.105),Vector3(.063,.011,.012),hair)
-	if female: shape(head,Vector3(0,.035,-.136),Vector3(.15,.16,.14),hair)
-	else: shape(head,Vector3(0,-.096,.042),Vector3(.17,.092,.128),hair)
-	for side in [-1,1]:
-		shape(head,Vector3(side*.108,0,0),Vector3(.042,.072,.041),skin)
-		shape(head,Vector3(side*.046,.026,.109),Vector3(.023,.015,.012),black)
-		shape(head,Vector3(side*.046,.048,.105),Vector3(.052,.011,.012),hair)
+		loft(pivot,[[.061,.02,.034],[.038,.071,.08],[-.024,.082,.092],[-.207,.067,.072],[-.268,.061,.061]],teal)
+		loft(pivot,[[-.122,.078,.085],[-.157,.076,.082]],lime)
+		slab(pivot,Vector3(side*.028,.036,.035),Vector3(.081,.027,.106),a.material(Color("#a12d3b")))
+		var elbow=joint(pivot,Vector3(0,-.245,0))
+		elbows.append(elbow)
+		loft(elbow,[[.022,.057,.063],[-.048,.065,.065],[-.191,.045,.048],[-.214,.05,.053]],navy)
+		var hand=joint(elbow,Vector3(0,-.217,0))
+		shape(hand,Vector3(0,-.04,0),Vector3(.082,.134,.108),glove)
+		for digit in 4:
+			shape(hand,Vector3(-side*.009,-.111,.031-digit*.021),Vector3(.026,.096-absf(1.-digit)*.009,.023),glove)
+		shape(hand,Vector3(-side*.032,-.069,.04),Vector3(.036,.088,.036),glove)
+	shape(torso,Vector3(0,.59,0),Vector3(.136,.218,.143),skin)
+	head=joint(torso,Vector3(0,.724,0))
+	face(skin,hair)
 	var badge=Label3D.new()
 	torso.add_child(badge)
-	badge.position=Vector3(0,.413,.162)
+	badge.position=Vector3(-.077,.357,.15)
 	badge.text="ACSA"
 	badge.font_size=42
-	badge.pixel_size=.0014
+	badge.pixel_size=.00065
 	scale=Vector3.ONE*(.96 if female else 1.02)
-func motion(dt,speaking,working):
+func motion(dt,speaking,working,level=0.):
 	clock+=dt
-	gesture=move_toward(gesture,1.0 if speaking or working else 0.0,dt*2.4)
-	head.rotation.x=.16+.045*sin(clock*2)+gesture*.08*sin(clock*6)
-	head.rotation.y=.17*sin(clock*.9)
-	torso.rotation.x=.025*sin(clock*2)+(.15 if working else 0.0)
-	arms[0].rotation.x=-.12-gesture*(.83+.13*sin(clock*4))
-	arms[1].rotation.x=-.11-gesture*(.58 if working else .1)
+	gesture=move_toward(gesture,1. if speaking or working else 0.,dt*2.4)
+	pose(head,.12+.036*sin(clock*2)+gesture*.06*sin(clock*6),.08*sin(clock*.86))
+	pose(torso,.014*sin(clock*2)+(.13 if working else 0.))
+	pose(jaw,level*.14)
+	rig.set_bone_pose_position(jaw.get_bone_idx(),Vector3(0,-.058-level*.004,.097))
+	mouth.scale.y=.001+level*.012
+	mouth.visible=level>.03
+	for i in 2:
+		pose(arms[i],-.13-gesture*(.52 if working or i==0 else .07),0.,(-1 if i==0 else 1)*.13)
+		pose(elbows[i],-.32-gesture*(.65+.19*sin(clock*4+i))*(1. if i==0 or working else .25))
