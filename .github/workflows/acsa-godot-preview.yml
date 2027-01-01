@@ -98,6 +98,7 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/dev15.gd
           godot --headless --path mobile/acsa-godot --script tests/ultra.gd
           godot --headless --path mobile/acsa-godot --script tests/dev16.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev17.gd
       - name: Render crew
         if: env.BUILD_PREVIEW != 'true'
         run: SHOT="$RUNNER_TEMP/crew.png" LIBGL_ALWAYS_SOFTWARE=1 timeout 150 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/render.gd
@@ -144,10 +145,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/acsa"
-          godot --headless --path mobile/acsa-godot --export-debug Android "$RUNNER_TEMP/acsa/ACSA-HyperReal-0.9.8-dev15-ultra-debug.apk"
-          apk="$RUNNER_TEMP/acsa/ACSA-HyperReal-0.9.8-dev15-ultra-debug.apk"
+          godot --headless --path mobile/acsa-godot --export-debug Android "$RUNNER_TEMP/acsa/ACSA-HyperReal-1.0.0-dev17-debug.apk"
+          apk="$RUNNER_TEMP/acsa/ACSA-HyperReal-1.0.0-dev17-debug.apk"
           test -s "$apk"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.hyperreal.quince'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.hyperreal.ultra'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
       - uses: actions/upload-artifact@v4
         if: env.BUILD_PREVIEW == 'true'

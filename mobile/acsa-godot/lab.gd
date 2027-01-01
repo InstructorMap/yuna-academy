@@ -96,6 +96,10 @@ func sync():
 	result.clear()
 	if token=="": finish_sync("No se pudo iniciar sesión. Revisá la red y tus datos."); return
 	if legajo:
+		if result_owner=="" or (owner_id!="" and owner_id!=result_owner):
+			finish_sync("Reintentá con la misma cuenta del legajo.")
+			return
+		owner_id=result_owner
 		var receipt=await call_lab(token,turns[0])
 		complete=receipt.get("id","")==turns[0].p_session
 		outcome="Práctica confirmada en tu legajo XR." if complete else "Campus sin confirmación. Revisá permisos y conexión."

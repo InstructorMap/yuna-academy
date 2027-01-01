@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/name="ACSA HyperReal XR · Prueba técnica"
+config/name="ACSA Ultra"
 config/icon="res://icon.svg"
 run/main_scene="res://main.tscn"
 [display]

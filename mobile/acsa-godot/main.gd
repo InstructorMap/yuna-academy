@@ -8,6 +8,8 @@ var camera: Camera3D
 var hud: CanvasLayer
 var status: Label
 var monitor: Label
+var frames_local=preload("res://frame_report.gd").new()
+var next_hud=0
 var fps_label: Label
 var breath_rate := 0.0
 var phase := 0.0
@@ -248,6 +250,7 @@ func set_quality(high: bool) -> void:
 	select_graphics(1 if high else 0)
 
 func select_graphics(index:int):
+	frames_local.previous=-1
 	graphics=clampi(index,0,2)
 	var high=graphics>0
 	var ultra=graphics==2
@@ -516,6 +519,9 @@ func buttons():
 
 func reset_case():
 	if lab.busy or campus.busy: return
+	frames_local.reset()
+	next_hud=0
+	command.clear()
 	lesson.reset()
 	lab.reset_upload()
 	lab.turns.clear()
@@ -892,7 +898,10 @@ func _process(delta: float) -> void:
 		var excursion=motion.breath_wave(phase) if active and breath_rate>0 else 0.
 		if chest: chest.scale.y=.29*(1.+.04*excursion)
 		cable.end_point.y=1.108+.013*excursion*(1.+.23*lesson.effort)
-	if fps_label != null:
+	if mode=="running": frames_local.sample(PROFILES[graphics],Time.get_ticks_usec())
+	else: frames_local.previous=-1
+	if fps_label != null and Time.get_ticks_msec()>=next_hud:
+		next_hud=Time.get_ticks_msec()+250
 		fps_label.text = "ACSA    %02d:%02d    %d FPS   %s" % [elapsed/60,elapsed%60,Engine.get_frames_per_second(),str(remaining)+" s" if remaining else ""]
 	if active:
 		timer+=delta
@@ -910,7 +919,9 @@ func _process(delta: float) -> void:
 		motion.expression(delta,active,stress(),level,lesson.discomfort if active else 0.)
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_PAUSED and mode=="running": act("pause")
+	if what==NOTIFICATION_APPLICATION_PAUSED and mode=="running":
+		frames_local.previous=-1
+		act("pause")
 
 var crew={}
 var players={}
@@ -1416,8 +1427,7 @@ func load_case():
 	prior=false
 	temp_case=36.5
 	campus.turns.clear()
-	campus.complete=false
-	campus.outcome=""
+	campus.reset_upload()
 	var place=study.get("environment","ambulance")
 	cabin.visible=place=="ambulance"
 	props.visible=cabin.visible and not lite
@@ -1496,7 +1506,7 @@ func debrief():
 		for code in spec[1]:
 			if not evidence.has(code): absent.append(spec[1][code])
 		if absent.size(): report+=spec[0]+" · Sin explorar (valorar pertinencia): "+", ".join(absent)+"\n"
-	report+=practice.report(self)
+	report+=practice.report(self)+frames_local.report()
 	if selected>=0:
 		report+=study.mentor_guidance+"\n"
 		var bytes=Crypto.new().generate_random_bytes(16)
