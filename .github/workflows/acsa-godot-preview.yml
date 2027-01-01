@@ -75,6 +75,7 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/smoke.gd
           godot --headless --path mobile/acsa-godot --script tests/case.gd
           godot --headless --path mobile/acsa-godot --script tests/team.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev4.gd
       - name: Render crew
         continue-on-error: true
         run: SHOT="$RUNNER_TEMP/crew.png" LIBGL_ALWAYS_SOFTWARE=1 timeout 60 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/render.gd

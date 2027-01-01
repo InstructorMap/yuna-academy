@@ -104,6 +104,11 @@ func _ready() -> void:
 	build_hud()
 	decorate()
 	build_crew()
+	add_child(cable)
+	cable.setup(self)
+	add_child(lab)
+	add_child(speech)
+	tts=DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH)
 	reset_case()
 
 func build_cabin() -> void:
@@ -316,6 +321,7 @@ func build_hud():
 	sound.pressed.connect(func():
 		voice=not voice
 		sound.text="Voz activa" if voice else "Sin voz"
+		if not voice: speech.stop()
 		if not voice and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH): DisplayServer.tts_stop())
 	monitor=Label.new()
 	monitor.add_theme_font_size_override("font_size",25)
@@ -353,7 +359,17 @@ func say(line):
 			speaking=who
 			speak_left=2.3
 			animate(who,"Guide")
-	if voice and OS.get_environment("SHOT")=="" and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+	suspend_mic()
+	speech.stop()
+	if tts: DisplayServer.tts_stop()
+	if not voice or OS.get_environment("SHOT")!="": return
+	var clip="res://voice/"+clip_key(line)+".wav"
+	if ResourceLoader.exists(clip):
+		speech.stream=load(clip)
+		speech.play()
+		speak_left=speech.stream.get_length()
+		return
+	if tts:
 		var ids=DisplayServer.tts_get_voices_for_language("es")
 		if ids.size(): DisplayServer.tts_speak(line,ids[0],80,1.0,1.0,0,true)
 
@@ -373,11 +389,16 @@ func buttons():
 			"finish": choices=[["Confirmar entrega","end"],["Volver","back"]]
 			"order": choices=[["Volver","back"]]
 	elif mode=="paused": choices=[["Continuar","resume"],["Finalizar","end"]]
-	elif mode=="done": choices=[["Repetir caso","reset"]]
+	elif mode=="done": choices=[["Repetir caso","reset"],["Neural Lab","lab"]]
 	for c in choices: btn(actions,c[0],act.bind(c[1]),c==choices[0])
+	if mode=="running": btn(actions,"Mic ON" if listening else "Mic",toggle_mic,listening)
 	if command.visible: command.grab_focus()
 
 func reset_case():
+	if lab.busy: return
+	lab.turns.clear()
+	lab.complete=false
+	lab.outcome=""
 	observed.clear()
 	checked=false
 	resolved_at=-1
@@ -416,7 +437,12 @@ func order(raw):
 	command.clear()
 	for ch in [",",".","¡","!","¿","?",";"]: t=t.replace(ch," ")
 	if (" "+t+" ").contains(" no ") or "cancel" in t or "deten" in t or "evita" in t:
+		menu=""
+		buttons()
 		say("Orden cancelada.")
+		return
+	if menu=="site" and t.strip_edges() in ["pierna","brazo","la pierna","el brazo","en la pierna","en el brazo"]:
+		act("Pierna" if "pierna" in t else "Brazo")
 		return
 	if "sophia" in t or "sofia" in t or "sofía" in t: actor="Sophia"
 	elif "apollo" in t or "apolo" in t: actor="Apollo"
@@ -436,6 +462,8 @@ func record(line):
 	say(line)
 
 func act(id):
+	if mode=="done" and id=="lab": lab.open_report(); return
+	if id in ["pause","end"]: mic_off()
 	if mode=="ready" and id=="last": last_report(); return
 	if mode=="running" and id in ["scene","talk","chest","leg","sample","monitor"]: observed[id]=elapsed
 	if mode=="running" and id=="reeval" and resolved_at>=0 and remaining==0: checked=true
@@ -491,6 +519,9 @@ func act(id):
 				remaining=12
 				menu=""
 				record(working+" · "+tool+" en "+target.to_lower()+" en curso.")
+	var prompts={"talk":"¿Cómo te sentís?","sample":"¿Qué pasó? ¿Recordás alergias?","pulse":"Medí el pulso.","pressure":"Medí la presión arterial.","chest":"Observá el tórax.","monitor":"Conectá el monitor."}
+	if mode=="running" and id in prompts:
+		lab.turns.append({"agent":"daniel" if id in ["talk","sample"] else actor.to_lower(),"question":prompts[id],"answer":status.text,"second":elapsed,"topic":"general"})
 	refresh()
 	buttons()
 
@@ -527,6 +558,7 @@ func tick():
 
 func refresh():
 	apply_state({"phase":mode,"rr":rr,"hr":hr,"spo2":sat,"bleeding":loss_active,"equipment":{"monitor":monitoring}})
+	cable.visible=monitoring and active
 	display.text="FC %d\nSpO₂ %d" % [roundi(hr),roundi(sat)] if monitoring and active else ""
 	if monitoring and active: monitor.text+="    PA %d/%d" % [roundi(sbp),roundi(dbp)]
 
@@ -540,6 +572,7 @@ func apply_state(state: Dictionary) -> void:
 		monitor.text = ""
 
 func _process(delta: float) -> void:
+	listen_tick(delta)
 	update_team(delta)
 	if chest != null:
 		phase += delta*breath_rate*TAU/60.0
@@ -587,7 +620,14 @@ func build_crew():
 
 	for who in ["Apollo","Sophia"]:
 		var path="res://"+who.to_lower()+".glb"
-		if not ResourceLoader.exists(path): continue
+		if not ResourceLoader.exists(path):
+			var medic=preload("res://crew.gd").new()
+			add_child(medic)
+			medic.build(self,who)
+			medic.position=Vector3(-.44 if who=="Apollo" else .45,0,-1.80)
+			medic.rotation.y=.36 if who=="Apollo" else -.1
+			crew[who]=medic
+			continue
 		var pivot=group(who)
 		var obj=load(path).instantiate()
 		pivot.add_child(obj)
@@ -635,6 +675,10 @@ func animate(who,clip):
 			return
 
 func update_team(delta):
+	for who in crew:
+		var medic=crew[who]
+		if medic.visible and medic.has_method("motion"):
+			medic.motion(delta,speaking==who and speak_left>0,active and working==who and remaining>0)
 	if speak_left>0:
 		speak_left-=delta
 		if speak_left<=0: animate(speaking,"Idle")
@@ -703,3 +747,84 @@ func last_report():
 	review.mouse_filter=Control.MOUSE_FILTER_STOP
 	status.text="Última práctica guardada en este dispositivo"
 	buttons()
+
+var cable=preload("res://lead.gd").new()
+var lab=preload("res://lab.gd").new()
+var speech=AudioStreamPlayer.new()
+var bridge
+var activity
+var listening=false
+var waiting=false
+var delay=0.0
+var errors=0
+var watchdog=0.0
+var tts=false
+
+func clip_key(line):
+	var fixed={"Sophia · Paciente en camilla. Te escucho.":"intro","Sophia · Cambió la respuesta de Daniel.":"warn","Daniel · Me llamo Daniel. Me siento débil.":"hello","Daniel · No recuerdo alergias. Venía en moto.":"sample"}
+	if line in fixed: return fixed[line]
+	var suffixes={"Monitor conectado.":"monitor","Te escucho.":"yes","Sangrado contenido en esta simulación. Reevaluá.":"done","Persiste el sangrado.":"still","Hay una maniobra en curso.":"busy","Confirmá la zona tocando al paciente.":"zone"}
+	for who in crew:
+		if line.begins_with(who):
+			for phrase in suffixes:
+				if line.ends_with(phrase): return who.to_lower()+suffixes[phrase]
+	return ""
+
+func suspend_mic():
+	if waiting and bridge: bridge.stop()
+	waiting=false
+	delay=.55
+
+func mic_off():
+	suspend_mic()
+	listening=false
+
+func toggle_mic():
+	if listening:
+		mic_off()
+		status.text="Micrófono apagado."
+	elif not Engine.has_singleton("AndroidRuntime") or not Engine.has_singleton("JavaClassWrapper"):
+		status.text="Dictado local no disponible. Usá Orden."
+	elif not "android.permission.RECORD_AUDIO" in OS.get_granted_permissions():
+		OS.request_permission("android.permission.RECORD_AUDIO")
+		status.text="Autorizá el micrófono y volvé a tocar Mic."
+	else:
+		activity=Engine.get_singleton("AndroidRuntime").getActivity()
+		bridge=Engine.get_singleton("JavaClassWrapper").wrap("org.godotengine.godot.AcsaSpeech")
+		listening=bridge!=null and activity!=null
+		errors=0
+		status.text="Mic activo entre respuestas. Decí «Apollo, monitor»." if listening else "Usá Orden. No se inició el micrófono."
+	buttons()
+
+func listen_tick(dt):
+	if not listening: return
+	if mode!="running": mic_off(); return
+	if speech.playing or (tts and DisplayServer.tts_is_speaking()):
+		delay=.55
+		return
+	delay-=dt
+	if delay>0: return
+	if not waiting:
+		bridge.listen(activity)
+		watchdog=24
+		waiting=true
+		return
+	watchdog-=dt
+	var msg=bridge.poll()
+	if msg=="" and watchdog>0: return
+	suspend_mic()
+	if msg=="#retry": return
+	if msg=="" or msg.begins_with("#"):
+		errors+=1
+		delay=1.5
+		if errors>=3 or msg=="#local" or msg in ["#error9","#error12","#error13"]:
+			mic_off()
+			status.text="Mic detenido. Verificá permiso y español sin conexión. Usá Orden. "+msg
+			buttons()
+		return
+	errors=0
+	order(msg)
+
+func _exit_tree():
+	mic_off()
+	if tts: DisplayServer.tts_stop()

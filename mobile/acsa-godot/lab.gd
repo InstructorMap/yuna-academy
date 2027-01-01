@@ -1,0 +1,95 @@
+extends AcceptDialog
+const URL="https://mlqnagmbbtmcounefmvz.supabase.co"
+const KEY="sb_publishable_1PZCiOgKGRJfOPAxBRrWWA_5gWzRhWq"
+var email=LineEdit.new()
+var password=LineEdit.new()
+var note=Label.new()
+var consent=CheckBox.new()
+var send=Button.new()
+var busy=false
+var turns=[]
+var complete=false
+var outcome=""
+func _ready():
+	title="ACSA Neural Lab"
+	exclusive=true
+	get_ok_button().text="Cerrar"
+	var v=VBoxContainer.new()
+	add_child(v)
+	v.custom_minimum_size.x=610
+	v.add_theme_constant_override("separation",10)
+	email.placeholder_text="Correo del campus"
+	password.placeholder_text="Contraseña"
+	password.secret=true
+	consent.text="Autorizo el envío de los intercambios simulados"
+	send.text="Ingresar y enviar a Neural Lab"
+	send.pressed.connect(sync)
+	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	for x in [note,email,password,consent,send]:
+		x.custom_minimum_size.y=55
+		x.add_theme_font_size_override("font_size",20)
+		v.add_child(x)
+	visibility_changed.connect(func():
+		if not visible: password.clear(); email.clear(); consent.button_pressed=false)
+func open_report():
+	note.text="Solo diálogos predefinidos del caso actual. No se envían audio ni dictados. Requiere acceso habilitado."
+	if complete: note.text=outcome if outcome else "Envío en curso…"
+	elif turns.is_empty(): note.text="Sin intercambios de esta práctica para enviar."
+	send.disabled=busy or complete or turns.is_empty()
+	popup_centered(Vector2i(680,450))
+func call_lab(token,data):
+	var http=HTTPRequest.new()
+	add_child(http)
+	http.timeout=16
+	http.max_redirects=0
+	var headers=PackedStringArray(["Content-Type: application/json","apikey: "+KEY])
+	var path="/auth/v1/token?grant_type=password"
+	if token!="":
+		path="/functions/v1/acsa-neural-training"
+		headers.append("Authorization: Bearer "+token)
+	if http.request(URL+path,headers,HTTPClient.METHOD_POST,JSON.stringify(data))!=OK:
+		http.queue_free()
+		return {}
+	var reply=await http.request_completed
+	http.queue_free()
+	if reply[0]!=HTTPRequest.RESULT_SUCCESS or reply[1]<200 or reply[1]>=300: return {}
+	var body=JSON.parse_string(reply[3].get_string_from_utf8())
+	return body if body is Dictionary else {}
+func finish_sync(message):
+	note.text=message
+	busy=false
+	send.disabled=complete
+	get_ok_button().disabled=false
+func sync():
+	if busy or complete or turns.is_empty(): return
+	if not consent.button_pressed or email.text.strip_edges()=="" or password.text=="":
+		note.text="Completá tus datos y autorizá el envío."
+		return
+	busy=true
+	send.disabled=true
+	get_ok_button().disabled=true
+	note.text="Verificando acceso…"
+	var credentials={"email":email.text.strip_edges(),"password":password.text}
+	password.clear()
+	var result=await call_lab("",credentials)
+	credentials.clear()
+	var token=result.get("access_token","")
+	result.clear()
+	if token=="": finish_sync("No se pudo iniciar sesión. Revisá la red y tus datos."); return
+	var access=await call_lab(token,{"action":"access"})
+	if not access.get("allowed",false): finish_sync("Acceso no confirmado. Revisá los permisos del laboratorio."); return
+	var started=await call_lab(token,{"action":"start","consent":true})
+	var session=started.get("id","")
+	if not session: finish_sync("No se pudo iniciar la práctica remota."); return
+	var sent=0
+	complete=true
+	for item in turns:
+		var data=item.duplicate()
+		data.merge({"action":"turn","session":session,"engine":"local"})
+		var reply=await call_lab(token,data)
+		if not reply.get("id"): break
+		sent+=1
+		note.text="Guardados %d de %d" % [sent,turns.size()]
+	var closed=await call_lab(token,{"action":"close","session":session})
+	outcome="Guardados %d de %d. %s" % [sent,turns.size(),"Cierre sin confirmar. Revisá el historial." if closed.is_empty() else "Sesión cerrada."]
+	finish_sync(outcome)
