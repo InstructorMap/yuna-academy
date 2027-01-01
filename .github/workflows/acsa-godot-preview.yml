@@ -76,6 +76,7 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/case.gd
           godot --headless --path mobile/acsa-godot --script tests/team.gd
           godot --headless --path mobile/acsa-godot --script tests/dev4.gd
+          godot --headless --path mobile/acsa-godot --script tests/mic.gd
       - name: Render crew
         continue-on-error: true
         run: SHOT="$RUNNER_TEMP/crew.png" LIBGL_ALWAYS_SOFTWARE=1 timeout 60 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/render.gd
@@ -88,10 +89,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/acsa"
-          godot --headless --path mobile/acsa-godot --export-debug Android "$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev4-debug.apk"
-          apk="$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev4-debug.apk"
+          godot --headless --path mobile/acsa-godot --export-debug Android "$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev5-debug.apk"
+          apk="$RUNNER_TEMP/acsa/ACSA-HyperReal-0.7.0-dev5-debug.apk"
           test -s "$apk"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.hyperreal.cuatro'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='ar.com.acsaedu.hyperreal.cinco'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
       - uses: actions/upload-artifact@v4
         with:

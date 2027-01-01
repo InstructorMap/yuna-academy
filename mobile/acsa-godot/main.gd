@@ -391,7 +391,7 @@ func buttons():
 	elif mode=="paused": choices=[["Continuar","resume"],["Finalizar","end"]]
 	elif mode=="done": choices=[["Repetir caso","reset"],["Neural Lab","lab"]]
 	for c in choices: btn(actions,c[0],act.bind(c[1]),c==choices[0])
-	if mode=="running": btn(actions,"Mic ON" if listening else "Mic",toggle_mic,listening)
+	if mode=="running": mic_button=btn(actions,mic_caption(),toggle_mic,listening)
 	if command.visible: command.grab_focus()
 
 func reset_case():
@@ -759,6 +759,13 @@ var delay=0.0
 var errors=0
 var watchdog=0.0
 var tts=false
+var mic_button: Button
+var network_offer=false
+var network_voice=false
+var mic_lang=0
+var mic_state=""
+const MIC_LANGUAGES=["es-AR","es-ES","es-MX","es-US","es-419","es"]
+
 
 func clip_key(line):
 	var fixed={"Sophia · Paciente en camilla. Te escucho.":"intro","Sophia · Cambió la respuesta de Daniel.":"warn","Daniel · Me llamo Daniel. Me siento débil.":"hello","Daniel · No recuerdo alergias. Venía en moto.":"sample"}
@@ -775,9 +782,47 @@ func suspend_mic():
 	waiting=false
 	delay=.55
 
+func mic_caption():
+	if listening:
+		if mic_state=="ready" or mic_state=="speaking": return "Mic ON"
+		if mic_state=="processing": return "Mic ···"
+		return "Mic …"
+	return "Mic red" if network_offer else "Mic"
+
+func mic_state_update(value):
+	mic_state=value
+	if is_instance_valid(mic_button): mic_button.text=mic_caption()
+
 func mic_off():
 	suspend_mic()
 	listening=false
+	network_voice=false
+	network_offer=false
+	mic_state=""
+
+func start_mic(use_network):
+	if mode!="running": return
+	activity=Engine.get_singleton("AndroidRuntime").getActivity()
+	bridge=Engine.get_singleton("JavaClassWrapper").wrap("org.godotengine.godot.AcsaSpeech")
+	listening=bridge!=null and activity!=null
+	network_voice=use_network
+	network_offer=false
+	mic_lang=0
+	errors=0
+	mic_state=""
+	status.text="Iniciando micrófono en español…" if listening else "No se inició el micrófono. Usá Orden."
+	buttons()
+
+func offer_network():
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Reconocimiento por red"
+	dialog.dialog_text="El servicio local no acepta español. Si continuás, el proveedor de reconocimiento de Android podría procesar tu voz por Internet. Usá solo datos ficticios. ¿Continuar?"
+	dialog.get_ok_button().text="Aceptar y escuchar"
+	dialog.get_cancel_button().text="Cancelar"
+	add_child(dialog)
+	dialog.confirmed.connect(func(): start_mic(true); dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(650,260))
 
 func toggle_mic():
 	if listening:
@@ -788,12 +833,18 @@ func toggle_mic():
 	elif not "android.permission.RECORD_AUDIO" in OS.get_granted_permissions():
 		OS.request_permission("android.permission.RECORD_AUDIO")
 		status.text="Autorizá el micrófono y volvé a tocar Mic."
+	elif network_offer:
+		offer_network()
+		return
 	else:
-		activity=Engine.get_singleton("AndroidRuntime").getActivity()
-		bridge=Engine.get_singleton("JavaClassWrapper").wrap("org.godotengine.godot.AcsaSpeech")
-		listening=bridge!=null and activity!=null
-		errors=0
-		status.text="Mic activo entre respuestas. Decí «Apollo, monitor»." if listening else "Usá Orden. No se inició el micrófono."
+		start_mic(false)
+	buttons()
+
+func mic_unavailable():
+	var was_network=network_voice
+	mic_off()
+	network_offer=not was_network
+	status.text="Español local no disponible. Tocá Mic red para autorizar el servicio alternativo." if network_offer else "El servicio de voz de Android no admite español. Usá Orden."
 	buttons()
 
 func listen_tick(dt):
@@ -805,21 +856,37 @@ func listen_tick(dt):
 	delay-=dt
 	if delay>0: return
 	if not waiting:
-		bridge.listen(activity)
+		bridge.listen(activity,MIC_LANGUAGES[mic_lang],network_voice)
+		mic_state_update("")
 		watchdog=24
 		waiting=true
 		return
 	watchdog-=dt
+	var state=bridge.pollState()
+	if state!="": mic_state_update(state)
 	var msg=bridge.poll()
 	if msg=="" and watchdog>0: return
 	suspend_mic()
-	if msg=="#retry": return
+	mic_state_update("")
+	if msg=="#retry":
+		errors=0
+		return
+	if msg in ["#error12","#error13"]:
+		mic_lang+=1
+		if mic_lang>=MIC_LANGUAGES.size(): mic_unavailable()
+		else:
+			status.text="Probando español ("+MIC_LANGUAGES[mic_lang]+")…"
+			delay=.8
+		return
+	if msg in ["#local","#service"]:
+		mic_unavailable()
+		return
 	if msg=="" or msg.begins_with("#"):
 		errors+=1
-		delay=1.5
-		if errors>=3 or msg=="#local" or msg in ["#error9","#error12","#error13"]:
+		delay=1.5 if msg!="#error10" else 4.0
+		if errors>=3 or msg=="#error9":
 			mic_off()
-			status.text="Mic detenido. Verificá permiso y español sin conexión. Usá Orden. "+msg
+			status.text="Mic detenido. Revisá permiso de micrófono." if msg=="#error9" else "Mic detenido. Revisá el servicio de voz y volvé a intentar."
 			buttons()
 		return
 	errors=0
