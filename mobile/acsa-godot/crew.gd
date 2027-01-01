@@ -100,6 +100,7 @@ func face(skin,hair):
 	mouth=shape(jaw,Vector3.ZERO,Vector3(.046,.002,.006),owner_scene.material(Color("#421e20")))
 	for side in [-1,1]:
 		shape(head,Vector3(.08*side,-.015,-.001),Vector3(.024,.054,.026),skin)
+var face_driver=preload("res://face_motion.gd").new()
 var digit_bones=[]
 var pony=-1
 func link(key):
@@ -123,6 +124,7 @@ func bind_model(who):
 	add_child(obj)
 	rig.free()
 	rig=skeletons[0]
+	face_driver.bind(obj,female)
 	rig.reset_bone_poses()
 	torso=link("Spine")
 	head=link("Head")
@@ -255,6 +257,12 @@ func motion(dt,speaking,working,level=0.):
 		pose(arms[i],-.31-.18*lean-gesture*(.43 if working or i==0 else .09),(.24 if i==0 else -.24),(-1 if i==0 else 1)*.09)
 		pose(elbows[i],-.59-.12*sin(clock*1.3+i)-gesture*(.65+.19*sin(clock*4+i))*(1. if i==0 or working else .25))
 	approach(dt,working)
+	if face_driver.material:
+		var point=owner_scene.camera.global_position
+		if working: point=owner_scene.zone_pos["leg" if site=="Pierna" else "arm"]
+		elif not speaking and not focus: point=owner_scene.zone_pos.talk
+		var skull=rig.global_transform*rig.get_bone_global_pose(head.get_bone_idx())
+		face_driver.update(dt,clock,skull.affine_inverse()*point,working,level,owner_scene.rounding if level>.01 else 0.)
 
 var fingers=[]
 var hands=[]

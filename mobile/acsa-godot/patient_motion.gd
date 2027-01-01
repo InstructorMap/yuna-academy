@@ -29,6 +29,10 @@ func setup(patient,human):
 		pivots.append_array([Vector3(-.05+side*.205,.97,-.51),Vector3(-.05+side*.28,.921,-.232),Vector3(-.05+side*.328,.89,.029),Vector3(x,.93,.021),Vector3(x,.925,.41),Vector3(x,.865,.797)])
 	add_bone("LocalPressure")
 	set_bone_parent(21,18)
+	# Append controls so the pressure, contact and atlas indices stay stable.
+	for label in ["CostalL","CostalR","ClavicleL","ClavicleR"]:
+		add_bone(label)
+		set_bone_parent(get_bone_count()-1,1)
 	var binding=create_skin_from_rest_transforms()
 	for m in meshes:
 		if not m.global_transform.is_equal_approx(global_transform) or m.skin!=null: continue
@@ -87,8 +91,16 @@ func setup(patient,human):
 						ids.append_array([0,first+3,first+4,first+5])
 						weights.append_array([1.-hip,hip-knee,knee-ankle,ankle])
 				else:
-					ids.append_array([0,1,2,0])
-					weights.append_array([1.-upper-lower,upper,lower,0.])
+					var rib=smoothstep(.038,.151,lateral)
+					var clavicle=1.-smoothstep(-.51,-.41,p.z)
+					var detail=upper*rib
+					var side=0 if first==9 else 1
+					if clavicle>0. and detail>0.:
+						ids.append_array([0,1,22+side,24+side])
+						weights.append_array([1.-upper,upper-detail,detail*(1.-clavicle),detail*clavicle])
+					else:
+						ids.append_array([0,1,2,22+side])
+						weights.append_array([maxf(0.,1.-upper-lower),upper-detail,lower,detail])
 			if ocular: a[Mesh.ARRAY_TEX_UV]=uv
 			a[Mesh.ARRAY_BONES]=ids
 			a[Mesh.ARRAY_WEIGHTS]=weights
@@ -104,6 +116,23 @@ func setup(patient,human):
 		m.skeleton=m.get_path_to(self)
 		m.extra_cull_margin=.025
 		attached+=1
+# Asymmetric cycle for animation only. One cycle per measured respiratory period.
+func breath_wave(angle):
+	var t=fposmod(angle,TAU)/TAU
+	return smoothstep(0.,.39,t) if t<.39 else 1.-smoothstep(.39,1.,t)
+
+func breathe(angle,enabled,effort,level,rounding):
+	var volume=breath_wave(angle) if enabled else 0.
+	var belly=breath_wave(angle-.24) if enabled else 0.
+	var strain=clampf(effort,0.,1.)
+	pose(volume*(1.+.23*strain),level*(1.-.18*rounding))
+	var inv=frame.basis.inverse()
+	set_bone_pose_position(2,inv*Vector3.UP*.008*belly)
+	for side in 2:
+		var sign_x=-1. if side==0 else 1.
+		set_bone_pose_position(22+side,inv*Vector3(sign_x*.005,-.003,0.)*volume)
+		set_bone_pose_position(24+side,inv*Vector3(sign_x*.002,.005,-.004)*volume*strain)
+
 func pose(inhale:float,level:float):
 	var inv=frame.basis.inverse()
 	set_bone_pose_position(1,inv*Vector3(0,.013,-.002)*inhale)
@@ -122,16 +151,18 @@ func expression(dt,running,stress,voice,pain=0.):
 	if running: clock+=dt
 	var t=clock if running else 0.
 	var attention=1.-smoothstep(.55,.82,stress) if running else 0.
-	var blink=1.-smoothstep(.016,.112,absf(fmod(t,4.37)-3.02))
+	var blink=attention*(1.-smoothstep(.016,.112,absf(fmod(t,4.37)-3.02)))
+	var fatigue=smoothstep(.45,.87,stress) if running else 0.
 	var look=attention*(.075*sin(1.4*t)+.095*voice)
 	var grimace=pain*attention*(.5+.5*sin(t*3.))
 	set_bone_pose_position(4,get_bone_pose_position(4)+frame.basis.inverse()*Vector3(0,-.001,.003)*grimace)
 	pivot(5,Vector3(-.05,1.,-.628),Vector3.BACK,-look*.55+.046*grimace)
 	for i in 2: pivot(6+i,eyes[i],Vector3.BACK,-look)
-	set_bone_pose_position(8,frame.basis.inverse()*Vector3(0,.001,.006)*maxf(blink,.43*grimace))
+	set_bone_pose_position(8,frame.basis.inverse()*Vector3(0,.001,.006)*maxf(blink,.43*grimace+.51*fatigue))
 	for j in 12:
 		var sign_side=-1. if j<6 else 1.
 		var angle=[.004,.013,.027,.002,.004,.012][j%6]*sin(t*1.54)*attention
+		if j%6<3: angle+=[.012,.032,.056][j%6]*grimace
 		pivot(9+j,pivots[j],Vector3.UP if j%6<3 else Vector3.RIGHT,angle*sign_side)
 
 # Project the marker onto the garment once; avoid a floating solid over the jeans.

@@ -505,7 +505,11 @@ func reset_case():
 	practice.reset()
 	applied.clear()
 	applied.depth=0.
-	if motion.attached: motion.set_bone_pose_position(21,Vector3.ZERO)
+	mouth_level=0.
+	rounding=0.
+	if motion.attached:
+		motion.clock=0.
+		motion.reset_bone_poses()
 	load_case()
 	overview()
 	refresh()
@@ -799,9 +803,11 @@ func _process(delta: float) -> void:
 	if active:
 		applied.advance(self,delta)
 		atlas.update(self,delta)
-	if chest != null:
-		phase += delta*breath_rate*TAU/60.0
-		chest.scale.y = 0.29*(1.0+0.04*sin(phase)) if active and breath_rate > 0 else 0.29
+	if mode!="paused":
+		if active: phase=fposmod(phase+delta*breath_rate*TAU/60.,TAU)
+		var excursion=motion.breath_wave(phase) if active and breath_rate>0 else 0.
+		if chest: chest.scale.y=.29*(1.+.04*excursion)
+		cable.end_point.y=1.108+.013*excursion*(1.+.23*lesson.effort)
 	if fps_label != null:
 		fps_label.text = "ACSA    %02d:%02d    %d FPS   %s" % [elapsed/60,elapsed%60,Engine.get_frames_per_second(),str(remaining)+" s" if remaining else ""]
 	if active:
@@ -815,10 +821,9 @@ func _process(delta: float) -> void:
 				beat.play()
 				beat_time=60/hr
 	if motion.attached and mode!="paused":
-		var inhale=.5-.5*cos(phase) if active and breath_rate>0 else 0.
-		motion.pose(inhale*(1.+.23*lesson.effort),mouth_level if speaking=="Daniel" else 0.)
-		motion.expression(delta,active,stress(),mouth_level if speaking=="Daniel" else 0.,lesson.discomfort)
-	if mode!="paused": cable.end_point.y=1.108+(.013*(.5-.5*cos(phase)) if active and breath_rate>0 else 0.)
+		var level=mouth_level if speaking=="Daniel" and active and stress()<.82 else 0.
+		motion.breathe(phase,active and breath_rate>0,lesson.effort,level,rounding if level>0. else 0.)
+		motion.expression(delta,active,stress(),level,lesson.discomfort if active else 0.)
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_PAUSED and mode=="running": act("pause")
@@ -879,7 +884,10 @@ func animate(who,clip):
 			return
 
 func update_team(delta):
-	mouth_level=lerpf(mouth_level,volume_at_playhead(),minf(delta*24.,1.))
+	if mode!="paused":
+		var amplitude=volume_at_playhead()
+		mouth_level=lerpf(mouth_level,amplitude,1.-exp(-delta*(36. if amplitude>mouth_level else 22.)))
+		rounding=lerpf(rounding,spectral_shape*amplitude,1.-exp(-delta*18.))
 	for who in crew:
 		var medic=crew[who]
 		if medic.has_method("motion") and (medic.visible or medic.travel>0.):
@@ -1102,6 +1110,8 @@ func _exit_tree():
 var clips=[]
 var samples=PackedByteArray()
 var mouth_level=0.
+var rounding=0.
+var spectral_shape=0.
 func number_keys(n):
 	if n>199: return ["unavailable"]
 	if n<=29 or n==100: return ["n"+str(n)]
@@ -1141,18 +1151,38 @@ func phrase(line):
 func next_clip():
 	if clips.is_empty() or not voice: return
 	var key=clips.pop_front()
+	mouth_level=0.
+	rounding=0.
 	speech.stream=load("res://voice/"+key+".wav")
 	samples=speech.stream.data
 	speech.play()
 	speak_left=speech.stream.get_length()
 	speaking="Sophia" if key in ["intro","warn"] or key.begins_with("sophia") else ("Apollo" if key.begins_with("apollo") else "Daniel")
+# Short PCM envelope and relative high-frequency energy. No transcript or phoneme inference.
+func audio_shape(data,pos,rate):
+	spectral_shape=0.
+	var energy=0.
+	var change=0.
+	var n=0
+	var prior=0.
+	var stride=maxi(1,roundi(rate/12000.))
+	for i in range(pos,mini(pos+2*int(.024*rate),data.size()-1),2*stride):
+		var v=data.decode_s16(i)/32768.
+		energy+=v*v
+		if n: change+=(v-prior)*(v-prior)
+		prior=v
+		n+=1
+	if not n or energy/n<.000004: return 0.
+	spectral_shape=1.-smoothstep(.04,.58,change/energy)
+	return clampf(sqrt(energy/n)*8.,0.,1.)*(.56+.44*spectral_shape)
+
 func volume_at_playhead():
+	spectral_shape=0.
 	if not speech.playing or samples.is_empty(): return 0.
-	var pos=2*int(speech.get_playback_position()*speech.stream.mix_rate)
-	var peak=0.
-	for i in range(pos,mini(pos+1080,samples.size()-1),14):
-		peak=maxf(peak,absf(samples.decode_s16(i))/8000.)
-	return minf(peak,1.)
+	if speech.stream.format!=AudioStreamWAV.FORMAT_16_BITS or speech.stream.stereo: return 0.
+	var rate=speech.stream.mix_rate
+	var play_time=maxf(0.,speech.get_playback_position()+AudioServer.get_time_since_last_mix()-AudioServer.get_output_latency())
+	return audio_shape(samples,2*int(play_time*rate),rate)
 
 var hand_tool:Node3D
 var dragging=false

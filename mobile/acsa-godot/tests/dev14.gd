@@ -1,0 +1,60 @@
+extends SceneTree
+func _initialize(): call_deferred("run")
+func run():
+	var a=load("res://main.tscn").instantiate()
+	root.add_child(a)
+	await process_frame
+	a.voice=false
+	a.act("start")
+	var rig=a.motion
+	var hits=[0,0,0,0]
+	for m in a.human.find_children("*","MeshInstance3D",true,false):
+		for i in m.mesh.get_surface_count():
+			var data=m.mesh.surface_get_arrays(i)
+			var bones=data[Mesh.ARRAY_BONES]
+			var weights=data[Mesh.ARRAY_WEIGHTS]
+			for j in bones.size():
+				if bones[j]>=22 and weights[j]>.01: hits[bones[j]-22]+=1
+	print("Weighted controls ",hits)
+	if hits.min()<=0: quit(1); return
+	rig.breathe(.39*TAU,true,1.,0.,0.)
+	if (rig.frame.basis*rig.get_bone_pose_position(22)).x>=0. or (rig.frame.basis*rig.get_bone_pose_position(23)).x<=0.: quit(2); return
+	if rig.get_bone_pose_position(24).length()<.003: quit(3); return
+	rig.breathe(PI,false,1.,0.,0.)
+	for i in [1,2,22,23,24,25]:
+		if not rig.get_bone_pose_position(i).is_zero_approx(): quit(4); return
+	for who in a.crew:
+		var m=a.crew[who]
+		var f=m.face_driver
+		if not f.material or not f.material.get_shader_parameter("portrait"): quit(5); return
+		f.update(.1,f.next_blink+.074,Vector3.LEFT,false,0.,0.)
+		if f.blink<.99 or f.gaze.x>=0.: quit(6); return
+		f.update(.2,f.next_blink+.27,Vector3.RIGHT,true,.7,.4)
+		if f.blink>.01 or f.gaze.x<=0. or f.focus<.5 or f.material.get_shader_parameter("speech_pose").x<.6: quit(7); return
+	var pcm=PackedByteArray()
+	pcm.resize(1200)
+	if a.audio_shape(pcm,0,24000)!=0.: quit(8); return
+	for hz in [220,3400]:
+		for i in 600: pcm.encode_s16(i*2,int(6200*sin(TAU*hz*i/24000.)))
+		if a.audio_shape(pcm,0,24000)<.1 or (a.spectral_shape>.5)!=(hz==220): quit(9); return
+	if ResourceLoader.exists("res://voice/apollomonitor.wav"):
+		var wav=load("res://voice/apollomonitor.wav")
+		if wav.stereo or wav.format!=AudioStreamWAV.FORMAT_16_BITS: quit(10); return
+		var peak=0.
+		var bytes=wav.data
+		for pos in range(0,bytes.size(),1000): peak=maxf(peak,a.audio_shape(bytes,pos,wav.mix_rate))
+		print("Recorded speech peak ",peak)
+		if peak<.25: quit(11); return
+	a._process(.04)
+	a.act("pause")
+	var frozen=[a.phase,rig.clock,rig.get_bone_pose(1),a.crew.Apollo.clock,a.cable.end_point.y]
+	a._process(.45)
+	if frozen!=[a.phase,rig.clock,rig.get_bone_pose(1),a.crew.Apollo.clock,a.cable.end_point.y]: quit(12); return
+	a.act("resume")
+	a._process(.04)
+	if rig.clock<=frozen[1]: quit(13); return
+	a.act("end")
+	a.act("reset")
+	if rig.clock!=0. or a.phase!=0. or not rig.get_bone_pose(24).is_equal_approx(Transform3D.IDENTITY): quit(14); return
+	print("DEV14 PASS gaze blink speech breathing pause reset")
+	quit()
