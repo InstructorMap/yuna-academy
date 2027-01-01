@@ -25,8 +25,8 @@ func setup(scene,place):
 			a.panel3(self,Vector3(-6.1,3.42,i*10.5),10.51,7.,PI/2,4)
 		for i in range(-4,5):
 			box(-2,.01,i*2,.1,.02,1.15,a.white)
-		box(-4.94,.065,0,1.85,.13,12,wall)
-		box(0,.065,-5.21,12,.13,1.5,wall)
+		box(-4.94,.065,0,1.85,.13,12,grey)
+		box(0,.065,-5.21,12,.13,1.5,grey)
 		for i in 5:
 			var z=-2.7+.91*i
 			box(-2.55,.035,z,.44,.07,.44,a.dark)
@@ -38,7 +38,14 @@ func setup(scene,place):
 			cone.position=Vector3(-2.55,.35,z)
 			cone.material_override=red
 			add_child(cone)
-			box(-2.55,.37,z,.22,.082,.23,a.white)
+			var stripe=MeshInstance3D.new()
+			stripe.mesh=CylinderMesh.new()
+			stripe.mesh.top_radius=.108
+			stripe.mesh.bottom_radius=.132
+			stripe.mesh.height=.092
+			stripe.position=Vector3(-2.55,.36,z)
+			stripe.material_override=a.white
+			add_child(stripe)
 		return
 	var x=1.5 if air else 3.4
 	var back=-2.35 if air else -3.9

@@ -103,6 +103,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.name = "Camera3D"
 	camera.fov = 54
+	get_viewport().msaa_3d=Viewport.MSAA_2X
 	overview()
 	build_hud()
 	decorate()
@@ -192,6 +193,7 @@ func close_view() -> void:
 
 func set_quality(high: bool) -> void:
 	lite=not high
+	get_viewport().msaa_3d=Viewport.MSAA_2X if high else Viewport.MSAA_DISABLED
 	hd_layer.visible=high
 	if props: props.visible=high and cabin.visible
 	for obj in crew.values(): obj.visible=high
@@ -701,7 +703,7 @@ func build_crew():
 			add_child(medic)
 			medic.build(self,who)
 			medic.position=Vector3(-.363 if who=="Apollo" else .56,.004,-1.43 if who=="Apollo" else -1.17)
-			medic.rotation.y=.28 if who=="Apollo" else -.48
+			medic.rotation.y=.204 if who=="Apollo" else -.186
 			crew[who]=medic
 			continue
 		var pivot=group(who)
@@ -1274,6 +1276,7 @@ func load_surfaces():
 			m.normal_scale=.55
 		if i in [3,4,5,6,7]:
 			m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.albedo_color=Color("#c2c8d1") if i!=4 else Color("#eeeeee")
 		surfaces.append(m)
 func panel3(p,pos,w,h,yaw,index):
 	var mesh=MeshInstance3D.new()
@@ -1313,6 +1316,12 @@ func finish_scene():
 	for who in crew:
 		shade(hd_layer,crew[who].position+Vector3(0,.023,0),.89,.69)
 	shade(hd_layer,Vector3(-.05,.81,-.13),.72,2.02)
+	var fill=OmniLight3D.new()
+	hd_layer.add_child(fill)
+	fill.position=Vector3(.04,1.78,-.45)
+	fill.omni_range=2.45
+	fill.light_energy=.34
+	fill.light_color=Color("#fff1e4")
 	var frame=material(Color("#bfc8cd"),.26,.48)
 	var ink=material(Color("#132334"),.5)
 	for side in [-1,1]:
@@ -1327,11 +1336,19 @@ func finish_scene():
 		block(hd_layer,Vector3(-.05+side*.321,.91,-.275),Vector3(.044,.048,.889),frame)
 	for z in [-1.4,0.,1.4]:
 		for d in [-.33,.33]:
+			if d>0: continue
 			panel3(props,Vector3(-.883,1.72,z+d),.613,.342,PI/2,0)
 	panel3(props,Vector3(0,1.123,-2.138),2.33,2.24,0,3)
 	panel3(props,Vector3(-1.0,1.08,-.68),1.05,.45,PI/2,5)
 	panel3(hd_layer,Vector3(-.669,.835,0),.54,.30,PI/2,2)
-	panel3(hd_layer,Vector3(-.91,.835,.272),.411,.30,0,2)
+	block(hd_layer,Vector3(-.92,.836,.273),Vector3(.41,.293,.021),material(Color("#932521")))
+	block(hd_layer,Vector3(-.92,.753,.29),Vector3(.394,.036,.018),material(Color("#d4ce36")))
+	for x in [-1.04,-.80]: block(hd_layer,Vector3(x,.831,.306),Vector3(.037,.29,.02),ink)
+	for z in [-.84,-.29,.26]:
+		var cushion=oval(props,Vector3(.773,.86,z),Vector3(.157,.595,.489),surfaces[1])
+		cushion.rotation.z=-.09
+		block(props,Vector3(.725,.873,z),Vector3(.029,.541,.047),ink)
+		block(props,Vector3(.711,.707,z),Vector3(.035,.059,.069),frame)
 	var screen=Node3D.new()
 	equipment.add_child(screen)
 	screen.position=Vector3(-.666,.974,-1.293)

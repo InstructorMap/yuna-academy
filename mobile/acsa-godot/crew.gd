@@ -49,7 +49,7 @@ func loft(parent,rows,mat,region=0):
 			var f=cos(ang)
 			var v=Vector3(row[1]*u,row[0],row[2]*f)
 			if not region:
-				var fold=.003*sin(ang*5.+v.y*41.)+.002*sin(v.y*107.+sin(ang*3.))
+				var fold=.0017*sin(ang*5.+v.y*41.)+.001*sin(v.y*107.+sin(ang*3.))
 				v.x+=fold*u
 				v.z+=fold*f
 				st.set_uv(Vector2(float(k)/count*2.,float(j)/(rows.size()-1)))
@@ -64,6 +64,7 @@ func loft(parent,rows,mat,region=0):
 				var i=j*(count+1)+k
 				for t in [i-count-2,i-count-1,i,i-count-2,i,i-1]: st.add_index(t)
 	st.generate_normals()
+	if not region: st.generate_tangents()
 	var mesh=MeshInstance3D.new()
 	mesh.mesh=st.commit()
 	mesh.material_override=mat
@@ -117,7 +118,7 @@ func build(a,who):
 	shape(torso,Vector3(0,.035,0),Vector3(.422,.247,.291),navy)
 	loft(torso,[[.59,.07,.08],[.552,width*.78,.111],[.514,width*.99,.13],[.48,width*1.03,.145],[.435,width*1.035,.154],[.398,width,.155],[.346,width*.98,.151],[.296,width*.94,.139],[.242,width*.91,.135],[.217,width*.92,.134],[.194,width*.95,.138],[.175,width*.94,.13],[.146,width,.141],[.104,.188,.14],[.045,.182,.133]],teal)
 	var seam=a.material(Color("#38485e"))
-	loft(torso,[[.613,.079,.084],[.565,.095,.105],[.53,.134,.124]],navy)
+	loft(torso,[[.583,.075,.082],[.56,.095,.1],[.53,.134,.124]],navy)
 	slab(torso,Vector3(0,.322,.154),Vector3(.009,.38,.01),black)
 	for side in [-1,1]:
 		slab(torso,Vector3(.055*side,.51,.128),Vector3(.075,.138,.021),navy).rotation.z=-side*.47
@@ -140,7 +141,7 @@ func build(a,who):
 		var pivot=joint(torso,Vector3(side*width,.48,0))
 		arms.append(pivot)
 		loft(pivot,[[.07,.018,.03],[.057,.055,.064],[.033,.076,.083],[-.018,.085,.091],[-.089,.078,.084],[-.166,.071,.082],[-.19,.068,.072],[-.204,.074,.077],[-.232,.063,.067],[-.26,.058,.062]],teal)
-		loft(pivot,[[-.122,.078,.085],[-.157,.076,.082]],lime)
+		loft(pivot,[[-.122,.085,.092],[-.157,.083,.09]],lime)
 		slab(pivot,Vector3(side*.028,.036,.035),Vector3(.081,.027,.106),a.material(Color("#a12d3b")))
 		var elbow=joint(pivot,Vector3(0,-.245,0))
 		elbows.append(elbow)
@@ -150,8 +151,8 @@ func build(a,who):
 		for digit in 4:
 			shape(hand,Vector3(-side*.009,-.111,.031-digit*.021),Vector3(.026,.096-absf(1.-digit)*.009,.023),glove)
 		shape(hand,Vector3(-side*.032,-.069,.04),Vector3(.036,.088,.036),glove)
-	shape(torso,Vector3(0,.59,0),Vector3(.104,.218,.117),skin)
-	head=joint(torso,Vector3(0,.714,0))
+	shape(torso,Vector3(0,.59,0),Vector3(.111,.228,.123),skin)
+	head=joint(torso,Vector3(0,.741,0))
 	face(skin,hair)
 	var badge=Label3D.new()
 	torso.add_child(badge)
@@ -170,12 +171,15 @@ func motion(dt,speaking,working,level=0.):
 	var sign_side=1. if female else -1.
 	response+=((float(working)-lean)*32.-response*10.)*h
 	lean+=response*h
-	var gaze=.18 if speaking else .39
-	pose(head,gaze+.025*sin(clock*2)+gesture*.045*sin(clock*6),sign_side*(-.29 if not speaking else .08)+.055*sin(clock*.86))
+	var focus=owner_scene.camera.position.z<.2
+	var gaze=.026 if speaking or focus else .145
+	var eyes=.13 if female else -.12
+	if not speaking and not focus: eyes=-.035 if female else .06
+	pose(head,gaze+.025*sin(clock*2)+gesture*.045*sin(clock*6),eyes+.028*sin(clock*.86))
 	for i in 2:
 		pose(legs[i],-.055*lean,0.,(-1 if i==0 else 1)*.028)
 		pose(knees[i],.11*lean)
-	pose(torso,.061+.016*sin(clock*2)+.18*lean,-sign_side*(.12+.16*lean),.021*sin(clock*1.3))
+	pose(torso,.061+.016*sin(clock*2)+.18*lean,-sign_side*(.058+.06*lean),.021*sin(clock*1.3))
 	pose(jaw,level*.14)
 	rig.set_bone_pose_position(jaw.get_bone_idx(),Vector3(0,-.056-level*.004,.098))
 	mouth.scale.y=.001+level*.012
