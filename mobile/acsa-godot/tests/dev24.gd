@@ -15,6 +15,11 @@ func run():
 	for i in 150:
 		s.step(.04)
 		if s.care.errors.size()!=4: quit(2); return
+		var operator=a.crew.Apollo
+		for arm in 2:
+			var joint=operator.elbows[arm].get_bone_idx()
+			var elbow=operator.to_global(operator.rig.get_bone_global_pose(joint).origin)
+			if elbow.y<s.care.targets["Apollo"+str(arm)].y+.12: quit(9); return
 		for e in s.care.errors.values(): peak=maxf(peak,e)
 	print("peak ",peak)
 	perform("tube")

@@ -1,7 +1,29 @@
 extends RefCounted
 # Stations own the two poses. In a running case the ordinary team controller
 # still owns the operator performing limb care.
+var platform
 var errors={}
+# Fixed footing and torso flexion keep the wrists reachable through recoil.
+func posture(a,t,kit,center):
+	if not is_instance_valid(platform):
+		platform=a.block(kit,Vector3(-.49,.133,-.343),Vector3(.35,.266,.59),a.material(Color("284052")))
+	platform.show()
+	place(t,Vector3(-.473,.269,-.393),PI*.5,.6)
+	if t.shadow: t.shadow.position.y=.012
+	var l=.34
+	var h=1.12
+	var roll=0.
+	var root=t.rig.get_bone_pose_position(t.torso.get_bone_idx())
+	var shoulder=t.rig.get_bone_pose_position(t.arms[0].get_bone_idx())
+	var wrist=t.to_local(center)-Vector3.BACK*.055
+	for j in 12:
+		var pitch=(l+h)*.5
+		var side=Quaternion.from_euler(Vector3(pitch,0.,roll))*shoulder
+		if (root+side).distance_to(wrist)>.457: l=pitch
+		else: h=pitch
+	t.pose(t.torso,h,0.,roll)
+	t.pose(t.head,.35)
+
 var targets={}
 func contact(t,i,p,curl):
 	var side=-1. if i==0 else 1.
@@ -28,10 +50,11 @@ func apply(a,kit,dt,depth,expansion,compress,clear,live=false):
 	var v=a.crew.Sophia
 	if not live:
 		for t in [c,v]: t.motion(dt,false,false)
+	if is_instance_valid(platform): platform.hide()
 	if clear: return
 	if compress:
-		place(c,Vector3(-.465,.004,-.343),PI*.5,.66+depth*2.2)
 		var center=kit.CONTACT.cpr+Vector3.UP*(.029-depth+.014*expansion)
+		posture(a,c,kit,center)
 		contact(c,0,center,.02)
 		contact(c,1,center+Vector3(.004,.052,0),.14)
 	if live and (v.travel>.001 or (a.remaining>0 and a.working=="Sophia")): return

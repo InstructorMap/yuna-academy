@@ -87,6 +87,10 @@ func render():
 	call_deferred("place_ui")
 	queue_redraw()
 func view():
+	if m and m.placed.has("cpr"):
+		a.camera.position=Vector3(.79,1.74,.27)
+		a.camera.look_at(Vector3(-.09,1.286,-.445))
+		return
 	a.camera.position=Vector3(.30,1.975,.19)
 	a.camera.look_at(Vector3(-.11,1.08,-.29))
 func start(i):
