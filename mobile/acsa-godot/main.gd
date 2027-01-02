@@ -303,6 +303,8 @@ var voice := true
 var review: RichTextLabel
 var command: LineEdit
 var beat: AudioStreamPlayer3D
+var trauma=preload("res://trauma.gd").new()
+var tissue=preload("res://tissue_view.gd").new()
 var cardio=preload("res://cardio.gd").new()
 var flow_panel=preload("res://flow_view.gd").new()
 var clinical=preload("res://clinical.gd").new()
@@ -433,6 +435,8 @@ func build_hud():
 	review.add_theme_font_size_override("normal_font_size",23)
 	col.add_child(review)
 	review.gui_input.connect(tap)
+	review.add_child(tissue)
+	tissue.hide()
 	review.add_child(flow_panel)
 	flow_panel.model=cardio
 	flow_panel.vital=self
@@ -479,6 +483,8 @@ func say(line):
 		if ids.size(): DisplayServer.tts_speak(line,ids[0],80,1.0,1.0,0,true)
 
 func buttons():
+	tissue.visible=mode=="running" and menu=="trauma" and lesson.mode!=1
+	if tissue.visible: tissue.update_view(self)
 	flow_panel.visible=mode=="running" and menu=="flow" and lesson.mode!=1
 	if mode!="running" or menu!="site": hand_tool.visible=false; dragging=false
 	for b in actions.get_children():
@@ -496,13 +502,14 @@ func buttons():
 		if lesson.mode!=1: choices.append(["Fisiología","flow"])
 		if lesson.mode==2: choices.append(["Instructor","director"])
 		match menu:
+			"trauma": choices=[["Superficie" if not tissue.shell else "Corte 3D","skin"],["Girar","rotate_section"],["Pulso distal","distal"],["Equipo","kit"],["Fisiología","flow"],["Volver","back"]]
 			"director": choices=[["Carga moderada","load_mid"],["Carga alta","load_high"],["Retirar carga","load_off"],["Volver","back"]]
 			"layers": choices=atlas.options()
 			"explain": choices=[["Volver","back"]]
-			"exam": choices=[["Escena","scene"],["Hablar","talk"],["Tórax","chest"],["Piernas","leg"],["SAMPLE","hist"],["Volver","back"]]
+			"exam": choices=[["Escena","scene"],["Hablar","talk"],["Tórax","chest"],["Piernas","leg"],["Distal","distal"],["SAMPLE","hist"],["Volver","back"]]
 			"flow","breath":
 				choices=[["Quitar O₂" if cardio.oxygen else "Oxígeno","o2_off" if cardio.oxygen else "o2"],["Retirar bolsa" if cardio.bag else "Bolsa y máscara","bag_off" if cardio.bag else "bag"],["Reevaluar","reeval"],["Volver","back"],["Pausa","pause"]]
-				if menu=="flow": choices.insert(2,["Atlas","layer_organ"])
+				if menu=="flow": choices.insert(2,["Atlas","layer_organ"]); choices.insert(0,["Trauma","trauma"])
 			"kit": choices=[["Respiración","breath"],["Monitor","monitor"],["Manguito","cuff"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
 			"evaluate": choices=[["XABCDE","primary"],["SAMPLE","hist"],["OPQRST","pain"],["Secundaria","secondary"],["Pase","handover"],["Tendencia","trend"],["Justificar","explain"],["Volver","back"]]
 			"primary","hist","pain":
@@ -581,6 +588,8 @@ func reset_case():
 		motion.clock=0.
 		motion.reset_bone_poses()
 	load_case()
+	trauma.reset(self)
+	tissue.reset()
 	cardio.reset(self)
 	lab.scenario=study.get("id","daniel-trauma-v1")
 	clinical.reset(self)
@@ -624,7 +633,7 @@ func order(raw):
 	team_btn.text=actor
 	team_btn.icon=portraits.get(actor)
 	if menu!="site":
-		var commands={"fisiologia":"flow","mostrar fisiologia":"flow","mostrar circulacion":"flow","oxigeno":"o2","colocar oxigeno":"o2","quitar oxigeno":"o2_off","bolsa y mascara":"bag","ventilar con bolsa":"bag","retirar bolsa":"bag_off"}
+		var commands={"trauma":"trauma","ver trauma":"trauma","pulso distal":"distal","fisiologia":"flow","mostrar fisiologia":"flow","mostrar circulacion":"flow","oxigeno":"o2","colocar oxigeno":"o2","quitar oxigeno":"o2_off","bolsa y mascara":"bag","ventilar con bolsa":"bag","retirar bolsa":"bag_off"}
 		if t in commands: act(commands[t]); return
 	if menu=="site" and t in ["si","confirmo","correcto"] and suggested_site!="":
 		act(suggested_site)
@@ -723,9 +732,22 @@ func act(id):
 		if atlas.visible and not id.begins_with("layer_"):
 			overview()
 			if id=="back": anatomy("anatomy"); return
+		if id=="distal":
+			evidence["distal"]=elapsed
+			count_actions+=1
+			record(trauma.distal(self))
+			return
+		if id in ["trauma","skin","rotate_section"]:
+			if lesson.mode==1 or (id!="trauma" and menu!="trauma"): return
+			menu="trauma"
+			if id=="skin": tissue.shell=not tissue.shell
+			if id=="rotate_section": tissue.angle=fposmod(tissue.angle+PI/6.,TAU)
+			status.text="Sección didáctica ampliada · muslo · proximal a la izquierda."
+			buttons()
+			return
 		if id in ["flow","breath","o2","bag","o2_off","bag_off"]:
 			if id=="flow" and lesson.mode==1: status.text="Fisiología oculta durante el examen."; return
-			if remaining: status.text="Hay una maniobra en curso."; return
+			if remaining and id!="flow": status.text="Hay una maniobra en curso."; return
 			if id in ["flow","breath"]:
 				menu=id
 				status.text="Modelo educativo · índices relativos, sin valor diagnóstico." if id=="flow" else "Elegí el soporte según los hallazgos."
@@ -822,8 +844,8 @@ func act(id):
 		bg.bg_color=Color("#092237f5")
 		bg.set_content_margin_all(18)
 		review.add_theme_stylebox_override("normal",bg)
-		review.text="Registro de la práctica   •   %d s\n%s\n\n%s" % [elapsed,"Sangrado activo" if loss_active else "Sangrado contenido en la simulación","\n".join(logbook)]
-		review.text=lesson.summary(self)+clinical.report(self)+cardio.report()+debrief()+(summary() if selected<0 else "")+review.text
+		review.text="Registro de la práctica   •   %d s\n%s\n\n%s" % [elapsed,"Sangrado externo activo" if loss_active else "Sin sangrado externo activo","\n".join(logbook)]
+		review.text=lesson.summary(self)+clinical.report(self)+cardio.report()+trauma.report()+debrief()+(summary() if selected<0 else "")+review.text
 		saved_review=review.text
 		lesson.save(self)
 		review.scroll_to_line(0)
@@ -844,7 +866,7 @@ func act(id):
 			"scene": record("Cabina detenida. Se ve material suelto junto a la camilla.")
 			"talk": record("Daniel · Me llamo Daniel. Me siento débil." if stress()<.55 else ("Daniel responde con confusión." if stress()<.82 else "Sin respuesta verbal."))
 			"sample": record("Daniel · No recuerdo alergias. Venía en moto." if stress()<.55 else "No se obtiene una historia fiable.")
-			"leg": record(practice.finding(self))
+			"leg": record(practice.finding(self)+" "+trauma.inspect())
 			"chest": close_view(); record(actor+" · Frecuencia respiratoria de %d por minuto." % roundi(rr))
 			"reeval":
 				menu=""
@@ -875,7 +897,7 @@ func act(id):
 	buttons()
 
 func stress():
-	var base=burden if selected>=0 else clampf(loss*.75+debt*.35+comp*.15,0,1)
+	var base=burden+trauma.concealed*1.5 if selected>=0 else clampf(loss*.75+debt*.35+comp*.15,0,1)
 	return clampf(maxf(base,lesson.strain)+lesson.load_level*.39,0.,1.)
 
 # ACSA trauma surrogate/1, local single-case port of acsa/assets/physiology.mjs
@@ -883,6 +905,8 @@ func tick():
 	if mode!="running": return
 	lesson.restore(self)
 	cardio.restore(self)
+	trauma.restore(self)
+	trauma.step(self)
 	elapsed+=1
 	var result_at_end=""
 	if remaining>0:
@@ -892,6 +916,7 @@ func tick():
 			resolved_at=elapsed
 			checked=false
 			var h=practice.history.back()
+			var local_effect=trauma.finish(self,h)
 			var result="Persiste el sangrado." if loss_active else "Sin cambios visibles."
 			if h.effective and loss_active:
 				stopped_at=elapsed
@@ -905,6 +930,7 @@ func tick():
 				result="Vendaje aplicado sobre el foco controlado. Reevaluá."
 			var consequence=clinical.outcome(self,h)
 			if consequence!="": result=consequence
+			if local_effect!="": result+=" "+local_effect
 			result_at_end=result
 			applied.resolve(h.effective)
 			record(working+" · "+result)
@@ -918,7 +944,9 @@ func tick():
 		dbp=lerpf(dbp,70-32*loss-7*debt+3*comp,.075)
 		sat=lerpf(sat,97-4*loss-3*debt,.075)
 		rr=lerpf(rr,24+9*loss+5*debt,.075)
+	trauma.advance(self)
 	cardio.step(self)
+	if tissue.visible: tissue.update_view(self)
 	lesson.step(self)
 	if result_at_end!="": practice.complete(self,result_at_end)
 	clinical.step(self)
@@ -951,6 +979,7 @@ func _process(delta: float) -> void:
 		var crossed=cardio.animate(delta,hr)
 		if crossed and monitoring: beat.play()
 		if flow_panel.visible: flow_panel.queue_redraw()
+		if tissue.visible: tissue.update_view(self)
 	if mode!="paused":
 		if active: phase=fposmod(phase+delta*breath_rate*TAU/60.,TAU)
 		if active: atlas.update(self,delta,cardio.beat)
@@ -1525,6 +1554,7 @@ func collect(id):
 	if id in PRIMARY:
 		question=PRIMARY[id]
 		line={"x":practice.finding(self),"a":"Sin respuesta verbal." if stress()>=.82 else ("Dificultad para hablar." if study.get("clinical_profile")=="airway" else "Hay respuesta verbal."),"b":"FR %d · SpO₂ %d%% · "%[roundi(rr),roundi(sat)]+cardio.cue(),"c":"FC %d · PA %d/%d"%[roundi(hr),roundi(sbp),roundi(dbp)],"d":state,"e":"%.1f °C · %s"%[temp_case,"Lesión visible" if loss_active else "Sin sangrado visible"]}[id]
+		if id=="e" and trauma.inspect()!="": line+=" · "+trauma.inspect()
 	elif id in HISTORY or id in PAIN or id=="location":
 		question="Localización" if id=="location" else HISTORY.get(id,PAIN.get(id))
 		who="daniel"
@@ -1532,6 +1562,7 @@ func collect(id):
 	elif id=="secondary":
 		question="Valoración secundaria"
 		line="Registro secundario · "+state+" · %.1f °C · FR %d"%[temp_case,roundi(rr)]
+		if trauma.inspect()!="": line+=" · "+trauma.inspect()
 	elif id=="handover":
 		question="Pase de guardia"
 		line=clinical.handover(self)
@@ -1767,6 +1798,7 @@ func answer_step(id):
 		technique=practice.history.back().answers[2]
 		techniques.append(technique)
 		remaining=12
+		trauma.begin()
 		applied.start(self,practice.answers)
 		if not lite: procedure_view()
 		record(working+" · "+tool+" en "+target.to_lower()+" en curso.")
@@ -1798,7 +1830,7 @@ func anatomy(id):
 	buttons()
 
 func leave_atlas():
-	if menu=="flow":
+	if menu in ["flow","trauma"]:
 		menu=""
 		buttons()
 	if not atlas.visible: return

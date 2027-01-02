@@ -7,6 +7,7 @@ const RATE=1./60.
 var pool=[]
 var gas=[]
 var flow=[]
+var external_loss=0.
 var lost=0.
 var volume=1.
 var oxygen=false
@@ -37,6 +38,7 @@ func reset(a):
 	pool=REST.duplicate()
 	flow=[1.,1.,1.,1.]
 	lost=0.
+	external_loss=0.
 	volume=1.
 	oxygen=false
 	bag=false
@@ -102,8 +104,11 @@ func step(a):
 	respiratory_state(a)
 	# Guard and catalog already generate bleeding severity. Do not integrate it twice.
 	var burden=a.loss if a.selected<0 else (a.burden if a.study.get("bleeding",false) else 0.)
-	var drain=maxf(0.,.38*burden-lost) if a.loss_active else 0.
+	var visible_loss=maxf(0.,.38*burden-external_loss) if a.loss_active else 0.
+	var hidden_loss=maxf(0.,a.trauma.concealed-(lost-external_loss))
+	var drain=visible_loss+hidden_loss
 	drain=minf(pool[3]*.15,drain)
+	external_loss+=minf(visible_loss,drain)
 	pool[3]-=drain
 	lost+=drain
 	volume=1.-lost

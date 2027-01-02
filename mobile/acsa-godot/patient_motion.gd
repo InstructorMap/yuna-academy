@@ -245,8 +245,10 @@ func fit_marker(human,marker):
 				var hit=Geometry3D.ray_intersects_triangle(p,Vector3.DOWN,faces[i],faces[i+1],faces[i+2])
 				if hit!=null: y=maxf(y,hit.y)
 			if y<.84: return
-			p.y=y+.002
-			st.set_color(Color("57191e").lerp(Color("99292d"),ring*.17))
+			# Raised irregular lips around a recessed centre on the fitted garment patch.
+			var lip=exp(-pow((radius-.41)*7.,2.))
+			p.y=y+.002+lip*(.006+.0015*sin(9.*t))
+			st.set_color(Color("490e20").lerp(Color("a52c31"),ring*.16+lip*.32))
 			st.add_vertex(p)
 			if ring:
 				var k=ring*32+j

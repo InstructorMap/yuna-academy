@@ -89,8 +89,8 @@ func start(a,answers):
 		roll.rotation.x=PI/2
 		device.add_child(roll)
 func advance(a,dt):
-	var pressing=device and pad and a.target=="Pierna" and a.remaining and absf(aim.z-.44)<.01 and elapsed>2.25
-	depth=move_toward(depth,.006 if pressing and not poor else 0.,dt*.028)
+	var pressing=a.trauma.load_index
+	depth=move_toward(depth,.007*pressing,dt*.028)
 	if a.motion.attached:
 		a.motion.set_bone_pose_position(21,a.motion.frame.basis.inverse()*Vector3.DOWN*depth)
 		a.bleeding.position.y=-depth
