@@ -173,9 +173,9 @@ func breath_wave(angle):
 	var t=fposmod(angle,TAU)/TAU
 	return smoothstep(0.,.39,t) if t<.39 else 1.-smoothstep(.39,1.,t)
 
-func breathe(angle,enabled,effort,level,rounding):
-	var volume=breath_wave(angle) if enabled else 0.
-	var belly=breath_wave(angle-.24) if enabled else 0.
+func breathe(angle,enabled,effort,level,rounding,depth=1.):
+	var volume=breath_wave(angle)*depth if enabled else 0.
+	var belly=breath_wave(angle-.24)*depth if enabled else 0.
 	var strain=clampf(effort,0.,1.)
 	if skin_face:
 		skin_face.set_blend_shape_value(0,clampf(level*rounding,0.,1.))

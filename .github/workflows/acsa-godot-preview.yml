@@ -107,6 +107,18 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/dev17.gd
           godot --headless --path mobile/acsa-godot --script tests/dev18.gd
           godot --headless --path mobile/acsa-godot --script tests/dev19.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev20.gd
+      - name: Capture Dev20 circulation and ventilation
+        if: env.BUILD_PREVIEW != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/cardio"
+          OUT="$RUNNER_TEMP/cardio" SHOT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 200 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/cardio_capture.gd
+      - uses: actions/upload-artifact@v4
+        if: env.BUILD_PREVIEW != 'true'
+        with:
+          name: cardio
+          path: ${{ runner.temp }}/cardio
+          if-no-files-found: error
       - name: Capture atlas
         if: env.BUILD_PREVIEW != 'true'
         run: |

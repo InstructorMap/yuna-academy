@@ -303,7 +303,8 @@ var voice := true
 var review: RichTextLabel
 var command: LineEdit
 var beat: AudioStreamPlayer3D
-var beat_time := 0.0
+var cardio=preload("res://cardio.gd").new()
+var flow_panel=preload("res://flow_view.gd").new()
 var clinical=preload("res://clinical.gd").new()
 const Dialogue=preload("res://dialogue.gd")
 var case_delay=0
@@ -432,6 +433,10 @@ func build_hud():
 	review.add_theme_font_size_override("normal_font_size",23)
 	col.add_child(review)
 	review.gui_input.connect(tap)
+	review.add_child(flow_panel)
+	flow_panel.model=cardio
+	flow_panel.vital=self
+	flow_panel.hide()
 	var bottom=PanelContainer.new()
 	col.add_child(bottom)
 	panel(bottom)
@@ -474,6 +479,7 @@ func say(line):
 		if ids.size(): DisplayServer.tts_speak(line,ids[0],80,1.0,1.0,0,true)
 
 func buttons():
+	flow_panel.visible=mode=="running" and menu=="flow" and lesson.mode!=1
 	if mode!="running" or menu!="site": hand_tool.visible=false; dragging=false
 	for b in actions.get_children():
 		actions.remove_child(b)
@@ -487,13 +493,17 @@ func buttons():
 	if mode=="ready" and FileAccess.file_exists("user://ultimo.txt"): choices.append(["Último informe","last"])
 	if mode=="running":
 		choices=[["Explorar","exam"],["Equipo","kit"],["Reevaluar","reeval"],["Valoración","evaluate"],["Orden","order"],["Pausa","pause"],["Entrega","finish"]]
+		if lesson.mode!=1: choices.append(["Fisiología","flow"])
 		if lesson.mode==2: choices.append(["Instructor","director"])
 		match menu:
 			"director": choices=[["Carga moderada","load_mid"],["Carga alta","load_high"],["Retirar carga","load_off"],["Volver","back"]]
 			"layers": choices=atlas.options()
 			"explain": choices=[["Volver","back"]]
 			"exam": choices=[["Escena","scene"],["Hablar","talk"],["Tórax","chest"],["Piernas","leg"],["SAMPLE","hist"],["Volver","back"]]
-			"kit": choices=[["Monitor","monitor"],["Manguito","cuff"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
+			"flow","breath":
+				choices=[["Quitar O₂" if cardio.oxygen else "Oxígeno","o2_off" if cardio.oxygen else "o2"],["Retirar bolsa" if cardio.bag else "Bolsa y máscara","bag_off" if cardio.bag else "bag"],["Reevaluar","reeval"],["Volver","back"],["Pausa","pause"]]
+				if menu=="flow": choices.insert(2,["Atlas","layer_organ"])
+			"kit": choices=[["Respiración","breath"],["Monitor","monitor"],["Manguito","cuff"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
 			"evaluate": choices=[["XABCDE","primary"],["SAMPLE","hist"],["OPQRST","pain"],["Secundaria","secondary"],["Pase","handover"],["Tendencia","trend"],["Justificar","explain"],["Volver","back"]]
 			"primary","hist","pain":
 				var keys={"primary":PRIMARY,"hist":HISTORY,"pain":PAIN}[menu]
@@ -571,6 +581,7 @@ func reset_case():
 		motion.clock=0.
 		motion.reset_bone_poses()
 	load_case()
+	cardio.reset(self)
 	lab.scenario=study.get("id","daniel-trauma-v1")
 	clinical.reset(self)
 	overview()
@@ -612,6 +623,9 @@ func order(raw):
 	elif "apollo" in t or "apolo" in t: actor="Apollo"
 	team_btn.text=actor
 	team_btn.icon=portraits.get(actor)
+	if menu!="site":
+		var commands={"fisiologia":"flow","mostrar fisiologia":"flow","mostrar circulacion":"flow","oxigeno":"o2","colocar oxigeno":"o2","quitar oxigeno":"o2_off","bolsa y mascara":"bag","ventilar con bolsa":"bag","retirar bolsa":"bag_off"}
+		if t in commands: act(commands[t]); return
 	if menu=="site" and t in ["si","confirmo","correcto"] and suggested_site!="":
 		act(suggested_site)
 		return
@@ -709,6 +723,28 @@ func act(id):
 		if atlas.visible and not id.begins_with("layer_"):
 			overview()
 			if id=="back": anatomy("anatomy"); return
+		if id in ["flow","breath","o2","bag","o2_off","bag_off"]:
+			if id=="flow" and lesson.mode==1: status.text="Fisiología oculta durante el examen."; return
+			if remaining: status.text="Hay una maniobra en curso."; return
+			if id in ["flow","breath"]:
+				menu=id
+				status.text="Modelo educativo · índices relativos, sin valor diagnóstico." if id=="flow" else "Elegí el soporte según los hallazgos."
+				buttons()
+				return
+			var is_o2=id.begins_with("o2")
+			var kind="Oxígeno" if is_o2 else "Bolsa y máscara"
+			var in_use=cardio.oxygen if is_o2 else cardio.bag
+			if id.ends_with("_off"):
+				if in_use:
+					cardio.change(self,kind,false)
+					count_actions+=1
+					record(actor+" · "+kind+" retirado. Reevaluá.")
+					buttons()
+				return
+			if in_use: status.text=kind+" ya en uso."; return
+			practice.begin(self,kind,"Cara")
+			ask_step()
+			return
 		if id=="director" or id.begins_with("load_"):
 			if lesson.mode!=2: return
 			menu="director"
@@ -787,7 +823,7 @@ func act(id):
 		bg.set_content_margin_all(18)
 		review.add_theme_stylebox_override("normal",bg)
 		review.text="Registro de la práctica   •   %d s\n%s\n\n%s" % [elapsed,"Sangrado activo" if loss_active else "Sangrado contenido en la simulación","\n".join(logbook)]
-		review.text=lesson.summary(self)+clinical.report(self)+debrief()+(summary() if selected<0 else "")+review.text
+		review.text=lesson.summary(self)+clinical.report(self)+cardio.report()+debrief()+(summary() if selected<0 else "")+review.text
 		saved_review=review.text
 		lesson.save(self)
 		review.scroll_to_line(0)
@@ -812,7 +848,9 @@ func act(id):
 			"chest": close_view(); record(actor+" · Frecuencia respiratoria de %d por minuto." % roundi(rr))
 			"reeval":
 				menu=""
-				record(("Persiste el sangrado." if loss_active else "Sin nuevo sangrado visible.")+" Frecuencia respiratoria de %d." % roundi(rr))
+				if practice.history.size() and practice.history.back().kind in ["Oxígeno","Bolsa y máscara"]:
+					record(cardio.cue()+" · FR %d"%roundi(rr)+(" · SpO₂ %d%%"%roundi(sat) if monitoring else " · Sin monitor validado"))
+				else: record(("Persiste el sangrado." if loss_active else "Sin nuevo sangrado visible.")+" Frecuencia respiratoria de %d." % roundi(rr))
 				if practice.history.size():
 					var h=practice.history.back()
 					status.text+="  •  Objetivo elegido: "+h.answers[3]+"  •  Resultado: "+h.result
@@ -844,6 +882,7 @@ func stress():
 func tick():
 	if mode!="running": return
 	lesson.restore(self)
+	cardio.restore(self)
 	elapsed+=1
 	var result_at_end=""
 	if remaining>0:
@@ -879,6 +918,7 @@ func tick():
 		dbp=lerpf(dbp,70-32*loss-7*debt+3*comp,.075)
 		sat=lerpf(sat,97-4*loss-3*debt,.075)
 		rr=lerpf(rr,24+9*loss+5*debt,.075)
+	cardio.step(self)
 	lesson.step(self)
 	if result_at_end!="": practice.complete(self,result_at_end)
 	clinical.step(self)
@@ -908,10 +948,13 @@ func _process(delta: float) -> void:
 	update_team(delta)
 	if active:
 		applied.advance(self,delta)
-		atlas.update(self,delta)
+		var crossed=cardio.animate(delta,hr)
+		if crossed and monitoring: beat.play()
+		if flow_panel.visible: flow_panel.queue_redraw()
 	if mode!="paused":
 		if active: phase=fposmod(phase+delta*breath_rate*TAU/60.,TAU)
-		var excursion=motion.breath_wave(phase) if active and breath_rate>0 else 0.
+		if active: atlas.update(self,delta,cardio.beat)
+		var excursion=motion.breath_wave(phase)*cardio.ventilation if active and breath_rate>0 else 0.
 		if chest: chest.scale.y=.29*(1.+.04*excursion)
 		cable.end_point.y=1.108+.013*excursion*(1.+.23*lesson.effort)
 	if mode=="running": frames_local.sample(PROFILES[graphics],Time.get_ticks_usec())
@@ -924,14 +967,9 @@ func _process(delta: float) -> void:
 		while timer>=1.0 and mode=="running":
 			timer-=1.0
 			tick()
-		if monitoring:
-			beat_time-=delta
-			if beat_time<=0:
-				beat.play()
-				beat_time=60/hr
 	if motion.attached and mode!="paused":
 		var level=mouth_level if speaking=="Daniel" and active and stress()<.82 else 0.
-		motion.breathe(phase,active and breath_rate>0,lesson.effort,level,rounding if level>0. else 0.)
+		motion.breathe(phase,active and breath_rate>0,lesson.effort,level,rounding if level>0. else 0.,cardio.ventilation)
 		motion.expression(delta,active,stress(),level,lesson.discomfort if active else 0.)
 
 func _notification(what):
@@ -1486,7 +1524,7 @@ func collect(id):
 	var state="Alerta" if stress()<.55 else ("Respuesta confusa" if stress()<.82 else "Sin respuesta verbal")
 	if id in PRIMARY:
 		question=PRIMARY[id]
-		line={"x":practice.finding(self),"a":"Sin respuesta verbal." if stress()>=.82 else ("Dificultad para hablar." if study.get("clinical_profile")=="airway" else "Hay respuesta verbal."),"b":"FR %d · SpO₂ %d%%"%[roundi(rr),roundi(sat)],"c":"FC %d · PA %d/%d"%[roundi(hr),roundi(sbp),roundi(dbp)],"d":state,"e":"%.1f °C · %s"%[temp_case,"Lesión visible" if loss_active else "Sin sangrado visible"]}[id]
+		line={"x":practice.finding(self),"a":"Sin respuesta verbal." if stress()>=.82 else ("Dificultad para hablar." if study.get("clinical_profile")=="airway" else "Hay respuesta verbal."),"b":"FR %d · SpO₂ %d%% · "%[roundi(rr),roundi(sat)]+cardio.cue(),"c":"FC %d · PA %d/%d"%[roundi(hr),roundi(sbp),roundi(dbp)],"d":state,"e":"%.1f °C · %s"%[temp_case,"Lesión visible" if loss_active else "Sin sangrado visible"]}[id]
 	elif id in HISTORY or id in PAIN or id=="location":
 		question="Localización" if id=="location" else HISTORY.get(id,PAIN.get(id))
 		who="daniel"
@@ -1699,7 +1737,16 @@ func answer_step(id):
 	var effective=practice.finish(self)
 	actor=practice.speaker
 	count_actions+=1
-	if practice.current=="Manguito":
+	if practice.current in ["Oxígeno","Bolsa y máscara"]:
+		var kind=practice.current
+		cardio.change(self,kind,effective)
+		var outcome=kind+" · Revisá posición y técnica. Sin aporte efectivo."
+		if effective:
+			outcome=kind+" en uso. Reevaluá ventilación y oxigenación."
+			if kind=="Bolsa y máscara" and cardio.patency<.62: outcome="Expansión limitada. Revisá la vía aérea y pedí apoyo."
+		practice.complete(self,outcome)
+		record(actor+" · "+outcome)
+	elif practice.current=="Manguito":
 		var reading="Presión de %d sobre %d."%[roundi(sbp),roundi(dbp)] if effective else "Medición no validada. Revisá la colocación y la técnica."
 		if effective: evidence["pressure"]=elapsed
 		practice.complete(self,reading)
@@ -1751,6 +1798,9 @@ func anatomy(id):
 	buttons()
 
 func leave_atlas():
+	if menu=="flow":
+		menu=""
+		buttons()
 	if not atlas.visible: return
 	atlas.visible=false
 	if menu=="layers":

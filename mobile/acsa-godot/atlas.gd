@@ -201,11 +201,11 @@ func pick(a,point):
 	refresh(a)
 	a.buttons()
 
-func update(a,dt):
+func update(a,dt,clock_override=-1.):
 	if not visible or not a.active: return
-	pulse=fposmod(pulse+dt*a.hr/60.,1.)
-	heart.scale=Vector3.ONE*(1.-.064*pow(maxf(0.,sin(TAU*pulse)),3.)) if a.hr>0 else Vector3.ONE
-	var wave=a.motion.breath_wave(a.phase) if a.breath_rate>0 else 0.
+	pulse=clock_override if clock_override>=0. else fposmod(pulse+dt*a.hr/60.,1.)
+	heart.scale=Vector3.ONE*(1.-.064*clampf(a.cardio.stroke,.25,1.4)*pow(maxf(0.,sin(TAU*pulse)),3.)) if a.hr>0 else Vector3.ONE
+	var wave=a.motion.breath_wave(a.phase)*a.cardio.ventilation if a.breath_rate>0 else 0.
 	for lung in lungs: lung.scale=Vector3(1.+.014*wave,1.+.028*wave,1.+.035*wave)
 	diaphragm.position.z=bounds_diaphragm()+.012*wave
 

@@ -30,7 +30,19 @@ const BANK={
  ["¿Dónde lo colocás en esta práctica?","Brazo descubierto y apoyado","Sobre la manga","Encima del codo"],
  ["¿Cómo preparás la medición?","Tamaño adecuado y brazo a nivel cardíaco","El más chico disponible","Brazo en movimiento"],
  ["¿Qué resultado esperás?","Una lectura de presión arterial","Un diagnóstico definitivo","Que se detenga el sangrado"],
- ["¿Cómo lo verificás?","Revisar técnica y repetir si hay dudas","Ignorar diferencias","Usar solo la primera cifra"]]}
+ ["¿Cómo lo verificás?","Revisar técnica y repetir si hay dudas","Ignorar diferencias","Usar solo la primera cifra"]],
+"Oxígeno":[
+ ["¿Por qué lo elegís?","Hipoxemia según el contexto","Dolor aislado","Toda lesión cutánea"],
+ ["¿Dónde va la máscara?","Sobre nariz y boca","Solo sobre la boca","Sobre el cuello"],
+ ["¿Cómo la usás?","Verificar fuente, ajustar y titular","Dejar desconectada","Ignorar la ventilación"],
+ ["¿Qué resultado esperás?","Mejorar oxigenación si responde","Controlar el sangrado","Sustituir la ventilación"],
+ ["¿Cómo lo comprobás?","Clínica y oximetría fiable","Solo mirar la fuente","No reevaluar"]],
+"Bolsa y máscara":[
+ ["¿Por qué la elegís?","Ventilación ineficaz","Solo dolor","Presión alta aislada"],
+ ["¿Dónde se apoya la máscara?","Sellando nariz y boca","Sobre el abdomen","Solo en la nariz"],
+ ["¿Cómo asistís?","Abrir vía, sellar y elevar el tórax","Dejar fuga evidente","Ventilar sin pausa"],
+ ["¿Qué resultado esperás?","Expansión torácica visible","Recuperar volumen perdido","Frenar hemorragia"],
+ ["¿Cómo lo comprobás?","Revisar expansión y respuesta","Solo mirar el reloj","Ignorar la fuga"]]}
 const LABELS=["Indicación","Anatomía","Técnica","Objetivo","Verificación"]
 const VOICES=["why","where","how","goal","verify"]
 var rows=[]
@@ -84,13 +96,15 @@ func vitals(a):
 	return "FC %d · PA %d/%d · FR %d · SpO₂ %d%%"%[roundi(a.hr),roundi(a.sbp),roundi(a.dbp),roundi(a.rr),roundi(a.sat)]
 func finish(a):
 	var indicated=current in ["Monitor","Manguito"] or (site=="Pierna" and ((current=="Torniquete" and severity) or (current=="Compresión" and baseline) or (current=="Vendaje" and held and not baseline)))
+	var breathing=current in ["Oxígeno","Bolsa y máscara"]
+	if breathing: indicated=a.cardio.relevant(current)
 	var explanations=[]
 	var chosen=[]
 	for i in 5:
 		chosen.append(rows[i][answers[i]+1])
 		if answers[i]!=0: explanations.append(LABELS[i]+" → "+rows[i][1])
 	if not indicated: explanations.append("Revisar indicación y zona según los hallazgos del caso.")
-	var effective=indicated and answers[1]==0 and answers[2]==0
+	var effective=(indicated or breathing) and answers[1]==0 and answers[2]==0
 	history.append({"kind":current,"site":site,"start":a.elapsed,"before":vitals(a),"answers":chosen,"indices":answers.duplicate(),"indicated":indicated,"notes":explanations,"effective":effective,"result":"Interrumpida","after":"","check":"","end":-1,"actor":speaker})
 	return effective
 func complete(a,result):
@@ -105,7 +119,7 @@ func review(a):
 	if history.is_empty(): return
 	var h=history.back()
 	if h.end>=0 and h.check=="":
-		h.check="%d s · %s · %s"%[a.elapsed,finding(a),vitals(a)]
+		h.check="%d s · %s · %s"%[a.elapsed,a.cardio.cue() if h.kind in ["Bolsa y máscara","Oxígeno"] else finding(a),vitals(a)]
 func trace(id):
 	var key={"reeval":"reevaluar","handover":"handover","scene":"scene","control":"control"}.get(id,"assess_"+id if id in ["x","a","b","c","d","e"] else "")
 	if key!="": sequence.append(key)
@@ -134,8 +148,10 @@ func report(a):
 		for i in 5: out+=LABELS[i]+": "+h.answers[i]+"\n"
 		out+="Resultado: "+h.result+"\nAntes: "+h.before+"\n"
 		if h.end>=0:
-			out+="Pertinencia en el caso · "+("acorde" if h.indicated else "revisar herramienta o zona")+"\n"
-			out+="Ejecución simulada · "+("efectiva" if h.effective else "sin efecto buscado")+"\n"
+			if h.kind in ["Oxígeno","Bolsa y máscara"]:
+				out+="Revisión docente · contrastar la indicación con ventilación, oxigenación y protocolo local.\n"
+			else: out+="Pertinencia en el caso · "+("acorde" if h.indicated else "revisar herramienta o zona")+"\n"
+			out+="Ejecución simulada · "+("técnica seleccionada válida" if h.effective else "sin efecto buscado")+"\n"
 			if h.indices[3]!=0: out+="Contrastar el resultado elegido con el observado.\n"
 		if h.end>=0: out+="Al finalizar (%d s): %s\n"%[h.end,h.after]
 		out+="Comprobación posterior: "+(h.check if h.check!="" else "pendiente")+"\n"
