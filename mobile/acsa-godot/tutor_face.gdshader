@@ -74,7 +74,12 @@ void fragment(){
 	float pore = fract(sin(dot(floor(p*2.),vec2(12.9898,78.233)))*43758.5453)-.5;
 	pore *= 1.-smoothstep(.35,1.45,length(fwidth(p)));
 	ALBEDO *= vec3(1.)+skin*(vec3(.025,-.012,-.008)*cheeks+vec3(pore*.042));
-	ROUGHNESS = mix(.75,.56+.08*pore,skin)-.29*wet-.10*mouth;
+	float lip=mouth*smoothstep(1.,4.,abs(line)-gap)*arc;
+	float crease=bell(vec2(d.x/21.,(d.y-12.+.009*d.x*d.x)/2.3))*skin;
+	float tear=bell(vec2(d.x/15.,(d.y-6.+.012*d.x*d.x)/1.25))*wet;
+	ALBEDO *= vec3(1.)+vec3(.045,-.052,-.036)*lip-.087*crease;
+	ALBEDO += vec3(.047,.059,.065)*tear;
+	ROUGHNESS = mix(.75,.56+.08*pore,skin)-.29*wet-.10*mouth-.07*lip;
 	SPECULAR = .31+.28*wet+.055*mouth;
 	// Corneal glint follows the iris and disappears with the eyelids.
 	vec2 glint=(d-eyes.xy-vec2(-3.,-2.))/vec2(1.6,1.35);

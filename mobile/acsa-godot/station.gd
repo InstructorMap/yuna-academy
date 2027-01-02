@@ -9,6 +9,7 @@ var keys
 var info
 var report
 var layer
+var care=preload("res://care_team.gd").new()
 var prior_camera
 
 var first_pad=false
@@ -224,6 +225,7 @@ func step(dt):
 	var depth=.01*m.depth*(sin(PI*clampf(m.beat,0.,1.))+(0. if m.recoil else .17)) if m.compressing and m.gap<=0. else 0.
 	var expansion=sin(PI*m.breath)
 	kit.animate(m,depth,expansion)
+	care.apply(a,kit,dt,depth,expansion,m.compressing,m.clear)
 	if a.motion.attached:
 		a.motion.breathe(0.,false,0.,0.,0.)
 		a.motion.set_bone_pose_position(1,a.motion.frame.basis.inverse()*Vector3.UP*(.014*expansion-depth))

@@ -1,6 +1,6 @@
 extends Node3D
 # Patient-local coordinates for the existing supine Daniel model.
-const CONTACT={"open":Vector3(-.06,1.076,-.626),"opa":Vector3(-.06,1.145,-.682),"o2":Vector3(-.06,1.24,-.85),"bag":Vector3(-.06,1.169,-.701),"tube":Vector3(-.06,1.15,-.68),"sga":Vector3(-.06,1.15,-.68),"iv":Vector3(.247,.967,-.114),"io":Vector3(.057,.998,.487),"pads":Vector3(-.166,1.08,-.473),"other":Vector3(.119,.981,-.305),"cpr":Vector3(-.055,1.106,-.343)}
+const CONTACT={"sensor":Vector3(.245,.938,.11),"cuff":Vector3(.209,.953,-.318),"open":Vector3(-.06,1.076,-.626),"opa":Vector3(-.06,1.145,-.682),"o2":Vector3(-.06,1.24,-.85),"bag":Vector3(-.06,1.169,-.701),"tube":Vector3(-.06,1.15,-.68),"sga":Vector3(-.06,1.15,-.68),"iv":Vector3(.247,.967,-.114),"io":Vector3(.057,.998,.487),"pads":Vector3(-.166,1.08,-.473),"other":Vector3(.119,.981,-.305),"cpr":Vector3(-.055,1.106,-.343)}
 var kind=""
 var placed={}
 var ghost
@@ -27,25 +27,46 @@ func item(a,k):
 		b.part(Vector3(0,.005,0),Vector3(.092,.005,.122),ink)
 		b.part(Vector3(0,.008,0),Vector3(.082,.004,.112),Color("d2924c").to_html(false))
 		b.rod(Vector3(0,.014,0),.014,.014,Vector3.UP,steel,1)
-		for i in 10: b.rod(Vector3(0,.017+i*.002,-i*.014),.003,.016,Vector3.FORWARD,orange)
+		for j in 12:
+			b.part(Vector3(-.031+j*.0055,.011,.041),Vector3(.002,.001,.012 if j%3 else .018),ink)
+		for j in 6: b.rod(Vector3(0,.018,-.013-j*.004),.006-j*.00045,.003,Vector3.FORWARD,ink)
+		var prev=Vector3(0,.018,-.034)
+		for j in range(1,33):
+			var u=j/32.
+			var end=Vector3(-.23*u*u,.018+.05*sin(PI*u)-.065*u*u,-.034-.37*u)
+			b.rod((prev+end)*.5,.0032,prev.distance_to(end)+.001,(end-prev).normalized(),orange,0,8)
+			prev=end
 	elif k in ["cpr","open"]:
-		for j in 2:
-			var hand=Node3D.new()
-			obj.add_child(hand)
-			hand.rotation.y=j*1.46
-			hand.position=Vector3(0,j*.039,0) if k=="cpr" else Vector3(0,.087*j,-.155*j)
-			var mat=a.material(Color("1388a9"))
-			a.oval(hand,Vector3(0,.026,0),Vector3(.105,.053,.09),mat)
-			for i in 4: a.oval(hand,Vector3(.058,.024,.019*(i-1.5)),Vector3(.086-.007*absf(i-1.5),.021,.019),mat)
-			a.oval(hand,Vector3(.02,.03,.045),Vector3(.065,.025,.022),mat).rotation.y=-.57
-			a.oval(hand,Vector3(-.053,.072,0),Vector3(.071,.128,.064),mat).rotation.z=.5
+		for i in 32:
+			var u=i*TAU/32.
+			b.rod(Vector3(.042*cos(u),.009,.042*sin(u)),.0028,.009,Vector3(-sin(u),0,cos(u)),aqua if i%8 else pearl)
+		b.part(Vector3(0,.009,0),Vector3(.004,.005,.036),pearl)
+		b.part(Vector3(0,.009,0),Vector3(.036,.005,.004),pearl)
 	elif k=="bag":
 		a.oval(obj,Vector3(0,.02,0),Vector3(.116,.059,.143),a.material(Color("8bbbc1"),.25))
 		b.rod(Vector3(0,.066,0),.023,.058,Vector3.UP,pearl)
 		b.rod(Vector3(0,.092,-.044),.018,.103,Vector3.FORWARD,ink)
+		for j in 8:
+			b.rod(Vector3(0,.092,-.026-j*.005),.020,.0025,Vector3.FORWARD,steel,1)
+		for i in 16:
+			var u=i*TAU/16.
+			b.rod(Vector3(.023*cos(u),.071,.023*sin(u)),.0018,.019,Vector3.UP,aqua)
 		bulb=a.oval(obj,Vector3(0,.096,-.185),Vector3(.134,.128,.235),a.material(Color("058e9f"),.3))
 		for i in [-1,1]: b.rod(Vector3(0,.096,-.185+.108*i),.029,.023,Vector3.FORWARD,pearl)
+	elif k=="sensor":
+		for side in [-1,1]:
+			b.part(Vector3(0,.012*side,0),Vector3(.034,.012,.06),ink)
+		b.part(Vector3(0,.02,0),Vector3(.021,.004,.037),aqua)
+		b.rod(Vector3(0,0,-.023),.007,.037,Vector3.RIGHT,steel,1)
+		for i in 24:
+			b.rod(Vector3(.009*i,.01-.00038*i*i,-.026),.0026,.023,Vector3(1,-.085*i,0).normalized(),ink,0,8)
+	elif k=="cuff":
+		b.rod(Vector3.ZERO,.073,.133,Vector3.BACK,ink,0,36)
+		for side in [-1,1]: b.rod(Vector3(0,0,side*.063),.074,.005,Vector3.BACK,aqua,0,36)
+		b.part(Vector3(0,.072,0),Vector3(.049,.006,.09),pearl)
+		for j in 8: b.part(Vector3(.012,.076,-.033+j*.009),Vector3(.016 if j%2 else .026,.002,.002),ink)
 	elif k=="o2":
+		a.oval(obj,Vector3(0,.017,0),Vector3(.106,.056,.134),a.material(Color("73bdca"),.27))
 		b.rod(Vector3(0,.025,0),.013,.05,Vector3.UP,aqua)
 		for j in 34:
 			b.rod(Vector3(.01*j,.043-.00017*j*j,.015*sin(j*.18)),.003,.012,Vector3(1,-.034*j,.27*cos(j*.18)).normalized(),aqua)
@@ -60,6 +81,7 @@ func item(a,k):
 		b.rod(Vector3(0,.007,0),.003,.077,Vector3.BACK,steel,1)
 		b.part(Vector3(0,.012,.028),Vector3(.044,.008,.018),aqua)
 		b.rod(Vector3(0,.013,.043),.007,.04,Vector3.BACK,orange)
+		for i in 5: b.rod(Vector3(0,.013,.038+.004*i),.008,.0019,Vector3.BACK,ink)
 		if k=="io":
 			b.rod(Vector3(0,.046,0),.014,.08,Vector3.UP,ink)
 			b.part(Vector3(0,.101,0),Vector3(.053,.041,.102),orange)
@@ -104,6 +126,8 @@ func aligned():
 	return Vector2(err.x,err.z).length()<(.072 if kind in ["pads","other"] else .052) and (angle==0 or (kind in ["pads","other","cpr"] and angle==2))
 func accept():
 	ghost.position=target
+	if kind in ["cpr","open"]: ghost.hide()
+	if kind=="o2": ghost.get_child(0).hide()
 	if placed.has(kind): placed[kind].free()
 	placed[kind]=ghost
 	ghost=null
@@ -115,7 +139,7 @@ func remove_item(k):
 		placed.erase(k)
 func animate(m,compression,expansion):
 	if placed.has("cpr"):
-		placed.cpr.visible=m.compressing
+		placed.cpr.visible=false
 		placed.cpr.position.y=CONTACT.cpr.y-compression
 	if placed.has("bag"):
 		placed.bag.visible=not m.clear or m.advanced_air()
@@ -125,3 +149,19 @@ func animate(m,compression,expansion):
 	if is_instance_valid(bulb): bulb.scale.x=.134*(1.-.45*expansion)
 	for k in ["pads","other"]:
 		if placed.has(k): placed[k].position.y=CONTACT[k].y-compression*(.06 if k=="other" else .35)+.008*expansion
+
+# Render the device from the case state. No secondary physiology clock.
+func sync_case(a):
+	var flags={"bag":a.cardio.bag,"o2":a.cardio.oxygen,"sensor":a.monitoring,"cuff":a.evidence.has("pressure")}
+	for k in flags:
+		if not flags[k]:
+			remove_item(k)
+		elif not placed.has(k):
+			placed[k]=item(a,k)
+			placed[k].position=CONTACT[k]
+	if placed.has("o2"):
+		placed.o2.position=CONTACT.o2 if flags.bag else CONTACT.bag
+		placed.o2.get_child(0).visible=not flags.bag
+func reset_devices():
+	cancel()
+	for k in placed.keys(): remove_item(k)

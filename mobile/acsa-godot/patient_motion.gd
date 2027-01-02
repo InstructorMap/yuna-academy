@@ -6,6 +6,7 @@ var attached:=0
 var clock=0.
 var pivots=[]
 var eyes=[Vector3(-.093,1.144,-.736),Vector3(-.027,1.144,-.741)]
+var dermis:ShaderMaterial
 var skin_face:MeshInstance3D
 var ranges=[]
 const MOVES=["LipRound","CheekTension","NasalFlare","MouthCorner"]
@@ -154,10 +155,12 @@ func setup(patient,human):
 				mat.metallic_specular=.65
 				mat.metallic=0.
 			if m==skin_face:
-				mat=mat.duplicate()
-				mat.roughness=.54
-				mat.metallic_specular=.33
-				mat.normal_scale=.78
+				if mat.albedo_texture and mat.normal_texture:
+					dermis=ShaderMaterial.new()
+					dermis.shader=preload("res://dermis.gdshader")
+					dermis.set_shader_parameter("pigment",mat.albedo_texture)
+					dermis.set_shader_parameter("relief",mat.normal_texture)
+					mat=dermis
 			if "casualsuit" in kind:
 				mat=mat.duplicate()
 				mat.roughness=.86
@@ -203,6 +206,7 @@ func pivot(id,origin,axis,angle):
 	set_bone_pose_rotation(id,q)
 	set_bone_pose_position(id,p-q*p)
 func expression(dt,running,stress,voice,pain=0.,neuro=null):
+	if dermis: dermis.set_shader_parameter("tension",clampf(stress+pain*.25,0.,1.))
 	if running: clock+=dt
 	var t=clock if running else 0.
 	var attention=1.-smoothstep(.55,.82,stress) if running else 0.

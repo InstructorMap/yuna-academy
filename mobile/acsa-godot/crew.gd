@@ -318,14 +318,13 @@ func approach(dt,working):
 	else:
 		for hand in hands: pose(hand,0.)
 
-func reach(i,contact,blend):
+func reach(i,contact,blend,palm=Basis(Vector3.RIGHT,-PI*.5)):
 	# Two-link solver in rig coordinates. Hand extends 55 mm past the wrist.
 	var upper=arms[i].get_bone_idx()
 	var lower=elbows[i].get_bone_idx()
 	var wrist=hands[i].get_bone_idx()
 	var parent=rig.get_bone_global_pose(torso.get_bone_idx())
 	var start=parent*rig.get_bone_pose_position(upper)
-	var palm=Basis(Vector3.RIGHT,-PI*.5)
 	var goal=to_local(contact)-palm*Vector3(0,-.055,0)
 	var direction=(goal-start).normalized()
 	var d=clampf(start.distance_to(goal),.031,.4619)

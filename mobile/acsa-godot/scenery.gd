@@ -68,6 +68,19 @@ func build_room(scene,room,place):
 		cabin_detail()
 	else:
 		interior(place)
+	# Recessed edge lights and castors on the transport frame in all rooms.
+	var tone={"street":"9dbcef","home":"ffd6ac","helicopter":"9dddea","hospital":"cbf3ff"}.get(place,"b6e7f2")
+	lamp(Vector3(-.61,1.68,-1.02),tone,.16,1.74)
+	for side in [-1,1]:
+		var x=-.05+.277*side
+		trim(x,.657,.05,.033,.059,1.86,"273d4c",.012,1)
+		trim(x,.659,.05,.036,.012,1.78,tone,.003)
+		for end in [-1,1]:
+			var z=.05+end*.798
+			trim(x,.482,z,.033,.321,.05,"909fac",.008,1)
+			trim(x,.294,z,.067,.072,.094,"24374a")
+			trim(x,.621,z,.046,.029,.136,"e49332")
+			for j in 3: trim(x,.634,z+.023*(j-1),.049,.012,.006,"30383c",.002)
 	commit(a,detail)
 
 func interior(place):

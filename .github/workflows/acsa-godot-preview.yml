@@ -111,6 +111,18 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/dev21.gd
           godot --headless --path mobile/acsa-godot --script tests/dev22.gd
           godot --headless --path mobile/acsa-godot --script tests/dev23.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev24.gd
+      - name: Capture Dev24 cinema
+        if: env.BUILD_PREVIEW != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/cinema"
+          OUT="$RUNNER_TEMP/cinema" SHOT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 200 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/cinema_capture.gd
+      - uses: actions/upload-artifact@v4
+        if: env.BUILD_PREVIEW != 'true'
+        with:
+          name: cinema
+          path: ${{ runner.temp }}/cinema
+          if-no-files-found: error
       - name: Capture Dev23 procedures
         if: env.BUILD_PREVIEW != 'true'
         run: |

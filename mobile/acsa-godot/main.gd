@@ -1,5 +1,7 @@
 extends Node3D
 var station
+var bedside=preload("res://instruments.gd").new()
+var caregivers=preload("res://care_team.gd").new()
 var patient: Node3D
 var chest: MeshInstance3D
 var bleeding: MeshInstance3D
@@ -83,6 +85,7 @@ func _ready() -> void:
 	fabric = material(Color("#415569"), 0.9)
 	cabin = group("Cabin")
 	patient = group("Patient")
+	patient.add_child(bedside)
 	equipment = group("Equipment")
 	build_cabin()
 	build_patient()
@@ -262,7 +265,10 @@ func select_graphics(index:int):
 	vp.mesh_lod_threshold=0. if ultra else 1.
 	vp.texture_mipmap_bias=-.32 if ultra else 0.
 	fine_detail.visible=ultra
-	task_light.shadow_enabled=false
+	task_light.shadow_enabled=ultra
+	task_light.shadow_bias=.043
+	task_light.shadow_normal_bias=.62
+	task_light.shadow_blur=1.45
 	task_light.light_energy=.30 if ultra else .34
 	task_light.light_color=Color("ffede0" if ultra else "fff1e4")
 	key_light.directional_shadow_blend_splits=ultra
@@ -527,6 +533,7 @@ func buttons():
 			"exam": choices=[["Escena","scene"],["Hablar","talk"],["Tórax","chest"],["Piernas","leg"],["Distal","distal"],["SAMPLE","hist"],["Volver","back"]]
 			"flow","breath":
 				choices=[["Quitar O₂" if cardio.oxygen else "Oxígeno","o2_off" if cardio.oxygen else "o2"],["Retirar bolsa" if cardio.bag else "Bolsa y máscara","bag_off" if cardio.bag else "bag"],["Reevaluar","reeval"],["Volver","back"],["Pausa","pause"]]
+				if cardio.bag or cardio.oxygen: choices.insert(2,["Contacto 3D","bedside"])
 				if menu=="flow": choices.insert(2,["Atlas","layer_organ"]); choices.insert(0,["Trauma","trauma"])
 			"kit": choices=[["Respiración","breath"],["Monitor","monitor"],["Manguito","cuff"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
 			"evaluate": choices=[["XABCDE","primary"],["SAMPLE","hist"],["OPQRST","pain"],["Secundaria","secondary"],["Pase","handover"],["Tendencia","trend"],["Justificar","explain"],["Volver","back"]]
@@ -560,6 +567,9 @@ func reset_case():
 	if lab.busy or campus.busy: return
 	leave_atlas()
 	frames_local.reset()
+	bedside.reset_devices()
+	caregivers.errors.clear()
+	caregivers.targets.clear()
 	study_review.reset()
 	next_hud=0
 	command.clear()
@@ -787,6 +797,10 @@ func act(id):
 			status.text="Sección didáctica ampliada · muslo · proximal a la izquierda."
 			buttons()
 			return
+		if id=="bedside" and (cardio.bag or cardio.oxygen):
+			camera.position=Vector3(.57,1.61,-.39)
+			camera.look_at(Vector3(-.06,1.16,-.733))
+			return
 		if id in ["flow","breath","o2","bag","o2_off","bag_off"]:
 			if id=="flow" and lesson.mode==1: status.text="Fisiología oculta durante el examen."; return
 			if remaining and id!="flow": status.text="Hay una maniobra en curso."; return
@@ -801,6 +815,7 @@ func act(id):
 			if id.ends_with("_off"):
 				if in_use:
 					cardio.change(self,kind,false)
+					bedside.sync_case(self)
 					count_actions+=1
 					record(actor+" · "+kind+" retirado. Reevaluá.")
 					buttons()
@@ -1038,6 +1053,10 @@ func _process(delta: float) -> void:
 		if active: phase=fposmod(phase+delta*breath_rate*TAU/60.,TAU)
 		if active: atlas.update(self,delta,cardio.beat)
 		var excursion=motion.breath_wave(phase)*cardio.ventilation if active and breath_rate>0 else 0.
+		if active and cardio.bag and bedside.placed.has("bag"):
+			var squeeze=clampf(excursion,0.,1.)
+			bedside.bulb.scale.x=.134*(1.-.45*squeeze)
+			caregivers.apply(self,bedside,delta,0.,squeeze,false,false,true)
 		if chest: chest.scale.y=.29*(1.+.04*excursion)
 		cable.end_point.y=1.108+.013*excursion*(1.+.23*lesson.effort)
 	if mode=="running": frames_local.sample(PROFILES[graphics],Time.get_ticks_usec())
@@ -1748,7 +1767,7 @@ func finish_scene():
 
 
 	hd_layer.add_child(fill)
-	fill.position=Vector3(.04,1.78,-.45)
+	fill.position=Vector3(.32,1.91,-.33)
 	fill.omni_range=2.45
 	fill.light_energy=.34
 	fill.light_color=Color("#fff1e4")
@@ -1865,6 +1884,7 @@ func answer_step(id):
 		if not lite: procedure_view()
 		record(working+" · "+tool+" en "+target.to_lower()+" en curso.")
 	practice.clear()
+	bedside.sync_case(self)
 	refresh()
 	buttons()
 

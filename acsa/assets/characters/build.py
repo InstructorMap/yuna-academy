@@ -204,7 +204,10 @@ def dress():
         if female:surface('Cyan',a,[(.071,.001,.001),(.064,.04,.058),(.048,.069,.081),(.003,.085,.095),(-.044,.085,.093)])
         for j in range(3):
             surface("Metal" if j==1 else "Cyan",a,[(-.068-j*.012,.080-j*.001,.084),(-.080-j*.012,.079-j*.001,.083)],24)
-        surface('Nitrile',c,[(.043,.032,.039),(.017,.037,.042),(-.002,.032,.037),(-.031,.032,.05),(-.064,.028,.048),(-.085,.021,.043),(-.092,.009,.033)],18)
+        surface('Nitrile',c,[(.043,.032,.039),(.017,.037,.042),(-.002,.032,.037),(-.031,.032,.05),(-.064,.028,.048),(-.085,.021,.043),(-.092,.009,.033)],28)
+        ball('Nitrile',c,(-s*.018,-.041,.019),(.014,.034,.023))
+        for y in [.022,.029,.037]:
+            surface('Nitrile',c,[(y+.002,.036,.042),(y,.038,.044),(y-.003,.036,.042)],24)
         for j in range(5):
             name='Finger'+h+str(j);tip='Tip'+h+str(j)
             def digit(p,t,k):
@@ -214,7 +217,7 @@ def dress():
                 return [x,y,z],(0,0),mix(name,tip,smooth((-y-.027)/.017))
             length=[.078,.085,.079,.066,.067][j]
             thick=.0135 if j==4 else .0109
-            surface('Nitrile',name,[(.008,thick,thick),(-.019,thick,thick),(-.033,thick*.94,thick),(-.046,thick*.85,thick*.88),(-length+.009,.009,.009),(-length+.003,.0065,.0065),(-length,.001,.001)],10,digit)
+            surface('Nitrile',name,[(.008,thick,thick),(-.009,thick*1.09,thick),(-.022,thick*.94,thick*.93),(-.029,thick,thick),(-.034,thick*1.07,thick),(-.038,thick*.96,thick*.96),(-.043,thick*.89,thick*.91),(-length+.017,.0097,.0098),(-length+.009,.009,.009),(-length+.003,.0065,.0065),(-length,.001,.001)],16,digit)
         thigh,shin='Thigh'+h,'Shin'+h
         def pant(p,t,j):
             x,y,z=p;d=folds(p,t,.9)
