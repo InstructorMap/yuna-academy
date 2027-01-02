@@ -202,14 +202,17 @@ func pivot(id,origin,axis,angle):
 	var q=Quaternion((frame.basis.inverse()*axis).normalized(),angle)
 	set_bone_pose_rotation(id,q)
 	set_bone_pose_position(id,p-q*p)
-func expression(dt,running,stress,voice,pain=0.):
+func expression(dt,running,stress,voice,pain=0.,neuro=null):
 	if running: clock+=dt
 	var t=clock if running else 0.
 	var attention=1.-smoothstep(.55,.82,stress) if running else 0.
 	var blink=attention*(1.-smoothstep(.016,.112,absf(fmod(t,4.37)-3.02)))
 	var fatigue=smoothstep(.45,.87,stress) if running else 0.
 	var look=attention*(.075*sin(1.4*t)+.095*voice)
-	var grimace=pain*attention*(.5+.5*sin(t*3.))
+	var grimace=pain*(.7+.3*sin(t*3.)) if running else 0.
+	if neuro and neuro.eye<4:
+		var awake=neuro.eye==3 and neuro.seen.has("voice")
+		if not awake and (neuro.eye==1 or neuro.stimulus<=0.): blink=1.
 	if skin_face:
 		skin_face.set_blend_shape_value(1,clampf(grimace+.21*voice,0.,1.))
 		skin_face.set_blend_shape_value(3,clampf(grimace+.27*fatigue,0.,1.))
@@ -221,7 +224,12 @@ func expression(dt,running,stress,voice,pain=0.):
 		var sign_side=-1. if j<6 else 1.
 		var angle=[.004,.013,.027,.002,.004,.012][j%6]*sin(t*1.54)*attention
 		if j%6<3: angle+=[.012,.032,.056][j%6]*grimace
+		var lift=0.
+		if neuro and j%6<3:
+			lift=neuro.arm_lift*(.21 if neuro.focus and j<6 else 1.)*[.07,.24,.06][j%6]
+			if neuro.motor in [3,4,5]: lift+=neuro.stimulus*[.07,.19,.08][j%6]
 		pivot(9+j,pivots[j],Vector3.UP if j%6<3 else Vector3.RIGHT,angle*sign_side)
+		if lift>0.: pivot(9+j,pivots[j],Vector3.RIGHT,-lift)
 
 # Project the marker onto the garment once; avoid a floating solid over the jeans.
 func fit_marker(human,marker):

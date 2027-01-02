@@ -303,6 +303,8 @@ var voice := true
 var review: RichTextLabel
 var command: LineEdit
 var beat: AudioStreamPlayer3D
+var neuro=preload("res://neuro.gd").new()
+var neuro_panel=preload("res://neuro_view.gd").new()
 var trauma=preload("res://trauma.gd").new()
 var tissue=preload("res://tissue_view.gd").new()
 var cardio=preload("res://cardio.gd").new()
@@ -435,6 +437,9 @@ func build_hud():
 	review.add_theme_font_size_override("normal_font_size",23)
 	col.add_child(review)
 	review.gui_input.connect(tap)
+	review.add_child(neuro_panel)
+	neuro_panel.n=neuro
+	neuro_panel.hide()
 	review.add_child(tissue)
 	tissue.hide()
 	review.add_child(flow_panel)
@@ -483,6 +488,13 @@ func say(line):
 		if ids.size(): DisplayServer.tts_speak(line,ids[0],80,1.0,1.0,0,true)
 
 func buttons():
+	neuro_panel.visible=mode=="running" and menu in ["neuro","lights","score"]
+	neuro_panel.exam=lesson.mode==1
+	if menu!="score" and neuro.snapshot.size(): neuro.clear_exam()
+	if not neuro_panel.visible:
+		neuro.light=-1
+		neuro.flash=0.
+	else: neuro_panel.queue_redraw()
 	tissue.visible=mode=="running" and menu=="trauma" and lesson.mode!=1
 	if tissue.visible: tissue.update_view(self)
 	flow_panel.visible=mode=="running" and menu=="flow" and lesson.mode!=1
@@ -502,6 +514,10 @@ func buttons():
 		if lesson.mode!=1: choices.append(["Fisiología","flow"])
 		if lesson.mode==2: choices.append(["Instructor","director"])
 		match menu:
+			"neuro": choices=[["Observar","nx_look"],["Voz","nx_voice"],["Órdenes","nx_move"],["Tacto","nx_touch"],["Estímulo","nx_stim"],["Pupilas","lights"],["Rostro","nx_face"],["Puntuar","nx_score"],["Volver","primary"]]
+			"nface": choices=[["Voz","nx_voice"],["Dolor","nx_pain"],["Volver","nx_return"]]
+			"lights": choices=[["Luz OD","nx_right"],["Luz OI","nx_left"],["Apagar","nx_off"],["Volver","neuro"]]
+			"score": choices=neuro.options()
 			"trauma": choices=[["Superficie" if not tissue.shell else "Corte 3D","skin"],["Girar","rotate_section"],["Pulso distal","distal"],["Equipo","kit"],["Fisiología","flow"],["Volver","back"]]
 			"director": choices=[["Carga moderada","load_mid"],["Carga alta","load_high"],["Retirar carga","load_off"],["Volver","back"]]
 			"layers": choices=atlas.options()
@@ -522,6 +538,7 @@ func buttons():
 			"anatomy": choices=[["Capas 3D","layer_organ"],["Cabeza","bio_head"],["Tórax","bio_chest"],["Circulación","bio_flow"],["Miembros","bio_leg"],["Volver","back"]]
 			"finish": choices=[["Confirmar entrega","end"],["Volver","back"]]
 			"order": choices=[["Volver","back"]]
+		if menu=="pain": choices.insert(0,["Dolor","nx_pain"])
 		if menu=="exam" and lesson.mode!=1: choices.insert(0,["Anatomía","anatomy"])
 	elif mode=="paused": choices=[["Continuar","resume"],["Finalizar","end"]]
 	elif mode=="done":
@@ -591,6 +608,7 @@ func reset_case():
 	trauma.reset(self)
 	tissue.reset()
 	cardio.reset(self)
+	neuro.reset(self)
 	lab.scenario=study.get("id","daniel-trauma-v1")
 	clinical.reset(self)
 	overview()
@@ -616,6 +634,7 @@ func order(raw):
 		if menu=="reason": ask_step()
 		else: say(status.text)
 		return
+	if menu=="score" and t=="no evaluable": act("ns_NE"); return
 	if " no " in (" "+t+" ") or t in ["para","detener","detenete"] or "cancel" in t or t.begins_with("detene la orden") or "evita" in t:
 		practice.clear()
 		menu=""
@@ -628,12 +647,17 @@ func order(raw):
 		elif t in ["atras","volver","anterior"]: act("previous")
 		else: ask_step()
 		return
+	if menu=="score":
+		var token={"alerta":"A","voz":"V","dolor":"D","inconsciente":"I","no evaluable":"NE","uno":"1","dos":"2","tres":"3","cuatro":"4","cinco":"5","seis":"6"}.get(t,t.to_upper())
+		if t=="volver": act("neuro")
+		else: act("ns_"+token)
+		return
 	if "sophia" in t or "sofia" in t: actor="Sophia"
 	elif "apollo" in t or "apolo" in t: actor="Apollo"
 	team_btn.text=actor
 	team_btn.icon=portraits.get(actor)
 	if menu!="site":
-		var commands={"trauma":"trauma","ver trauma":"trauma","pulso distal":"distal","fisiologia":"flow","mostrar fisiologia":"flow","mostrar circulacion":"flow","oxigeno":"o2","colocar oxigeno":"o2","quitar oxigeno":"o2_off","bolsa y mascara":"bag","ventilar con bolsa":"bag","retirar bolsa":"bag_off"}
+		var commands={"observar ojos":"nx_look","respuesta a la voz":"nx_voice","estimulo simulado":"nx_stim","puntuar glasgow":"nx_score","glasgow":"neuro","avdi":"neuro","neurologia":"neuro","pupilas":"lights","luz derecha":"nx_right","luz izquierda":"nx_left","apagar luz":"nx_off","evaluar fuerza":"nx_move","evaluar sensibilidad":"nx_touch","evaluar dolor":"nx_pain","trauma":"trauma","ver trauma":"trauma","pulso distal":"distal","fisiologia":"flow","mostrar fisiologia":"flow","mostrar circulacion":"flow","oxigeno":"o2","colocar oxigeno":"o2","quitar oxigeno":"o2_off","bolsa y mascara":"bag","ventilar con bolsa":"bag","retirar bolsa":"bag_off"}
 		if t in commands: act(commands[t]); return
 	if menu=="site" and t in ["si","confirmo","correcto"] and suggested_site!="":
 		act(suggested_site)
@@ -732,6 +756,9 @@ func act(id):
 		if atlas.visible and not id.begins_with("layer_"):
 			overview()
 			if id=="back": anatomy("anatomy"); return
+		if id in ["neuro","lights"] or id.begins_with("nx_") or id.begins_with("ns_"):
+			neuro_action(id)
+			return
 		if id=="distal":
 			evidence["distal"]=elapsed
 			count_actions+=1
@@ -845,7 +872,7 @@ func act(id):
 		bg.set_content_margin_all(18)
 		review.add_theme_stylebox_override("normal",bg)
 		review.text="Registro de la práctica   •   %d s\n%s\n\n%s" % [elapsed,"Sangrado externo activo" if loss_active else "Sin sangrado externo activo","\n".join(logbook)]
-		review.text=lesson.summary(self)+clinical.report(self)+cardio.report()+trauma.report()+debrief()+(summary() if selected<0 else "")+review.text
+		review.text=lesson.summary(self)+clinical.report(self)+cardio.report()+trauma.report()+neuro.report()+debrief()+(summary() if selected<0 else "")+review.text
 		saved_review=review.text
 		lesson.save(self)
 		review.scroll_to_line(0)
@@ -864,8 +891,8 @@ func act(id):
 				menu=""
 				record(actor+(" · Frecuencia cardíaca de %d por minuto." % roundi(hr) if id=="pulse" else " · Presión de %d sobre %d." % [roundi(sbp),roundi(dbp)]))
 			"scene": record("Cabina detenida. Se ve material suelto junto a la camilla.")
-			"talk": record("Daniel · Me llamo Daniel. Me siento débil." if stress()<.55 else ("Daniel responde con confusión." if stress()<.82 else "Sin respuesta verbal."))
-			"sample": record("Daniel · No recuerdo alergias. Venía en moto." if stress()<.55 else "No se obtiene una historia fiable.")
+			"talk": record(neuro.reply("Daniel · Me llamo Daniel. Me siento débil."))
+			"sample": record(neuro.reply("Daniel · No recuerdo alergias. Venía en moto."))
 			"leg": record(practice.finding(self)+" "+trauma.inspect())
 			"chest": close_view(); record(actor+" · Frecuencia respiratoria de %d por minuto." % roundi(rr))
 			"reeval":
@@ -948,6 +975,12 @@ func tick():
 	cardio.step(self)
 	if tissue.visible: tissue.update_view(self)
 	lesson.step(self)
+	var old_verbal=neuro.verbal
+	neuro.step(self)
+	if old_verbal!=neuro.verbal and speaking=="Daniel" and speech.playing:
+		speech.stop()
+		clips.clear()
+		mouth_level=0.
 	if result_at_end!="": practice.complete(self,result_at_end)
 	clinical.step(self)
 	if elapsed>=600: act("end")
@@ -979,6 +1012,9 @@ func _process(delta: float) -> void:
 		var crossed=cardio.animate(delta,hr)
 		if crossed and monitoring: beat.play()
 		if flow_panel.visible: flow_panel.queue_redraw()
+		if neuro_panel.visible:
+			neuro.animate(delta)
+			neuro_panel.queue_redraw()
 		if tissue.visible: tissue.update_view(self)
 	if mode!="paused":
 		if active: phase=fposmod(phase+delta*breath_rate*TAU/60.,TAU)
@@ -997,9 +1033,9 @@ func _process(delta: float) -> void:
 			timer-=1.0
 			tick()
 	if motion.attached and mode!="paused":
-		var level=mouth_level if speaking=="Daniel" and active and stress()<.82 else 0.
+		var level=mouth_level if speaking=="Daniel" and active and neuro.avdi<2 else 0.
 		motion.breathe(phase,active and breath_rate>0,lesson.effort,level,rounding if level>0. else 0.,cardio.ventilation)
-		motion.expression(delta,active,stress(),level,lesson.discomfort if active else 0.)
+		motion.expression(delta,active,neuro.grade/7.,level,neuro.pain if active else 0.,neuro if active else null)
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_PAUSED and mode=="running":
@@ -1307,6 +1343,9 @@ func number_keys(n):
 	if n%10: keys+=["and","n"+str(n%10)]
 	return keys
 func phrase(line):
+	for k in neuro.LINES:
+		if line.ends_with("Daniel · "+neuro.LINES[k]): return [k]
+	if line.ends_with("Sin respuesta verbal a la voz."): return [actor.to_lower()+"quiet"]
 	if menu=="reason" and practice.current!="" and line==practice.prompt():
 		var prefix=practice.speaker.to_lower()
 		var q=practice.answers.size()
@@ -1550,15 +1589,19 @@ func collect(id):
 	var line=""
 	var question=""
 	var who=actor.to_lower()
-	var state="Alerta" if stress()<.55 else ("Respuesta confusa" if stress()<.82 else "Sin respuesta verbal")
+	var state=neuro.summary()
 	if id in PRIMARY:
 		question=PRIMARY[id]
-		line={"x":practice.finding(self),"a":"Sin respuesta verbal." if stress()>=.82 else ("Dificultad para hablar." if study.get("clinical_profile")=="airway" else "Hay respuesta verbal."),"b":"FR %d · SpO₂ %d%% · "%[roundi(rr),roundi(sat)]+cardio.cue(),"c":"FC %d · PA %d/%d"%[roundi(hr),roundi(sbp),roundi(dbp)],"d":state,"e":"%.1f °C · %s"%[temp_case,"Lesión visible" if loss_active else "Sin sangrado visible"]}[id]
+		line={"x":practice.finding(self),"a":"Sin respuesta verbal a la voz." if neuro.avdi>=2 else ("Dificultad para hablar." if neuro.verbal==0 or study.get("clinical_profile")=="airway" else "Hay respuesta verbal."),"b":"FR %d · SpO₂ %d%% · "%[roundi(rr),roundi(sat)]+cardio.cue(),"c":"FC %d · PA %d/%d"%[roundi(hr),roundi(sbp),roundi(dbp)],"d":state,"e":"%.1f °C · %s"%[temp_case,"Lesión visible" if loss_active else "Sin sangrado visible"]}[id]
+		if id=="d":
+			menu="neuro"
+			neuro.clear_exam()
+			line=neuro.observe(self,"look")
 		if id=="e" and trauma.inspect()!="": line+=" · "+trauma.inspect()
 	elif id in HISTORY or id in PAIN or id=="location":
 		question="Localización" if id=="location" else HISTORY.get(id,PAIN.get(id))
 		who="daniel"
-		line="Daniel · "+history[id] if stress()<.55 else "Historia no disponible por el estado del paciente."
+		line=neuro.reply("Daniel · "+history[id])
 	elif id=="secondary":
 		question="Valoración secundaria"
 		line="Registro secundario · "+state+" · %.1f °C · FR %d"%[temp_case,roundi(rr)]
@@ -1808,7 +1851,7 @@ func answer_step(id):
 
 func anatomy(id):
 	menu="anatomy"
-	var state="Alerta" if stress()<.55 else ("Confusión" if stress()<.82 else "Sin respuesta verbal")
+	var state=neuro.summary()
 	match id:
 		"bio_head":
 			camera.position=Vector3(.17,1.514,-.484)
@@ -1830,7 +1873,7 @@ func anatomy(id):
 	buttons()
 
 func leave_atlas():
-	if menu in ["flow","trauma"]:
+	if menu in ["flow","trauma","neuro","lights","score","nface"]:
 		menu=""
 		buttons()
 	if not atlas.visible: return
@@ -1847,3 +1890,50 @@ func show_text(value):
 	review.mouse_filter=Control.MOUSE_FILTER_STOP
 	review.text=value
 	review.scroll_to_line(0)
+
+func neuro_action(id):
+	if id=="nx_face":
+		if remaining: return
+		menu="nface"
+		camera.position=Vector3(.028,1.394,-.59)
+		camera.look_at(Vector3(-.06,1.124,-.717))
+		status.text="Daniel · respuesta facial"
+	elif id=="nx_return":
+		overview()
+		menu="neuro"
+		status.text="Respuesta neurológica"
+	elif id.begins_with("ns_"):
+		if menu!="score": return
+		var msg=neuro.answer(self,id)
+		if msg=="": return
+		if neuro.snapshot.is_empty():
+			menu="neuro"
+			evidence["d"]=elapsed
+			count_actions+=1
+			record(msg)
+		else: status.text=msg
+	elif id=="nx_score":
+		if not neuro.begin(self):
+			status.text="Completá observación, voz y órdenes. Si no obedece, usá el estímulo simulado."
+			return
+		menu="score"
+		status.text=neuro.prompt()
+	elif id=="lights":
+		menu="lights"
+		status.text="Lados del paciente · observá la respuesta directa y consensual."
+	elif id=="neuro":
+		if menu!="lights": neuro.clear_exam()
+		menu="neuro"
+		neuro.light=-1
+		neuro.flash=0.
+		status.text="Observá la mejor respuesta y compará ambos lados."
+	elif id=="nx_pain":
+		if menu!="nface": menu=""
+		record(neuro.reply("Daniel · "+neuro.LINES.npain if neuro.pain>.4 else "Daniel · "+neuro.LINES.nmild))
+	else:
+		var key=id.trim_prefix("nx_")
+		if not key in ["look","voice","move","touch","stim","right","left","off"]: return
+		if menu!="nface" or key!="voice": menu="lights" if key in ["right","left","off"] else "neuro"
+		record(neuro.observe(self,key))
+		count_actions+=1
+	buttons()

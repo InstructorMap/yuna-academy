@@ -109,6 +109,19 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/dev19.gd
           godot --headless --path mobile/acsa-godot --script tests/dev20.gd
           godot --headless --path mobile/acsa-godot --script tests/dev21.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev22.gd
+      - name: Capture Dev22 neurological assessment
+        if: env.BUILD_PREVIEW != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/neuro"
+          OUT="$RUNNER_TEMP/neuro" SHOT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 200 xvfb-run -a godot --audio-driver Dummy --path mobile/acsa-godot --resolution 1536x692 --script tests/neuro_capture.gd
+          cp mobile/acsa-godot/voice/{norient,nlang,nconf,nwords,npain,nmild}.wav "$RUNNER_TEMP/neuro/"
+      - uses: actions/upload-artifact@v4
+        if: env.BUILD_PREVIEW != 'true'
+        with:
+          name: neuro
+          path: ${{ runner.temp }}/neuro
+          if-no-files-found: error
       - name: Capture Dev21 tissue and trauma
         if: env.BUILD_PREVIEW != 'true'
         run: |

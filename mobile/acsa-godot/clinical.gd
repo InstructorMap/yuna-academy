@@ -34,7 +34,7 @@ func reset(a):
 	ever_bleeding=a.loss_active
 
 func state(a):
-	return 2 if a.stress()>=.82 else (1 if a.stress()>=.55 else 0)
+	return maxi(a.neuro.state(),2 if a.lesson.strain>=.82 else (1 if a.lesson.strain>=.55 else 0))
 
 func capture(a):
 	var row=[a.elapsed,roundi(a.hr),roundi(a.sbp),roundi(a.rr),roundi(a.sat)]
@@ -58,14 +58,14 @@ func step(a):
 	if a.monitoring and a.elapsed%5==0: capture(a)
 	var now=state(a)
 	if now!=prior_state:
-		var msg=["Alerta","Respuesta confusa","Sin respuesta verbal"][now]
+		var msg=a.neuro.summary()
 		transitions.append("%d s · %s"%[a.elapsed,msg])
 		a.lesson.snapshot(a,msg)
 		if now>prior_state:
 			alert.play()
 			delayed_warning=true
 		prior_state=now
-	if delayed_warning and a.menu!="reason" and not a.speech.playing:
+	if delayed_warning and a.menu not in ["reason","score"] and not a.speech.playing:
 		delayed_warning=false
 		a.record("Sophia · Cambió la respuesta de Daniel.")
 
@@ -95,7 +95,7 @@ func handover(a):
 		action="%s · %s · %s"%[h.kind,h.site,h.result if h.end>=0 else "En curso"]
 	var signs=a.practice.vitals(a) if a.monitoring else "Sin monitor validado"
 	var loss=a.practice.finding(a) if "x" in a.evidence or "leg" in a.evidence or last_control!="" else "Sangrado sin valorar"
-	return "Pase simulado · %s · %s · %s · %s"%[["Alerta","Respuesta confusa","Sin respuesta verbal"][state(a)],loss,signs,action]
+	return "Pase simulado · %s · %s · %s · %s"%[a.neuro.summary(),loss,signs,action]
 
 func report(a):
 	var lines=["\nEvolución clínica simulada"]
