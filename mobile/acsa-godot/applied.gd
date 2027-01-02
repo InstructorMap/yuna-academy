@@ -6,10 +6,12 @@ var pad
 var roll
 var elapsed=0.
 var depth=0.
+var muscle=preload("res://elastic.gd").new()
 var poor=false
 var aim:Vector3
 var last
 func clear():
+	muscle=preload("res://elastic.gd").new()
 	for n in get_children(): n.free()
 	device=null
 	last=null
@@ -90,7 +92,10 @@ func start(a,answers):
 		device.add_child(roll)
 func advance(a,dt):
 	var pressing=a.trauma.load_index
-	depth=move_toward(depth,.007*pressing,dt*.028)
+	depth=muscle.solve(.007*pressing,dt,.009,190. if a.trauma.fracture else 325.)
+	for strip in wraps:
+		if is_instance_valid(strip):
+			strip.scale=Vector3.ONE-Vector3(1.,0.,1.)*depth*4.
 	if a.motion.attached:
 		a.motion.set_bone_pose_position(21,a.motion.frame.basis.inverse()*Vector3.DOWN*depth)
 		a.bleeding.position.y=-depth
@@ -109,8 +114,13 @@ func advance(a,dt):
 		var theta=t*TAU*4.
 		roll.position=Vector3(.105*sin(theta),.107*cos(theta)-.074,.098*t-.05)
 	if pad: pad.scale.y=1.-.36*smoothstep(0.,.24,t)*(1. if not poor else absf(sin(t*12.)))
-func resolve(success):
+func resolve(success,completed=false):
 	if not device: return
+	if not success and completed:
+		# Retain an ineffective placement for inspection until the next attempt.
+		device.visible=true
+		if roll: roll.visible=false
+		return
 	if not success:
 		device.free()
 		device=null

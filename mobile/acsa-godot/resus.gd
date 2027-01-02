@@ -62,6 +62,13 @@ var ventilation=0.
 var oxygen=0.
 var log=[]
 var attempts=[]
+# Relative interruption cost in the skills station, not a clinical prognosis.
+var disruption=0.
+var incorrect_shocks=0
+var incorrect_meds=0
+func failed_action(label):
+	disruption=1.
+	note(label+" · ejecución simulada sin beneficio. Reevaluá.",true)
 var errors=0
 var tool=""
 var stage=0
@@ -147,6 +154,9 @@ func resolve():
 	elif not answers[2]: outcome="Posición incorrecta. Reubicá el material."
 	elif not answers[1]: outcome="Técnica ineficaz. Revisá la ejecución."
 	elif not answers[3] and not effect: outcome="Sin verificar. Dispositivo no habilitado."
+	if not effect and (not indicated or not answers[1] or not answers[2]):
+		disruption=minf(1.,disruption+.45)
+		outcome="Intento realizado. "+outcome+" Reevaluá al paciente."
 	if effect:
 		placed[k]=true
 		outcome={"open":"Vía abierta. Sigue sin respirar.","opa":"Cánula tolerada. Sin ventilación espontánea.","o2":"Fuente lista. Requiere ventilación efectiva.","bag":"Bolsa conectada. Equipo a cargo de ventilaciones.","sga":"Supraglótico confirmado. Ventilación asistida.","tube":"Tubo confirmado. Capnografía continua.","iv":"Vía IV permeable y fijada.","io":"Acceso IO verificado.","pads":"Monitor conectado. Analizá el ritmo.","cpr":"Compresiones iniciadas."}[k]
@@ -266,6 +276,13 @@ func action(id):
 			note(("Interpretá el trazado." if advanced else ("DEA · descarga indicada." if shockable() else "DEA · descarga no indicada.")))
 			if not shockable() and not pulse: review_at=clock+120.
 		"shock":
+			if advanced and placed.has("pads") and (not clear or compressing or analyzed<0 or clock-analyzed>10. or not shockable()):
+				incorrect_shocks+=1
+				stop_cpr()
+				clear=false
+				analyzed=-1.
+				failed_action("Descarga manual incorrecta")
+				return
 			if not clear or compressing or analyzed<0 or clock-analyzed>10. or not shockable():
 				note("Descarga bloqueada. Revisá ritmo, análisis y seguridad.",true); return
 			shocks+=1
@@ -288,7 +305,11 @@ func action(id):
 			clear=false
 			analyzed=-1.
 			if pulse or not placed.has("pads") or not (placed.has("iv") or placed.has("io")) or (shockable() and shocks<2) or clock-epi<180.:
-				note("Adrenalina simulada no habilitada. Revisá ritmo, secuencia, intervalo y acceso.",true)
+				if placed.has("iv") or placed.has("io"):
+					incorrect_meds+=1
+					epi=clock
+					failed_action("Administración fuera de secuencia")
+				else: note("Intento sin acceso funcional. No se administró.",true)
 				return
 			meds+=1
 			epi=clock
@@ -318,8 +339,10 @@ func advance(dt):
 			vent()
 	var quality=1. if rate>=100 and rate<=120 and depth>=5. and depth<=6. and recoil else .35
 	var output=1. if pulse else (.32*quality if compressing and gap<=0. else 0.)
+	disruption=maxf(0.,disruption-dt*.055)
+	if not pulse: output*=1.-.45*disruption
 	flow=lerpf(flow,output,1.-exp(-dt*.65))
-	ventilation=lerpf(ventilation,1. if breath>.0 else 0.,1.-exp(-dt*(1.4 if breath>0. else .13)))
+	ventilation=lerpf(ventilation,1.-.45*disruption if breath>.0 else 0.,1.-exp(-dt*(1.4 if breath>0. else .13)))
 	oxygen=flow*ventilation*(1. if placed.has("o2") else .62)
 func report():
 	var rows=["Práctica de procedimientos · adulto · "+("SVA" if advanced else "SVB"),"Tiempo %.0f s · pulso evaluado %s · ayuda %s"%[clock,"sí" if checked else "pendiente","sí" if help else "pendiente"],"Compresiones %d · en rango simulado %d · ventilaciones %d · descargas %d"%[beats,good,breaths,shocks],"Tiempo con compresiones %.1f s · primera compresión %s"%[cpr_time,"%.1f s"%first if first>=0 else "sin registrar"],"Incidencias %d · sin valor de certificación"%errors]

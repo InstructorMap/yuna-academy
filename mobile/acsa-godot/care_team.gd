@@ -43,6 +43,22 @@ func place(t,pos,yaw,lean):
 	if t.shadow: t.shadow.position=pos+Vector3.UP*.023
 	t.pose(t.torso,lean)
 	t.pose(t.head,.38-.38*lean)
+# Per-tool palm height, longitudinal offset and finger flexion.
+const GRIPS={"open":Vector3(.05,-.02,.18),"opa":Vector3(.065,.012,.54),
+	"bag":Vector3(.133,-.173,.76),"o2":Vector3(.061,-.022,.5),
+	"tube":Vector3(.087,.024,.63),"sga":Vector3(.076,.012,.57),
+	"iv":Vector3(.043,.013,.44),"io":Vector3(.076,.006,.7),
+	"pads":Vector3(.042,.01,.16),"other":Vector3(.042,.01,.16),
+	"cpr":Vector3(.035,0.,.04),"sensor":Vector3(.04,0.,.42),"cuff":Vector3(.079,0.,.58)}
+func grip(a,kit,busy):
+	var p=kit.ghost.position
+	var g=GRIPS[kit.kind]
+	var t=a.crew.Sophia if busy or p.x>0. else a.crew.Apollo
+	var side=1. if t==a.crew.Sophia else -1.
+	place(t,Vector3(side*.49,.004,p.z-.07),-side*PI*.5,.42)
+	var tip=p+Vector3.UP*g.x+kit.ghost.basis.z*g.y
+	tip.y=maxf(tip.y,p.y+.03)
+	contact(t,0,tip,g.z)
 func apply(a,kit,dt,depth,expansion,compress,clear,live=false):
 	errors.clear()
 	targets.clear()

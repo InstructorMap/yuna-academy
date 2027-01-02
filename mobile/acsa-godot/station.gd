@@ -13,6 +13,7 @@ var care=preload("res://care_team.gd").new()
 var prior_camera
 
 var first_pad=false
+var chest=preload("res://elastic.gd").new()
 
 
 var case_id=0
@@ -95,6 +96,7 @@ func view():
 	a.camera.look_at(Vector3(-.11,1.08,-.29))
 func start(i):
 	case_id=i
+	chest=preload("res://elastic.gd").new()
 	m=preload("res://resus.gd").new()
 	m.start(i,level,a.lesson.mode==1)
 	first_pad=false
@@ -170,7 +172,7 @@ func act(id):
 					kit.prepare(a,"other")
 				else:
 					m.locate(ok)
-					if not ok: kit.cancel()
+					if not ok: kit.keep_attempt()
 		elif id in ["0","1"]:
 			var original=m.tool
 			m.answer(int(id))
@@ -183,7 +185,7 @@ func act(id):
 					if original in ["opa","bag","tube","sga"]: kit.remove_item("open")
 					if original=="cpr": page="compress"
 				else:
-					kit.cancel()
+					kit.keep_attempt()
 					if first_pad: kit.remove_item("pads")
 				first_pad=false
 				view()
@@ -224,12 +226,16 @@ func step(dt):
 	if not m or m.paused: return
 	var rest=dt
 	while rest>0.:
-		m.advance(minf(rest,1./60.))
+		var h=minf(rest,1./60.)
+		m.advance(h)
+		var drive=.01*m.depth*(sin(PI*clampf(m.beat,0.,1.))+(0. if m.recoil else .17)) if m.compressing and m.gap<=0. else 0.
+		chest.solve(drive,h,.083,3200.)
 		rest-=1./60.
-	var depth=.01*m.depth*(sin(PI*clampf(m.beat,0.,1.))+(0. if m.recoil else .17)) if m.compressing and m.gap<=0. else 0.
+	var depth=chest.depth
 	var expansion=sin(PI*m.breath)
 	kit.animate(m,depth,expansion)
 	care.apply(a,kit,dt,depth,expansion,m.compressing,m.clear)
+	if kit.ghost and m.stage==2: care.grip(a,kit,m.compressing)
 	if a.motion.attached:
 		a.motion.breathe(0.,false,0.,0.,0.)
 		a.motion.set_bone_pose_position(1,a.motion.frame.basis.inverse()*Vector3.UP*(.014*expansion-depth))

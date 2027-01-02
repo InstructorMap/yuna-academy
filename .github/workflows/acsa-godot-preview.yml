@@ -113,6 +113,7 @@ jobs:
           godot --headless --path mobile/acsa-godot --script tests/dev23.gd
           godot --headless --path mobile/acsa-godot --script tests/dev24.gd
           godot --headless --path mobile/acsa-godot --script tests/dev25.gd
+          godot --headless --path mobile/acsa-godot --script tests/dev26.gd
       - name: Capture Dev25 portraits
         if: env.BUILD_PREVIEW != 'true'
         run: |

@@ -125,6 +125,8 @@ func _ready() -> void:
 	preload("res://kit.gd").new().build(self)
 	add_child(cable)
 	cable.setup(self)
+	patient.add_child(access26)
+	access26.setup(self)
 	clinical.setup(self)
 	add_child(lab)
 	campus.legajo=true
@@ -364,6 +366,7 @@ func decorate():
 			for p in parts: p.visible=false
 			motion.setup(patient,human)
 			motion.fit_marker(human,bleeding)
+			access26.fabric=motion.fabric
 		else:
 			human.visible=false
 	beat=AudioStreamPlayer3D.new()
@@ -510,7 +513,7 @@ func buttons():
 	for b in actions.get_children():
 		actions.remove_child(b)
 		b.queue_free()
-	command.visible=mode=="running" and menu in ["order","explain"]
+	command.visible=mode=="running" and menu in ["order","explain","confirm26"]
 	command.placeholder_text="Justificá tu decisión y pulsá Intro · solo local" if menu=="explain" else "Escribí o dictá una orden y pulsá Intro"
 	var choices=[["Iniciar caso","start"],["Biblioteca · 50","library"],["Al azar","random"]]
 	if mode=="ready":
@@ -537,7 +540,8 @@ func buttons():
 				choices=[["Quitar O₂" if cardio.oxygen else "Oxígeno","o2_off" if cardio.oxygen else "o2"],["Retirar bolsa" if cardio.bag else "Bolsa y máscara","bag_off" if cardio.bag else "bag"],["Reevaluar","reeval"],["Volver","back"],["Pausa","pause"]]
 				if cardio.bag or cardio.oxygen: choices.insert(2,["Contacto 3D","bedside"])
 				if menu=="flow": choices.insert(2,["Atlas","layer_organ"]); choices.insert(0,["Trauma","trauma"])
-			"kit": choices=[["Respiración","breath"],["Monitor","monitor"],["Manguito","cuff"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
+			"access26": choices=[["Cerrar bolso" if access26.opening else "Abrir bolso","lid26"],["Cerrar cajón" if access26.sliding else "Abrir cajón","drawer26"],["Apartar prenda" if access26.cut else "Cortar prenda","cut26"],["Volver","kit"]]
+			"kit": choices=[["Material","access26"],["Respiración","breath"],["Monitor","monitor"],["Manguito","cuff"],["Compresión","Compresión"],["Vendaje","Vendaje"],["Torniquete","Torniquete"],["Volver","back"]]
 			"evaluate": choices=[["XABCDE","primary"],["SAMPLE","hist"],["OPQRST","pain"],["Secundaria","secondary"],["Pase","handover"],["Tendencia","trend"],["Justificar","explain"],["Volver","back"]]
 			"primary","hist","pain":
 				var keys={"primary":PRIMARY,"hist":HISTORY,"pain":PAIN}[menu]
@@ -548,6 +552,7 @@ func buttons():
 			"reason": choices=practice.options()
 			"anatomy": choices=[["Capas 3D","layer_organ"],["Cabeza","bio_head"],["Tórax","bio_chest"],["Circulación","bio_flow"],["Miembros","bio_leg"],["Volver","back"]]
 			"finish": choices=[["Confirmar entrega","end"],["Volver","back"]]
+			"confirm26": choices=[["Sí","yes26"],["Cancelar","back"]]
 			"order": choices=[["Volver","back"]]
 		if menu=="pain": choices.insert(0,["Dolor","nx_pain"])
 		if menu=="exam" and lesson.mode!=1: choices.insert(0,["Anatomía","anatomy"])
@@ -565,7 +570,12 @@ func buttons():
 	if mode=="running": mic_button=btn(actions,mic_caption(),toggle_mic,listening)
 	if command.visible: command.grab_focus()
 
+var access26=preload("res://access26.gd").new()
+var loop26=preload("res://closed_loop.gd").new()
 func reset_case():
+	access26.reset()
+	loop26.clear()
+	loop26.delegated.clear()
 	if lab.busy or campus.busy: return
 	leave_atlas()
 	frames_local.reset()
@@ -650,12 +660,25 @@ func order(raw):
 		else: say(status.text)
 		return
 	if menu=="score" and t=="no evaluable": act("ns_NE"); return
+	if t.begins_with("no mejor ") and menu=="confirm26":
+		loop26.resolve(self,false)
+		t=t.trim_prefix("no mejor ")
 	if " no " in (" "+t+" ") or t in ["para","detener","detenete"] or "cancel" in t or t.begins_with("detene la orden") or "evita" in t:
+		loop26.clear()
 		practice.clear()
 		menu=""
 		buttons()
 		say("Orden cancelada.")
 		return
+	if loop26.handle(self,t): return
+	if menu not in ["reason","site","score"]:
+		var access_words={"abrir bolso":"lid26","abri el bolso":"lid26","abrir cajon":"drawer26","abri el cajon":"drawer26","cortar prenda":"cut26","corta la ropa":"cut26","apartar prenda":"cut26"}
+		if t in access_words:
+			var action=access_words[t]
+			if action=="lid26" and access26.opening or action=="drawer26" and access26.sliding: return
+			if t=="apartar prenda" and not access26.cut: say("La prenda sigue cerrada."); return
+			act(action)
+			return
 	if menu=="reason":
 		var slot=Dialogue.answer(self,t)
 		if slot>=0: act("pick"+str(slot))
@@ -674,7 +697,7 @@ func order(raw):
 	if menu!="site":
 		var commands={"rostro":"nx_face","ojos en tres dimensiones":"nx_eyes","observar ojos":"nx_look","respuesta a la voz":"nx_voice","estimulo simulado":"nx_stim","puntuar glasgow":"nx_score","glasgow":"neuro","avdi":"neuro","neurologia":"neuro","pupilas":"lights","luz derecha":"nx_right","luz izquierda":"nx_left","apagar luz":"nx_off","evaluar fuerza":"nx_move","evaluar sensibilidad":"nx_touch","evaluar dolor":"nx_pain","trauma":"trauma","ver trauma":"trauma","pulso distal":"distal","fisiologia":"flow","mostrar fisiologia":"flow","mostrar circulacion":"flow","oxigeno":"o2","colocar oxigeno":"o2","quitar oxigeno":"o2_off","bolsa y mascara":"bag","ventilar con bolsa":"bag","retirar bolsa":"bag_off"}
 		if t in commands: act(commands[t]); return
-	if menu=="site" and t in ["si","confirmo","correcto"] and suggested_site!="":
+	if menu=="site" and t in loop26.YES and suggested_site!="":
 		act(suggested_site)
 		return
 	if t in ["donde le duele","donde te duele","donde duele"] and menu!="site":
@@ -685,7 +708,11 @@ func order(raw):
 		if intent!="":
 			act(intent)
 			return
-	if menu=="site" and t.strip_edges() in ["pierna","brazo","la pierna","el brazo","en la pierna","en el brazo"]:
+	if menu=="site" and "brazo" in t and "pierna" in t:
+		suggested_site=""
+		say(actor+" · ¿Brazo o pierna?")
+		return
+	if menu=="site" and (("pierna" in t) != ("brazo" in t)) and not ("torniquete" in t or "vendaje" in t or "compresion" in t):
 		act("Pierna" if "pierna" in t else "Brazo")
 		return
 	if menu!="site" and mode=="running":
@@ -775,6 +802,21 @@ func act(id):
 	if mode=="ready" and id=="random": choose(randi_range(0,49)); return
 	if mode=="done" and id=="campus": campus.open_report(); return
 	if mode=="running":
+		if menu=="confirm26" and id in ["access26","lid26","drawer26","cut26"]: loop26.clear()
+		if id=="access26":
+			menu=id
+			buttons()
+			return
+		if id in ["lid26","drawer26","cut26"]:
+			access26.operate(self,id)
+			return
+		if menu=="access26" and id=="kit": overview()
+		if menu=="confirm26":
+			if id in ["yes26","back"]:
+				loop26.resolve(self,id=="yes26")
+				return
+			loop26.clear()
+			menu=""
 		if menu=="reason" and id not in ["pause","end"]:
 			answer_step(id)
 			return
@@ -868,7 +910,9 @@ func act(id):
 			say("Maniobra en curso. La comprobación final queda pendiente.")
 			return
 		practice.trace(id)
-		if id=="reeval" and not remaining: practice.review(self)
+		if id=="reeval" and not remaining:
+			practice.review(self)
+			loop26.review(elapsed)
 		if collect(id): return
 		if id in ["scene","reeval","monitor","pulse","pressure","leg","chest","talk","sample","Pierna","Brazo"]:
 			count_actions+=1
@@ -905,7 +949,7 @@ func act(id):
 		bg.set_content_margin_all(18)
 		review.add_theme_stylebox_override("normal",bg)
 		review.text="Registro de la práctica   •   %d s\n%s\n\n%s" % [elapsed,"Sangrado externo activo" if loss_active else "Sin sangrado externo activo","\n".join(logbook)]
-		review.text=lesson.summary(self)+clinical.report(self)+cardio.report()+trauma.report()+neuro.report()+debrief()+(summary() if selected<0 else "")+review.text
+		review.text=lesson.summary(self)+loop26.report()+clinical.report(self)+cardio.report()+trauma.report()+neuro.report()+debrief()+(summary() if selected<0 else "")+review.text
 		saved_review=review.text
 		lesson.save(self)
 		review.scroll_to_line(0)
@@ -943,7 +987,7 @@ func act(id):
 				technique=""
 				menu="site"
 				overview()
-				say(actor+" · "+tool+". Confirmá la zona tocando al paciente.")
+				say(actor+" · ¿Querés que use "+tool.to_lower()+" en el brazo o en la pierna?")
 				pick_material()
 			"Pierna","Brazo":
 				if menu!="site" or remaining: return
@@ -963,6 +1007,7 @@ func stress():
 # ACSA trauma surrogate/1, local single-case port of acsa/assets/physiology.mjs
 func tick():
 	if mode!="running": return
+	if menu=="confirm26" and elapsed+1>=loop26.expiry: loop26.resolve(self,false)
 	lesson.restore(self)
 	cardio.restore(self)
 	trauma.restore(self)
@@ -992,7 +1037,7 @@ func tick():
 			if consequence!="": result=consequence
 			if local_effect!="": result+=" "+local_effect
 			result_at_end=result
-			applied.resolve(h.effective)
+			applied.resolve(h.effective,true)
 			record(working+" · "+result)
 	if selected>=0: advance_case()
 	else:
@@ -1045,6 +1090,7 @@ func _process(delta: float) -> void:
 	update_team(delta)
 	if active:
 		applied.advance(self,delta)
+		access26.step(self,delta)
 		var crossed=cardio.animate(delta,hr)
 		if crossed and monitoring: beat.play()
 		if flow_panel.visible: flow_panel.queue_redraw()
@@ -1195,6 +1241,7 @@ func tap(event):
 	if closest!="": touch_zone(closest)
 
 func change_actor():
+	if menu=="confirm26": loop26.resolve(self,false)
 	actor="Sophia" if actor=="Apollo" else "Apollo"
 	team_btn.text=actor
 	team_btn.icon=portraits.get(actor)
@@ -1384,6 +1431,11 @@ func number_keys(n):
 	if n%10: keys+=["and","n"+str(n%10)]
 	return keys
 func phrase(line):
+	for kind in ["Torniquete","Compresión","Vendaje"]:
+		if line==actor+" · ¿Querés que use "+kind.to_lower()+" en el brazo o en la pierna?": return [actor.to_lower()+"site26"+str(["Torniquete","Compresión","Vendaje"].find(kind))]
+	for key in loop26.PROMPTS:
+		for who in ["Apollo","Sophia"]:
+			if line==who+" · "+loop26.PROMPTS[key]: return [who.to_lower()+"confirm26"+key]
 	for k in neuro.LINES:
 		if line.ends_with("Daniel · "+neuro.LINES[k]): return [k]
 	if line.ends_with("Sin respuesta verbal a la voz."): return [actor.to_lower()+"quiet"]
@@ -1834,6 +1886,7 @@ func ask_step():
 	buttons()
 func answer_step(id):
 	if id=="back" or (id=="previous" and practice.answers.is_empty()):
+		loop26.clear()
 		practice.clear()
 		menu=""
 		say("Orden cancelada.")

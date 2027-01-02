@@ -55,6 +55,7 @@ func _physics_process(dt):
 			var p=points[i]
 			var floor_y=.825 if p.x>-.39 else .35
 			if p.x<-.622: floor_y=.878
+			if p.x>.255 and p.x<.39 and p.z>-.665: floor_y=maxf(floor_y,.969)
 			for ellipsoid in [Vector4(-.059,-.724,.16,.18),Vector4(-.052,-.34,.242,.325)]:
 				var d=Vector2((p.x-ellipsoid.x)/ellipsoid.z,(p.z-ellipsoid.y)/ellipsoid.w)
 				if d.length_squared()<1.:

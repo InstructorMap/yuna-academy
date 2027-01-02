@@ -35,12 +35,17 @@ static func answer(a,t):
 		if q.begins_with(prefix):
 			q=q.trim_prefix(prefix)
 			break
+	q=q.trim_suffix(" por favor").trim_suffix(" dale")
+	for start in ["vamos con la ","me quedo con la ","creo que la ","seria la ","la numero ","numero "]:
+		if q.begins_with(start):
+			q=q.trim_prefix(start)
+			break
 	var choices=a.practice.options()
 	for slot in 3:
 		if q in [["1","uno","una","primera","la primera"],["2","dos","segunda","la segunda"],["3","tres","tercera","la tercera"]][slot]: return slot
 		if q==normalize(choices[slot][0].substr(4)): return slot
 	var words=q.split(" ",false)
-	if words.size()<3 or "no" in words or "sin" in words: return -1
+	if words.size()<2 or "no" in words: return -1
 	var candidate=-1
 	for slot in 3:
 		var reference=normalize(choices[slot][0].substr(4))

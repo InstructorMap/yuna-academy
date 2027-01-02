@@ -72,6 +72,8 @@ func corrective(data):
 		ranges.append(reach)
 	return shapes
 
+var fabric=[]
+var wound_points=PackedVector3Array()
 func setup(patient,human):
 	var meshes=human.find_children("*","MeshInstance3D",true,false)
 	if meshes.is_empty(): return
@@ -200,6 +202,13 @@ func setup(patient,human):
 				mat=mat.duplicate()
 				mat.roughness=.86
 				mat.normal_scale=1.16
+				if mat.albedo_texture:
+					var cloth=ShaderMaterial.new()
+					cloth.shader=preload("res://garment26.gdshader")
+					cloth.set_shader_parameter("cloth",mat.albedo_texture)
+					cloth.set_shader_parameter("relief",mat.normal_texture)
+					fabric.append(cloth)
+					mat=cloth
 			result.surface_set_material(i,mat)
 		m.mesh=result
 		m.skin=binding
@@ -325,6 +334,7 @@ func fit_marker(human,marker):
 			# Raised irregular lips around a recessed centre on the fitted garment patch.
 			var lip=exp(-pow((radius-.41)*7.,2.))
 			p.y=y+.002+lip*(.006+.0015*sin(9.*t))
+			wound_points.append(p)
 			st.set_color(Color("490e20").lerp(Color("a52c31"),ring*.16+lip*.32))
 			st.add_vertex(p)
 			if ring:

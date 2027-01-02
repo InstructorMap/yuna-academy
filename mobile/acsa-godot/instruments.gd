@@ -1,6 +1,27 @@
 extends Node3D
 # Patient-local coordinates for the existing supine Daniel model.
 const CONTACT={"sensor":Vector3(.245,.938,.11),"cuff":Vector3(.209,.953,-.318),"open":Vector3(-.06,1.076,-.626),"opa":Vector3(-.06,1.145,-.682),"o2":Vector3(-.06,1.24,-.85),"bag":Vector3(-.06,1.169,-.701),"tube":Vector3(-.06,1.15,-.68),"sga":Vector3(-.06,1.15,-.68),"iv":Vector3(.247,.967,-.114),"io":Vector3(.057,.998,.487),"pads":Vector3(-.166,1.08,-.473),"other":Vector3(.119,.981,-.305),"cpr":Vector3(-.055,1.106,-.343)}
+var surface
+func build_contact(a):
+	if surface or not a.motion.attached: return
+	var faces=PackedVector3Array()
+	for mesh in a.human.find_children("*","MeshInstance3D",true,false):
+		if "casualsuit" in mesh.name or mesh==a.motion.skin_face:
+			faces.append_array(a.motion.frame*mesh.mesh.get_faces())
+	if not faces.is_empty():
+		surface=TriangleMesh.new()
+		surface.create_from_faces(faces)
+var attempt
+func keep_attempt():
+	if not is_instance_valid(ghost): return
+	if is_instance_valid(attempt): attempt.free()
+	attempt=ghost
+	ghost=null
+	kind=""
+	held=false
+func clear_attempt():
+	if is_instance_valid(attempt): attempt.free()
+	attempt=null
 var kind=""
 var placed={}
 var ghost
@@ -96,6 +117,8 @@ func cancel():
 	kind=""
 	held=false
 func prepare(a,k):
+	build_contact(a)
+	clear_attempt()
 	cancel()
 	kind=k
 	target=CONTACT[k]
@@ -115,7 +138,21 @@ func move_to(a,pos):
 	var ray=a.camera.project_ray_origin(pos)
 	var hit=Plane(Vector3.UP,target.y+.027).intersects_ray(ray,a.camera.project_ray_normal(pos))
 	if hit!=null:
-		ghost.position=hit
+		# Finite reach and separation of the handles while dragging. Preserve
+		# lateral mistakes for assessment, never snap a miss onto the target.
+		var offset=(hit-target).limit_length(.34)
+		ghost.position=target+offset
+		if surface:
+			var contact=surface.intersect_ray(ghost.position+Vector3.UP*.5,Vector3.DOWN)
+			if not contact.is_empty():
+				ghost.position.y=contact.position.y+.014
+			elif Vector2(offset.x,offset.z).length()>.072:
+				ghost.position.y=.84
+		for key in placed:
+			if key=="cpr": continue
+			var other=placed[key].position
+			if ghost.position.distance_to(other)<.045:
+				ghost.position.y=other.y+.045
 		touched=true
 func rotate_item():
 	angle=(angle+1)%4
@@ -163,5 +200,6 @@ func sync_case(a):
 		placed.o2.position=CONTACT.o2 if flags.bag else CONTACT.bag
 		placed.o2.get_child(0).visible=not flags.bag
 func reset_devices():
+	clear_attempt()
 	cancel()
 	for k in placed.keys(): remove_item(k)
