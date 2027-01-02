@@ -47,6 +47,12 @@ func run():
 	if s.m.breaths!=2 or not s.m.placed.has("o2"): quit(4); return
 	perform("pads")
 	if not s.kit.placed.has("other"): quit(5); return
+	var upper=s.kit.placed.pads
+	var lateral=s.kit.placed.other
+	var superior=Vector3.FORWARD
+	var right=Vector3.UP.cross(superior)
+	var center=s.kit.CONTACT.cpr
+	if (upper.position-center).dot(right)<=0. or (lateral.position-center).dot(right)>=0. or (upper.position-lateral.position).dot(superior)<=0. or lateral.basis.y.dot(-right)<.8: quit(24); return
 	s.act("shock")
 	if s.m.shocks: quit(6); return
 	for k in ["clear","analyze","shock","restart"]: s.act(k)

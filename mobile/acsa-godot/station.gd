@@ -80,6 +80,7 @@ func render():
 		info.text=m.prompt()
 		if m.stage==2:
 			info.text+=" · Tocá o arrastrá sobre Daniel. "+("Segundo parche." if first_pad else "Confirmá el punto de contacto.")
+			if not m.exam and m.tool=="pads": info.text+=(" Lateral izquierdo, bajo la axila." if first_pad else " Infraclavicular derecho.")
 	else: info.text=m.message
 	place_ui()
 	call_deferred("place_ui")

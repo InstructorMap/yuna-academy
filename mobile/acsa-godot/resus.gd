@@ -102,7 +102,7 @@ func eligible(k):
 	if k=="o2": return placed.has("bag")
 	if k=="bag": return checked
 	if k in ["sga","tube"]: return not advanced_air() and placed.has("bag")
-	if k in ["open","opa"]: return not advanced_air()
+	if k in ["open","opa"]: return not advanced_air() and not placed.has("bag")
 	return true
 func begin(k):
 	if k not in BANK or k in ADV and not advanced: return false
@@ -212,6 +212,8 @@ func vent():
 func action(id):
 	match id:
 		"check":
+			clear=false
+			analyzed=-1.
 			checked=true
 			note("No responde · apnea · "+("pulso presente." if pulse else "sin pulso detectable."))
 		"call":
@@ -283,6 +285,8 @@ func action(id):
 			note("Revisión de causas reversibles · "+("indicios de hipoxia previa." if initial==2 else "sin causa confirmada."))
 		"epi":
 			if not advanced: return
+			clear=false
+			analyzed=-1.
 			if pulse or not placed.has("pads") or not (placed.has("iv") or placed.has("io")) or (shockable() and shocks<2) or clock-epi<180.:
 				note("Adrenalina simulada no habilitada. Revisá ritmo, secuencia, intervalo y acceso.",true)
 				return

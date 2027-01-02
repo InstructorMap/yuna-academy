@@ -1,6 +1,6 @@
 extends Node3D
 # Patient-local coordinates for the existing supine Daniel model.
-const CONTACT={"open":Vector3(-.06,1.076,-.626),"opa":Vector3(-.06,1.145,-.682),"o2":Vector3(-.06,1.24,-.85),"bag":Vector3(-.06,1.169,-.701),"tube":Vector3(-.06,1.15,-.68),"sga":Vector3(-.06,1.15,-.68),"iv":Vector3(.247,.967,-.114),"io":Vector3(.057,.998,.487),"pads":Vector3(.067,1.064,-.473),"other":Vector3(-.224,1.017,-.305),"cpr":Vector3(-.055,1.106,-.343)}
+const CONTACT={"open":Vector3(-.06,1.076,-.626),"opa":Vector3(-.06,1.145,-.682),"o2":Vector3(-.06,1.24,-.85),"bag":Vector3(-.06,1.169,-.701),"tube":Vector3(-.06,1.15,-.68),"sga":Vector3(-.06,1.15,-.68),"iv":Vector3(.247,.967,-.114),"io":Vector3(.057,.998,.487),"pads":Vector3(-.166,1.08,-.473),"other":Vector3(.119,.981,-.305),"cpr":Vector3(-.055,1.106,-.343)}
 var kind=""
 var placed={}
 var ghost
@@ -80,6 +80,10 @@ func prepare(a,k):
 	angle=0
 	touched=false
 	ghost=item(a,k)
+	# Supine patient with head toward -Z and anterior toward +Y.
+	# Patient right is -X, left is +X. Follow the lateral wall.
+	if k=="pads": ghost.rotation.z=.32
+	if k=="other": ghost.rotation.z=-1.28
 	ghost.position=target+Vector3(.179,.037,.08)
 	var distance=.86 if k in ["other","pads","cpr"] else .64
 	a.camera.position=target+Vector3(.09,distance,.27)
@@ -93,7 +97,7 @@ func move_to(a,pos):
 		touched=true
 func rotate_item():
 	angle=(angle+1)%4
-	ghost.rotation.y=angle*PI*.5
+	ghost.basis=Basis(Vector3.BACK,(-1.28 if kind=="other" else (.32 if kind=="pads" else 0.)))*Basis(Vector3.UP,angle*PI*.5)
 func aligned():
 	if not touched: return false
 	var err=ghost.position-target
@@ -113,7 +117,11 @@ func animate(m,compression,expansion):
 	if placed.has("cpr"):
 		placed.cpr.visible=m.compressing
 		placed.cpr.position.y=CONTACT.cpr.y-compression
-	if placed.has("bag"): placed.bag.visible=not m.clear or m.advanced_air()
+	if placed.has("bag"):
+		placed.bag.visible=not m.clear or m.advanced_air()
+		if m.advanced_air():
+			placed.bag.get_child(0).hide()
+			placed.bag.position=Vector3(-.013,1.269,-.713)
 	if is_instance_valid(bulb): bulb.scale.x=.134*(1.-.45*expansion)
 	for k in ["pads","other"]:
-		if placed.has(k): placed[k].position.y=CONTACT[k].y-compression*.42+.008*expansion
+		if placed.has(k): placed[k].position.y=CONTACT[k].y-compression*(.06 if k=="other" else .35)+.008*expansion
