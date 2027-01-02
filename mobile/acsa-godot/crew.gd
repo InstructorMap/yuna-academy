@@ -262,7 +262,10 @@ func motion(dt,speaking,working,level=0.):
 		if working: point=owner_scene.zone_pos["leg" if site=="Pierna" else "arm"]
 		elif not speaking and not focus: point=owner_scene.zone_pos.talk
 		var skull=rig.global_transform*rig.get_bone_global_pose(head.get_bone_idx())
-		face_driver.update(dt,clock,skull.affine_inverse()*point,working,level,owner_scene.rounding if level>.01 else 0.)
+		var urgency=0.
+		if owner_scene.active: urgency=maxf(owner_scene.neuro.grade/7.,owner_scene.neuro.pain*.45)
+		if owner_scene.mode=="station": urgency=.82
+		face_driver.update(dt,clock,skull.affine_inverse()*point,working,level,owner_scene.rounding if level>.01 else 0.,urgency)
 
 var fingers=[]
 var hands=[]

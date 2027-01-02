@@ -6,10 +6,34 @@ var attached:=0
 var clock=0.
 var pivots=[]
 var eyes=[Vector3(-.093,1.144,-.736),Vector3(-.027,1.144,-.741)]
+var iris:ShaderMaterial
+var closure=0.
+var visual_state=Vector3.ZERO
+var affect=Vector3.ZERO
+var eye_exam=false
 var dermis:ShaderMaterial
 var skin_face:MeshInstance3D
 var ranges=[]
 const MOVES=["LipRound","CheekTension","NasalFlare","MouthCorner"]
+# Preserve topology, bone order and UV seams. Offsets in patient metres.
+func sculpt_surface(data):
+	var vertices=data[Mesh.ARRAY_VERTEX]
+	var inv=frame.basis.inverse()
+	for i in vertices.size():
+		var p=frame*vertices[i]
+		if p.z>-.527 or p.y<1.005: continue
+		var x=absf(p.x+.060)
+		var z=p.z+.739+.078*(p.x+.060)
+		var surface=smoothstep(1.105,1.145,p.y)
+		var relief=.0015*exp(-Vector2((x-.043)/.018,(z-.025)/.016).length_squared())
+		relief+=.00074*exp(-Vector2((x-.004)/.0028,(z-.046)/.008).length_squared())
+		relief-=.00069*exp(-Vector2(x/.003,(z-.045)/.008).length_squared())
+		relief-=.00082*exp(-Vector2((x-.020-.41*(z-.035))/.0045,(z-.047)/.014).length_squared())
+		relief+=.0011*exp(-Vector2(x/.022,(z-.082)/.009).length_squared())
+		var neck=smoothstep(1.005,1.044,p.y)*exp(-pow((p.z+.585)/.048,2.))
+		var cord=exp(-pow((x-.042+.36*(p.z+.598))/.008,2.))
+		vertices[i]+=inv*Vector3.UP*(surface*relief+.0019*neck*cord)
+	data[Mesh.ARRAY_VERTEX]=vertices
 func corrective(data):
 	var shapes=[]
 	var inv=frame.basis.inverse()
@@ -28,6 +52,9 @@ func corrective(data):
 				var distance=(Vector2(absf(x),z)-center)/span
 				var weight=exp(-distance.length_squared())*smoothstep(1.09,1.135,p.y)
 				d=[Vector3(-.004*side,.003,0),Vector3(.001*side,.002,-.003),Vector3(.002*side,.001,0),Vector3(.002*side,-.0007,.003)][k]*weight
+				if k==1:
+					var crease=Vector2((absf(x)-.015)/.012,(z+.754+.078*x)/.008)
+					d+=Vector3(-side*.002,-.0007,.0025)*exp(-crease.length_squared())*smoothstep(1.13,1.16,p.y)
 				reach=maxf(reach,d.length())
 			delta.append(inv*d)
 		var shape=[]
@@ -84,9 +111,11 @@ func setup(patient,human):
 			for key in MOVES: result.add_blend_shape(key)
 		for i in m.mesh.get_surface_count():
 			var a=m.mesh.surface_get_arrays(i)
+			if m==skin_face: sculpt_surface(a)
 			var ids=PackedInt32Array()
 			var weights=PackedFloat32Array()
 			var uv=a[Mesh.ARRAY_TEX_UV]
+			var landmark=PackedVector2Array()
 			var index=-1
 			for v in a[Mesh.ARRAY_VERTEX]:
 				index+=1
@@ -102,17 +131,23 @@ func setup(patient,human):
 					if "teeth" in kind: face=smoothstep(-.689,-.678,p.z)
 				var lateral=absf(p.x+.05)
 				var first=9 if p.x<-.05 else 15
-				var lid=smoothstep(1.134,1.154,p.y)*(1.-smoothstep(.009,.019,absf(lateral-.032)))*(1.-smoothstep(.005,.011,absf(p.z-eyes[0 if p.x<-.06 else 1].z)))
+				var eye_id=0 if p.x<-.06 else 1
+				var d=p-eyes[eye_id]
+				var lid=smoothstep(1.146,1.156,p.y)*(1.-smoothstep(.008,.017,absf(d.x)))*(1.-smoothstep(.002,.007,absf(d.z+.004)))
+				if m==skin_face:
+					var uv_face=Vector2(p.x+.060,p.z+.739)*1000.
+					if p.y<1.08: uv_face.y+=minf(1.,(1.08-p.y)*32.)*350.
+					landmark.append(uv_face)
 				var head=1.-smoothstep(-.666,-.585,p.z)
 				var limb=smoothstep(.174,.235,lateral)*smoothstep(-.562,-.344,p.z)*(1.-smoothstep(.138,.225,p.z))
 				if ocular:
-					var side=0 if p.x<-.06 else 1
-					var d=p-eyes[side]
-					uv[index]=Vector2(.707,.30)+Vector2(d.x,d.z)*18.
+					var side=eye_id
+					uv[index]=Vector2(d.x,d.z)*1000.
+					landmark.append(Vector2(float(side),0.))
 					ids.append_array([6+side,0,0,0])
 					weights.append_array([1.,0.,0.,0.])
 				elif head>0.:
-					if "eyelashes" in kind: lid=1.
+					if "eyelashes" in kind: lid=1.-smoothstep(.000,.003,d.z)
 					var detail=8 if lid>face else (4 if brow else 3)
 					var amount=maxf(face,lid)
 					ids.append_array([0,5,detail,1])
@@ -145,15 +180,15 @@ func setup(patient,human):
 						ids.append_array([0,1,2,22+side])
 						weights.append_array([maxf(0.,1.-upper-lower),upper-detail,lower,detail])
 			if ocular: a[Mesh.ARRAY_TEX_UV]=uv
+			if not landmark.is_empty(): a[Mesh.ARRAY_TEX_UV2]=landmark
 			a[Mesh.ARRAY_BONES]=ids
 			a[Mesh.ARRAY_WEIGHTS]=weights
 			result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,corrective(a) if m==skin_face else [])
 			var mat=m.mesh.surface_get_material(i)
 			if ocular:
-				mat=mat.duplicate()
-				mat.roughness=.17
-				mat.metallic_specular=.65
-				mat.metallic=0.
+				iris=ShaderMaterial.new()
+				iris.shader=preload("res://iris.gdshader")
+				mat=iris
 			if m==skin_face:
 				if mat.albedo_texture and mat.normal_texture:
 					dermis=ShaderMaterial.new()
@@ -205,6 +240,19 @@ func pivot(id,origin,axis,angle):
 	var q=Quaternion((frame.basis.inverse()*axis).normalized(),angle)
 	set_bone_pose_rotation(id,q)
 	set_bone_pose_position(id,p-q*p)
+func reset_portrait():
+	visual_state=Vector3.ZERO
+	affect=Vector3.ZERO
+	closure=0.
+	eye_exam=false
+	if iris:
+		iris.set_shader_parameter("lamp",Vector2.ZERO)
+		iris.set_shader_parameter("diameters",Vector2(3.5,3.5))
+		iris.set_shader_parameter("closure",0.)
+	if dermis:
+		dermis.set_shader_parameter("physiology",visual_state)
+		dermis.set_shader_parameter("expression",affect)
+		dermis.set_shader_parameter("tension",0.)
 func expression(dt,running,stress,voice,pain=0.,neuro=null):
 	if dermis: dermis.set_shader_parameter("tension",clampf(stress+pain*.25,0.,1.))
 	if running: clock+=dt
@@ -213,17 +261,34 @@ func expression(dt,running,stress,voice,pain=0.,neuro=null):
 	var blink=attention*(1.-smoothstep(.016,.112,absf(fmod(t,4.37)-3.02)))
 	var fatigue=smoothstep(.45,.87,stress) if running else 0.
 	var look=attention*(.075*sin(1.4*t)+.095*voice)
-	var grimace=pain*(.7+.3*sin(t*3.)) if running else 0.
+	var response=1.-exp(-maxf(dt,0.)*10.)
+	var target=Vector3(pain,maxf(stress,pain*.71),voice) if running else Vector3.ZERO
+	affect=affect.lerp(target,response) if running else Vector3.ZERO
+	var grimace=affect.x*(.83+.17*sin(t*3.))
+	var clinical=neuro and neuro.has_method("diam")
+	var vascular=Vector3(neuro.low_flow,neuro.hypoxia,maxf(stress,pain)) if clinical else Vector3.ZERO
+	visual_state=visual_state.lerp(vascular,1.-exp(-dt*2.6)) if clinical else Vector3.ZERO
+	if dermis:
+		dermis.set_shader_parameter("physiology",visual_state)
+		dermis.set_shader_parameter("expression",affect)
 	if neuro and neuro.eye<4:
 		var awake=neuro.eye==3 and neuro.seen.has("voice")
 		if not awake and (neuro.eye==1 or neuro.stimulus<=0.): blink=1.
+	closure=clampf(maxf(blink,.39*grimace+.42*fatigue),0.,1.) if running and not eye_exam else 0.
+	if iris:
+		iris.set_shader_parameter("diameters",Vector2(neuro.diam(0),neuro.diam(1)) if clinical else Vector2(3.5,3.5))
+		var beam=Vector2.ZERO
+		if clinical and neuro.light in [0,1]: beam[neuro.light]=neuro.flash
+		iris.set_shader_parameter("lamp",beam)
+		iris.set_shader_parameter("closure",closure)
+	if eye_exam: look=0.
 	if skin_face:
 		skin_face.set_blend_shape_value(1,clampf(grimace+.21*voice,0.,1.))
 		skin_face.set_blend_shape_value(3,clampf(grimace+.27*fatigue,0.,1.))
-	set_bone_pose_position(4,get_bone_pose_position(4)+frame.basis.inverse()*Vector3(0,-.001,.003)*grimace)
+	set_bone_pose_position(4,frame.basis.inverse()*Vector3(0,.0005*voice-.001*grimace,-.0018*voice+.003*grimace-.001*affect.y))
 	pivot(5,Vector3(-.05,1.,-.628),Vector3.BACK,-look*.55+.046*grimace)
 	for i in 2: pivot(6+i,eyes[i],Vector3.BACK,-look)
-	set_bone_pose_position(8,frame.basis.inverse()*Vector3(0,.001,.006)*maxf(blink,.43*grimace+.51*fatigue))
+	set_bone_pose_position(8,frame.basis.inverse()*Vector3(0,.0006,.0053)*closure)
 	for j in 12:
 		var sign_side=-1. if j<6 else 1.
 		var angle=[.004,.013,.027,.002,.004,.012][j%6]*sin(t*1.54)*attention

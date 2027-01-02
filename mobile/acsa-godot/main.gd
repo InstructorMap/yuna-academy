@@ -498,10 +498,11 @@ func buttons():
 	neuro_panel.visible=mode=="running" and menu in ["neuro","lights","score"]
 	neuro_panel.exam=lesson.mode==1
 	if menu!="score" and neuro.snapshot.size(): neuro.clear_exam()
-	if not neuro_panel.visible:
+	motion.eye_exam=mode=="running" and menu=="eyes3d"
+	if not neuro_panel.visible and not motion.eye_exam:
 		neuro.light=-1
 		neuro.flash=0.
-	else: neuro_panel.queue_redraw()
+	elif neuro_panel.visible: neuro_panel.queue_redraw()
 	tissue.visible=mode=="running" and menu=="trauma" and lesson.mode!=1
 	if tissue.visible: tissue.update_view(self)
 	flow_panel.visible=mode=="running" and menu=="flow" and lesson.mode!=1
@@ -523,8 +524,9 @@ func buttons():
 		if lesson.mode==2: choices.append(["Instructor","director"])
 		match menu:
 			"neuro": choices=[["Observar","nx_look"],["Voz","nx_voice"],["Órdenes","nx_move"],["Tacto","nx_touch"],["Estímulo","nx_stim"],["Pupilas","lights"],["Rostro","nx_face"],["Puntuar","nx_score"],["Volver","primary"]]
-			"nface": choices=[["Voz","nx_voice"],["Dolor","nx_pain"],["Volver","nx_return"]]
-			"lights": choices=[["Luz OD","nx_right"],["Luz OI","nx_left"],["Apagar","nx_off"],["Volver","neuro"]]
+			"nface": choices=[["Voz","nx_voice"],["Dolor","nx_pain"],["Ojos 3D","nx_eyes"],["Perfil","nx_profile"],["Volver","nx_return"]]
+			"eyes3d": choices=[["Luz OD","nx_right"],["Luz OI","nx_left"],["Apagar","nx_off"],["Rostro","nx_face"],["Volver","nx_return"]]
+			"lights": choices=[["Luz OD","nx_right"],["Luz OI","nx_left"],["Apagar","nx_off"],["Ojos 3D","nx_eyes"],["Volver","neuro"]]
 			"score": choices=neuro.options()
 			"trauma": choices=[["Superficie" if not tissue.shell else "Corte 3D","skin"],["Girar","rotate_section"],["Pulso distal","distal"],["Equipo","kit"],["Fisiología","flow"],["Volver","back"]]
 			"director": choices=[["Carga moderada","load_mid"],["Carga alta","load_high"],["Retirar carga","load_off"],["Volver","back"]]
@@ -615,6 +617,7 @@ func reset_case():
 	rounding=0.
 	if motion.attached:
 		motion.clock=0.
+		motion.reset_portrait()
 		motion.reset_bone_poses()
 	load_case()
 	trauma.reset(self)
@@ -669,7 +672,7 @@ func order(raw):
 	team_btn.text=actor
 	team_btn.icon=portraits.get(actor)
 	if menu!="site":
-		var commands={"observar ojos":"nx_look","respuesta a la voz":"nx_voice","estimulo simulado":"nx_stim","puntuar glasgow":"nx_score","glasgow":"neuro","avdi":"neuro","neurologia":"neuro","pupilas":"lights","luz derecha":"nx_right","luz izquierda":"nx_left","apagar luz":"nx_off","evaluar fuerza":"nx_move","evaluar sensibilidad":"nx_touch","evaluar dolor":"nx_pain","trauma":"trauma","ver trauma":"trauma","pulso distal":"distal","fisiologia":"flow","mostrar fisiologia":"flow","mostrar circulacion":"flow","oxigeno":"o2","colocar oxigeno":"o2","quitar oxigeno":"o2_off","bolsa y mascara":"bag","ventilar con bolsa":"bag","retirar bolsa":"bag_off"}
+		var commands={"rostro":"nx_face","ojos en tres dimensiones":"nx_eyes","observar ojos":"nx_look","respuesta a la voz":"nx_voice","estimulo simulado":"nx_stim","puntuar glasgow":"nx_score","glasgow":"neuro","avdi":"neuro","neurologia":"neuro","pupilas":"lights","luz derecha":"nx_right","luz izquierda":"nx_left","apagar luz":"nx_off","evaluar fuerza":"nx_move","evaluar sensibilidad":"nx_touch","evaluar dolor":"nx_pain","trauma":"trauma","ver trauma":"trauma","pulso distal":"distal","fisiologia":"flow","mostrar fisiologia":"flow","mostrar circulacion":"flow","oxigeno":"o2","colocar oxigeno":"o2","quitar oxigeno":"o2_off","bolsa y mascara":"bag","ventilar con bolsa":"bag","retirar bolsa":"bag_off"}
 		if t in commands: act(commands[t]); return
 	if menu=="site" and t in ["si","confirmo","correcto"] and suggested_site!="":
 		act(suggested_site)
@@ -1045,9 +1048,9 @@ func _process(delta: float) -> void:
 		var crossed=cardio.animate(delta,hr)
 		if crossed and monitoring: beat.play()
 		if flow_panel.visible: flow_panel.queue_redraw()
-		if neuro_panel.visible:
+		if neuro_panel.visible or motion.eye_exam:
 			neuro.animate(delta)
-			neuro_panel.queue_redraw()
+			if neuro_panel.visible: neuro_panel.queue_redraw()
 		if tissue.visible: tissue.update_view(self)
 	if mode!="paused":
 		if active: phase=fposmod(phase+delta*breath_rate*TAU/60.,TAU)
@@ -1931,10 +1934,22 @@ func show_text(value):
 	review.scroll_to_line(0)
 
 func neuro_action(id):
-	if id=="nx_face":
+	if id=="nx_eyes":
+		if remaining: return
+		menu="eyes3d"
+		camera.position=Vector3(-.0605,1.294,-.725)
+		camera.look_at(Vector3(-.0605,1.156,-.739),Vector3.FORWARD)
+		status.text="Párpados sostenidos para inspección · lados de Daniel"
+	elif id=="nx_profile":
 		if remaining: return
 		menu="nface"
-		camera.position=Vector3(.028,1.394,-.59)
+		camera.position=Vector3(.159,1.306,-.656)
+		camera.look_at(Vector3(-.06,1.132,-.718))
+		status.text="Daniel · perfil"
+	elif id=="nx_face":
+		if remaining: return
+		menu="nface"
+		camera.position=Vector3(-.017,1.423,-.634)
 		camera.look_at(Vector3(-.06,1.124,-.717))
 		status.text="Daniel · respuesta facial"
 	elif id=="nx_return":
@@ -1972,7 +1987,9 @@ func neuro_action(id):
 	else:
 		var key=id.trim_prefix("nx_")
 		if not key in ["look","voice","move","touch","stim","right","left","off"]: return
-		if menu!="nface" or key!="voice": menu="lights" if key in ["right","left","off"] else "neuro"
+		if key in ["right","left","off"]:
+			if menu!="eyes3d": menu="lights"
+		elif menu!="nface" or key!="voice": menu="neuro"
 		record(neuro.observe(self,key))
 		count_actions+=1
 	buttons()
