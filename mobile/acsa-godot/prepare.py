@@ -26,6 +26,7 @@ for who in ['apollo','sophia']:
   lines[who+'n'+str(n)]=[who,word]
  for n,word in zip(range(30,120,10),"treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento".split()):
   lines[who+'n'+str(n)]=[who,word]
+lines.update({"apollopulse23":["apollo","No responde. No respira, tiene pulso."],"apollopcr23":["apollo","No responde, no respira y no detecto pulso."],"sophiaresume23":["sophia","Descarga simulada. Reanudá las compresiones."],"sophiayes23":["sophia","Descarga indicada."],"sophiano23":["sophia","Descarga no indicada."]})
 neuro=json.loads(P("neuro.gd").read_text().split("const LINES=",1)[1].splitlines()[0])
 for key,phrase in neuro.items(): lines[key]=["patient",phrase]
 histories=json.loads(P("history.json").read_text())

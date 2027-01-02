@@ -1,4 +1,5 @@
 extends Node3D
+var station
 var patient: Node3D
 var chest: MeshInstance3D
 var bleeding: MeshInstance3D
@@ -506,6 +507,7 @@ func buttons():
 	command.placeholder_text="Justificá tu decisión y pulsá Intro · solo local" if menu=="explain" else "Escribí o dictá una orden y pulsá Intro"
 	var choices=[["Iniciar caso","start"],["Biblioteca · 50","library"],["Al azar","random"]]
 	if mode=="ready":
+		choices.append(["Procedimientos","station"])
 		choices.append(["Modo · "+lesson.MODES[lesson.mode],"switch_mode"])
 		if lesson.records.size(): choices.append(["Historial","history_local"])
 	if mode=="ready" and FileAccess.file_exists("user://ultimo.txt"): choices.append(["Último informe","last"])
@@ -716,6 +718,19 @@ func record(line):
 	say(line)
 
 func act(id):
+	if station!=null: return
+	if mode=="ready" and id=="station" and not lab.busy and not campus.busy:
+		mode="station"
+		hud.hide()
+		mic_off()
+		speech.stop()
+		clips.clear()
+		var overlay=CanvasLayer.new()
+		add_child(overlay)
+		station=preload("res://station.gd").new()
+		overlay.add_child(station)
+		station.setup(self,overlay)
+		return
 	if mode=="ready" and id=="switch_mode":
 		lesson.mode=(lesson.mode+1)%3
 		buttons()
@@ -1005,6 +1020,9 @@ func apply_state(state: Dictionary) -> void:
 		monitor.text = ""
 
 func _process(delta: float) -> void:
+	if station!=null:
+		station.step(delta)
+		return
 	listen_tick(delta)
 	update_team(delta)
 	if active:
@@ -1038,6 +1056,7 @@ func _process(delta: float) -> void:
 		motion.expression(delta,active,neuro.grade/7.,level,neuro.pain if active else 0.,neuro if active else null)
 
 func _notification(what):
+	if what==NOTIFICATION_APPLICATION_PAUSED and station!=null and station.m: station.act("pause")
 	if what==NOTIFICATION_APPLICATION_PAUSED and mode=="running":
 		frames_local.previous=-1
 		act("pause")
